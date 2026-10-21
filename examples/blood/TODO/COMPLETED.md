@@ -9,7 +9,7 @@
   time, 16 zero bytes, and the data as a PKWARE DCL "implode" stream (decoded after zlib's contrib/blast.c).
   All 23 entries decode to their full length; the texts read, the EXE is an LE DOS/4GW executable, the RFFs
   start `RFF\x1a` v3.01, the ART is Build ART v1 with tiles 0 to 4095.
-- `original/` holds the 23 unpacked files beside blood.exe; it is git-ignored (third-party data), as is `data/`.
+- `original/` holds the 23 unpacked files beside blood.exe; it is git-ignored (third-party data). `data/`, what is built from it for the client, was ignored until 2026-10-21 and is tracked since, as every remake's converted assets are.
 
 ## Phase 1 (most) and 2a: the formats and the data (2026-10-21)
 

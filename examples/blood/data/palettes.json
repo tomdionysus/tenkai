@@ -1,0 +1,48 @@
+{
+ "palettes": [
+  "BLOOD",
+  "WATER",
+  "BEAST",
+  "SEWER",
+  "INVULN1"
+ ],
+ "shades": [
+  "NORMAL",
+  "SATURATE",
+  "BEAST",
+  "TOMMY",
+  "SPIDER3",
+  "GRAY",
+  "GRAYISH",
+  "SPIDER1",
+  "SPIDER2",
+  "FLAME",
+  "COLD",
+  "P1",
+  "P2",
+  "P3",
+  "P4"
+ ],
+ "shadeRows": {
+  "0": 0,
+  "1": 1,
+  "2": 2,
+  "3": 3,
+  "4": 4,
+  "5": 5,
+  "6": 6,
+  "7": 7,
+  "8": 8,
+  "9": 9,
+  "10": 10,
+  "11": 11,
+  "12": 12,
+  "13": 13,
+  "14": 14
+ },
+ "colours": [
+  "INVERSE",
+  "RFIRE",
+  "FONT"
+ ]
+}

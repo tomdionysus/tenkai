@@ -6,7 +6,9 @@ sounds, music, animations, monsters' numbers and weapons' timings are the origin
 its executable; the movement is checked against the original running headless in DOSBox, tick by tick.
 
 The shareware is not in this repository. `original/` is git-ignored: put the shareware's `blood.exe` (the 1997
-self-extracting installer, Blood Shareware v1.11) there and unpack it as below.
+self-extracting installer, Blood Shareware v1.11) there and unpack it as below. `data/`, what `npm run data` builds
+from it for the client (tile atlases, palettes, maps, sounds, music), is tracked; the server still reads the
+originals in `original/` through `formats/`.
 
 ## Build and run
 
