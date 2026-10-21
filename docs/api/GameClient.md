@@ -1,6 +1,6 @@
 # A client of a game behind a server
 
-`lib/GameClient.js`, `lib/StateDiff.js`
+`lib/GameClient.ts`, `lib/StateDiff.ts`
 
 A game whose logic runs on a server ([the server kit](server.md) under Node, or any server speaking the
 protocol) is, in the browser, a client: it sends its player's commands and draws the state it is sent. `GameClient` is that

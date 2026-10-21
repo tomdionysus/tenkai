@@ -1,13 +1,13 @@
 # Assembly
 
-`lib/Assembly.js`
+`lib/Assembly.ts`
 
 The one place a game is put together: its composition root. It loads what the game needs, builds every part with
 the collaborators it is given, and, for a game behind a server, makes the [GameClient](GameClient.md) before the
 server is found, finds and joins the server ([ServerFinder](ServerFinder.md)), reloads the page when the connection
 is lost, and wires the client's callbacks to the parts. Nothing in it decides anything about the game; it only says
 who is given what, so the parts stay small and the wiring is read in one file. The remakes in `examples/` each have
-one (`src/ClientAssembly.js`).
+one (`src/ClientAssembly.ts`).
 
 ```js
 class MyAssembly extends Assembly {

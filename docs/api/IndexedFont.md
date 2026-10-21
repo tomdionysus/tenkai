@@ -1,6 +1,6 @@
 # IndexedFont
 
-`lib/IndexedFont.js`
+`lib/IndexedFont.ts`
 
 Text drawn into an [IndexedSurface](IndexedSurface.md) in palette colours, from glyphs kept as rows of bits. A glyph
 may have several layers (the letter, its shadow, an outline), each drawn in the colour the text gives it, as palette

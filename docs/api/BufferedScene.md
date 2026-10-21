@@ -1,6 +1,6 @@
 # BufferedScene
 
-`lib/BufferedScene.js`. Extends [Scene](Scene.md).
+`lib/BufferedScene.ts`. Extends [Scene](Scene.md).
 
 A scene for slideshow-style games, where the picture is composed rather than redrawn every frame. It keeps
 two canvases the size of the scene:

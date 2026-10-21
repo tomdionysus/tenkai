@@ -1,11 +1,11 @@
 # The server kit
 
-`server.js` (`import { ... } from 'tenkai/server'`), `lib/server/`, `lib/GameState.js`, `lib/Place.js`
+`server.ts` (`import { ... } from 'tenkai/server'`), `lib/server/`, `lib/GameState.ts`, `lib/Place.ts`
 
 A game behind a server runs under Node: the game's rules tick there, and every page is a client of it through
 [GameClient](GameClient.md). The kit is everything such a server needs apart from the game itself: the state's
 base classes, the server that speaks the client's protocol, a drift-free clock, WebSockets with no dependencies,
-the page's files, a status page, a log, and saves. A game's `server/index.mjs` is then the composition root and
+the page's files, a status page, a log, and saves. A game's `server/index.ts` is then the composition root and
 nothing else: it builds each part and gives it what it needs (the standard one is below). The remakes behind a
 server (Dune II, K240, Paradroid 90, Wreckers) are all built this way.
 
@@ -21,7 +21,7 @@ http.Server → WebSocketServer → WebSocketConnection (one a client)
 `GameState` and `Place` have no Node in them and are exported from the main entry too: the page restores what it
 is sent into the same classes, and a check can run a whole game in one process with a `LocalSocket`.
 
-## The standard server/index.mjs
+## The standard server/index.ts
 
 ```js
 import http from 'http'

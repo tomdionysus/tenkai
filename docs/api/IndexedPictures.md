@@ -1,6 +1,6 @@
 # IndexedPictures
 
-`lib/IndexedPictures.js`
+`lib/IndexedPictures.ts`
 
 A game's pictures in palette numbers, by name: each a rectangle of one of several sheets (an
 [IndexedSurface](IndexedSurface.md) each), cut once, with the point the game places it by (its anchor: a sprite's

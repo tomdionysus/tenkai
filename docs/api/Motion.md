@@ -1,6 +1,6 @@
 # Motion
 
-`lib/Motion.js`
+`lib/Motion.ts`
 
 Scripted movement, as many older games move their characters: a character runs **scripts**, lists of steps
 each made of a change in X, Y and Z and the frame to show. Each logic tick either the next step of the running

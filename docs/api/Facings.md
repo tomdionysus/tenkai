@@ -1,6 +1,6 @@
 # Facings
 
-`lib/Facings.js`
+`lib/Facings.ts`
 
 Picks a sprite's picture for the way it faces, as old games store them: a picture for each of a number of
 directions, often only the half from north round to south with the other half drawn mirrored, and for things that

@@ -6,7 +6,7 @@ for you. It has the pieces of the old machines' ways of drawing (256-colour surf
 regions, bit fonts, isometric worlds, early 3D), the pieces for slideshow-style point-and-click adventures, and,
 for a game whose rules run on a server, the client's side and the server kit (`tenkai/server`).
 
-The engine is around 10,000 lines of plain JavaScript, one class a file. When these docs and the code disagree,
+The engine is around 14,000 lines of TypeScript, one class a file, with its types exported beside its classes. When these docs and the code disagree,
 the code in `lib/` wins.
 
 ## Start here

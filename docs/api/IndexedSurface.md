@@ -1,6 +1,6 @@
 # IndexedSurface
 
-`lib/IndexedSurface.js`
+`lib/IndexedSurface.ts`
 
 A picture made of palette indices rather than colours, shown through a [Palette](Palette.md). Palette games
 draw everything this way, so colour cycling, fades and shadow tables work on whatever is on screen. Show one

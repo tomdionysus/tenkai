@@ -1,6 +1,6 @@
 # PaletteFade
 
-`lib/PaletteFade.js`
+`lib/PaletteFade.ts`
 
 A palette fade as the old machines did it: every red, green and blue component of every colour moves one level
 towards its target at each step, so colours arrive at different times.

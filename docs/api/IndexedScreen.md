@@ -1,6 +1,6 @@
 # IndexedScreen
 
-`lib/IndexedScreen.js`
+`lib/IndexedScreen.ts`
 
 A [Screen](Screen.md) drawn in palette numbers, as old games draw their windows and full screens: it owns an
 [IndexedSurface](IndexedSurface.md) of its size, shown through a [Palette](Palette.md) by an

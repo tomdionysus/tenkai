@@ -1,6 +1,6 @@
 # Marks
 
-`lib/Marks.js`
+`lib/Marks.ts`
 
 What a strategy or tile game marks over its map, drawn on a canvas a pixel wide in a [Palette](Palette.md)'s
 colours: a selected thing's outline, the corners round a selected unit, and a box crossed by both diagonals (a place

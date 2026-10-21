@@ -1,6 +1,6 @@
 # Trails
 
-`lib/Trails.js`
+`lib/Trails.ts`
 
 Where things were at the last two ticks, by key, to draw them between ticks. A game whose logic moves in steps (its
 own fixed step, or a server's ticks, see [GameClient](GameClient.md)) draws each thing part of the way from where

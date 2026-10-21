@@ -1,6 +1,6 @@
 # ScreenFit
 
-`lib/ScreenFit.js`
+`lib/ScreenFit.ts`
 
 Where a screen of a fixed size (an old game's 320 by 200) goes in a window of any size: as large as fits, keeping
 its shape, and where in the window it sits. `pixelAspect` shows its pixels taller than wide, as a 4:3 monitor

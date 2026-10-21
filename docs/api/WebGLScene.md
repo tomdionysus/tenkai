@@ -1,6 +1,6 @@
 # WebGLScene
 
-`lib/WebGLScene.js`. Extends [Scene](Scene.md).
+`lib/WebGLScene.ts`. Extends [Scene](Scene.md).
 
 A scene drawn through WebGL 2. It keeps a canvas of its own, calls `render(gl)` to draw into it each frame,
 and then draws that canvas into the engine's canvas at the scene's place, under its child scenes and

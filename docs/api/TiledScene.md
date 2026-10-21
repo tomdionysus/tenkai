@@ -1,6 +1,6 @@
 # TiledScene
 
-`lib/TiledScene.js`. Extends [Scene](Scene.md).
+`lib/TiledScene.ts`. Extends [Scene](Scene.md).
 
 A scene drawn from a map of tiles taken from one [Sheet](Sheet.md), with entities among them. It can draw
 the map flat, with characters always on top, or in depth, with characters walking behind and in front of

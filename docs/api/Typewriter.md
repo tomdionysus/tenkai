@@ -1,6 +1,6 @@
 # Typewriter
 
-`lib/Typewriter.js`
+`lib/Typewriter.ts`
 
 Text let out a letter at a time, as old games type their screens' words: a count of letters out so far, one more
 every so many steps, with a call for each as it comes (a click of the keys, a sound for a letter that is not a

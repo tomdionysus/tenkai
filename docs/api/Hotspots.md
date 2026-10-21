@@ -1,6 +1,6 @@
 # Hotspots
 
-`lib/Hotspots.js`
+`lib/Hotspots.ts`
 
 Clickable regions of the screen, for point-and-click games. Each hotspot has a shape, an optional cursor,
 and handlers for click, press, drag and release. `enabled` and `cursor` may be functions, so hotspots can

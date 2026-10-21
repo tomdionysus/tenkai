@@ -1,6 +1,6 @@
 # IndexedSprites
 
-`lib/IndexedSprites.js`
+`lib/IndexedSprites.ts`
 
 The pictures of an [IndexedSheet](IndexedSheet.md) as [Sheet](Sheet.md)s for [Entity](Entity.md)s: each picture
 through a [Palette](Palette.md) and a colour table (a house's colours, a blink's white), mirrored or not, made into a

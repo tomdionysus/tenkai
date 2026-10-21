@@ -18,7 +18,7 @@ This page builds a small adventure with all of them.
 
 ```
 index.html
-main.js
+main.ts
 views/       one image per view, and the cursor images
 sounds/      background loops and effects
 movies/      MP4 movies

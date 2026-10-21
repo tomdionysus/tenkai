@@ -1,6 +1,6 @@
 # SoundVoices
 
-`lib/SoundVoices.js`
+`lib/SoundVoices.ts`
 
 A fixed number of voices for a game's sounds, as old sound chips and drivers had (the Amiga's four channels). Each
 sound plays on a voice, and a new one replaces whatever that voice was playing, unless the sound playing is

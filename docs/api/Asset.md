@@ -1,6 +1,6 @@
 # Asset
 
-`lib/Asset.js`
+`lib/Asset.ts`
 
 An image: a sprite sheet, tile sheet or background. It wraps an HTML `<img>` element.
 

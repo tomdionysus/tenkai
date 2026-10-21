@@ -1,6 +1,6 @@
 # Container
 
-`lib/Container.js`. Extends `EventTarget`.
+`lib/Container.ts`. Extends `EventTarget`.
 
 The base of [GameEngine](GameEngine.md), [Scene](Scene.md) and [Entity](Entity.md): a node of the game's tree,
 with a place, named child scenes and entities, and events.

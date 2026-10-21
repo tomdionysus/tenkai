@@ -1,6 +1,6 @@
 # Scene
 
-`lib/Scene.js`. Extends [Container](Container.md).
+`lib/Scene.ts`. Extends [Container](Container.md).
 
 A container for child scenes and entities, drawn together: a layer of a game, such as a background, a
 playfield or a HUD. To draw something of its own, a scene paints under its children in `background` and

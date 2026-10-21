@@ -1,6 +1,6 @@
 # Minimap
 
-`lib/Minimap.js`
+`lib/Minimap.ts`
 
 A tile map drawn small, as strategy games' radars show it: part of the map (its playable area) a few pixels a
 tile, scaled up by whole pixels to fill a rectangle of an [IndexedSurface](IndexedSurface.md), each cell in a colour

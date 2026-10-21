@@ -1,6 +1,6 @@
 # Entity
 
-`lib/Entity.js`. Extends [Container](Container.md).
+`lib/Entity.ts`. Extends [Container](Container.md).
 
 A sprite: one tile of a [Sheet](Sheet.md), drawn at a position, which can play the sheet's animation clips
 and hold child entities that move, scale and rotate with it.

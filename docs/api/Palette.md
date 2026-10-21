@@ -1,6 +1,6 @@
 # Palette
 
-`lib/Palette.js`
+`lib/Palette.ts`
 
 A table of colours for indexed images. Each pixel of an [IndexedSurface](IndexedSurface.md) is a number,
 and the palette says what colour that number is when the surface is shown. Changing the palette changes every

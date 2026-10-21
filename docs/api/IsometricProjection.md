@@ -1,6 +1,6 @@
 # IsometricProjection
 
-`lib/IsometricProjection.js`
+`lib/IsometricProjection.ts`
 
 Turns positions in a 3D world (x, y, and z for height) into positions on the screen, and back. It is the one
 place an isometric game's geometry is defined, shared by its [IsometricScene](IsometricScene.md), its game

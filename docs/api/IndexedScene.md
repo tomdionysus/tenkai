@@ -1,6 +1,6 @@
 # IndexedScene
 
-`lib/IndexedScene.js`
+`lib/IndexedScene.ts`
 
 Extends [Scene](Scene.md). Shows an [IndexedSurface](IndexedSurface.md) through a [Palette](Palette.md):
 each frame it turns the surface's indices into colours and draws the result as its background, under any

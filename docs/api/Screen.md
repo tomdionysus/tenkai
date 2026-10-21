@@ -1,6 +1,6 @@
 # Screen
 
-`lib/Screen.js`. Extends [Scene](Scene.md).
+`lib/Screen.ts`. Extends [Scene](Scene.md).
 
 A screen shown over the game: a menu, a map, a dialogue, a choice of character. It is drawn as any scene is, over
 everything else while it is shown, and it takes the player's clicks before the game does and has a step of its

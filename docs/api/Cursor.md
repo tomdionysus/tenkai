@@ -1,6 +1,6 @@
 # Cursor
 
-`lib/Cursor.js`
+`lib/Cursor.ts`
 
 Draws image cursors on the canvas. Because the cursor is part of the picture, it scales with the game and
 can be any image, such as a pointing hand or a forward arrow. Hide the system cursor over the canvas when

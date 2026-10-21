@@ -1,6 +1,6 @@
 # ShadeTable
 
-`lib/ShadeTable.js`
+`lib/ShadeTable.ts`
 
 How 256-colour games darkened their world: a table of rows, one a level of light, each a map from a palette
 number to the palette number nearest its colour at that light (Build's palookups, Doom's COLORMAP). A pixel is

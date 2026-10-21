@@ -1,6 +1,6 @@
 # Audio
 
-`lib/Audio.js`
+`lib/Audio.ts`
 
 A sound or music track, played through an HTML `<audio>` element. It can play a range of the file, loop,
 and fade in and out.

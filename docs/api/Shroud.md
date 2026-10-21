@@ -1,6 +1,6 @@
 # Shroud
 
-`lib/Shroud.js`
+`lib/Shroud.ts`
 
 The fog of war over a [TiledScene](TiledScene.md): one layer of the scene's map that covers the cells the player
 has not seen with a tile of their own, and edges seen ground where it meets unseen ground with a tile picked by

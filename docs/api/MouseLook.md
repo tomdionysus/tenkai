@@ -1,6 +1,6 @@
 # MouseLook
 
-`lib/MouseLook.js`
+`lib/MouseLook.ts`
 
 The mouse as a first-person game reads it: how far it moved since the last frame, to turn and look by, and its
 buttons. The game has the mouse once the player clicks on it (or from the start, after a start screen's click):

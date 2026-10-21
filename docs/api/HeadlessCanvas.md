@@ -1,6 +1,6 @@
 # HeadlessCanvas
 
-`lib/HeadlessCanvas.js`
+`lib/HeadlessCanvas.ts`
 
 A canvas that draws nothing, for running a game where there is no page (a check in Node): its 2D context takes every
 call and does nothing, answers `createImageData` and `getImageData` with blank images of the size asked, and

@@ -1,6 +1,6 @@
 # CommandList
 
-`lib/CommandList.js`
+`lib/CommandList.ts`
 
 An animation written as a list of commands, as old games script their explosions, smoke and buildings' lights:
 show a picture, wait, wait a random time, go back, stop. Each command is `[name, parameter]`; the game says what each

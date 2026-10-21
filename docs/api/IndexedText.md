@@ -1,6 +1,6 @@
 # IndexedText
 
-`lib/IndexedText.js`
+`lib/IndexedText.ts`
 
 Text laid out with an [IndexedFont](IndexedFont.md), as old palette games write into their windows: lines broken at
 `\n` a fixed height apart, each line centred within a width or the text wrapped at spaces to fit one, and numbers

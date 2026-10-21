@@ -1,6 +1,6 @@
 # IndexedSheet
 
-`lib/IndexedSheet.js`
+`lib/IndexedSheet.ts`
 
 A set of pictures in palette numbers, by number: the cells of a grid (a tileset) or the frames of an atlas (sprites
 of their own sizes), cut once from one [IndexedSurface](IndexedSurface.md). Old games number their sprites across

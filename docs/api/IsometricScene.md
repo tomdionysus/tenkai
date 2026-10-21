@@ -1,6 +1,6 @@
 # IsometricScene
 
-`lib/IsometricScene.js`
+`lib/IsometricScene.ts`
 
 Extends [Scene](Scene.md). Shows a 3D world in isometric view: entities placed by world position are
 projected onto the screen and drawn in depth order, farthest first, over a ground drawn by child scenes.

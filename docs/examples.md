@@ -23,8 +23,8 @@ Every game in `examples/` is laid out the same way, so that one is read like ano
 | `README.md` | what the game is, how to get its data, build, run and test it, controls, what is in it and how it differs from the original, the layout |
 | `package.json` | the scripts, run from the game's folder: `npm run build` (the page into `dist/`), `npm start` (the game's server, or esbuild serving the page), `npm test` (the specs, where there are any), and the data tools where the game has them |
 | `index.html` | the page; it loads `dist/main.js` |
-| `src/` | the client on Tenkai, entered at `src/main.js`; its parts built in one place by `src/ClientAssembly.js` (Tenkai's [Assembly](api/Assembly.md)) |
-| `server/` | the game's server on Node, entered at `server/index.mjs`, with the game's rules beneath it (`server/game/`); Tenkai only as a library there, if at all |
+| `src/` | the client on Tenkai in TypeScript, entered at `src/main.ts`; its parts built in one place by `src/ClientAssembly.ts` (Tenkai's [Assembly](api/Assembly.md)); its own types in `src/types.ts` |
+| `server/` | the game's server on Node (run through tsx), entered at `server/index.ts`, with the game's rules beneath it (`server/game/`); Tenkai only as a library there, if at all |
 | `common/` | what the client and the server both import: no Tenkai, no browser |
 | `data/` | the converted assets the game loads, made from the original by the tools: tracked, so a clone runs without the original |
 | `assets/` | what the remake's authors made or gathered: the cover art, hand-cut pieces, rips |
@@ -34,8 +34,8 @@ Every game in `examples/` is laid out the same way, so that one is read like ano
 | `notes/`, `formats/`, `fidelity/`, `frames/` | as a game needs them: findings about the original, readers of its formats, the checks against it, recorded frames |
 | `original/`, `build/`, `listings/`, `reference/`, `dist/` | git-ignored: the original's own files, what is unpacked from them, disassemblies, third-party references, and the built page |
 
-The start screen is Tenkai's `StartScreen` with the game's cover art from `assets/` where there is one. `node tools/smoke.mjs`
-from the repository root builds and loads every game headless and reports page errors. `node tools/shadows.mjs examples/*/src` lists any field a game's class assigns that shadows a method or accessor
+The start screen is Tenkai's `StartScreen` with the game's cover art from `assets/` where there is one. `npx tsx tools/smoke.ts`
+from the repository root builds and loads every game headless and reports page errors. `npm run typecheck` type-checks the library and every game, each by its own `tsconfig.json`. `npx tsx tools/shadows.ts examples/*/src` lists any field a game's class assigns that shadows a method or accessor
 of the Tenkai class it extends (a screen's picture kept as `background`, which the scene's draw calls as a method).
 
 The remakes from the originals' own code and data, each with its own README: Blood (`examples/blood`), Dune II
@@ -77,9 +77,9 @@ sheet with animation clips, sprites rotating about their centres, child entities
 
 | File | Contents |
 |------|----------|
-| `main.js` | The game: modes, spawning, weapons, collisions. |
-| `actor.js` | `Actor`, a game object wrapping an `Entity`. |
-| `scenes.js` | The `Ocean` and `Hud` scenes. |
+| `main.ts` | The game: modes, spawning, weapons, collisions. |
+| `actor.ts` | `Actor`, a game object wrapping an `Entity`. |
+| `scenes.ts` | The `Ocean` and `Hud` scenes. |
 | `sprites.js` | The sheets: regions of the sprite image, with their clips. |
 
 **Layers.** `init` adds four scenes with increasing `z`:
@@ -132,8 +132,8 @@ as data, grid movement, and modes.
 
 | File | Contents |
 |------|----------|
-| `main.js` | The game: loading the map, Gallagher, walking. |
-| `editor.js` | The map editor, a mode. |
+| `main.ts` | The game: loading the map, Gallagher, walking. |
+| `editor.ts` | The map editor, a mode. |
 | `map.json` | The room. |
 | `assets/tileset_dungeon.json` | What each tile of the dungeon tileset is. |
 

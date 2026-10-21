@@ -1,6 +1,6 @@
 # IsometricWorld
 
-`lib/IsometricWorld.js`
+`lib/IsometricWorld.ts`
 
 The game's model of a 3D space, kept apart from how it is drawn: where things can stand and move, what is in
 the way, and which part of the world a point is in. Game logic, movement and AI use the world; an

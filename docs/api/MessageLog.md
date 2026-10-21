@@ -1,6 +1,6 @@
 # MessageLog
 
-`lib/MessageLog.js`
+`lib/MessageLog.ts`
 
 The last few messages a game shows for a while each: a status line that clears itself, the messages in the corner
 of a shooter's screen. A message said shows for `hold` steps (or its own), the oldest goes when more than `lines`

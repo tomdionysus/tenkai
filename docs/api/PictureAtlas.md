@@ -1,6 +1,6 @@
 # PictureAtlas
 
-`lib/PictureAtlas.js`
+`lib/PictureAtlas.ts`
 
 One picture holding many, each a named rectangle of it: a UI sheet's panels, portraits and frames, a map and its
 route. A piece is drawn by name, whole or a part of it from its left or top (a route revealed bit by bit). Where

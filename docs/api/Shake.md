@@ -1,6 +1,6 @@
 # Shake
 
-`lib/Shake.js`
+`lib/Shake.ts`
 
 A screen shake as old games did it: a part of the screen jolted by a pattern of small offsets, one a step (a frame),
 and still again when the pattern ends. Starting it while it shakes begins the pattern again. Move the part's content,

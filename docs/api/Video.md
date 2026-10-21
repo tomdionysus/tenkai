@@ -1,6 +1,6 @@
 # Video
 
-`lib/Video.js`. Extends [Entity](Entity.md).
+`lib/Video.ts`. Extends [Entity](Entity.md).
 
 An entity that plays a movie, drawing its current frame at the entity's position like any other sprite.
 It can play the whole movie, a range of it, a loop, or play backwards.

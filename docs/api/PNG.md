@@ -1,6 +1,6 @@
 # PNG
 
-`lib/PNG.js`
+`lib/PNG.ts`
 
 PNG files read and written without a library, exactly: 8-bit grey, grey with alpha, RGB, RGBA and palette pictures,
 their values as stored, with no colour management (grey values that are palette numbers or plane bits come back as

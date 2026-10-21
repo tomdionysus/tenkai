@@ -1,6 +1,6 @@
 # Camera
 
-`lib/Camera.js`
+`lib/Camera.ts`
 
 The scroll of a flat scene that follows a target: a side-scroller's view that keeps the player a lead ahead of
 its left edge, moves at most so far a step, scrolls forward only or both

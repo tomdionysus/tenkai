@@ -35,7 +35,7 @@ set the canvas size.
 ## The game
 
 ```js
-// main.js
+// main.ts
 import { GameEngine, Scene, Entity, Sheet } from 'tenkai'
 
 class MyGame extends GameEngine {
@@ -81,7 +81,7 @@ new MyGame({ targetId: 'game' }).start()
 ## Run it
 
 ```
-npx esbuild main.js --bundle --outfile=bundle.js --servedir=. --serve=8000
+npx esbuild main.ts --bundle --outfile=bundle.js --servedir=. --serve=8000
 ```
 
 Open http://localhost:8000. esbuild rebuilds the bundle on every page load.

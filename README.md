@@ -2,7 +2,7 @@
 
 [![NPM version](https://img.shields.io/npm/v/tenkai.svg)](https://www.npmjs.com/package/tenkai)
 
-Tenkai is a game engine written in JavaScript for remaking old games faithfully in the browser, from standard PNG/JPG/MP3/JSON assets. It has nested scenes and entities (sprites), screens over the game, the old machines' ways of drawing (256-colour surfaces and palettes, bit fonts, isometric worlds, early 3D in WebGL), audio and sfx, and, for a game whose rules run on a server, the client's side (`tenkai`) and a server kit for Node (`tenkai/server`). Every game on it follows [the same shape](docs/shape.md). The name is the Tenkai Star of the Suikoden games, which the logo follows.
+Tenkai is a game engine written in TypeScript for remaking old games faithfully in the browser, from standard PNG/JPG/MP3/JSON assets. It has nested scenes and entities (sprites), screens over the game, the old machines' ways of drawing (256-colour surfaces and palettes, bit fonts, isometric worlds, early 3D in WebGL), audio and sfx, and, for a game whose rules run on a server, the client's side (`tenkai`) and a server kit for Node (`tenkai/server`). Every game on it follows [the same shape](docs/shape.md). The name is the Tenkai Star of the Suikoden games, which the logo follows.
 
 ## Installation
 

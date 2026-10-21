@@ -1,6 +1,6 @@
 # FrameClock
 
-`lib/FrameClock.js`
+`lib/FrameClock.ts`
 
 Turns elapsed seconds into whole frames of a fixed rate, keeping the rest for next time: the clock of something
 that runs at its own rate apart from the engine's steps, such as an original's 50 Hz animation, a once-a-second

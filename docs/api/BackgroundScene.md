@@ -1,6 +1,6 @@
 # BackgroundScene
 
-`lib/BackgroundScene.js`. Extends [Scene](Scene.md).
+`lib/BackgroundScene.ts`. Extends [Scene](Scene.md).
 
 A scene that draws a region of an image beneath its children. Move it with `x` and `y`, or pan within a
 larger image with `offsetX` and `offsetY`.

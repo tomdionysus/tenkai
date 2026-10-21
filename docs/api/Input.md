@@ -1,6 +1,6 @@
 # Input
 
-`lib/Input.js`
+`lib/Input.ts`
 
 The keyboard, sampled once per game step. Keys are bound to named actions, so game code asks about
 `'jump'` rather than `'KeyX'`; one action can have several keys, and one key can be in several actions. Every [GameEngine](GameEngine.md)

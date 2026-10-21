@@ -1,6 +1,6 @@
 # MessageQueue
 
-`lib/MessageQueue.js`
+`lib/MessageQueue.ts`
 
 The messages of a modal message box: one shows at a time, others wait behind it in turn, and each stays at least
 `hold` steps before a click can dismiss it, so a click meant for the game does not dismiss a message that has just

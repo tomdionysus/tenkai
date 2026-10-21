@@ -1,6 +1,6 @@
 # Finding a server
 
-`lib/ServerFinder.js`, `lib/ServerConfig.js`
+`lib/ServerFinder.ts`, `lib/ServerConfig.ts`
 
 For a game behind a server (see [GameClient](GameClient.md)): finding the server for the page, and asking the
 player for its address when it cannot be found or the connection is lost.

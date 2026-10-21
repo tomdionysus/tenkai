@@ -1,6 +1,6 @@
 # NameEntry
 
-`lib/NameEntry.js`
+`lib/NameEntry.ts`
 
 A name typed with the keys, as old games take a saved game's or a colony's name: letters, digits and the signs
 allowed added up to a longest, Backspace taking one back, Enter ending it and Escape giving it up. Keys come as the

@@ -1,6 +1,6 @@
 # AssetCache
 
-`lib/AssetCache.js`
+`lib/AssetCache.ts`
 
 Loads images by path when they are first asked for, and keeps them. It is for games with too many images
 to declare up front with `addAsset`, such as the hundreds of pre-rendered views in a point-and-click

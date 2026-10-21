@@ -1,6 +1,6 @@
 # MessageLine
 
-`lib/MessageLine.js`
+`lib/MessageLine.ts`
 
 A one-line status strip. Each message has an importance; a new one at
 least as important as the next waiting takes its place; the line showing is held for `hold` steps unless something

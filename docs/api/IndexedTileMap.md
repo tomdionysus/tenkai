@@ -1,6 +1,6 @@
 # IndexedTileMap
 
-`lib/IndexedTileMap.js`
+`lib/IndexedTileMap.ts`
 
 A map of tiles drawn into part of an [IndexedSurface](IndexedSurface.md): a grid of tile numbers, an
 [IndexedSheet](IndexedSheet.md) of tiles, and a view onto it: the window it fills on the surface and the tile at

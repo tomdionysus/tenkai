@@ -1,6 +1,6 @@
 # Ticker
 
-`lib/Ticker.js`
+`lib/Ticker.ts`
 
 A status strip run as a ticker tape: messages enter at the right edge of a window a pixel column a frame and
 cross it to the left, each followed by a gap, with a blank column when nothing waits. Up to `limit` messages wait

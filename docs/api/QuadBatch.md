@@ -1,6 +1,6 @@
 # QuadBatch
 
-`lib/QuadBatch.js`
+`lib/QuadBatch.ts`
 
 Quads (sprites, HUD tiles, glyphs) gathered into one vertex array for one WebGL draw call: each quad is two
 triangles, six vertices, laid out as the shader's attributes want them. The caller says what a vertex is made

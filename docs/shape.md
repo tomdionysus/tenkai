@@ -6,11 +6,11 @@ Tenkai class does it, and where a game's own code goes. The [layout of a remake]
 says which folder each stage lives in.
 
 ```
-index.html ─ src/main.js ─ the engine (GameEngine) ─ src/ClientAssembly.js (Assembly) ─ the parts
+index.html ─ src/main.ts ─ the engine (GameEngine) ─ src/ClientAssembly.ts (Assembly) ─ the parts
                                                                                       │
                      ┌── scenes (what is drawn) ── screens (what is shown over it) ── sound ── input
                      │
-  a game behind a server:  GameClient ──── WebSocket ──── server/index.mjs (the server kit) ── server/game/ (the rules)
+  a game behind a server:  GameClient ──── WebSocket ──── server/index.ts (the server kit) ── server/game/ (the rules)
                                                                                                 └── common/ (shared)
 ```
 
@@ -18,11 +18,11 @@ index.html ─ src/main.js ─ the engine (GameEngine) ─ src/ClientAssembly.js
 
 `index.html` holds one placeholder element, `<div id="game">`, and loads the bundle, `dist/main.js`. The
 engine replaces the placeholder with its canvas. The page has no game code: everything is in the bundle, which
-esbuild makes from `src/main.js` (`npm run build`).
+esbuild makes from `src/main.ts` (`npm run build`).
 
-## 2. main.js: three lines
+## 2. main.ts: three lines
 
-`src/main.js` makes the page's globals into a [Page](api/Page.md), the game's [Assembly](api/Assembly.md), and the
+`src/main.ts` makes the page's globals into a [Page](api/Page.md), the game's [Assembly](api/Assembly.md), and the
 engine, then starts it:
 
 ```js
@@ -57,7 +57,7 @@ The engine's own events (`mousedown`, `mouseup`, `mousemove`, `wheel`, `resize`)
 
 ## 4. The assembly: the one place the game is put together
 
-`src/ClientAssembly.js` extends [Assembly](api/Assembly.md) (Golden Axe's is `GameAssembly`, Blood's keeps the
+`src/ClientAssembly.ts` extends [Assembly](api/Assembly.md) (Golden Axe's is `GameAssembly`, Blood's keeps the
 name). It is the composition root: it loads the data (`AssetLoader`, [Page](api/Page.md)'s `json` and `image`),
 makes every part with the collaborators it uses, makes the [GameClient](api/GameClient.md) before the server is
 found, and returns the parts by name. `wire(client, address)` sets the client's callbacks to the parts
@@ -90,7 +90,7 @@ client; its rules run in the engine's `update` and its modes.
 A game behind a server runs its rules under Node, in `server/`, and the page is only a client of it. The server
 is on [the server kit](api/server.md) (`tenkai/server`):
 
-- **`server/index.mjs`** is the composition root and nothing else: a `Logger`, the game as a `GameState`, the
+- **`server/index.ts`** is the composition root and nothing else: a `Logger`, the game as a `GameState`, the
   `GameServer` over it, a `TickClock` at the original's rate, `StaticFiles` for the page, a `WebSocketServer` at
   `/game` and a `StatusReport` at `/status`, all on one port. The standard one is in the kit's doc.
 - **`server/game/`** is the game's rules: a `GameState` (`DuneGame`, `K240Game`, `Voyage`, `Sector`) of `Place`s
@@ -117,22 +117,22 @@ game needs them at run time.
 - **`tools/checks/`**: the page run headless in Node ([HeadlessCanvas](api/HeadlessCanvas.md), `GameEngine.attach`)
   and several clients on one server (`LocalSocket`): every screen opened, every button pressed, a soak of
   minutes of play.
-- **`frames/`**: recorded frames of play compared picture for picture (`tools/frames/frames.mjs` from the
+- **`frames/`**: recorded frames of play compared picture for picture (`tools/frames/frames.ts` from the
   repository root).
 - **`fidelity/`**: the original run in an emulator beside the remake, compared tick by tick.
-- **`node tools/smoke.mjs`** from the repository root builds and loads every game headless.
+- **`npx tsx tools/smoke.ts`** from the repository root builds and loads every game headless.
 
 ## 9. Where to look
 
 | To find | Look in |
 |---|---|
-| how the game starts | `src/main.js`, then the engine's constructor and `init` |
-| what is built from what | `src/ClientAssembly.js` |
+| how the game starts | `src/main.ts`, then the engine's constructor and `init` |
+| what is built from what | `src/ClientAssembly.ts` |
 | what a key does | the engine's `keys` option, then `src/PlayInput.js` |
 | what is drawn | the view and the painters (the scene added in `init`) |
 | a menu or window | `src/screens/` or the `*Screen.js` and `*Window.js` parts |
 | a rule of the game | `server/game/` (behind a server) or the engine's modes |
-| how the server is set up | `server/index.mjs` |
+| how the server is set up | `server/index.ts` |
 | what the original did | `notes/`, `formats/`, `fidelity/`, the README |
 
 ## The remakes on the path

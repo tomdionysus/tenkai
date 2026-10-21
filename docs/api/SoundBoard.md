@@ -1,6 +1,6 @@
 # SoundBoard
 
-`lib/SoundBoard.js`
+`lib/SoundBoard.ts`
 
 A game's sounds by number, as old games call them: each number a file at a rate, some numbers a phrase of others
 played one after another ("unit" "deployed"). Effects take turns on a few [SoundVoices](SoundVoices.md), as a driver

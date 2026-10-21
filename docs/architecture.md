@@ -217,8 +217,8 @@ Six classes support games built from pre-rendered views, such as Myst. Each can 
 ## Repository layout
 
 ```
-index.js            exports every public class (the browser's side)
-server.js           exports the server kit (tenkai/server: the Node side)
+index.ts            exports every public class and its types (the browser's side)
+server.ts           exports the server kit (tenkai/server: the Node side)
 lib/                the engine, one class per file (a game engine only: tooling that serves only remakes
                     of old games lives in the remakes' own tools/)
 lib/server/         the server kit
@@ -226,14 +226,16 @@ lib/types.ts        the shared types (Rectangle, Point, Tile, Picture)
 spec/               Vitest specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
                     spec/server for the kit
 examples/           the example games and the remakes, each in the standard layout (docs/examples.md)
-tools/              frames (frame baselines), smoke.mjs (every game loaded headless and checked), shadows.mjs
+tools/              frames (frame baselines), smoke.ts (every game loaded headless and checked), shadows.ts
                     (fields of a game's classes that shadow a Tenkai method), amiga (the
                     Amiga extraction kit)
 docs/               these pages
 TODO/               the plan, and each remake's TODO/ its own
 ```
 
-The code is ES modules in JavaScript Standard style. Bundle a game for the browser with any ES module
-bundler; the examples use esbuild. Run the specs with `npm test` (Vitest: the library's,
-the Amiga tools' and every game's), or `npm run coverage` for the library's with coverage. `node spec/browser/server.js`
+The code is TypeScript, ES modules in JavaScript Standard style, strict, with imports naming the `.ts` file;
+`npm run typecheck` checks it and every game. `npm run build` compiles the package into `dist/` (JavaScript and
+declarations), which is what `tenkai` and `tenkai/server` resolve to. Bundle a game for the browser with any ES
+module bundler that reads TypeScript; the examples use esbuild, and Node code runs through tsx. Run the specs with `npm test` (Vitest: the library's,
+the Amiga tools' and every game's), or `npm run coverage` for the library's with coverage. `npx tsx spec/browser/server.ts`
 shows the library's specs running in a browser tab.

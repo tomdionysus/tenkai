@@ -1,6 +1,6 @@
 # Autotile
 
-`lib/Autotile.js`
+`lib/Autotile.ts`
 
 Which piece of a run a cell shows, chosen by which of its neighbours it joins: a map laid out in kinds of ground
 (rock, sand, wall) draws itself with its edges and corners in the right places, as strategy games' maps and their

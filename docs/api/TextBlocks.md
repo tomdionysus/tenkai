@@ -1,6 +1,6 @@
 # TextBlocks
 
-`lib/TextBlocks.js`
+`lib/TextBlocks.ts`
 
 Laid-out text by name, as old games keep their windows' words: each block a list of items run in order (texts and
 values at their places, numbers in so many places, changes of colour, centring and wrapping, a pen for the plain

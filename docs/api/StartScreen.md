@@ -1,6 +1,6 @@
 # StartScreen
 
-`lib/StartScreen.js`
+`lib/StartScreen.ts`
 
 The screen a game shows before it starts: its title, the original publisher and year, a gently pulsing "Click
 or press any key to start", and Tenkai's logo in the bottom right corner. Browsers let a page play sound only

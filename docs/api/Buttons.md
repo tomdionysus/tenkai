@@ -1,6 +1,6 @@
 # Buttons
 
-`lib/Buttons.js`
+`lib/Buttons.ts`
 
 A screen's buttons as a set shown at a time: each a box (`{ x, y, width, height }`) with what a press does
 (`act`) and whatever else the game keeps on it (its words, its row), added to the screen's

@@ -1,6 +1,6 @@
 # RollingCounter
 
-`lib/RollingCounter.js`
+`lib/RollingCounter.ts`
 
 A number shown as old games show money and scores: it runs toward its target a step at a time, by a share of the
 difference (a quarter by default, at least 1, at most `most`), gathered in `fraction` parts before the number moves,

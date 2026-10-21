@@ -1,6 +1,6 @@
 # GameEngine
 
-`lib/GameEngine.js`. Extends [Container](Container.md).
+`lib/GameEngine.ts`. Extends [Container](Container.md).
 
 The top-level container. It replaces a page element with a canvas, loads assets and audio, runs the game
 in fixed steps and draws it every frame. It owns the keyboard (`input`), game-time timers and the current

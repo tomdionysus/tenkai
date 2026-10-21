@@ -1,6 +1,6 @@
 # Page
 
-`lib/Page.js`
+`lib/Page.ts`
 
 The page's globals as one object a game is given: the window and document (for listeners, local storage and
 full screen), the clock, a random number, the page reloaded, its address, a JSON file or an image loaded by

@@ -1,6 +1,6 @@
 # Roster
 
-`lib/Roster.js`
+`lib/Roster.ts`
 
 Keeps one [Entity](Entity.md) in a scene for each thing of a collection that changes: the units of a game's state,
 the players in a room. Each `update` makes an entity for each new thing, shows every thing on its entity, and takes

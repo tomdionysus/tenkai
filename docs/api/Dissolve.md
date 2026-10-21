@@ -1,6 +1,6 @@
 # Dissolve
 
-`lib/Dissolve.js`
+`lib/Dissolve.ts`
 
 A picture dissolving in over another, as old games faded a new picture in without touching the palette: the
 rectangle's columns and rows are shuffled once, and each step copies one pixel in every

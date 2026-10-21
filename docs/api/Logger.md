@@ -1,6 +1,6 @@
 # Logger
 
-`lib/Logger.js`
+`lib/Logger.ts`
 
 Console logging with levels and printf-style formatting (its own `Logger.format`, no dependencies). Each line is prefixed
 with an ISO timestamp and the level.

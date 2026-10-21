@@ -1,6 +1,6 @@
 # Sheet
 
-`lib/Sheet.js`
+`lib/Sheet.ts`
 
 An image divided into a grid of equal tiles, with a description of how to use them. The same class serves
 sprite sheets, whose tiles are animation frames, and tilesets, whose tiles build maps.

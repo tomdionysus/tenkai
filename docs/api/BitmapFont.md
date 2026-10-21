@@ -1,6 +1,6 @@
 # BitmapFont
 
-`lib/BitmapFont.js`
+`lib/BitmapFont.ts`
 
 Text drawn from a sheet of glyphs: an image divided into equal cells, as old games stored their fonts. It maps
 characters to cells, recolours the glyphs (once per colour, cached), breaks lines at a line-break character or
