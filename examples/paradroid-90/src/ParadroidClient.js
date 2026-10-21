@@ -21,7 +21,7 @@ export class ParadroidClient extends GameEngine {
       enableScroll: false,
       enableZoom: false,
       keys: PlayInput.KEYS,
-      startScreen: { title: 'PARADROID 90', year: 1990, publisher: 'Hewson Consultants' }
+      startScreen: { title: 'PARADROID 90', year: 1990, publisher: 'Hewson Consultants', cover: 'assets/cover.jpg' }
     }, rest))
     this.assembly = assembly
     this.parts = null

@@ -22,7 +22,7 @@ class MonkeyIsland2 extends GameEngine {
       pixelated: true,
       scale: SCALE,
       // Tenkai's start screen: the click browsers need before sound can play
-      startScreen: { title: 'Monkey Island 2', year: 1991, publisher: 'LucasArts' }
+      startScreen: { title: 'Monkey Island 2', year: 1991, publisher: 'LucasArts', cover: 'assets/cover.jpg' }
     }, options))
     this.vm = null
     this.status = 'Loading the game files...'

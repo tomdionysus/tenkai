@@ -19,7 +19,7 @@ export class GoldenAxe extends GameEngine {
     super(Object.assign({
       enableScroll: false,
       enableZoom: false,
-      startScreen: { title: 'GOLDEN AXE', year: 1989, publisher: 'Sega' },
+      startScreen: { title: 'GOLDEN AXE', year: 1989, publisher: 'Sega', cover: 'assets/cover.png' },
       pixelated: true,
       // Game logic runs in fixed 60Hz steps, like the arcade board, whatever the display's frame rate
       stepRate: 60,

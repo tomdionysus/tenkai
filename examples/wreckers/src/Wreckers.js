@@ -27,7 +27,7 @@ export class Wreckers extends GameEngine {
       maxScale: 3,
       scale: 3,
       // Sound needs a click or key first: the browser's rule
-      startScreen: { title: 'WRECKERS', year: 1991, publisher: 'AUDIOGENIC SOFTWARE' },
+      startScreen: { title: 'WRECKERS', year: 1991, publisher: 'AUDIOGENIC SOFTWARE', cover: 'assets/cover.jpg' },
       keys: {
         // The arrows, or WASD the same way
         up: ['ArrowUp', 'KeyW'],

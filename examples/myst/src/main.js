@@ -13,7 +13,7 @@ class Myst extends GameEngine {
       enableScroll: false,
       enableZoom: false,
       pixelated: true,
-      startScreen: { title: 'MYST', year: 1993, publisher: 'Br\u00f8derbund', fontFamily: 'Georgia, "Times New Roman", serif', color: '#c9b48a' },
+      startScreen: { title: 'MYST', year: 1993, publisher: 'Br\u00f8derbund', cover: 'assets/cover.jpg' },
       keys: { skip: ['Escape', 'Space'] }
     }, options))
   }
