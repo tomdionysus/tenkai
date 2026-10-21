@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Myst (Cyan, 1993), the opening and Myst Island, rebuilt on Tenkai",
   "scripts": {
-    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
-    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8049"
+    "build": "../../node_modules/.bin/esbuild src/main.ts --bundle --minify --outfile=dist/main.js",
+    "start": "../../node_modules/.bin/esbuild src/main.ts --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8049"
   }
 }

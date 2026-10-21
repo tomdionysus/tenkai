@@ -2,6 +2,8 @@
 // (myst_scripts.cpp, myst_stacks/myst.cpp, myst_stacks/intro.cpp). Puzzles outside this demo's chunk of
 // the island keep their new-game values.
 
+import type { StackName } from './types.ts'
+
 const PAGE = { none: 0, white: 13, redLibrary: 7, blueLibrary: 1, redFireplace: 12, blueFireplace: 6 }
 
 // How the game ends (ScummVM DniEnding)
@@ -10,7 +12,19 @@ const ENDING = { notVisited: 0, atrusWantsPage: 1, atrusLeaves: 2, forgotPage: 3
 // Indexes into the start card and stack tables used when linking (opcode 40 and the intro book)
 const AGE_MYST = 7
 
+// The key plaque the tower shows for each angle it can be lined up at
+const KEY_PLAQUES: Record<number, number> = { 271: 1, 83: 2, 129: 3, 152: 4 }
+
 class State {
+  static readonly PAGE = PAGE
+  static readonly ENDING = ENDING
+  static readonly AGE_MYST = AGE_MYST
+
+  declare globals: GlobalState
+  declare myst: MystState
+  declare dni: { notSeenAtrus: boolean }
+  declare tempVar: number
+
   constructor () {
     this.globals = { currentAge: AGE_MYST, heldPage: PAGE.none, redPagesInBook: 0, bluePagesInBook: 0, ending: 0 }
     // New-game values (ScummVM MystGameState::reset)
@@ -39,7 +53,7 @@ class State {
     this.tempVar = 0
   }
 
-  bookCountPages (book) {
+  bookCountPages (book: number): number {
     var pages = book === 100 ? this.globals.redPagesInBook : this.globals.bluePagesInBook
     var count = 0
     for (var bit = 1; bit <= 32; bit <<= 1) if (pages & bit) count++
@@ -47,7 +61,7 @@ class State {
     return count
   }
 
-  get (stack, v) {
+  get (stack: StackName, v: number): number {
     if (stack === 'intro') return v === 0 ? this.globals.currentAge : this.common(v)
     if (stack === 'dunny') return this.getDni(v)
     var s = this.myst
@@ -61,7 +75,7 @@ class State {
       case 37: return 3 * ((s.clockTowerMinutePosition / 5) % 3) + s.clockTowerHourPosition % 3 // Clock wheels
       case 43: return s.clockTowerHourPosition * 12 + s.clockTowerMinutePosition / 5 // Clock face
       case 13: return [271, 83, 129, 152].includes(s.towerRotationAngle) ? 1 : 0 // Tower lined up on a target
-      case 14: return { 271: 1, 83: 2, 129: 3, 152: 4 }[s.towerRotationAngle] || 0 // Key plaque
+      case 14: return KEY_PLAQUES[s.towerRotationAngle] || 0 // Key plaque
       case 15: { // View from the tower window
         var a = s.towerRotationAngle
         if (a === 271) return 1
@@ -107,7 +121,7 @@ class State {
   }
 
   // D'ni (ScummVM myst_stacks/dni.cpp)
-  getDni (v) {
+  getDni (v: number): number {
     var g = this.globals
     switch (v) {
       case 0: return g.ending === ENDING.atrusLeaves ? 1 : 0 // Atrus gone
@@ -122,14 +136,14 @@ class State {
     }
   }
 
-  common (v) {
+  common (v: number): number {
     if (v === 105) return this.tempVar
     if (v === 106) return this.globals.ending
     return 0
   }
 
   // Returns true if the value changed and the screen should be refreshed
-  set (stack, v, value) {
+  set (stack: StackName, v: number, value: number): boolean {
     var s = this.myst
     if (v === 105) { this.tempVar = value; return false }
     if (stack !== 'myst') return false
@@ -145,7 +159,7 @@ class State {
     }
   }
 
-  toggle (stack, v) {
+  toggle (stack: StackName, v: number): void {
     if (stack !== 'myst') return
     var s = this.myst
     var g = this.globals
@@ -166,7 +180,7 @@ class State {
   }
 
   // What the forechamber imager shows for its selection: 1 mountain, 2 water, and with all set 3 Atrus, 4 marker
-  imagerMovie (all) {
+  imagerMovie (all?: boolean): number {
     var s = this.myst
     var e = s.imagerErased
     if (s.imagerSelection === 40 && !e[40]) return 1
@@ -177,19 +191,50 @@ class State {
     return 0
   }
 
-  allMarkersOnExceptDock () {
+  allMarkersOnExceptDock (): number | boolean {
     var m = this.myst.markers
     return m[2] && m[3] && !m[4] && m[5] && m[6] && m[7] && m[8] && m[9]
   }
 
-  allMarkersOn () {
+  allMarkersOn (): number {
     var m = this.myst.markers
     return m[2] && m[3] && m[4] && m[5] && m[6] && m[7] && m[8] && m[9]
   }
 }
 
-State.PAGE = PAGE
-State.ENDING = ENDING
-State.AGE_MYST = AGE_MYST
+/** What every Age shares: where the player is, the page held, the pages in the brothers' books and the ending. */
+export interface GlobalState {
+  currentAge: number
+  heldPage: number
+  redPagesInBook: number
+  bluePagesInBook: number
+  ending: number
+}
+
+/** Myst Island's state. */
+export interface MystState {
+  /** The marker switches by their variable, 2 to 9: 1 on */
+  markers: Record<number, number>
+  libraryBookcaseDoor: number
+  dockVaultState: number
+  shipFloating: number
+  observatoryLights: number
+  generatorVoltage: number
+  generatorBreakers: number
+  bookcaseChanged: number
+  imagerSelection: number
+  imagerActive: number
+  /** The imager's selections that can be erased: 1 erased */
+  imagerErased: Record<number, number>
+  /** The fireplace grid's rows, a bit for each button pressed in */
+  fireplaceLines: number[]
+  greenBookOpenedBefore: number
+  towerRotationAngle: number
+  towerMapInitialized: number
+  gearsOpen: number
+  clockTowerHourPosition: number
+  clockTowerMinutePosition: number
+  clockTowerBridgeOpen: number
+}
 
 export default State

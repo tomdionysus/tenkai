@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/myst.tsbuildinfo" },
+  "include": ["src"],
+  "exclude": ["build", "dist", "node_modules", "original", "reference", "listings"]
+}

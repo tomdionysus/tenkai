@@ -13,7 +13,7 @@ Rules that hold for all of it:
   material; `original/`, `reference/` and `listings/` are ignored for the same reason wherever they exist. None of
   it may be committed, published or deployed.
 - Run from the repository root with esbuild (see "Running it"); the game is kept running by the smoke test of every
-  game, `node tools/smoke.mjs <dir>`.
+  game, `npx tsx tools/smoke.ts <dir>`.
 - `?test=1` mutes the movies, for automated testing in a background tab, where Chrome will not play movies with
   sound. `?card=4134` starts on the dock, skipping the intro.
 - One commit per step, no attribution lines.
@@ -22,24 +22,25 @@ Finished work is recorded in `COMPLETED.md`.
 
 ## Layout
 
-- `src/`: the game on Tenkai. `engine.js` the card engine (card changes, hotspots and cursor hints, the script
-  opcodes, the island's puzzle code), `state.js` the numbered variables as game state, `audio.js` the sounds by
-  stack and id on `SoundManager`, `main.js` the `GameEngine` subclass with the view, the cursor and the mouse.
+- `src/`: the game on Tenkai. `engine.ts` the card engine (card changes, hotspots and cursor hints, the script
+  opcodes, the island's puzzle code), `state.ts` the numbered variables as game state, `audio.ts` the sounds by
+  stack and id on `SoundManager`, `main.ts` the `GameEngine` subclass with the view, the cursor and the mouse, `types.ts` the shapes of the
+  extracted data in `build/`.
 - `tools/`: the extraction. `mohawk.py` reads Cyan's Mohawk archives (the .DAT files), `extract_myst.py` writes
   a stack's cards, images and sounds, `extract_cursors.py` Myst's cursors, `convert_movies.sh` the QuickTime
   movies to MP4.
 - `frames/`: the frame script `dock.json` (`?card=4134`, 1,230 frames, nine clicks) and its baseline
   `dock.baseline.json`.
 - `build/` (git-ignored): the extracted data, `cursors/`, `cursors.json`, `intro/`, `myst/`, `dunny/` and `mov/`.
-- `index.html`: the page, a 544x333 view scaled to fit the window. `bundle.js` is built by esbuild and ignored.
+- `index.html`: the page, a 544x333 view scaled to fit the window. `dist/main.js` is built by esbuild and ignored.
 - `TODO/`: this plan and `COMPLETED.md`.
 
 ## Running it
 
-From the repository root:
+From `examples/myst`:
 
 ```
-npx esbuild examples/myst/src/main.js --bundle --outfile=examples/myst/bundle.js --servedir=examples/myst --serve=8049
+npm start
 ```
 
 Open http://localhost:8049 and click to begin. Space or Escape skips a movie.
@@ -59,15 +60,15 @@ Open http://localhost:8049 and click to begin. Space or Escape skips a movie.
   do nothing here: the generator room and rocket, the cabin safe and boiler, the observatory, the ship and the
   courtyard boxes. The Ages (Selenitic, Stoneship, Mechanical, Channelwood) are not included; their linking books
   show a message. Transitions are approximated; the Masterpiece Edition menu bar and zip mode are left out.
-- Gates: the smoke test (`node tools/smoke.mjs` from the repository root lists the game at `examples/myst`) and
+- Gates: the smoke test (`npx tsx tools/smoke.ts` from the repository root lists the game at `examples/myst`) and
   Tenkai's specs.
 
 ## Open, in the order to take them
 
 ### Onto Tenkai (the second pass)
 
-- [ ] The globals through `Page`: `fetch`, `window.Image` and `window.location` in `main.js`; `performance` and
-      `setTimeout` in `engine.js`.
+- [ ] The globals through `Page`: `fetch`, `window.Image` and `window.location` in `main.ts`; `performance` and
+      `setTimeout` in `engine.ts`.
 - [ ] What of the card engine is a mechanism, moved into the library: a card stack with transitions, a script runner
       with timed runners, the sound block.
 - [ ] The gates the other games use: the frame script headless (`frames/dock.json` against its baseline), the smoke
@@ -75,10 +76,10 @@ Open http://localhost:8049 and click to begin. Space or Escape skips a movie.
 
 ### As objects (the third pass)
 
-- [ ] `engine.js` split by its headings: cards and drawing, movies, input, the opcodes; each puzzle its own class
+- [ ] `engine.ts` split by its headings: cards and drawing, movies, input, the opcodes; each puzzle its own class
       given the engine's ports (the imager, the clock tower, the tower rotation map, the bookcase, the books, the
       fireplace).
-- [ ] Specs for the state (`state.js`) and the puzzles.
+- [ ] Specs for the state (`state.ts`) and the puzzles.
 
 ### Then, if wanted
 

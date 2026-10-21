@@ -74,10 +74,11 @@ transitions, and the Masterpiece Edition menu bar and zip mode. See `TODO/ACTIVE
   `extract_myst.py` turns a stack's cards (VIEW), hotspots (RLST), cursor hints (HINT) and scripts (INIT/EXIT) into
   `cards.json`, and its images and sounds into files; `extract_cursors.py` writes Myst's cursors;
   `convert_movies.sh` converts the movies with ffmpeg.
-- `src/`: `engine.js` is the card engine (card changes, the game's hotspots and cursor hints, an interpreter for its
-  script opcodes and the island's puzzle code); `state.js` maps the numbered variables in the card data to game
-  state; `audio.js` names the game's sounds by stack and id and applies cards' sound blocks; `main.js` is the Tenkai
-  `GameEngine` that loads the data, shows the view and cursor, and passes mouse events to the card engine.
+- `src/`: `engine.ts` is the card engine (card changes, the game's hotspots and cursor hints, an interpreter for its
+  script opcodes and the island's puzzle code); `state.ts` maps the numbered variables in the card data to game
+  state; `audio.ts` names the game's sounds by stack and id and applies cards' sound blocks; `main.ts` is the Tenkai
+  `GameEngine` that loads the data, shows the view and cursor, and passes mouse events to the card engine;
+  `types.ts` types what it reads from `build/` (the cards, their areas, sound blocks and scripts, the image lists and cursors).
 - The machinery is Tenkai's point-and-click support: `BufferedScene` is the view
   (Myst's back buffer and screen, and its transitions); `Video` entities play the movies, including ranges, loops
   and reverse playback; `Hotspots` holds each card's areas with their cursors, clicks and drags; `SoundManager`
@@ -93,7 +94,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
 - `tools/`: the extraction, data and check tools
 - `frames/`: recorded frames the checks compare
 - `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done)

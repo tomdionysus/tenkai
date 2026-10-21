@@ -2,15 +2,26 @@
 // the mouse to the card engine (engine.js).
 
 import { AssetCache, BufferedScene, Cursor, GameEngine, Page } from '../../../index.ts'
-import Engine from './engine.js'
-import Audio from './audio.js'
+import Engine from './engine.ts'
+import Audio from './audio.ts'
+import type { GameEngineOptions } from '../../../lib/GameEngine.ts'
+import type { Callback } from '../../../lib/types.ts'
+import type { Cards, CursorSpot, GameData, ImageList, StackName } from './types.ts'
 
 const W = Engine.W
 const H = Engine.H
 
 class Myst extends GameEngine {
-  /** @param {Page} options.page The page's globals (default the window's) */
-  constructor (options = {}) {
+  declare page: Page
+  declare view: BufferedScene
+  declare cursor: Cursor
+  /** The game's sounds (GameEngine's `audio` holds its audio assets) */
+  declare sounds: Audio
+  declare engine: Engine
+  declare started: boolean
+
+  /** @param options.page The page's globals (default the window's) */
+  constructor (options: MystOptions = {}) {
     super(Object.assign({
       enableScroll: false,
       enableZoom: false,
@@ -21,7 +32,7 @@ class Myst extends GameEngine {
     this.page = options.page || new Page({ window })
   }
 
-  init (callback) {
+  init (callback: Callback): void {
     this.element.style.cursor = 'none'
     // The card engine's screen, movies and transitions, with any message and Myst's own cursor over them
     this.view = this.addScene('view', new BufferedScene({ z: 0, width: W, height: H, foreground: (ctx) => this.drawOverlay(ctx) }))
@@ -36,12 +47,14 @@ class Myst extends GameEngine {
     })
   }
 
-  async load () {
-    var json = (path) => this.page.json(path)
-    var stacks = ['myst', 'intro', 'dunny']
-    var loaded = await Promise.all(stacks.map((s) => Promise.all([json('build/' + s + '/cards.json'), json('build/' + s + '/images.json')])))
-    var cursors = await json('build/cursors.json')
-    var data = {}
+  async load (): Promise<void> {
+    // The extracted game's own files (tools/extract_myst.py and tools/extract_cursors.py)
+    var json = <T>(path: string): Promise<T> => this.page.json(path) as Promise<T>
+    var stacks: StackName[] = ['myst', 'intro', 'dunny']
+    var loaded = await Promise.all(stacks.map((s) => Promise.all([json<Cards>('build/' + s + '/cards.json'), json<ImageList>('build/' + s + '/images.json')])))
+    var cursors = await json<Record<string, CursorSpot>>('build/cursors.json')
+    // Filled with every stack below
+    var data = {} as GameData
     stacks.forEach((s, i) => { data[s] = { cards: loaded[i][0], png: new Set(loaded[i][1].png) } })
     // Myst's own cursors, loaded on demand (a missing one draws nothing)
     this.cursor = new Cursor()
@@ -49,44 +62,44 @@ class Myst extends GameEngine {
     for (var [id, c] of Object.entries(cursors)) this.cursor.define(id, pictures.image(id + '.png').element, c.x, c.y)
     await pictures.preload(Object.keys(cursors).map((id) => id + '.png'))
     // Sound through the context the start screen's click unlocked
-    this.audio = new Audio(this.audioContext)
+    this.sounds = new Audio(this.audioContext)
     // ?test=1 mutes movies so they can autoplay without a real click, for automated testing
-    this.engine = new Engine(data, this.audio, this.view, { cursor: this.cursor, muted: /[?&]test=1/.test(this.page.search), clock: () => this.time * 1000 })
+    this.engine = new Engine(data, this.sounds, this.view, { cursor: this.cursor, muted: /[?&]test=1/.test(this.page.search), clock: () => this.time * 1000 })
     // The player clicked the start screen already: the game begins once loaded
     this.begin()
   }
 
   // The intro, or with ?card=<id> that card of Myst Island
-  async begin () {
+  async begin (): Promise<void> {
     this.started = true
-    this.audio.resume()
+    this.sounds.resume()
     var params = new URLSearchParams(this.page.search)
-    var card = parseInt(params.get('card'), 10)
+    var card = parseInt(params.get('card') || '', 10)
     if (card) await this.engine.changeStack('myst', card, Engine.T.dissolve)
     else await this.engine.changeStack('intro', 1, Engine.T.copy)
   }
 
   // Clicks go to the card engine (or skip a movie)
-  async click () {
+  async click (): Promise<void> {
     if (!this.engine || !this.started) return
     if (this.engine.skipVideo) return this.engine.skipVideo()
     this.engine.mouseUp(this.mouseX, this.mouseY)
   }
 
   // Each game step: Escape or Space skips a movie, and the card engine runs its timed puzzle code
-  update () {
+  update (): void {
     if (!this.engine || !this.started) return
     if (this.input.pressed('skip') && this.engine.skipVideo) this.engine.skipVideo()
     this.engine.tick(this.time * 1000)
   }
 
-  drawOverlay (ctx) {
+  drawOverlay (ctx: CanvasRenderingContext2D): void {
     if (!this.started) return
     if (this.engine.message) this.drawMessage(ctx, this.engine.message)
     this.drawCursor(ctx)
   }
 
-  drawMessage (ctx, text) {
+  drawMessage (ctx: CanvasRenderingContext2D, text: string): void {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.7)'
     ctx.fillRect(0, H / 2 - 22, W, 44)
     ctx.fillStyle = '#e8dcc0'
@@ -96,7 +109,7 @@ class Myst extends GameEngine {
     ctx.textAlign = 'left'
   }
 
-  drawCursor (ctx) {
+  drawCursor (ctx: CanvasRenderingContext2D): void {
     var x = this.mouseX
     var y = this.mouseY
     if (x == null || x < 0 || y < 0 || x >= W || y >= H) return
@@ -104,6 +117,11 @@ class Myst extends GameEngine {
   }
 }
 
+/** Myst's options, as well as those of GameEngine. */
+export interface MystOptions extends GameEngineOptions {
+  page?: Page
+}
+
 var game = new Myst({ targetId: 'game' })
 game.start()
-window.game = game
+Object.assign(window, { game })

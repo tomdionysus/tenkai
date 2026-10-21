@@ -3,7 +3,16 @@
 // original works.
 
 import { AssetCache, Hotspots, Video } from '../../../index.ts'
-import State from './state.js'
+import type BufferedScene from '../../../lib/BufferedScene.ts'
+import type { TransitionType } from '../../../lib/BufferedScene.ts'
+import type { CachedImage } from '../../../lib/AssetCache.ts'
+import type { VideoOptions } from '../../../lib/Video.ts'
+import type Cursor from '../../../lib/Cursor.ts'
+import type { CursorId } from '../../../lib/Cursor.ts'
+import type { Rectangle } from '../../../lib/types.ts'
+import State from './state.ts'
+import type Audio from './audio.ts'
+import type { Area, Card, Cards, GameData, Movie, ScriptEntry, SoundBlock, SoundBlockItem, StackName, VideoInfo } from './types.ts'
 
 const W = 544
 const H = 333
@@ -13,14 +22,14 @@ const T = { leftToRight: 0, rightToLeft: 1, slideLeft: 2, slideRight: 3, dissolv
 
 // Area types and flags (extract_myst.py names, ScummVM myst_areas.h)
 // How each transition is drawn by Tenkai's BufferedScene; anything else dissolves
-const WIPES = {
+const WIPES: Record<number, TransitionType> = {
   [T.leftToRight]: 'wipeRight', [T.slideRight]: 'wipeRight', [T.partRight]: 'wipeRight',
   [T.rightToLeft]: 'wipeLeft', [T.slideLeft]: 'wipeLeft', [T.partLeft]: 'wipeLeft',
   [T.topToBottom]: 'wipeDown', [T.slideBottom]: 'wipeDown',
   [T.bottomToTop]: 'wipeUp', [T.slideTop]: 'wipeUp'
 }
 
-const NAV = { forward: 6, left: 8, right: 7 }
+const NAV: Record<string, number> = { forward: 6, left: 8, right: 7 }
 const ENABLED = 2
 const SUBIMAGES = 1
 const UNKNOWN_FLAG = 4
@@ -29,12 +38,64 @@ const UNKNOWN_FLAG = 4
 const START_CARD = [1282, 2029, 4396, 6122, 3137, 1, 5038, 4134, 10000, 4739, 4741]
 const AGE_NAMES = ['Selenitic Age', 'Stoneship Age', 'Myst', 'Mechanical Age', 'Channelwood Age', 'Credits', 'D\'ni', 'Myst', 'Credits', 'Myst', 'Myst']
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+// A movie area, or an area whose movie is a path (not a lever's frames)
+const isMovie = (area: Area | null | undefined): area is Area & Movie => !!area && typeof area.video === 'string'
 
 class Engine {
+  static readonly W = W
+  static readonly H = H
+  static readonly T = T
+
+  declare data: GameData
+  declare audio: Audio
+  declare view: BufferedScene
+  declare state: State
+  declare images: AssetCache
+  declare hotspots: Hotspots
+  declare videos: Video[]
+  declare videoCount: number
+  declare muted: boolean
+  declare now: () => number
+  declare cursor: Cursor
+  declare mainCursor: number
+  declare busy: boolean
+  declare message: string | null
+  declare stack: StackName
+  declare cards: Cards
+  declare cardId: number
+  declare enabled: boolean[]
+  /** The area the running opcode acts for */
+  declare invoking: Area | null
+  /** Puzzle code run every frame with the game's time */
+  declare runner: Runner | null
+  declare imagerEntered: (() => void) | null
+  declare towerMap: TowerMap | null
+  declare cursorOverride: number | null
+  /** Stops the fullscreen movie playing */
+  declare skipVideo?: (() => void) | null
+  declare mouse: [number, number]
+  declare clicked: Area | null
+  declare dragging: Area | null
+  declare dragQueue?: Promise<unknown>
+  declare dragBusy: boolean
+  declare savedCard: number
+  declare savedCursor: number
+  declare book?: Book
+  declare imagerMovieArea?: Area
+  declare imagerVideo: Video | null
+  declare imagerStep?: number
+  declare imagerRed: Area | null
+  declare imagerSounds: number[]
+  declare imagerCard: number
+  declare imagerValidationRunner: Runner
+  declare clock: ClockState
+  declare dniState: DniState
+
   // view is a Tenkai BufferedScene: its back buffer and screen are Myst's, and movies are its entities; `cursor` is
   // the Tenkai Cursor the game draws, hidden and shown by the scripts; `clock` is the game's time in milliseconds
-  constructor (data, audio, view, options = {}) {
+  constructor (data: GameData, audio: Audio, view: BufferedScene, options: EngineOptions) {
     this.data = data
     this.audio = audio
     this.view = view
@@ -55,14 +116,14 @@ class Engine {
   // Images
 
   // An image by stack and id, as {element, ready}
-  image (id, stack = this.stack) {
+  image (id: number, stack: StackName = this.stack): CachedImage {
     var ext = this.data[stack].png.has(id) ? 'png' : 'jpg'
     return this.images.image(stack + '/img/' + id + '.' + ext)
   }
 
   // Copy part of an image into a canvas (ScummVM copyImageSectionToBackBuffer). Source rectangles are in
   // bitmap coordinates, counted from the bottom; the image is bottom-aligned in the destination.
-  copySection (ctx, img, src, dest) {
+  copySection (ctx: CanvasRenderingContext2D, img: HTMLImageElement | null, src: [number, number], dest: Rectangle): void {
     if (!img) return
     var [sl, st] = src
     var [dl, dt, dr, db] = dest
@@ -79,16 +140,16 @@ class Engine {
     ctx.drawImage(img, sl, Math.max(0, top), width, height, dl, dt, width, height)
   }
 
-  async preload (ids, stack = this.stack) {
+  async preload (ids: number[], stack: StackName = this.stack): Promise<void> {
     await Promise.all(ids.filter((id) => id > 0 && id !== 0xFFFF).map((id) => this.image(id, stack).ready))
   }
 
   // Cards
 
-  get card () { return this.cards ? this.cards[this.cardId] : null }
+  get card (): Card | null { return this.cards ? this.cards[this.cardId] : null }
 
-  backgroundImageId (card = this.card) {
-    if (!card.conditionalImages) return card.image
+  backgroundImageId (card: Card = this.card!): number {
+    if (!card.conditionalImages) return card.image!
     var id = 0
     for (var c of card.conditionalImages) {
       var v = this.var(c.var)
@@ -98,11 +159,11 @@ class Engine {
   }
 
   // Every image a card may draw right now, so they can be loaded before it appears
-  cardImages (card) {
+  cardImages (card: Card): number[] {
     var ids = [this.backgroundImageId(card)]
-    var visit = (a) => {
+    var visit = (a: Area): void => {
       if (a.images) {
-        var v = a.imageVar === 0xFFFF ? 0 : this.var(a.imageVar)
+        var v = a.imageVar === 0xFFFF ? 0 : this.var(a.imageVar!)
         var sub = a.images[a.images.length === 1 ? 0 : v]
         if (sub) ids.push(sub.image)
       }
@@ -114,14 +175,14 @@ class Engine {
     return ids.filter((id) => id && id !== 0xFFFF)
   }
 
-  async changeStack (stack, cardId, transition = T.dissolve) {
+  async changeStack (stack: StackName, cardId: number, transition: number = T.dissolve): Promise<void> {
     this.stack = stack
     this.cards = this.data[stack].cards
     this.audio.stopBackground()
     await this.changeCard(cardId, transition)
   }
 
-  async changeCard (cardId, transition = T.dissolve) {
+  async changeCard (cardId: number, transition: number = T.dissolve): Promise<void> {
     var card = this.cards[cardId]
     if (!card) return console.warn('No card', cardId)
 
@@ -149,38 +210,40 @@ class Engine {
     // Movies that start with the card
     card.areas.forEach((a) => {
       var area = this.selected(a)
-      if (area && area.type === 'video' && area.playOnCardChange) this.playVideo(area)
+      if (area && area.type === 'video' && area.playOnCardChange && isMovie(area)) this.playVideo(area)
     })
-    if (this.imagerEntered) this.imagerEntered()
+    // The init script may have set it
+    var entered = this.imagerEntered as (() => void) | null
+    if (entered) entered()
   }
 
   // The area an action switch currently passes clicks and drawing to
-  selected (area) {
+  selected (area: Area): Area | null {
     if (area.type !== 'actionSwitch' && area.type !== 'imageSwitch' && !area.children) return area
     if (!area.children || !area.children.length) return area.type === 'imageSwitch' ? null : area
     if (area.switchVar === 0xFFFF) return area.children.length === 1 ? area.children[0] : null
-    var v = this.var(area.switchVar)
+    var v = this.var(area.switchVar!)
     if (area.children.length === 1) return v ? area.children[0] : null
     return area.children[v] || null
   }
 
-  drawCard () {
+  drawCard (): void {
     var ctx = this.view.backContext
     var bg = this.image(this.backgroundImageId()).element
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, W, H)
     if (bg.complete) this.copySection(ctx, bg, [0, 0], [0, 0, W, 332])
-    this.card.areas.forEach((a) => { if (a.flags & SUBIMAGES) this.drawArea(a, ctx) })
+    this.card!.areas.forEach((a) => { if (a.flags & SUBIMAGES) this.drawArea(a, ctx) })
     this.view.copyToScreen()
   }
 
   // Draw an area's current sub-image (ScummVM MystAreaImageSwitch::drawDataToScreen)
-  drawArea (area, ctx, state) {
+  drawArea (area: Area, ctx: CanvasRenderingContext2D, state?: number | null): void {
     var child = this.selected(area)
     if (child && child !== area && child.images) this.drawArea(child, ctx)
     if (!area.images || !area.images.length) return
-    var v = state != null ? state : (area.imageVar === 0xFFFF ? null : this.var(area.imageVar))
-    var index
+    var v = state != null ? state : (area.imageVar === 0xFFFF ? null : this.var(area.imageVar!))
+    var index: number
     if (v === null) {
       if (area.images.length !== 1) return
       index = 0
@@ -194,39 +257,39 @@ class Engine {
     var sub = area.images[index]
     var id = sub.image === 0xFFFF ? this.backgroundImageId() : sub.image
     var [l, t, r, b] = area.rect
-    var src = sub.rect ? [sub.rect[0], sub.rect[1]] : [l, H - b]
+    var src: [number, number] = sub.rect ? [sub.rect[0], sub.rect[1]] : [l, H - b]
     var entry = this.image(id)
     if (entry.element.complete && entry.element.naturalWidth) this.copySection(ctx, entry.element, src, [l, t, r, b])
     else entry.ready.then((img) => { this.copySection(ctx, img, src, [l, t, r, b]); this.view.copyToScreen(area.rect) })
   }
 
   // Redraw every area showing this variable, on both buffers (ScummVM MystCard::redrawArea)
-  redrawArea (v, update = true) {
-    var visit = (a) => {
+  redrawArea (v: number, update = true): void {
+    var visit = (a: Area): void => {
       if (a.imageVar === v && (a.flags & SUBIMAGES)) {
         this.drawArea(a, this.view.backContext)
         if (update) this.view.copyToScreen(a.rect)
       }
       ;(a.children || []).forEach(visit)
     }
-    this.card.areas.forEach(visit)
+    this.card!.areas.forEach(visit)
   }
 
   // Transitions between the previous screen and the new one. The slides and parts are drawn as wipes.
-  transition (before, type, rect = [0, 0, W, H], duration) {
+  transition (before: HTMLCanvasElement | null, type: number, rect: Rectangle = [0, 0, W, H], duration?: number): Promise<void> {
     if (type === T.none || type === T.copy || !before) return Promise.resolve()
     var wipe = WIPES[type] || 'dissolve'
     return this.view.transition(before, { type: wipe, rect, duration: duration || (wipe === 'dissolve' ? 280 : 220) })
   }
 
   // Called every frame by the game: puzzle code that runs over time (ScummVM's *_run functions)
-  tick (now) {
+  tick (now: number): void {
     if (this.runner) this.runner(now)
   }
 
   // Movies
 
-  videoPath (name) {
+  videoPath (name: string): string {
     var parts = name.replace(/\\/g, '/').toLowerCase().split('/').filter(Boolean)
     var file = parts.pop()
     var stack = parts.pop()
@@ -234,20 +297,20 @@ class Engine {
   }
 
   // Movies are Tenkai Video entities in the view, drawn over the screen
-  addVideo (src, x, y, options) {
+  addVideo (src: string, x: number, y: number, options?: Partial<VideoOptions>): Video {
     var v = new Video(Object.assign({ src, x, y, muted: this.muted }, options))
     this.videos.push(v)
     this.view.addEntity('video' + (++this.videoCount), v)
     return v
   }
 
-  removeVideo (v) {
+  removeVideo (v: Video): void {
     this.videos = this.videos.filter((x) => x !== v)
-    this.view.removeEntity(v.name)
+    this.view.removeEntity(v.name!)
   }
 
   // Play a movie area. Options override its position, looping and time range (seconds).
-  playVideo (area, options = {}) {
+  playVideo (area: Movie, options: PlayOptions = {}): Promise<void> {
     var v = this.addVideo(this.videoPath(options.file || area.video), options.left != null ? options.left : area.left,
       options.top != null ? options.top : area.top,
       { loop: options.loop != null ? options.loop : !!area.loop, start: options.start, end: options.end, reverse: options.reverse })
@@ -263,7 +326,7 @@ class Engine {
   }
 
   // Fullscreen movies are centred on the screen once their size is known
-  async playFullscreen (stack, name) {
+  async playFullscreen (stack: StackName, name: string): Promise<void> {
     var v = this.addVideo('build/mov/' + stack + '/' + name + '.mp4', 0, 0)
     v.element.addEventListener('loadedmetadata', () => {
       v.x = Math.round((W - v.videoWidth) / 2)
@@ -275,23 +338,23 @@ class Engine {
     this.removeVideo(v)
   }
 
-  stopVideos () {
+  stopVideos (): void {
     for (var v of this.videos.slice()) {
       v.stop()
-      this.view.removeEntity(v.name)
+      this.view.removeEntity(v.name!)
     }
     this.videos = []
   }
 
   // Variables
 
-  var (v) { return this.state.get(this.stack, v) }
+  var (v: number): number { return this.state.get(this.stack, v) }
 
   // Input
 
   // Each of the card's areas is a Tenkai hotspot. Areas with the unknown flag catch the mouse even when
   // disabled, hiding what is beneath. As in the original, a click acts on release wherever the mouse is.
-  setupHotspots (card) {
+  setupHotspots (card: Card): void {
     this.hotspots.clear()
     card.areas.forEach((area, i) => {
       this.hotspots.add({
@@ -305,35 +368,35 @@ class Engine {
     })
   }
 
-  cursorAt (x, y) {
+  cursorAt (x: number, y: number): CursorId {
     if (this.cursorOverride) return this.cursorOverride
     if (this.cursor.hides > 0 || this.busy || !this.card) return this.cursor.hides > 0 ? 0 : this.mainCursor
     return this.hotspots.cursorAt(x, y, this.mainCursor)
   }
 
-  areaCursor (i) {
+  areaCursor (i: number): number {
     if (!this.enabled[i]) return this.mainCursor
-    for (var hint of this.card.hints || []) {
+    for (var hint of this.card!.hints || []) {
       if (hint.area !== i) continue
       var c = hint.cursor
-      if (c === -1) c = hint.cursors[this.var(hint.var)]
+      if (c === -1) c = hint.cursors![this.var(hint.var!)]
       return c ? c : this.mainCursor
     }
     return this.mainCursor
   }
 
-  mouseDown (x, y) {
+  mouseDown (x: number, y: number): void {
     this.mouse = [x, y]
     if (this.busy || !this.card) return
     this.hotspots.mouseDown(x, y)
   }
 
-  mouseMove (x, y) {
+  mouseMove (x: number, y: number): void {
     this.mouse = [x, y]
     this.hotspots.mouseMove(x, y)
   }
 
-  mouseUp (x, y) {
+  mouseUp (x: number, y: number): unknown {
     this.mouse = [x, y]
     if (this.message) {
       this.message = null
@@ -343,7 +406,7 @@ class Engine {
     return this.hotspots.mouseUp(x, y)
   }
 
-  areaDown (area, i) {
+  areaDown (area: Area, i: number): void {
     this.clicked = this.enabled[i] ? area : null
     // Drag areas act on mouse down, while dragging and on release (levers, wheels, page corners)
     if (this.clicked && area.drag) {
@@ -352,20 +415,20 @@ class Engine {
     }
   }
 
-  areaDrag (area) {
+  areaDrag (area: Area): void {
     if (this.dragging === area && !this.dragBusy) {
       this.dragBusy = true
-      this.dragQueue = this.queueOp(area, area.drag.dragOp).then(() => { this.dragBusy = false })
+      this.dragQueue = this.queueOp(area, area.drag!.dragOp).then(() => { this.dragBusy = false })
     }
   }
 
-  async areaUp (area) {
+  async areaUp (area: Area): Promise<void> {
     var clicked = this.clicked
     this.clicked = null
     if (this.dragging === area) {
       this.dragging = null
       this.busy = true
-      try { await this.queueOp(area, area.drag.upOp) } finally { this.busy = false }
+      try { await this.queueOp(area, area.drag!.upOp) } finally { this.busy = false }
       return
     }
     if (this.busy || clicked !== area) return
@@ -378,19 +441,19 @@ class Engine {
   }
 
   // Drag opcodes run one after another, never overlapping
-  queueOp (area, code) {
+  queueOp (area: Area, code: number): Promise<void> {
     var prev = this.dragQueue || Promise.resolve()
-    return prev.then(() => { this.invoking = area; return this.op(code, area.imageVar, []) })
+    return prev.then(() => { this.invoking = area; return this.op(code, area.imageVar!, []) })
   }
 
-  async handleClick (area) {
+  async handleClick (area: Area): Promise<void> {
     if (area.type === 'actionSwitch' || area.type === 'imageSwitch') {
       var child = this.selected(area)
       if (child && child !== area) return this.handleClick(child)
       return
     }
     if (area.type === 'action' || area.type === 'video') return this.runScript(area.script || [], area)
-    if (area.drag) { this.invoking = area; return this.op(area.drag.upOp, area.imageVar, []) }
+    if (area.drag) { this.invoking = area; return this.op(area.drag.upOp, area.imageVar!, []) }
     if (area.type === 'hover') return
     if (!area.dest) return
     this.invoking = area
@@ -399,7 +462,7 @@ class Engine {
 
   // Scripts
 
-  async runScript (script, area, kind) {
+  async runScript (script: ScriptEntry[], area: Area | null, kind?: 'init' | 'exit'): Promise<void> {
     for (var entry of script) {
       var invoking = area
       if (kind && this.card) {
@@ -411,7 +474,7 @@ class Engine {
     }
   }
 
-  async op (code, v, args) {
+  async op (code: number, v: number, args: number[]): Promise<void> {
     var s = this.state
     var stack = this.stack
     switch (code) {
@@ -426,15 +489,15 @@ class Engine {
       }
       case 3: return this.takePage(v)
       case 4: this.drawCard(); return
-      case 6: return this.changeCard(this.invoking.dest, T.dissolve)
-      case 7: return this.changeCard(this.invoking.dest, T.partRight)
-      case 8: return this.changeCard(this.invoking.dest, T.partLeft)
-      case 22: return this.changeCard(this.invoking.dest, T.topToBottom)
-      case 48: return this.changeCard(this.invoking.dest, T.copy)
-      case 9: if (this.invoking && this.invoking.video) return this.playVideo(Object.assign({}, this.invoking, { blocking: 1 })); return
+      case 6: return this.changeCard(this.invoking!.dest, T.dissolve)
+      case 7: return this.changeCard(this.invoking!.dest, T.partRight)
+      case 8: return this.changeCard(this.invoking!.dest, T.partLeft)
+      case 22: return this.changeCard(this.invoking!.dest, T.topToBottom)
+      case 48: return this.changeCard(this.invoking!.dest, T.copy)
+      case 9: if (isMovie(this.invoking)) return this.playVideo(Object.assign({}, this.invoking, { blocking: 1 })); return
       case 10: s.toggle(stack, v); return
       case 14: {
-        var parent = this.parentOf(this.invoking)
+        var parent = this.parentOf(this.invoking!)
         if (parent) { this.drawArea(parent, this.view.backContext, args[0]); this.drawArea(parent, this.view.screenContext, args[0]) }
         return
       }
@@ -444,7 +507,7 @@ class Engine {
       case 18: if (this.savedCard) return this.changeCard(this.savedCard, args[0]); return
       case 19: case 20: case 23: {
         for (var i = 0; i < args[0]; i++) {
-          var idx = args[i + 1] === 0xFFFF ? this.card.areas.indexOf(this.invoking) : args[i + 1]
+          var idx = args[i + 1] === 0xFFFF ? this.card!.areas.indexOf(this.invoking!) : args[i + 1]
           if (idx < 0 || idx >= this.enabled.length) continue
           this.enabled[idx] = code === 19 ? true : code === 20 ? false : !this.enabled[idx]
         }
@@ -454,13 +517,13 @@ class Engine {
       case 24: this.audio.effect(stack, args[0] === 4197 ? 4191 : args[0]); return
       case 26: this.audio.stopBackground(); return
       case 27: this.audio.stopEffects(); return this.audio.effect(stack, args[0])
-      case 28: this.view.copyToScreen(args[0] === 0xFFFF ? this.invoking.rect : [args[0], args[1], args[2], args[3]]); return
+      case 28: this.view.copyToScreen(args[0] === 0xFFFF ? this.invoking!.rect : [args[0], args[1], args[2], args[3]]); return
       case 29: case 33: {
         var id = args[0] === 7158 ? 7178 : args[0]
-        var src = [args[1], args[2]]
+        var src: [number, number] = [args[1], args[2]]
         var dl = args[5] === 0xFFFF ? 0 : args[5]
         var dt = args[6] === 0xFFFF ? 0 : args[6]
-        var dst = [dl, dt, dl + (args[3] - args[1]), dt + (args[4] - args[2])]
+        var dst: Rectangle = [dl, dt, dl + (args[3] - args[1]), dt + (args[4] - args[2])]
         var img = await this.image(id).ready
         this.copySection((code === 29 ? this.view.backContext : this.view.screenContext), img, src, dst)
         return
@@ -496,11 +559,11 @@ class Engine {
     return this.mystOp(code, v, args)
   }
 
-  readSoundBlock (args) {
+  readSoundBlock (args: number[]): SoundBlock {
     var i = 0
-    var next = () => { var x = args[i++]; return x > 32767 ? x - 65536 : x }
+    var next = (): number => { var x = args[i++]; return x > 32767 ? x - 65536 : x }
     var sound = next()
-    var block = { sound }
+    var block: SoundBlock = { sound }
     if (sound > 0 || sound === -2) block.volume = args[i++]
     else if (sound === -4) {
       block.var = args[i++]
@@ -508,7 +571,7 @@ class Engine {
       var n = args[i++]
       for (var k = 0; k < n; k++) {
         var action = next()
-        var item = { action }
+        var item: SoundBlockItem = { action }
         if (action === -2 || action >= 0) item.volume = args[i++]
         block.list.push(item)
       }
@@ -516,15 +579,15 @@ class Engine {
     return block
   }
 
-  parentOf (area) {
-    var found = null
-    var visit = (a) => { if ((a.children || []).includes(area)) found = a; (a.children || []).forEach(visit) }
-    this.card.areas.forEach(visit)
+  parentOf (area: Area): Area | null {
+    var found: Area | null = null
+    var visit = (a: Area): void => { if ((a.children || []).includes(area)) found = a; (a.children || []).forEach(visit) }
+    this.card!.areas.forEach(visit)
     return found
   }
 
   // Directional updates reveal rectangles of the new picture with a transition
-  async animatedUpdate (args, delay) {
+  async animatedUpdate (args: number[], delay: number): Promise<void> {
     for (var i = 0; i + 5 < args.length; i += 6) {
       var before = this.view.snapshot()
       this.view.copyToScreen([args[i], args[i + 1], args[i + 2], args[i + 3]])
@@ -532,7 +595,7 @@ class Engine {
     }
   }
 
-  takePage (v) {
+  takePage (v: number): void {
     var g = this.state.globals
     var cursor = v === 41 ? 800 : (v === 25 || v === 102) ? 801 : 802
     var old = g.heldPage
@@ -544,24 +607,25 @@ class Engine {
   }
 
   // Linking to another Age. Only Myst Island is part of this demo.
-  async link (age, srcSound, dstSound) {
+  async link (age: number, srcSound: number, dstSound: number): Promise<void> {
     this.audio.stopEffects()
-    if (START_CARD[age] && this.data[this.stackFor(age)]) {
+    var stack = this.stackFor(age)
+    if (START_CARD[age] && stack && this.data[stack]) {
       await this.audio.effect(this.stack, srcSound)
       this.state.globals.currentAge = age
-      await this.changeStack(this.stackFor(age), START_CARD[age], T.dissolve)
+      await this.changeStack(stack, START_CARD[age], T.dissolve)
       this.audio.effect(this.stack, dstSound)
     } else {
       this.message = 'The ' + (AGE_NAMES[age] || 'Age') + ' is not part of this demo.'
     }
   }
 
-  stackFor (age) { return age === 2 || age === 7 ? 'myst' : age === 6 ? 'dunny' : null }
+  stackFor (age: number): StackName | null { return age === 2 || age === 7 ? 'myst' : age === 6 ? 'dunny' : null }
 
-  get videoPlaying () { return this.videos.some((v) => !v.ended && !v.loop) }
+  get videoPlaying (): boolean { return this.videos.some((v) => !v.ended && !v.loop) }
 
   // Intro stack opcodes (ScummVM myst_stacks/intro.cpp)
-  async introOp (code, v, args) {
+  async introOp (code: number, v: number, args: number[]): Promise<void> {
     if (code === 200) {
       // Logos and the falling book, then the book on the ground
       setTimeout(async () => {
@@ -578,7 +642,7 @@ class Engine {
         if (this.cardId !== 3) return
         var img = await this.image(4).ready
         this.copySection(this.view.screenContext, img, [0, 0], [0, 0, W, H])
-        await this.playVideo(Object.assign({}, area, { blocking: 1 }))
+        await this.playVideo(Object.assign({}, area as Area & Movie, { blocking: 1 }))
         if (this.cardId === 3) this.changeCard(5, T.rightToLeft)
       }, 0)
     } else if (code === 100) {
@@ -592,7 +656,7 @@ class Engine {
   }
 
   // Myst Island opcodes for the puzzles in this demo (ScummVM myst_stacks/myst.cpp); the rest do nothing
-  async mystOp (code, v, args) {
+  async mystOp (code: number, v: number, args: number[]): Promise<void> {
     var s = this.state
     switch (code) {
       case 113: // Dock vault opens when every marker switch is on except the dock's
@@ -632,11 +696,11 @@ class Engine {
       case 189: return this.clockWheelStartTurn(1)
       case 188: this.runner = null; return
       case 212: return this.clockGearsInit()
-      case 126: case 138: this.leverFrame(this.invoking, 0); this.cursorOverride = 700; if (code === 126) { this.clock.alone = false; this.clock.pulled = false } return
+      case 126: case 138: this.leverFrame(this.invoking!, 0); this.cursorOverride = 700; if (code === 126) { this.clock.alone = false; this.clock.pulled = false } return
       case 144: case 145: return this.clockLeverMove(code === 144)
       case 127: return this.clockLeverEnd()
-      case 139: if (this.pullLever(this.invoking) && this.clock.weight !== 0) return this.clockReset(); return
-      case 140: this.cursorOverride = null; return this.releaseLever(this.invoking)
+      case 139: if (this.pullLever(this.invoking!) && this.clock.weight !== 0) return this.clockReset(); return
+      case 140: this.cursorOverride = null; return this.releaseLever(this.invoking!)
       case 106: return this.towerRotationStart()
       case 108: return this.towerRotationEnd()
       case 209: return this.bookcaseTransformInit(args)
@@ -673,11 +737,11 @@ class Engine {
     }
   }
 
-  async bookPageSound () {
-    this.audio.effect('myst', this.book.sounds[Math.random() < 0.5 ? 0 : 1])
+  async bookPageSound (): Promise<void> {
+    this.audio.effect('myst', this.book!.sounds[Math.random() < 0.5 ? 0 : 1])
   }
 
-  async turnBookPage (dir) {
+  async turnBookPage (dir: number): Promise<void> {
     var b = this.book
     if (!b || b.page + dir < 0 || b.page + dir >= b.pages) return
     b.page += dir
@@ -687,7 +751,7 @@ class Engine {
   }
 
   // The combination book turns faster the longer a corner is held
-  async turnCombinationPage (dir) {
+  async turnCombinationPage (dir: number): Promise<void> {
     var b = this.book
     if (!b || b.page + dir < 0 || b.page + dir >= b.pages) return
     this.state.tempVar += dir
@@ -699,7 +763,7 @@ class Engine {
     this.bookPageSound()
   }
 
-  startBookRunner (combination) {
+  startBookRunner (combination: boolean): void {
     var last = this.now()
     this.runner = (now) => {
       if (now < last + 500) return
@@ -712,12 +776,12 @@ class Engine {
   }
 
   // A fireplace button presses in or out with a short animation; each row of eight is a bit pattern
-  async fireplaceButton (v, bit) {
+  async fireplaceButton (v: number, bit: number): Promise<void> {
     var lines = this.state.myst.fireplaceLines
-    var rect = this.invoking.rect
+    var rect = this.invoking!.rect
     var ctx = this.view.screenContext
     var on = lines[v - 17] & bit
-    var frames = []
+    var frames: number[] = []
     for (var i = 4779; i <= 4795; i += 2) frames.push(i)
     if (on) frames.reverse()
     for (var id of frames) {
@@ -729,19 +793,19 @@ class Engine {
   }
 
   // The imager plays its current selection when the card is entered (ScummVM imager_run)
-  imagerInit () {
-    var select = this.invoking
+  imagerInit (): void {
+    var select = this.invoking!
     this.imagerEntered = () => {
       var m = this.state.myst
-      this.imagerMovieArea = select.children[this.var(51)]
-      if (m.imagerActive && m.imagerSelection === 67 && this.imagerMovieArea && this.imagerMovieArea.video) {
+      this.imagerMovieArea = select.children![this.var(51)]
+      if (m.imagerActive && m.imagerSelection === 67 && isMovie(this.imagerMovieArea)) {
         this.imagerVideo = null
         this.playVideo(this.imagerMovieArea, { start: 1814 / 600, end: 4204 / 600, loop: true })
       }
     }
   }
 
-  imagerChangeSelection (v, delta) {
+  imagerChangeSelection (v: number, delta: number): void {
     var m = this.state.myst
     if (this.imagerStep === 10) return
     this.imagerStep = 0
@@ -756,7 +820,7 @@ class Engine {
     this.redrawArea(v)
   }
 
-  async imagerPlay (args) {
+  async imagerPlay (args: number[]): Promise<void> {
     var m = this.state.myst
     var video = this.var(51)
     this.audio.effect('myst', 4698)
@@ -767,9 +831,9 @@ class Engine {
     this.cursor.hide()
     if (!m.imagerActive && video !== 3) this.audio.effect('myst', args[0])
     this.stopVideos()
-    var area = this.card.areas[3].children[video]
+    var area = this.card!.areas[3].children![video]
     if (video === 0 || video === 3 || video === 4) {
-      if (area && area.video) await this.playVideo(area, { blocking: 1 })
+      if (isMovie(area)) await this.playVideo(area, { blocking: 1 })
     } else if (video === 1) {
       // The mountain rises out of the water, or sinks back
       var mountain = { video: '/qtw/myst/vltmntn', left: 159, top: 96 }
@@ -777,11 +841,11 @@ class Engine {
     } else if (video === 2) {
       if (m.imagerActive) {
         this.audio.effect('myst', args[1])
-        this.playVideo(area, { start: 4204 / 600, end: 6040 / 600, loop: false })
+        this.playVideo(area as Area & Movie, { start: 4204 / 600, end: 6040 / 600, loop: false })
         m.imagerActive = 0
       } else {
-        await this.playVideo(area, { start: 0, end: 1814 / 600, loop: false, blocking: 1 })
-        this.playVideo(area, { start: 1814 / 600, end: 4204 / 600, loop: true })
+        await this.playVideo(area as Area & Movie, { start: 0, end: 1814 / 600, loop: false, blocking: 1 })
+        this.playVideo(area as Area & Movie, { start: 1814 / 600, end: 4204 / 600, loop: true })
         m.imagerActive = 1
       }
     }
@@ -789,9 +853,9 @@ class Engine {
   }
 
   // Holding the red button starts a sequence of pulses; releasing it at the right moment erases the selection
-  async imagerErase (args) {
+  async imagerErase (args: number[]): Promise<void> {
     var m = this.state.myst
-    this.imagerRed = this.parentOf(this.invoking)
+    this.imagerRed = this.parentOf(this.invoking!)
     this.imagerSounds = args.slice(0, 4)
     this.imagerCard = args[4]
     var step = this.imagerStep || 0
@@ -800,7 +864,7 @@ class Engine {
       this.imagerValidationRunner = (now) => {
         if (now < next) return
         next = now + 100
-        var red = this.imagerRed
+        const red = this.imagerRed
         if (red) { this.drawArea(red, this.view.screenContext, 1); setTimeout(() => this.drawArea(red, this.view.screenContext, 0), 50) }
         var st = this.imagerStep || 0
         if (st < 6) this.audio.effect('myst', this.imagerSounds[0])
@@ -826,26 +890,27 @@ class Engine {
   }
 
   // Levers: a videoInfo area shows one of its frames according to how far down the mouse is
-  async leverFrame (area, frame) {
-    var v = area.video
+  async leverFrame (area: Area, frame: number): Promise<void> {
+    // Levers are videoInfo areas, whose video is their frames
+    var v = area.video as VideoInfo
     var img = await this.image(v.first + frame).ready
     this.copySection(this.view.screenContext, img, [0, 0], [v.left, v.top, v.left + v.width, v.top + v.height])
   }
 
-  leverStep (area) {
-    var steps = area.drag.stepsV
+  leverStep (area: Area): number {
+    var steps = area.drag!.stepsV
     var [, t, , b] = area.rect
     return Math.max(0, Math.min(steps - 1, Math.floor(((this.mouse[1] - t) * steps) / (b - t))))
   }
 
   // Returns true when the lever is pulled all the way
-  pullLever (area) {
+  pullLever (area: Area): boolean {
     var step = this.leverStep(area)
     this.leverFrame(area, step)
-    return step === area.drag.stepsV - 1
+    return step === area.drag!.stepsV - 1
   }
 
-  async releaseLever (area) {
+  async releaseLever (area: Area): Promise<void> {
     for (var i = this.leverStep(area); i >= 0; i--) {
       await this.leverFrame(area, i)
       await wait(16)
@@ -853,11 +918,11 @@ class Engine {
   }
 
   // Wait for every playing movie whose name contains one of these
-  async waitMovies (names) {
+  async waitMovies (names: string[]): Promise<void> {
     await Promise.all(this.videos.filter((v) => names.some((n) => v.element.src.includes(n))).map((v) => v.finished))
   }
 
-  async clockWheelsExecute (sound) {
+  async clockWheelsExecute (sound: number): Promise<void> {
     var m = this.state.myst
     var correct = m.clockTowerHourPosition === 2 && m.clockTowerMinutePosition === 40
     var gears = { video: '/qtw/myst/gears', left: 305, top: 33 }
@@ -876,15 +941,15 @@ class Engine {
     }
   }
 
-  clockWheelTurn (v) {
+  clockWheelTurn (v: number): void {
     var m = this.state.myst
     if (v === 38) m.clockTowerHourPosition = (m.clockTowerHourPosition + 1) % 12
     else m.clockTowerMinutePosition = (m.clockTowerMinutePosition + 5) % 60
   }
 
   // The wheels turn one step now and then once a second while held
-  clockWheelStartTurn (wheel) {
-    var sound = this.invoking.lists && this.invoking.lists[0][0]
+  clockWheelStartTurn (wheel: number): void {
+    var sound = this.invoking!.lists && this.invoking!.lists[0][0]
     if (sound) this.audio.effect('myst', sound)
     this.clockWheelTurn(wheel === 1 ? 39 : 38)
     this.redrawArea(37)
@@ -897,7 +962,7 @@ class Engine {
     }
   }
 
-  clockGearsInit () {
+  clockGearsInit (): void {
     var open = this.state.myst.gearsOpen
     this.clock = { gears: open ? [2, 2, 1] : [3, 3, 3], weight: open ? 2214 : 0, pulled: false, alone: false }
     // While the lever is held down the middle gear keeps turning and the weight keeps falling
@@ -912,7 +977,7 @@ class Engine {
     }
   }
 
-  clockGearForward (gear) {
+  clockGearForward (gear: number): void {
     var start = [0, 324, 618]
     var end = [324, 618, 950]
     var c = this.clock
@@ -921,17 +986,17 @@ class Engine {
     this.playVideo({ video: '/qtw/myst/cl1wg' + (gear + 1), left: 224, top: [49, 82, 109][gear] }, { start: start[pos] / 600, end: end[pos] / 600, loop: false })
   }
 
-  clockWeightDown () {
+  clockWeightDown (): void {
     var c = this.clock
     // The Masterpiece Edition movie reaches the floor one step early, as in the original
     if (c.weight < 2214 - 246) this.playVideo({ video: '/qtw/myst/cl1wlfch', left: 124, top: 0 }, { start: c.weight / 600, end: (c.weight + 246) / 600, loop: false })
     c.weight += 246
   }
 
-  clockLeverMove (left) {
+  clockLeverMove (left: boolean): void {
     var c = this.clock
     if (c.pulled) return
-    if (this.pullLever(this.invoking)) {
+    if (this.pullLever(this.invoking!)) {
       if (c.weight < 2214) {
         this.audio.effect('myst', 5113)
         this.clockGearForward(1)
@@ -942,9 +1007,9 @@ class Engine {
     }
   }
 
-  async clockLeverEnd () {
+  async clockLeverEnd (): Promise<void> {
     var c = this.clock
-    var lever = this.invoking
+    var lever = this.invoking!
     this.cursor.hide()
     c.pulled = false
     await this.waitMovies(['cl1wg1', 'cl1wg2', 'cl1wg3', 'cl1wlfch'])
@@ -968,7 +1033,7 @@ class Engine {
     this.cursor.show()
   }
 
-  async clockReset () {
+  async clockReset (): Promise<void> {
     var c = this.clock
     var m = this.state.myst
     this.cursor.hide()
@@ -998,12 +1063,13 @@ class Engine {
 
   // Tower rotation map (card 4378): hold the tower to sweep a line round the map; it stops on a target
   // whose marker switch is on (ScummVM towerRotationMap_*)
-  towerMapInit (args) {
-    var tm = this.towerMap = { tower: this.invoking, label: this.card.areas[args[0]], clicked: false, speed: 0, blink: false, next: 0, toggle: 0 }
-    var center = [383, 124]
-    var rect = [106, 42, 459, 273]
+  towerMapInit (args: number[]): void {
+    // Its drawing is given to it below
+    var tm = this.towerMap = { tower: this.invoking!, label: this.card!.areas[args[0]], clicked: false, speed: 0, blink: false, next: 0, toggle: 0 } as TowerMap
+    var center: [number, number] = [383, 124]
+    var rect: Rectangle = [106, 42, 459, 273]
     var m = this.state.myst
-    var coords = (angle) => {
+    var coords = (angle: number): [number, number] => {
       var rad = angle * Math.PI / 180
       return [Math.trunc(center[0] + Math.cos(rad) * 310), Math.trunc(center[1] + Math.sin(rad) * 310)]
     }
@@ -1024,7 +1090,7 @@ class Engine {
     tm.drawBuildings = () => {
       var ctx = this.view.backContext
       this.redrawArea(304, false)
-      for (var i = 1; i <= 10; i++) if (this.card.areas[i]) this.drawArea(this.card.areas[i], ctx)
+      for (var i = 1; i <= 10; i++) if (this.card!.areas[i]) this.drawArea(this.card!.areas[i], ctx)
     }
     tm.drawLine = (end, labelVisible) => {
       var ctx = this.view.backContext
@@ -1074,7 +1140,7 @@ class Engine {
     }
   }
 
-  towerRotationStart () {
+  towerRotationStart (): void {
     var tm = this.towerMap
     if (!tm) return
     tm.blink = false
@@ -1087,7 +1153,7 @@ class Engine {
     this.audio.effect('myst', 5378, 1, true)
   }
 
-  towerRotationEnd () {
+  towerRotationEnd (): void {
     var tm = this.towerMap
     if (!tm) return
     var m = this.state.myst
@@ -1105,17 +1171,17 @@ class Engine {
   }
 
   // The bookcase stairs: after the twist movie, the card that follows shows the bookcase moving
-  bookcaseTransformInit (args) {
+  bookcaseTransformInit (args: number[]): void {
     var m = this.state.myst
     if (!m.bookcaseChanged) return
-    var movie = this.invoking.children[this.var(0)]
+    var movie = this.invoking!.children![this.var(0)]
     var sound = args[0]
     this.runner = async () => {
       this.runner = null
       m.bookcaseChanged = 0
       this.cursor.hide()
       this.audio.effect('myst', sound)
-      if (movie && movie.video) this.playVideo(movie)
+      if (isMovie(movie)) this.playVideo(movie)
       var ctx = this.view.backContext
       if (m.libraryBookcaseDoor) {
         this.copySection(ctx, await this.image(11179).ready, [0, 0], [0, 72, 106, 153])
@@ -1135,7 +1201,7 @@ class Engine {
   }
 
   // The green book in the fireplace room: Atrus pleads for the white page, then the panel loops
-  greenBook () {
+  greenBook (): void {
     var m = this.state.myst
     var name = m.greenBookOpenedBefore ? 'atrusbk2' : 'atrusbk1'
     var loop = m.greenBookOpenedBefore ? [8800, 9700] : [113200, 116400]
@@ -1150,12 +1216,12 @@ class Engine {
   }
 
   // D'ni: Atrus at his desk (ScummVM myst_stacks/dni.cpp)
-  dniOp (code, v, args) {
+  dniOp (code: number, v: number, args: number[]): void {
     var g = this.state.globals
     var E = State.ENDING
     if (code === 200) {
-      var dni = this.dniState = { running: true, waitForLoop: false, left: false }
-      var play = (name, x, y, start, end, loop) => {
+      var dni: DniState = this.dniState = { running: true, waitForLoop: false, left: false }
+      var play = (name: string, x: number, y: number, start: number, end: number | null, loop: boolean): Promise<void> => {
         dni.video = name
         dni.pos = [x, y]
         dni.movie = { video: '/qtw/dunny/' + name, left: x, top: y }
@@ -1185,10 +1251,10 @@ class Engine {
         }
         if (dni.waitForLoop && !this.videoPlaying) {
           dni.waitForLoop = false
-          play(dni.video, dni.pos[0], dni.pos[1], dni.loop[0], dni.loop[1], true)
+          play(dni.video!, dni.pos![0], dni.pos![1], dni.loop![0], dni.loop![1], true)
         }
         // Atrus returns about a minute after leaving: the true ending
-        if (dni.left && now > dni.leftTime + 63333) {
+        if (dni.left && now > dni.leftTime! + 63333) {
           dni.left = false
           this.stopVideos()
           play('atrus2', 215, 77, 0, 98000, false)
@@ -1213,7 +1279,7 @@ class Engine {
   }
 
   // Put a page into Sirrus's (red, var 100) or Achenar's (blue, var 101) book
-  async bookGivePage (v, args) {
+  async bookGivePage (v: number, args: number[]): Promise<void> {
     var g = this.state.globals
     var P = State.PAGE
     var bookVar = 101
@@ -1231,8 +1297,74 @@ class Engine {
   }
 }
 
-Engine.W = W
-Engine.H = H
-Engine.T = T
+/** The card engine's options: the cursor the game draws, whether movies are muted, and the game's clock. */
+export interface EngineOptions {
+  cursor: Cursor
+  muted?: boolean
+  /** The game's time in milliseconds */
+  clock: () => number
+}
+
+/** How {@link Engine#playVideo} plays a movie: overriding its file, place and looping, and a range in seconds. */
+export interface PlayOptions {
+  file?: string
+  left?: number
+  top?: number
+  loop?: boolean
+  start?: number
+  end?: number | null
+  reverse?: boolean
+  blocking?: number
+}
+
+/** Puzzle code run every frame with the game's time in milliseconds. */
+export type Runner = (now: number) => void
+
+/** A library book being read: the page shown, how many, the first page's image and the page sounds. */
+export interface Book {
+  page: number
+  pages: number
+  base: number
+  sounds: [number, number]
+}
+
+/** The clock tower's gears (each at 1, 2 or 3), its weight's place in its movie, and the lever. */
+export interface ClockState {
+  gears: number[]
+  weight: number
+  pulled: boolean
+  alone: boolean
+}
+
+/** The tower rotation map: the tower and its label, the sweeping line, and how it is drawn. */
+export interface TowerMap {
+  tower: Area
+  label: Area | undefined
+  clicked: boolean
+  speed: number
+  blink: boolean
+  blinkCount: number
+  next: number
+  toggle: number
+  overSpot: boolean
+  computeAngle: () => number
+  drawBuildings: () => void
+  drawLine: (end: [number, number], labelVisible: boolean) => void
+  redraw: () => void
+  rotate: () => void
+  coords: (angle: number) => [number, number]
+}
+
+/** Atrus at his desk in D'ni: which movie plays, the loop to play when it ends, and when he left. */
+export interface DniState {
+  running: boolean
+  waitForLoop: boolean
+  left: boolean
+  video?: string
+  pos?: [number, number]
+  movie?: Movie
+  leftTime?: number
+  loop?: [number, number]
+}
 
 export default Engine
