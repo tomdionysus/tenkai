@@ -63,19 +63,20 @@ AX = {
 # walkUp, the victory poses) are rectangles, the rest the segmentation's frame numbers
 GILIUS = {
     # The standing figure at the sheet's top right is a larger drawing (the select screen's); the idle is the
-    # standing frame of the victory row, at the frames' scale
-    'idle': [(235, 1093, 46, 54)],
+    # walk's first frame, the stance, as Ax's is
+    'idle': [(3, 11, 49, 51)],
     'walk': [(3, 11, 49, 51), (57, 7, 52, 55), (115, 9, 54, 53), (173, 3, 54, 59), (231, 6, 52, 56)],
     'walkUp': [(3, 66, 27, 58), (37, 70, 26, 54), (67, 67, 28, 57), (101, 71, 25, 53), (131, 69, 26, 55)],
     'run': [(3, 128, 51, 55), (61, 136, 56, 47), (123, 135, 37, 48), (165, 137, 72, 46), (243, 139, 63, 44)],
     'attack1': [7, 10],
     'attack2': [8, 11],
     'attack3': [9, 12],
-    'runAttack': [19],
+    # The run attack is a forward roll, axe out, over and round
+    'runAttack': [48, 49, 50, 51],
     'backAttack': [14],
     'jump': [43, 44],
     'jumpAttack': [46],
-    'hurt': [48, 49],
+    'hurt': [54, 55],
     'knockdown': [52, 59, 60, 61, 63],
     'lie': [62],
     'rise': [64, 57],
@@ -84,7 +85,8 @@ GILIUS = {
 }
 
 TYRIS = {
-    'idle': [(198, 1183, 42, 61)],
+    # The idle is the walk's first frame, the stance, as Ax's is
+    'idle': [(5, 8, 26, 59)],
     'walk': [(5, 8, 26, 59), (35, 8, 26, 59), (65, 6, 28, 61), (99, 6, 26, 61), (129, 7, 23, 60)],
     'walkUp': [(5, 75, 26, 56), (35, 75, 26, 56), (65, 73, 29, 58), (99, 72, 29, 59), (133, 71, 27, 60)],
     'run': [33, 34, 35, 36, 37, 38],

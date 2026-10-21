@@ -77,11 +77,17 @@ export class Fighter {
   stepAttack () {
     const def = this.attack
     const t = this.timer
+    // Two poses: the first through the windup, the last from the active phase on; an animation of more frames
+    // (Gilius's roll) plays them through the active phase
+    const frames = this.sprite.frames
     if (t === def.windup) {
-      this.sprite.setFrame(this.sprite.frames - 1)
+      if (frames <= 2) this.sprite.setFrame(frames - 1)
       if (def.sound !== false) this.sound.play(def.sound || 'swing', 0.5)
     }
-    if (t >= def.windup && t < def.windup + def.active) this.checkHits(def)
+    if (t >= def.windup && t < def.windup + def.active) {
+      if (frames > 2) this.sprite.setFrame(Math.min(frames - 1, Math.floor((t - def.windup) * frames / def.active)))
+      this.checkHits(def)
+    }
     this.vx *= 0.85
     if (t >= def.windup + def.active + def.recover) this.endAttack()
   }
