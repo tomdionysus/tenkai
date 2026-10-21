@@ -1,4 +1,4 @@
-import { Sheet } from '../../index.js'
+import { Sheet } from '../../../index.js'
 
 // Regions of assets/sprite.png. The image is laid out as several grids of different sized tiles separated by
 // 1-2px borders, so each region is its own Sheet over the same image. Within a region, tile [x, y] is the x-th

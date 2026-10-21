@@ -1,4 +1,4 @@
-import { GameEngine, Entity, Scene } from '../../index.js'
+import { GameEngine, Entity, Scene } from '../../../index.js'
 import sheets from './sprites.js'
 import Actor from './actor.js'
 import { Ocean, Hud } from './scenes.js'

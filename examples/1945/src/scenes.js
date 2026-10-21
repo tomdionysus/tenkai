@@ -1,4 +1,4 @@
-import { Scene } from '../../index.js'
+import { Scene } from '../../../index.js'
 
 /**
  * The sea: a flat colour with scrolling wave highlights, drawn underneath its entities (the islands).

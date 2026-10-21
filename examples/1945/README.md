@@ -9,7 +9,7 @@ scratch against the Tenkai API. Only the sprite sheet (`assets/sprite.png`) is r
 
 ```
 npm install
-npm run example:1945
+npm run example:1945                             # from the repository root; or, from this folder, npm start
 ```
 
 Then open http://localhost:8045.
@@ -47,3 +47,15 @@ Then open http://localhost:8045.
 - `actor.js`: a game object wrapping an `Entity`, positioned and rotated about its centre
 - `scenes.js`: the `Ocean` and `Hud` scenes
 - `sprites.js`: sprite sheet regions
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
+- `frames/`: recorded frames the checks compare
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `dist/`: the built page (git-ignored)
