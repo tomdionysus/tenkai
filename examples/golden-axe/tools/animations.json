@@ -741,6 +741,9 @@
   "ax",
   "tyris",
   "map",
-  "mapRoute"
+  "mapRoute",
+  "portrait-ax",
+  "portrait-gilius",
+  "portrait-tyris"
  ]
 }

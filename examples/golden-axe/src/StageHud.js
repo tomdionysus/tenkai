@@ -1,5 +1,5 @@
 // The HUD over the world, as the arcade's: the magic pots along the top, the player's panel along the bottom
-// (name, life bars, lives and score), the magic's flash, Alex's words, the round banner, GO and ROUND CLEAR.
+// (the hero's portrait, name, life bars, lives and score), the magic's flash, Alex's words, the round banner, GO and ROUND CLEAR.
 
 export class StageHud {
   /**
@@ -31,12 +31,14 @@ export class StageHud {
     // Magic pots along the top, as in the arcade
     f.draw(context, 'MAGIC', 8, 6, 'orange')
     for (let i = 0; i < p.pots; i++) this.pots.draw(context, 'pot', 50 + i * 12, 0)
-    // Player panel along the bottom: name, life bars after it, lives and score
-    const bars = 6 + f.blue.measure(view.name).width + 4
+    // Player panel along the bottom: the hero's portrait, then the name, life bars after it, lives and score
+    const left = 36
+    const bars = left + f.blue.measure(view.name).width + 4
     const lives = bars + p.maxBars * 14 + 4
     context.fillStyle = 'rgba(0, 0, 40, 0.75)'
-    context.fillRect(0, SCREEN_H - 20, Math.max(140, lives + 24), 20)
-    f.draw(context, view.name, 6, SCREEN_H - 17, 'orange')
+    context.fillRect(0, SCREEN_H - 32, Math.max(170, lives + 24), 32)
+    this.pots.draw(context, 'portrait-' + view.name.toLowerCase(), 2, SCREEN_H - 32)
+    f.draw(context, view.name, left, SCREEN_H - 17, 'orange')
     for (let b = 0; b < p.maxBars; b++) {
       context.fillStyle = b < p.bars ? '#2a62ff' : '#202040'
       context.fillRect(bars + b * 14, SCREEN_H - 17, 12, 8)
@@ -44,7 +46,7 @@ export class StageHud {
       context.fillRect(bars + b * 14, SCREEN_H - 17, 12, 2)
     }
     f.draw(context, 'x' + Math.max(0, p.lives), lives, SCREEN_H - 17, 'blue')
-    f.draw(context, String(p.score).padStart(7, '0'), 26, SCREEN_H - 8, 'blue')
+    f.draw(context, String(p.score).padStart(7, '0'), left + 20, SCREEN_H - 8, 'blue')
     if (view.alexWords) {
       context.fillStyle = 'rgba(0, 0, 0, 0.6)'
       context.fillRect(0, 150, SCREEN_W, 30)
