@@ -29,7 +29,7 @@ node tools/export.js                                                            
 From the repository root:
 
 ```
-npx esbuild examples/monkey2/src/main.js --bundle --outfile=examples/monkey2/bundle.js --servedir=examples/monkey2 --serve=127.0.0.1:8050
+npm start                                         # builds and serves the page at http://127.0.0.1:8050/ (from this folder)
 ```
 
 Open http://127.0.0.1:8050. The page plays the exported data and the generated scripts; `?original` runs the
@@ -105,6 +105,21 @@ All of it plays through Tenkai's `SoundManager` (layered handles, channels, a vo
   boxes and song timing in SCUMM's shapes. The plan in `TODO/ACTIVE.md` takes it the rest of the way.
 - Not done: saving and loading, the F5 menu, pausing. Screen transition effects, the flashlight lighting mode and
   some palette effects are approximated.
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `tools/`: the extraction, data and check tools
+- `frames/`: recorded frames the checks compare
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `build/`: what is unpacked or captured from the original on the way (git-ignored)
+- `reference/`: third-party sources and scans kept for reference (git-ignored)
+- `dist/`: the built page (git-ignored)
+- `recordings/`: the game's own (see above)
 
 ## Credits
 
