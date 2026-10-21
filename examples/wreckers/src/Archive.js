@@ -48,21 +48,7 @@ export class Archive {
     this.entries.forEach((e, i) => {
       const y = 23 + 16 * i
       this.fonts.large.draw(context, e.time, 40, y, { colour: '#cc4422' })
-      this.fonts.small.draw(context, Archive.wrap(e.text, 44), 104, y + 1, { colour: '#eeeeee' })
+      this.fonts.small.draw(context, e.text, 104, y + 1, { colour: '#eeeeee', maxWidth: 44 * 4 })
     })
-  }
-
-  /** Text broken into lines of at most `width` characters at spaces, joined by '#' (the fonts' line break). */
-  static wrap (text, width) {
-    const lines = []
-    let line = ''
-    for (const word of text.split(' ')) {
-      if (line && line.length + 1 + word.length > width) {
-        lines.push(line)
-        line = word
-      } else line = line ? line + ' ' + word : word
-    }
-    if (line) lines.push(line)
-    return lines.join('#')
   }
 }

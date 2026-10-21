@@ -109,11 +109,10 @@ export class Dossier {
     this.surface.set(x, y, c)
   }
 
-  // An opaque picture of palette numbers
+  // An opaque picture of palette numbers ({ width, height, pixels }, the pixels a plain array)
   blit (picture, x0, y0) {
-    for (let y = 0; y < picture.height; y++) {
-      for (let x = 0; x < picture.width; x++) this.set(x0 + x, y0 + y, picture.pixels[y * picture.width + x])
-    }
+    const { width, height } = picture
+    this.surface.blit(new IndexedSurface({ width, height, pixels: Uint8Array.from(picture.pixels) }), { dx: x0, dy: y0 })
   }
 
   // A glyph, ink only (the large font's routine keeps the pixels under its background)

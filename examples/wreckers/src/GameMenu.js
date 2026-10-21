@@ -18,6 +18,7 @@
 import { Hotspots } from '../../../index.js'
 import { ScreenText } from '../common/ScreenText.js'
 import { ViewPicture } from './ViewPicture.js'
+import { Screens } from './Screens.js'
 
 // Sounds: a hotspot clicked ($29 on channel 1), the hum ($16 on channel 2)
 const CLICK = 0x29
@@ -172,7 +173,7 @@ export class GameMenu {
     for (const h of this.data.hotspots) {
       if (h.n >= 20 && h.n <= 27) continue
       const group = h.n === 13 ? 0xff : h.group
-      this.spots.add({ box: { x: h.x0, y: h.y0, width: h.x1 - h.x0 + 1, height: h.y1 - h.y0 + 1 }, enabled: () => !!(group & this.group), onClick: () => { this.hit = h } })
+      this.spots.add({ box: Screens.box(h), enabled: () => !!(group & this.group), onClick: () => { this.hit = h } })
     }
     return this.spots
   }
@@ -237,7 +238,7 @@ export class GameMenu {
     return { sounds: [] }
   }
 
-  /** Every frame: the view's picture, in the 320 by 200 screen (the old frame's corner piece no longer drawn). */
+  /** Every frame: the view's picture, in the 320 by 200 screen. */
   draw (context) {
     if (!this.showing) return
     this.picture.draw(context)

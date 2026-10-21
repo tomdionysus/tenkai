@@ -4,6 +4,8 @@
 // camera (a dead zone across, then a slide) between its ticks; on View Droid, the selected droid's, likewise; else
 // the followed character at the layout's focus. A plasmozomb's tread shakes the view up and down for a few frames.
 
+import { Shake } from '../../../index.js'
+
 export class ViewCamera {
   /**
    * @param {object} parts
@@ -17,7 +19,7 @@ export class ViewCamera {
     this.scale = scale
     this.scrollFrom = null
     this.droidFrom = null
-    this.shaking = 0
+    this.shaker = new Shake({ pattern: [] })
   }
 
   /** A logic tick has passed: the cameras as they were, to glide from. */
@@ -26,9 +28,10 @@ export class ViewCamera {
     this.droidFrom = droidCamera ? { x: droidCamera.x, y: droidCamera.y } : null
   }
 
-  /** The view shaken for `frames` frames. */
+  /** The view shaken for `frames` frames: up 2 and down 2 by turns, up first on an odd count. */
   shake (frames) {
-    this.shaking = frames
+    this.shaker.pattern = Array.from({ length: frames }, (_, i) => [0, (frames - i) & 1 ? 2 : -2])
+    this.shaker.start()
   }
 
   /**
@@ -48,9 +51,7 @@ export class ViewCamera {
       const c = l.camera(droidCamera)
       this.view.glide(this.droidFrom ? l.camera(this.droidFrom) : c, c, a, snap)
     } else this.view.centerOn(followed, l.focusX, l.focusY, snap)
-    if (this.shaking > 0) {
-      this.view.y = l.view.y + (this.shaking & 1 ? 2 : -2)
-      this.shaking--
-    } else this.view.y = l.view.y
+    this.view.y = l.view.y + this.shaker.y
+    this.shaker.step()
   }
 }

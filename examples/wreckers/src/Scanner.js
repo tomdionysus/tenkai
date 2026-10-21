@@ -19,6 +19,7 @@
 
 import { Hotspots } from '../../../index.js'
 import { VIEW, ViewPicture } from './ViewPicture.js'
+import { Screens } from './Screens.js'
 import { ScreenText } from '../common/ScreenText.js'
 
 // Sounds: a hotspot clicked ($29 on channel 1), the hum ($16 on channel 2)
@@ -92,7 +93,7 @@ export class Scanner {
     if (this.spots) return this.spots
     this.spots = new Hotspots()
     for (const h of this.data.hotspots) {
-      this.spots.add({ box: { x: h.x0, y: h.y0, width: h.x1 - h.x0 + 1, height: h.y1 - h.y0 + 1 }, onClick: () => { this.hit = h } })
+      this.spots.add({ box: Screens.box(h), onClick: () => { this.hit = h } })
     }
     return this.spots
   }
@@ -124,7 +125,7 @@ export class Scanner {
     const d = this.data
     // The view cleared, then the chart's field: 64 lines of 8 groups, plane 2 only
     p.clear()
-    for (let y = 0; y < d.grid.height; y++) for (let x = 0; x < d.grid.width; x++) p.set(d.grid.x + x, d.grid.y + y, d.grid.colour)
+    p.fill(d.grid.x, d.grid.y, d.grid.width, d.grid.height, d.grid.colour)
     this.spores(state.spores || [], result)
     // The line list: the grid, then the cross lines at their y and x
     const lines = d.lines.slice(0, 10)
@@ -196,7 +197,7 @@ export class Scanner {
     p.drawLarge(glyphs, 0x7f, parseInt(d.name.offset.slice(1), 16), d.name.colour)
   }
 
-  /** Every frame: the view's picture, in the 320 by 200 screen (the old frame's corner piece no longer drawn). */
+  /** Every frame: the view's picture, in the 320 by 200 screen. */
   draw (context) {
     if (!this.showing) return
     this.picture.draw(context)

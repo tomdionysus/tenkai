@@ -4,11 +4,10 @@
 // (src/Dossier.js), select or 1, 2, 3 choosing him. With the game over (or the server gone), any choice starts
 // again.
 
-import { Screen, Hotspots } from '../../../index.js'
+import { Screen, Hotspots, FrameClock } from '../../../index.js'
 
-// A pass of the original's main loop on the frozen commander screen and dossier: 6 frames of 50 a second (7 now
-// and then, when the drawing runs long)
-const DOSSIER_PASS = 6 / 50
+// A pass of the original's main loop on the frozen commander screen and dossier: 6 frames of 50 a second
+const DOSSIER_PASSES_A_SECOND = 50 / 6
 
 export class CommanderMenu extends Screen {
   /**
@@ -26,7 +25,7 @@ export class CommanderMenu extends Screen {
     this.dossier = dossier
     this.label = label
     this.host = host
-    this.clock = 0
+    this.clock = new FrameClock(DOSSIER_PASSES_A_SECOND)
     this.picked = null
     this.addButtons()
   }
@@ -48,19 +47,13 @@ export class CommanderMenu extends Screen {
     const officers = this.host.officers()
     if (!officers.alive[k]) return
     this.dossier.open(k, officers.rank[k], officers.saved[k].slice(0, 3))
-    this.clock = 0
+    this.clock.reset()
     this.dossier.pass()
   }
 
   /** One step: the dossier typing on, then a choice by key (1, 2, 3) or by the last click. */
   update (dt, input) {
-    if (this.dossier.showing) {
-      this.clock += dt
-      while (this.clock >= DOSSIER_PASS) {
-        this.clock -= DOSSIER_PASS
-        this.dossier.pass()
-      }
-    }
+    if (this.dossier.showing) for (let n = this.clock.frames(dt); n > 0; n--) this.dossier.pass()
     const k = input.pressed('one') ? 0 : input.pressed('two') ? 1 : input.pressed('three') ? 2 : this.picked
     this.picked = null
     if (k === null || k === undefined) return

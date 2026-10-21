@@ -5,7 +5,7 @@
 // that sound needs. (The high score table is gone from the remake.)
 // window.frontend gives the running piece (`piece`), `advance(frames)` and `input(kind, key)` to a probe.
 
-import { SoundManager } from '../../../index.js'
+import { SoundManager, Page, FrameClock } from '../../../index.js'
 import { GameSound } from './GameSound.js'
 import { FrontendAssets } from './FrontendAssets.js'
 import { Title } from './Title.js'
@@ -21,7 +21,7 @@ let sound = null
 let musicFade = null
 
 async function main () {
-  const assets = await FrontendAssets.load('data/')
+  const assets = await FrontendAssets.load(new Page({ window }), 'data/')
   const table = await fetch('data/sounds.json').then((r) => r.json())
   const part = params.get('part') || 'title'
 
@@ -85,12 +85,10 @@ async function main () {
 
   frontend.advance(Number(params.get('frames') || 0))
   let last = performance.now()
-  let time = 0
+  const clock = new FrameClock(50)
   const loop = (now) => {
-    time += Math.min(0.25, (now - last) / 1000)
+    const n = clock.frames(Math.min(0.25, (now - last) / 1000))
     last = now
-    const n = Math.floor(time * 50 + 1e-6)
-    time -= n / 50
     if (!params.has('pause') && !piece.done) frontend.advance(n)
     piece.draw(context)
     if (!piece.done) status.textContent = name + ' ' + (piece.phase || '') + ', frame ' + frontend.frames

@@ -63,11 +63,6 @@ export class GameSound {
     if (!handle) return null
     handle.sample = sample
     handle.id = id
-    // Seconds since it was started: a render of the same effect retuned (tools/hum_retunes.py) takes
-    // over from the same point of its loop
-    const context = this.manager.context
-    const start = context ? context.currentTime : 0
-    handle.elapsed = () => context ? context.currentTime - start : 0
     return handle
   }
 

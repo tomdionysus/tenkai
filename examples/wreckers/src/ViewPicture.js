@@ -47,6 +47,16 @@ export class ViewPicture {
     this.surface.clear(0)
   }
 
+  // A rectangle filled, in the screen's coordinates
+  fill (x, y, width, height, c) {
+    this.surface.fill(x - VIEW.x, y - VIEW.y, width, height, c)
+  }
+
+  // Every drawn pixel in a rectangle of the screen mapped through a function of its colour
+  remap (fn, rect) {
+    this.surface.remap(fn, { x: rect.x - VIEW.x, y: rect.y - VIEW.y, width: rect.width, height: rect.height })
+  }
+
   // Icon n of the icon table, 16 by 16, opaque
   icon (n, x0, y0) {
     this.surface.fill(x0 - VIEW.x, y0 - VIEW.y, 16, 16, 0)
@@ -55,18 +65,15 @@ export class ViewPicture {
 
   // A picture (indexed()) drawn where it is not transparent (as the masked icons and the monitor rows: colour 0
   // is transparent, and their pictures carry it as such; an opaque black is colour 1, drawn)
-  masked (image, sx, sy, width, height, x0, y0) {
-    this.surface.blit(image, { sx, sy, w: width, h: height, dx: x0 - VIEW.x, dy: y0 - VIEW.y })
+  // is transparent, and their pictures carry it as such; an opaque black is colour 1, drawn), its colours through
+  // `map` (a colour table) when one is given
+  masked (image, sx, sy, width, height, x0, y0, map) {
+    this.surface.blit(image, { sx, sy, w: width, h: height, dx: x0 - VIEW.x, dy: y0 - VIEW.y, map })
   }
 
-  // x_line / y_line (the line lists): horizontal lines write whole 16-pixel groups in all four
-  // planes, vertical ones one pixel a line
+  // x_line / y_line (the line lists): a line of `length` pixels from (x, y), across or down
   line (l) {
-    if (l.vertical) {
-      for (let k = 0; k < l.length; k++) this.set(l.x, l.y + k, l.colour)
-    } else {
-      for (let k = 0; k < l.length; k++) this.set(l.x + k, l.y, l.colour)
-    }
+    this.surface.line(l.x - VIEW.x, l.y - VIEW.y, l.length, l.colour, l.vertical)
   }
 
   // The small font, 4 pixels apart, each 4 by 6 cell opaque (ink colour 15, the rest 0), from the byte

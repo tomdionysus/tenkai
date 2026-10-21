@@ -15,7 +15,6 @@ export class PodHum {
     this.sound = sound
     this.hum = null
     this.id = null
-    this.from = 0
     this.active = false
   }
 
@@ -27,12 +26,12 @@ export class PodHum {
     const id = fire ? HUM_FIRING : HUM
     const old = this.hum
     if (old && old.playing && this.id === id) return
-    // Where the old one is in the hum (seconds from its start; past the end the loop wraps round)
-    const at = old && old.playing && old.elapsed ? this.from + old.elapsed() : null
+    // Where the old one is in the hum (the handle's elapsed: seconds from its start, or from where it was sought;
+    // past the end the loop wraps round), so a retuned render takes over from the same point of its loop
+    const at = old && old.playing ? old.elapsed : null
     const fresh = this.sound.effect(id, 2)
     if (fresh && at !== null) fresh.seek(at)
     this.hum = fresh
     this.id = id
-    this.from = at || 0
   }
 }

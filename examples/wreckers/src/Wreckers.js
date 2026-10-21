@@ -68,12 +68,12 @@ export class Wreckers extends GameEngine {
 
   async init () {
     const loaded = await this.loader.load((name) => this.getAsset(name))
-    const parts = new ClientAssembly(Object.assign({ game: this, page: this.page }, loaded)).build()
+    const assembly = new ClientAssembly(Object.assign({ game: this, page: this.page }, loaded))
+    const parts = assembly.parts = assembly.build()
     // The parts, by what the frame does with them
     this.sound = parts.sound
     this.station = parts.station
     this.link = parts.link
-    this.finder = parts.finder
     this.orders = parts.orders
     this.view = parts.view
     this.text = parts.text
@@ -109,7 +109,9 @@ export class Wreckers extends GameEngine {
     })
     this.applyLayout()
     this.on('resize', () => this.applyLayout())
-    this.connect()
+    // The server found and joined (the assembly: this page's own /game, then the address chosen last, else the
+    // config screen); when it goes, the page starts afresh
+    assembly.connect()
     this.stationView.centerOn(this.officer.world, this.layout.focusX, this.layout.focusY)
     for (const screen of parts.seatScreenList) this.showScreen(screen)
     // A new game starts on the commander screen, all three asleep (as the game's start-up opens it), to tune 0
@@ -155,24 +157,6 @@ export class Wreckers extends GameEngine {
     if (!this.link.net || !this.link.net.player) return
     const l = this.layout
     this.orders.window(Math.ceil(l.width), Math.ceil(l.height), l.focusX, l.focusY)
-  }
-
-  // Find the game's server (Tenkai's ServerFinder): ?server=..., this page's own /game, then the address chosen
-  // last; with none answering, the config screen until one does, which is kept for next time
-  async connect () {
-    const found = await this.finder.find()
-    this.link.connect(found.socket, found.address)
-  }
-
-  // The server has gone (stopped, or the connection lost): the game is over for this page, the sound stops, and the
-  // config screen offers to connect again (to the same server or another), starting the page afresh
-  async serverGone () {
-    if (this.serverClosed) return
-    this.serverClosed = true
-    if (this.sound) this.sound.silence()
-    await this.finder.lost(this.link.address)
-    // The page afresh, title and all (only a new game after a game over skips the title, as the original does)
-    this.page.reload()
   }
 
   // The server's welcome: the station as it is, then the window for it to stream

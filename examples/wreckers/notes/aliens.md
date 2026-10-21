@@ -358,8 +358,8 @@ build/aliens-wave.py, build/aliens-death.py, build/aliens-watch.py (a general lo
 
 - **Spore life cycle (build/aliens-spawn.py, from control.state).** Entity 15 was put in state 0 at landing
   point 24 of side 0 (1036, 352, 1020, E = $EC). It entered record 11; it fell 4 units a tick to Z 944 with
-  script $10 (frames 0/1), while being drawn at X = Y = 4 (hidden); then state 1 and command 1 (frames 6-9). I cut
-  +2 from 255 to 12, and it went down 1 every 2 ticks. At 0: command 4, frames 14-18, Z 944 -> 896 in steps of
+  script $10 (frames 0/1), while being drawn at X = Y = 4 (hidden); then state 1 and command 1 (frames 6-9). With
+  +2 cut from 255 to 12, it went down 1 every 2 ticks. At 0: command 4, frames 14-18, Z 944 -> 896 in steps of
   4, then state 2, animation 0, command $81. Next tick it was animation 4 (big form, frames 19-22, 2 units a
   step), because the officer was within 56. A wall turned it with +5 = 7-8. Screenshot
   build/shots/aliens-spawn-25.png: the green alien just landed beside the officer.

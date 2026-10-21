@@ -99,7 +99,7 @@ The text list `$26E12`: count - 1 (5, or 6 while confirming), then (text, colour
 - A click answers once per press: the first hotspot holding the pointer (bounds inclusive) whose group mask ANDs
   with `$B5EA`; sound `$29` on channel 1 first.
 
-### The remake's changes (decided by the user)
+### The remake's changes
 
 - S and L (the buttons or the keys) ask for nothing: no file name, no prepared disk and no Y/N. They call the
   game's fileSave() / fileLoad() at once, which use the browser's own download and file picker (the browser's

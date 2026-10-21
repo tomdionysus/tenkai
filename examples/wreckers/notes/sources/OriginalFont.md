@@ -1,7 +1,7 @@
 # Sources: OriginalFont
 
-Where `src/OriginalFont.js` came from in the original, as its comments said at commit 98e0c29 (line numbers
-are that commit's). The code no longer names addresses; this file, `tools/names.txt` and `listings/` do.
+Where `src/OriginalFont.js` comes from in the original: the routines and addresses behind each of its rules (the
+code names none; this file, `tools/names.txt` and `listings/` do).
 
 | Line | Addresses | As written |
 |---|---|---|

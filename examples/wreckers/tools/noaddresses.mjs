@@ -1,5 +1,5 @@
 // Keeps the remake's source free of the original's addresses: fails if any file in src names a routine
-// (F_1D72, L_2D04) or a memory address ($18F6A). Where a rule came from is in notes/sources/ instead.
+// (F_1D72, L_2D04) or a memory address ($18F6A). Where a rule comes from is in notes/sources/ instead.
 //
 //   node tools/noaddresses.mjs        (run from examples/wreckers)
 import fs from 'fs'

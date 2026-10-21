@@ -28,19 +28,14 @@ export class Hud {
   // the bottom a line at a time as the count goes on. The graphic is read as palette numbers (palette A above line
   // 135, B from it), remapped, and shown through the same palettes
   countdownDark (hud) {
-    const a = Palette.fromCSS(PALETTE_A.map(Hud.css))
-    const b = Palette.fromCSS(PALETTE_B.map(Hud.css))
+    const a = Palette.fromCSS(PALETTE_A.map((c) => '#' + c))
+    const b = Palette.fromCSS(PALETTE_B.map((c) => '#' + c))
     const split = 135 - 111
     const graphic = new IndexedSurface({ width: 32, height: 44, transparent: true })
     graphic.blit(IndexedSurface.fromImage(hud, a, { x: 288, y: 111, width: 32, height: split }))
     graphic.blit(IndexedSurface.fromImage(hud, b, { x: 288, y: 135, width: 32, height: 44 - split }), { dy: split })
     graphic.remap((c) => (c >= 8 ? c & ~1 : c))
     return graphic.toCanvas(a, { regions: [{ from: split, palette: b }] })
-  }
-
-  /** A 12-bit colour ('c42') as CSS ('#cc4422'). */
-  static css (c) {
-    return '#' + c.split('').map((x) => x + x).join('')
   }
 
   update (dt) {
@@ -85,7 +80,7 @@ export class Hud {
     step(a, 1, -1)
     step(9 - a, 1, 0)
     for (let i = 0; i < 6; i++) path.push(null)
-    const colours = [PALETTE_B[6], PALETTE_B[5], PALETTE_B[2]].map(Hud.css)
+    const colours = [PALETTE_B[6], PALETTE_B[5], PALETTE_B[2]].map((c) => '#' + c)
     for (let i = 1; i < 16; i++) {
       const p = path[(this.pulse + i) % path.length]
       if (!p) continue

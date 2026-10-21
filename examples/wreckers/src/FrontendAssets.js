@@ -8,15 +8,7 @@ import { IndexedSurface } from '../../../index.js'
 export class FrontendAssets {
   /** A picture of tools/frontend_data.py (grey = index x 17) as an IndexedSurface, read through a scratch canvas. */
   static picture (image, document) {
-    const c = document.createElement('canvas')
-    c.width = image.width
-    c.height = image.height
-    const g = c.getContext('2d', { willReadFrequently: true })
-    g.drawImage(image, 0, 0)
-    const rgba = g.getImageData(0, 0, c.width, c.height).data
-    const pixels = new Uint8Array(c.width * c.height)
-    for (let i = 0; i < pixels.length; i++) pixels[i] = Math.round(rgba[i * 4] / 17)
-    return new IndexedSurface({ width: c.width, height: c.height, pixels })
+    return IndexedSurface.fromNumbers(image, { scale: 17, transparent: false, createCanvas: () => document.createElement('canvas') })
   }
 
   /** Load the front end's pictures and frontend.json from `base` (the remake's data/) through the page. */

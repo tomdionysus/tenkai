@@ -2,7 +2,7 @@
 // what the AssetLoader loaded, it builds every part of the client and hands the game (src/Wreckers.js) what its
 // frame needs. Nothing here decides anything; it only says who is given what.
 
-import { Assembly, Scene, IsometricScene, SoundManager, Trails, Sheet, ServerFinder, ServerConfig, Ticker } from '../../../index.js'
+import { Assembly, Scene, IsometricScene, SoundManager, Trails, Sheet, Ticker } from '../../../index.js'
 import { Archive } from './Archive.js'
 import { Hud } from './Hud.js'
 import { Screens } from './Screens.js'
@@ -57,7 +57,7 @@ export class ClientAssembly extends Assembly {
   /**
    * @param {object} parts
    * @param {Wreckers} parts.game The engine: its assets, scenes, input, screens and pointer, and the calls the
-   *   parts make back to it (wake, restart, newGame, lost, left, say, serverGone, received)
+   *   parts make back to it (wake, restart, newGame, lost, left, say, received)
    * @param {Page} parts.page
    * @param {Pictures} parts.pictures
    * @param {Tables} parts.tables
@@ -65,7 +65,7 @@ export class ClientAssembly extends Assembly {
    * @param {object} parts.frontend The front end's pictures and data
    */
   constructor ({ game, page, pictures, tables, fonts, frontend }) {
-    super({ page })
+    super({ page, key: 'wreckers-server' })
     this.game = game
     this.pictures = pictures
     this.tables = tables
@@ -93,10 +93,8 @@ export class ClientAssembly extends Assembly {
       tickTime: STEP,
       now: () => page.now(),
       onWelcome: (c) => game.welcomed(c),
-      onTick: (c, events) => game.received(c, events),
-      onClose: () => game.serverGone()
+      onTick: (c, events) => game.received(c, events)
     })
-    const finder = new ServerFinder({ key: 'wreckers-server', config: new ServerConfig({ document: page.document }) })
     const orders = new Orders(() => link.net)
     const view = new PlayerView(station, () => link.net)
     const text = new StatusText(messages, () => station.officers.title())
@@ -275,11 +273,32 @@ export class ClientAssembly extends Assembly {
     const keys = new GameKeys(game.input)
 
     return {
-      sound, station, link, finder, orders, view, text, archive, ticker, hud, gauges, bulbScreen, consoleControls,
+      sound, station, link, orders, view, text, archive, ticker, hud, gauges, bulbScreen, consoleControls,
       layout, stationView, ground, stars, arrows, camera, characters, spray, podHum, slots, screens, dossier,
       commanderMenu, terminal, letter, menu, scanner, seatScreens, factoryDesk, factoryScreen, playInput,
       panelButtons, events, frontEnd, keys,
       seatScreenList: this.seatScreenList({ game, view, panelButtons, bulbScreen, station, consoleControls, factoryScreen, factoryDesk, archive, terminal, scanner, menu, screens, letter, seatScreens, orders, sound, frontEnd })
+    }
+  }
+
+  /** The link's client: what the base finds the server for and joins through. */
+  get client () {
+    return this.parts ? this.parts.link.net : null
+  }
+
+  /**
+   * The server gone (stopped, or the connection lost), before the base tells the finder and reloads the page: the
+   * game is over for this page and the sound stops
+   */
+  wire (client, address) {
+    const game = this.game
+    this.parts.link.address = address
+    const lost = client.onClose
+    client.onClose = async () => {
+      if (game.serverClosed) return
+      game.serverClosed = true
+      if (game.sound) game.sound.silence()
+      await lost()
     }
   }
 

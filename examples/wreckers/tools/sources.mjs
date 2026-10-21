@@ -1,4 +1,4 @@
-// Keeps the remake's links to the original's code once the code itself no longer names addresses: for each class in
+// Keeps the remake's links to the original's code (the code itself names no addresses): for each class in
 // src, every line that names a routine (F_1D72) or an address ($18F6A) is written to
 // notes/sources/<Class>.md, with the line as it was at a given commit, so a rule can still be traced to the
 // listing (listings/, tools/names.txt).
@@ -28,8 +28,8 @@ for (const file of files) {
   total += rows.length
   const name = file.split('/').pop().replace(/\.js$/, '')
   const out = [`# Sources: ${name}`, '',
-    `Where \`src/${name}.js\` came from in the original, as its comments said at commit ${commit} (line numbers`,
-    'are that commit\'s). The code no longer names addresses; this file, `tools/names.txt` and `listings/` do.', '',
+    `Where \`src/${name}.js\` comes from in the original: the routines and addresses behind each of its rules (the`,
+    'code names none; this file, `tools/names.txt` and `listings/` do).', '',
     '| Line | Addresses | As written |', '|---|---|---|',
     ...rows.map((r) => `| ${r.line} | ${r.refs.join(', ')} | ${r.text.replace(/\|/g, '\\|').replace(/`/g, "'")} |`), '']
   fs.writeFileSync(`notes/sources/${name}.md`, out.join('\n'))

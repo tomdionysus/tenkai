@@ -178,20 +178,16 @@ export class Title {
   // here, for the remake's block), and
   // each screen line whose track line carries a strip line gets it, colour 0 showing the picture through
   scroller () {
-    const p = this.screen.surface.pixels
+    const s = this.screen.surface
+    const p = s.pixels
     const title = this.pictures.title.pixels
-    const strip = this.pictures.scroller.pixels
     this.counter++
     if (this.counter === this.wrap) this.counter = 0
     for (let y = 0; y < 200; y++) {
       const o = y * 320 + 32
       p.set(title.subarray(o, o + 128), o)
       const line = this.flags[this.counter + y]
-      if (line < 0) continue
-      for (let x = 0; x < 128; x++) {
-        const c = strip[line * 128 + x]
-        if (c) p[o + x] = c
-      }
+      if (line >= 0) s.blit(this.pictures.scroller, { sy: line, w: 128, h: 1, dx: 32, dy: y, key: 0 })
     }
   }
 
@@ -204,7 +200,7 @@ export class Title {
     if (this.mask & 1) {
       this.shade = (this.shade + 1) & 0xffff
       const image = this.data.logoOrder[(this.shade >> 2) & 7]
-      for (let y = 0; y < 200; y++) p.set(logo.subarray(y * 128 + image * 32, y * 128 + image * 32 + 32), y * 320)
+      this.screen.surface.blit(this.pictures.logo, { sx: image * 32, w: 32, h: 200 })
       return
     }
     if (!(this.passes & 1)) this.mask >>= 1
@@ -238,9 +234,7 @@ export class Title {
 
   // The top 65 lines x 256 pixels from the clean picture
   restoreText () {
-    const p = this.screen.surface.pixels
-    const station = this.pictures.station.pixels
-    for (let y = 0; y < 65; y++) p.set(station.subarray(y * 320, y * 320 + 256), y * 320)
+    this.screen.surface.blit(this.pictures.station, { w: 256, h: 65 })
   }
 
   // One pass of the page; true if it typed (and waited two frames more)
@@ -268,7 +262,7 @@ export class Title {
     this.shown = n
     // n + 1 glyphs: a space moves on 8 pixels within the same count, $48 a new line 10 lines lower
     const text = this.data.creditPages[this.page] || []
-    const p = this.screen.surface.pixels
+    const s = this.screen.surface
     let i = 0
     let x = 0
     let top = 0
@@ -290,10 +284,9 @@ export class Title {
       }
       // Opaque over the 8 x 8 cell: rows 0-3 colour 14, rows 4-7 colour 13
       const g = this.data.creditFont[c] || []
-      for (let r = 0; r < 8; r++) {
-        const colour = this.glyphColours[r >> 2]
-        for (let b = 0; b < 8; b++) p[(top + r) * 320 + x + b] = g[r] & (0x80 >> b) ? colour : 0
-      }
+      const rows = [0, 1, 2, 3, 4, 5, 6, 7].map((r) => g[r] || 0)
+      s.bits(rows.slice(0, 4), x, top, this.glyphColours[0], 8, 0)
+      s.bits(rows.slice(4), x, top + 4, this.glyphColours[1], 8, 0)
       x += 8
     }
     return typing

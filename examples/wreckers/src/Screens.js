@@ -163,7 +163,7 @@ export class Screens {
         if (this.s.group === 2) {
           this.room = 0xff
           const p = state.pointer || { x: -1, y: -1 }
-          const r = this.data.rooms.find((h) => p.x >= h.x0 && p.x <= h.x1 && p.y >= h.y0 && p.y <= h.y1)
+          const r = this.data.rooms.find((h) => Hotspots.inside(Screens.box(h), p.x, p.y))
           if (r) {
             this.room = r.zone
             this.recolour(r.zone, tick & 7)
@@ -193,10 +193,7 @@ export class Screens {
           const random = new Random()
           random.x = this.s.noiseSeed
           for (let y = 0; y < VIEW.height; y++) {
-            for (let g = 0; g < 16; g++) {
-              const w = random.next()
-              for (let k = 0; k < 16; k++) v[y * VIEW.width + g * 16 + k] = (w >> (15 - k)) & 1 ? 15 : 0
-            }
+            for (let g = 0; g < 16; g++) this.picture.surface.bits([random.next()], g * 16, y, 15, 16, 0)
           }
         }
         this.drawIcons()
@@ -213,7 +210,7 @@ export class Screens {
     }
   }
 
-  /** Every frame: the view's picture, in the 320 by 200 screen (the old frame's corner piece no longer drawn). */
+  /** Every frame: the view's picture, in the 320 by 200 screen. */
   draw (context) {
     if (!this.open) return
     this.picture.draw(context)
@@ -227,14 +224,8 @@ export class Screens {
 
   // In zone z's rectangle, every pixel with plane 3 set becomes colour 8 | (~d2 & 7)
   recolour (z, d2) {
-    const r = this.data.zones[z]
     const c = 8 | (~d2 & 7)
-    for (let y = r.y; y < r.y + r.height; y++) {
-      for (let x = r.x; x < r.x + r.width; x++) {
-        const i = (y - VIEW.y) * VIEW.width + (x - VIEW.x)
-        if (x < VIEW.x + VIEW.width && y < VIEW.y + VIEW.height && this.pixels[i] >= 0 && this.pixels[i] & 8) this.pixels[i] = c
-      }
-    }
+    this.picture.remap((p) => (p & 8 ? c : p), this.data.zones[z])
   }
 
   // Entities 0-13 but those in the factory (7) or none ($FF), 8 by 8 at the map position / 16 less (4, 8);
@@ -259,18 +250,12 @@ export class Screens {
         if (cls < 0) continue
         n = 1 + Math.min(cls, 9)
       }
-      let colour = null
+      let map
       if (e === this.s.slot) {
         const k = (tick >> 1) & 3
-        colour = k === 0 ? 11 : k === 2 ? 13 : 12
+        map = new Array(256).fill(k === 0 ? 11 : k === 2 ? 13 : 12)
       }
-      const m = this.markerImages
-      for (let r = 0; r < 8; r++) {
-        for (let b = 0; b < 8; b++) {
-          const c = m.pixels[r * m.width + n * 8 + b]
-          if (c >= 0) this.set(32 + px + b, 7 + py + r, colour === null ? c : colour)
-        }
-      }
+      this.picture.masked(this.markerImages, n * 8, 0, 8, 8, 32 + px, 7 + py, map)
     }
   }
 
@@ -281,7 +266,7 @@ export class Screens {
       const x = Math.min(248, Math.max(0, a.mapX) >> 4)
       const y = Math.min(120, Math.max(0, a.mapY) >> 4)
       const x0 = (x & 15) === 15 ? x - 1 : x
-      for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) this.set(32 + x0 + dx, 7 + y + dy, 10)
+      this.picture.fill(32 + x0, 7 + y, 2, 2, 10)
     }
   }
 
@@ -292,28 +277,14 @@ export class Screens {
     if (cls & 0x80) return
     const n = cls === 0 ? 8 + (state.officer || 0) : cls - 1
     const [x0, y0] = BackBuffer.xy(offset)
-    const f = this.faces
-    for (let r = 0; r < 32; r++) {
-      for (let b = 0; b < 32; b++) {
-        const c = f.pixels[r * f.width + n * 32 + b]
-        if (c >= 0) this.set(x0 + b, y0 + r, c)
-      }
-    }
+    this.picture.masked(this.faces, n * 32, 0, 32, 32, x0, y0)
   }
 
   // The screen's icon list: '?', '>', 'V' and Q, 16 by 16, opaque
   drawIcons () {
     const list = this.data.icons.modes012
     const numbers = [this.s.help, this.s.orders, this.s.viewIcon, list[3].icon]
-    list.forEach((at, i) => {
-      const n = numbers[i]
-      for (let r = 0; r < 16; r++) {
-        for (let b = 0; b < 16; b++) {
-          const c = this.icons.pixels[r * this.icons.width + n * 16 + b]
-          this.set(at.x + b, at.y + r, c < 0 ? 0 : c)
-        }
-      }
-    })
+    list.forEach((at, i) => this.picture.icon(numbers[i], at.x, at.y))
   }
 
   // The small font's text at a back buffer offset (src/ViewPicture.js)

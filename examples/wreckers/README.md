@@ -27,10 +27,8 @@ and has no tool.
 ## Getting the data out of the original
 
 `data/` is generated from the disk and from save states of the original, run in the emulated Amiga of the
-Amiga kit, which the tools expect beside this folder as `../../tools/amiga` (it was `tools/amiga`; the repository
-now has `tools/amiga/` with the kit's layout, so from `examples/wreckers` the `../../tools/amiga` path below resolves to
-nothing until a link is made or the path is changed). Set the kit up once (its README: a `.venv` with capstone, the
-native Musashi build, its self-test), then from `examples/wreckers`:
+Amiga kit at the repository's `tools/amiga` (`../../tools/amiga` from this folder). Set the kit up once (its README:
+a `.venv` with capstone, the native Musashi build, its self-test), then from `examples/wreckers`:
 
 ```
 ../../tools/amiga/.venv/bin/python -I tools/play.py "<script>" <frames>     # with save=control: build/states/control.state
@@ -54,11 +52,11 @@ and `notes/sources/<Class>.md` the link from each class's rules to the original'
 ## Build and run
 
 The game runs in the Node server; the page is only a client of it, and the server serves the page too, so one port
-gives both. From the repository root, build the page, then start the server:
+gives both. From this folder, build the page, then start the server:
 
 ```
 npm run build                                     # dist/: the page and the test pages
-npm start                                         # or: node server/index.mjs 8053 0.0.0.0,            # or: ... server.mjs 8053 0.0.0.0, for other machines
+npm start                                         # or: node server/index.mjs 8053 0.0.0.0, for other machines
 ```
 
 Open http://127.0.0.1:8053 (up to three players, each in a browser of their own), click the start screen (the
@@ -77,16 +75,16 @@ once, for ws://127.0.0.1:8053/game):
 ```
 
 The four test pages (`menu.html`, `screens.html`, `terminals.html`, `frontend.html`; their scripts are the
-`*-test.js` entries beside `main.js`) are served that way too, not by the game server. They are from before the
-fullscreen window and the split HUD: they show that the screens' modules load and draw, not how the game looks.
+`*-test.js` entries beside `main.js`) are served that way too, not by the game server. They show that the screens'
+modules load and draw at the original's size and frame, not how the game looks in its window.
 
 ## Checks
 
-The remake is compared with the original tick by tick from recorded traces (fidelity was closed on 2026-10-11, so no
-new traces are made, but one player alone must still play the original's game tick for tick). From `examples/wreckers`:
+The remake is compared with the original tick by tick from recorded traces: one player alone plays the original's
+game tick for tick. From `examples/wreckers`:
 
 ```
-npm test                                                                  # 60 specs
+npm test                                                                  # the specs
 node tools/stationcheck.mjs build/mc/station-2500.json                  # the whole station standing still
 node tools/stationcheck.mjs build/mc/station-s31.json                   # the station with the officer walking
 TRACE=build/mc/move-11.json node tools/movecheck.mjs 11 2000            # movement under random commands, seed 11
@@ -96,7 +94,7 @@ node --expose-gc tools/checks/soak.mjs [minutes]                        # three 
 ```
 
 Each check reports the first tick where the remake differs; `WATCH`, `MAPS`, `HITS` and `DEBUG` in the environment
-print more. New traces, should they ever be wanted, come from `tools/stationtrace.py 2500 > build/mc/station-2500.json`
+print more. Traces come from `tools/stationtrace.py 2500 > build/mc/station-2500.json`
 (`--seed 31` for the walking one) and `tools/movetrace.py`, run on the kit. The same checks run in a browser,
 drawing the original's characters and the remake's on the map as they go: `check.html` on the esbuild server, which
 reads the traces through `traces`, a link to `build/mc` (`ln -s ../build/mc traces`); `?only=station-s31`
@@ -105,7 +103,7 @@ runs some, `?speed=1` runs slowly.
 The frame scripts in `frames/` are played live against a running server from the repository root (`node
 tools/frames/live.mjs examples/wreckers/frames/play.json --url http://127.0.0.1:8054/?notitle --shots <dir>`, and
 `consoles.json`), the whole output read for `page error`; a lint with `standard` is run from inside `examples/wreckers`.
-Testing uses a private server (`node server/index.mjs 8054 127.0.0.1`), never the user's own on 8053. The map and
+Testing uses a server of its own (`node server/index.mjs 8054 127.0.0.1`), not the one serving play on 8053. The map and
 information screens are checked against the emulator's pictures with `tools/screens_verify.py` and
 `tools/screens_probe.mjs` (the `screens-test.js` entry built first), the menu and scanner with `tools/menu_scanner_*`.
 
@@ -157,8 +155,7 @@ Differences from the original, on purpose:
 - Keys walk screen diagonals on two keys; a droid is ordered by one room click (the original asks for the '>' icon
   first); an officer outside comes back in through any airlock (the original: only the one he left by); the alien
   noise plays instead of being cut by the station hum (a flaw of the original's driver).
-- No pointer mode (Space fires; the mouse is the pointer). Officers behind walls that hide them were drawn as
-  faint silhouettes, since turned down.
+- No pointer mode (Space fires; the mouse is the pointer).
 - Known small differences: the officer comes out of an airlock 4 pixels off in Y; the Battlepod hum changes pitch
   at once rather than at the driver's next reset; once docked the Battlepod cannot be left, as in the original.
 
@@ -167,12 +164,14 @@ Differences from the original, on purpose:
 - `server/index.mjs`: the composition root under Node, on Tenkai's server kit (`tenkai/server`: `GameServer`,
   `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`, `LocalSocket` for the Node checks);
   `server/README.md` says how they fit and the server's limits.
-- `src/`: the game's classes the server runs (`Sector`, the game: its stations, players and clock; `Station`,
-  one place with its agents ticked in the original's phase order: `Officer`s, `Droids`, `Aliens`, `AlienWaves`,
-  `StationSystems`, `Lifts`, `DroidLift`, `Doors`, `Bulbs`, `Factory`, `Shots`, `Outside`, `Battlepod`, `Speech`, each
-  with `snapshot` and `restore`; `Mover` on Tenkai's `Motion` and `IsometricWorld` used as a library; `Random`, the
-  original's generator) and the client's (`Wreckers.js`, the `GameEngine` subclass; `ClientAssembly`, the composition
-  root; the ports `Orders`, `PlayerView`, `StatusText`, `FactoryDesk`, `ScreenModePort`, `CommanderLobby`; the parts
+- `common/`: the game's classes the server runs and the page restores (`Sector`, the game: its stations, players and
+  clock; `Station`, one place with its agents ticked in the original's phase order: `Officer`s, `Droids`, `Aliens`,
+  `AlienWaves`, `StationSystems`, `Lifts`, `DroidLift`, `Doors`, `Bulbs`, `Factory`, `Shots`, `Outside`, `Battlepod`,
+  `Speech`, each with `snapshot` and `restore`; `Mover` on Tenkai's `Motion` and `IsometricWorld` used as a library;
+  `Random`, the original's generator).
+- `src/`: the client (`Wreckers.js`, the `GameEngine` subclass; `ClientAssembly`, the composition root on Tenkai's
+  `Assembly`, which finds and joins the server; the ports `Orders`, `PlayerView`, `StatusText`, `FactoryDesk`,
+  `ScreenModePort`, `CommanderLobby`; the parts
   `FrontEnd`, `PlayInput`, `SeatScreens`, `StationEvents`, `ViewCamera`, `StationGround`, `StarField`,
   `AirlockArrows`, `PanelButtons`, `ConsoleControls`, `Gauges`; the screens, each a Tenkai `Screen` over the live
   game; `CharacterView` drawing between ticks through `Trails`; `ServerLink` on `GameClient`; `GameSound` on
@@ -180,7 +179,7 @@ Differences from the original, on purpose:
 - `data/`: 22 JSON tables and the pictures and sounds, generated as above.
 - `tools/`: the export, capture and tracing tools, `tools/checks/` the Node checks.
 - `spec/`: the Jasmine specs of the server's classes and the client's parts.
-- `frames/`: the frame scripts for `tools/frames/live.mjs`, and their old baselines (kept, not compared).
+- `frames/`: the frame scripts for `tools/frames/live.mjs` and their baselines (not compared: the play is the server's).
 - `notes/`: the reverse-engineering notes; `TODO/`: the plan (`ACTIVE.md`) and the record (`COMPLETED.md`).
 
 ## Layout
@@ -211,5 +210,5 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 ## Credits
 
-Wreckers is the work of Denton Designs and Audiogenic (1991); its data comes from the user's own copy of the disk
+Wreckers is the work of Denton Designs and Audiogenic (1991); its data comes from your own copy of the disk
 and is not distributed here.

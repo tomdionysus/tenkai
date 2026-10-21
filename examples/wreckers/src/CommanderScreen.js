@@ -46,6 +46,6 @@ export class CommanderScreen {
     const left = Math.round(p.x + (p.width - width) / 2)
     context.fillStyle = '#000'
     context.fillRect(left, p.y - 2, width, 12)
-    label.draw(context, text, Math.round(p.x + (p.width - label.lineWidth(text)) / 2), p.y, { colour })
+    label.draw(context, text, Math.round(p.x + p.width / 2), p.y, { colour, align: 'center' })
   }
 }
