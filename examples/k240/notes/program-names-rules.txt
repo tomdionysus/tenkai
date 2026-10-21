@@ -1,0 +1,121 @@
+F_c095b4 random(d0): the game's random generator (remainder of a 16-bit shift register word by d0)
+F_c09590 seed the random generator (d0 = 0: step it beam-position times)
+c09604 random generator state (long; bytes $C09605-$C09607 used)
+c09334 vertical blank interrupt: the frame counter, the day ticks
+c0955e frames left to the next day (100 down to 1)
+c36e0c time stopped (a window or message is open)
+c36e0d a day has passed (flag for the main loop)
+c36e0e tick bits: 0 day work, 1 new day, 3/4 quarter day, 5 half-day work
+c36e0f day of the year (1-99)
+c36e10 year (word, starts 380)
+c36e12 the date text "E2.380.01"
+c36e0b days before another "rapidly declining population" warning
+c36e06 days to the next random event
+c36e07 the next random event + 1 (0: a random one)
+c36e08 quarter days of magnetic storm left
+c36e09 days of the starting gravity field left
+c36e0a days to the meteor shower
+F_c1c4e6 the game's timed work, called from the main loop (quarter day, half day, day)
+F_c1c8c0 the date: one more day
+F_c1da20 every player colony's day
+F_c1c756 every colony's buildings' day (dispatch by type through c1c7ee)
+c1c7ee table: per building type, its daily routine
+F_c1c35e a building under construction: one day of building, completion
+F_c1d21a colony radiation level
+F_c1d1f4 colony radiation from its deposits and events
+F_c1d242 colony housing (maximum population)
+F_c1d264 colony population change and the declining population warning
+F_c1d720 colony air
+F_c1d794 colony food
+F_c1d810 colony water
+F_c1d88c colony power: production, the power order, shortfall, storage
+F_c1d6ba colony workers and work bits
+F_c1d342 colony crime level and incidents (strike, theft, desertion, missile, ship and blueprint theft)
+F_c1d612 take a sum from MONEY then the funds in turn (theft)
+F_c1cea4 the asteroid's deep-space ship construction
+F_c1dd96 screen generator shields over the surface
+F_c1fcae meteors falling on a colony
+F_c1c890 the C.P.U.'s day: its air, food, water rates fall by one
+F_c1c8b0 gravity nullifier's day: off on a power shortfall
+F_c1ccd4 asteroid engines' day: off on a power shortfall
+F_c1cc56 mine's day
+F_c1cc0c deep bore mine's day
+F_c1cbac seismic penetrator's day
+F_c1ccf0 put ore in a colony's store within its storage room
+F_c1cd2e construction yard's day (ship building)
+F_c1d134 put a new small ship in the asteroid's hangar
+F_c1e786 repair facility's day
+F_c1dc8a laser turret / protected buildings' turret day (damage 2)
+F_c1dc8e plasma turret's day (damage 5)
+F_c1dc92 photon turret's day (damage 8)
+F_c1dcda anti-missile pod's day
+F_c1d0ba landing pad's day
+F_c1ca96 missile silo's day
+F_c1c93a missile building (every 8th day)
+F_c1ca0e satellite building (every 16th day)
+F_c1e53c the Imperial Transporter's day
+F_c1e4c4 the ore market's new year prices
+F_c1e4f6 random event: ore prices fixed
+F_c1de40 the random event countdown and dispatch (table c1dece)
+F_c0c7e0 the Imperial Transporter delivers the ordered blueprints
+F_c0c3da Sci-Tek window (ordering blueprints)
+F_c141e6 blueprint list window (owned or delivered)
+F_c10624 construction menu window (choose the building for a function key)
+F_c0f372 place a building on the surface
+F_c0f346 can a cell take a building (space, obstructed, ground)
+F_c0f13e the surface cell under the pointer
+F_c0fa6c place a building record of type d4 (colony founding, the first C.P.U.)
+F_c13454 funds window (FINANCIAL FUND STATUS)
+F_c1160e ore transportation window (Imperial Transporter)
+F_c115f2 ore transportation window (a transporter ship)
+F_c11978 message box (d0 text, d1 asteroid, d2 money added, d3 sound, d4 speech)
+F_c11926 queue a message box for later
+F_c1194a show queued message boxes when due
+F_c0af84 GAME PAUSED
+F_c0cda2 new game: money, date, market, function keys
+F_c0aa26 new game: the player's first asteroid and colony
+F_c200c6 new game: the scenario's start (by scenario, table c20128)
+F_c0cb72 scenario briefing: race, hint, the equipment given
+F_c12b22 ship window: a ship type's numbers
+F_c1b1f0 list the player's colonies (c282d2)
+F_c1df8c pick a random player colony
+c24d9c table: player buildings (and alien buildings from type 80), 10 bytes each
+c28a38 table: daily power use by building type
+c28a60 table: the power order (type, name text)
+c25f2a table: construction menu (type, blueprint needed)
+c25fc6 table: building types in another order
+c29530 the ten function keys' building types
+c23c32 table: Sci-Tek blueprints, 10 bytes each (number 1-34)
+c23e54 table: blueprints given at the start, 4 per scenario
+c36de1 owned blueprint flags (by number)
+c36dbe ordered blueprint flags (by number)
+c26016 table: missiles, 8 bytes each
+c26efc table: ships, 24 bytes each
+c261ca table: hardpoint weapon costs
+c2715c table: hardpoint weapon armour bonus
+c26196 hardpoint weapon availability flags
+c29490 table: the ore market, 16 bytes each
+c260e4 table: ore container size per ore
+c28b02 table: daily death chance by radiation level
+c23bfc table: spy report prices
+c27cf6 table: the first asteroid's deposits
+c289c8 table: deposit increases (survey event)
+c289d8 table: screen generator's shielded cell offsets
+c28cb4 the scenario file a<n>data4.bin, loaded here
+c3681c MONEY
+c36820 CONSTRUCTION fund
+c36824 VEHICLES fund
+c36828 INTELLIGENCE fund
+c3682c MISSILES fund
+c36a0c days to the Imperial Transporter
+c36a0e days of the Imperial Transporter's stay
+c36834 the asteroid the Imperial Transporter comes to
+c36b28 the Imperial Transporter's cargo (10 words)
+c36b3e construction yard slots (64 x 10 bytes)
+c368b6 the scenario (alien race) number
+c3680c the asteroid in view
+c36818 the player's first asteroid
+c08f02 pointer: the asteroid records ($2EE each, 24)
+c08efa pointer: the building records ($578 per asteroid)
+c08f16 pointer: the building counts ($50 per asteroid)
+c295a0 the surface grids ($8C4 per asteroid)

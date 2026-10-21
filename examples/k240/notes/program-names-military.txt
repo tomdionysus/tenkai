@@ -1,0 +1,218 @@
+C095B4 rand: the game's random number 0..n-1 (d0 = n)
+C0B050 intelligenceShowReport: run the selected report (table C0B086)
+C0B0A6 reportMissileDestination
+C0B122 reportFleetDestination
+C0B1A2 reportFleetMakeup
+C0B260 reportPopulation
+C0B2AA reportEnemyAsteroidCount
+C0B2E2 reportOurAsteroidsKnown
+C0B3B4 reportMissileInventory
+C0B444 reportBuildingInventory
+C0B51E intelligenceWindow
+C0F6F2 damageBuilding: d7 damage to the building a0 (screen halves; destroyed at 0)
+C10624 missileConstructionWindow
+C10AC4 satelliteWindow
+C10CFE missileControlWindow (launch, target, accuracy)
+C11978 message: text d0 to the message line, d3/d4 speech
+C11926 messageWithMoney
+C1160E oreTransferWindow (transporter cargo)
+C12440 shipHardpointWindow
+C12B22 shipSpecPanel
+C13266 yardJobWindow
+C13678 shipInventoryWindow (orders)
+C145C2 fleetWindow
+C14E7E verbSpyReport (verb 42)
+C154D2 runSpaceList: the objects of a space list (quarter-day tick)
+C15520 runOtherAsteroids: six asteroids' objects per pass
+C156FC runBattlesOffScreen
+C159B6 runObjectList (the asteroid on screen)
+C15BA0 verbTable: the 45 object verbs
+C15DD0 verbExplore (verb 23)
+C15F2A verbScoutReport (verb 24)
+C1613C pickLandingCell
+C161BE pickOrbitCell
+C1624E verbFoundColony (verb 28)
+C1641E verbLand (verb 2)
+C16532 verbTakeOff (verb 3)
+C165AE verbRunScript (verb 4)
+C1660C findFreeObject
+C16642 newObject: object type d2 at cell d0,d1 on asteroid a0
+C16BA2 newEffect: an effect object with an animation script
+C16C7C verbAnimate (verb 11): effect animations, fires' damage and hellfire spreading
+C16F26 verbExplode (verb 13)
+C1708C removeObject
+C171AC removeSpaceObject
+C172A4 verbMissileLaunch (verb 12): sets the accuracy, into space
+C174D6 leaveAsteroidIntoSpace
+C1756C verbFlyToTarget (verb 16): ships and missiles across space
+C17706 arriveAtAsteroid: missile hit roll / ship landing
+C17A8C missileArrives: anti-missile pods, the falling warhead
+C17B6E randomOccupiedCell
+C17BCA warheadEffect (table C17BE0)
+C17C14 warheadDisable
+C17C4A warheadScatter
+C17CA0 warheadAntiVirus
+C17D46 warheadVirus
+C17E2A virusSpread (every 6 days)
+C17F8C damageCell
+C18046 warheadVortex
+C180EC verbVortex (verb 15)
+C18228 verbCrawler (verb 41, the aliens' code 12)
+C18358 destroyAsteroidHere (MEGA, the large ship)
+C183A6 warheadStasis
+C1842C warheadNuclear
+C18596 warheadNuclearRace5
+C1881C hitCell: d7 damage on the cell under the object a6
+C18814 warheadExplosiveSingle
+C187D4 warheadExplosive
+C1893E warheadAreaExplosive
+C189C8 warheadNapalm
+C1897E warheadHellfire
+C18A04 napalmCell
+C18B88 stepToward: one Bresenham step of d0,d1 toward d2,d3
+C19184 shipFire: every hardpoint (tables C19202 player, C19242 aliens)
+C19296 weaponSuperheat (aliens' 15)
+C192DE weaponQuake (aliens' 14)
+C1934E weaponRadiation (aliens' 13)
+C19384 weaponStaticInducer
+C193B8 weaponStaticInducerAlien
+C193EC weaponDeflector
+C193F4 weaponWarpGenerator
+C1940C weaponLaserAlien
+C19414 weaponPhotonAlien
+C1941C weaponPlasmaAlien
+C19454 weaponLaser
+C19458 weaponPhoton
+C1945C weaponPlasma
+C19490 weaponIonCannon
+C194FE weaponDisruptor
+C195A8 weaponNapalmOrb
+C19614 weaponChaosBomb
+C196BC weaponVortexMineAlien
+C196CC weaponVortexMine
+C1972E weaponCrawler (aliens' 12)
+C19792 hitPlayerShip: pick and hit a player ship (warp shield, deflector)
+C197E4 hitAlienShip: pick and hit an alien ship (deflector)
+C1982C shipArmourFromEquipment
+C1985A registerTransporter
+C19882 unregisterTransporter
+C1A4BE isqrt
+C1A4DE distance
+C1AEC4 battleView
+C1B05C cometTick
+C1B0D2 destroyComet
+C1B1F0 buildTargetLists: known player asteroids, alien asteroids, player asteroids
+C1B28C randomAsteroid
+C1B40A nearAsteroid: another asteroid within 16
+C1B7F8 announceAsteroidDestroyed
+C1B81E destroyAsteroid
+C1BB4E colonyLost: buildings destroyed, ownership cleared, bounty
+C1BCEA checkEndOfGame
+C1C28E asteroidBlocks: a0 asteroid -> a6 map, a5 buildings, a4 counts
+C1C4E6 tick: the main game tick (flags $C36E0E)
+C1C756 playerBuildingBehaviours (table C1C7EE)
+C1C8C0 dayCounter
+C1C93A buildMissiles (every 8 days)
+C1CA0E buildSatellites (every 16 days)
+C1CA96 siloLaunch
+C1CD2E yardBuild
+C1CEA4 spaceDockBuild
+C1D0BA landingPadLand
+C1D134 hangarAdd
+C1DA20 playerColonies (daily)
+C1DC8A laserTurret
+C1DC8E plasmaTurret
+C1DC92 photonTurret
+C1DCDA antiMissilePod
+C1DD96 screenField
+C1E786 repairFacility
+C1E802 satelliteDetection
+C1E896 markKnownWithin
+C1E8E4 missileAlarm
+C1E94C fleetAlarm
+C1E9AE alienAttackChoice (table C1E9CA by race)
+C1E9E2 attackChoiceRace1
+C1EB4A attackChoiceRace2
+C1ECAC attackFleetToRandomTarget
+C1ED40 attackChoiceRace3
+C1EF04 attackChoiceRace4
+C1F08A attackChoiceRace5
+C1F266 attackChoiceRace6
+C1F3E6 leastPopulatedTarget
+C1F40A assembleFleetWithBattleship
+C1F4B2 assembleFleetNoHive
+C1F526 assembleFleetWithLargeShip
+C1F5F0 assembleFleet
+C1F69C regroup (table C1F6CA by race)
+C1F996 salvoQuarterStore
+C1FA0A salvoRandom
+C1FA56 salvoFromTable
+C1FCAE race6StasisStrikes
+C1FF28 alertMissileLaunch
+C1FF60 alertFleetLaunch
+C1FF9C freeAlienFleet
+C1FFEA alienShipCensus
+C20046 alienTurret
+C200C6 alienStart (table C20128 by race)
+C20372 alienFoundColony
+C204B0 buildPlan
+C204E4 buildOne
+C20618 alienAlarm (table C20638 by race)
+C20798 cloakCheck
+C207F4 alienTick
+C20A20 alienConstructionStep
+C20B36 alienGrowth (table C20B5A by race)
+C20EF6 alienDanger
+C20F24 alienScout
+C20F82 colonyShips (table C20F9A by race)
+C213B2 crowdingTest
+C213F6 richestFreeAsteroid
+C21462 lastFreeAsteroid
+C214B4 alienMining (table C214CC by race)
+C21644 alienBuildMissile
+C216A2 alienBuildShips (table C216BA by race)
+C21A9C newAlienShip
+C21C64 weaponLandTroops (aliens' 11)
+C21D8A teleportAsteroid
+C21E68 leaveFleet
+C21EDE joinFleet
+C220DE fleetsTick (tables C2216A player, C22182 aliens)
+C2219A fleetGuard
+C22254 fleetDeploy
+C2236C fleetAttack
+C22462 fleetIntercept
+C225BC fleetBattle
+C22652 alienFleetGoHome
+C227A0 alienFleetAttack
+C22A0C alienFleetIntercept
+C22B44 alienFleetBattle
+C22BD6 shipsIntoBattle
+C22C84 speech
+C08EF6 objectsPointer: 700 objects of $36
+C08F02 asteroidsPointer: 24 asteroids of $2EE
+C08F0A playerFleetsPointer: 8 of $124
+C08F0E alienFleetsPointer: 8 of $124
+C08F16 buildingCountsPointer: 24 blocks of $50
+C08EFA buildingsPointer: 24 x 100 buildings of $E
+C08EE6 sensorBitmapPointer
+C09607 randomStateByte (also the target picker)
+C26016 missileTable
+C26EFC shipTypes
+C261CA equipmentPrices
+C2715C equipmentArmour
+C23BFC reportPrices
+C28CB4 raceFile (aliens/a<n>data4.bin)
+C2820A knownTargets
+C2826E alienAsteroids
+C282D2 playerAsteroids
+C368B6 race
+C36E0E tickFlags
+C36E0F day
+C368BA battles (32 bytes each)
+C36890 playerSpaceList
+C36898 alienSpaceList
+C36E41 raceFlags (bit 2 cloak, bit 1 race-3 once, bit 0 race-3 virus seen)
+C3682C missileFund
+C36828 intelligenceFund
+C36824 vehicleFund
+C3681C money

@@ -1,0 +1,145 @@
+c08fdc F_c08fdc install the input handler
+c09016 F_c09016 input handler: raw keys to $C0910C and the typing buffer, buttons to $C0910E, pointer to $C09108
+c09110 F_c09110 take the last key (and clear it)
+c09334 F_c09334 vertical blank: frame flag, day ticks (stopped while a window is open), pointer sprite and colours
+c09560 F_c09560 wait d0 frames
+c0957e F_c0957e wait for a mouse button
+c096d4 F_c096d4 load a packed file (DISK OPERATION window while a disk is missing)
+c0a814 F_c0a814 the top loop: runs the mode in $C36E3A (1 asteroid, 2 overlay, 3 space, 4 belt map, 5 spy map, 6 setup, 7 Sci-Tek, 8 alien choice, 9 intelligence, 10 encoded message)
+c0af38 F_c0af38 function key: jump to the asteroid stored for F1-F10
+c0af84 F_c0af84 the pause (GAME PAUSED, dims after 7200 frames)
+c0b51e F_c0b51e intelligence reports screen
+c0b7fc F_c0b7fc encoded message from Tetracorp (the outros)
+c0b952 F_c0b952 draw the setup menu line
+c0b98e F_c0b98e setup screen (LOAD SAVE ALIEN FX SPEECH DOS END)
+c0bbfe F_c0bbfe setup screen advert
+c0bc4e F_c0bc4e save game
+c0bf6e F_c0bf6e disk error
+c0bfc2 F_c0bfc2 scan the save disk
+c0c060 F_c0c060 save disk directory
+c0c0be F_c0c0be load game
+c0c3da F_c0c3da Sci-Tek shop screen
+c0c6e8 F_c0c6e8 Sci-Tek: show one blueprint
+c0c820 F_c0c820 save game: type the name
+c0c90e F_c0c90e authorisation code (manual protection)
+c0cb72 F_c0cb72 mission start and last-minute intelligence
+c0cfa2 F_c0cfa2 language screen
+c0d094 F_c0d094 load the hologram picture
+c0d0e0 F_c0d0e0 alien choice screen (NEXT PLAY END)
+c0e5f6 F_c0e5f6 asteroid view loop (modes 1 and 2): events, windows asked for, mouse and keys
+c0ea02 F_c0ea02 rotate the view right
+c0ea18 F_c0ea18 rotate the view left
+c0ea30 F_c0ea30 draw the asteroid's buildings
+c0ef4e F_c0ef4e building under the pointer: name, days, picture while held
+c0f13e F_c0f13e tile under the pointer
+c0f33c F_c0f33c is a tile free
+c0f372 F_c0f372 build the selected slot's building on the tile
+c0f554 F_c0f554 draw the selected slot's building and digit
+c0f5b6 F_c0f5b6 open a building's window (by type) or the demolish window
+c0f650 T_c0f650 building type to its window (40 entries)
+c0fc2e F_c0fc2e clear the message line
+c0fcb2 F_c0fcb2 draw a text on a cleared line
+c0fcb8 F_c0fcb8 draw a text at (d0, d1) (centring, wrapping, typewriter)
+c0fe52 F_c0fe52 number to digits
+c0fec8 F_c0fec8 text by number
+c0ff22 F_c0ff22 draw a text block
+c101ca F_c101ca message on the message line, time stopped 50 frames
+c101ea F_c101ea message on the message line
+c1022c F_c1022c status line: money or date, stasis
+c1030c F_c1030c close a window (restore the screen)
+c10358 F_c10358 save the screen for a window
+c103b2 F_c103b2 open a window from its descriptor
+c1040c F_c1040c draw a window's button bar
+c10456 F_c10456 draw a window's title bar
+c104ce F_c104ce draw a frame (16 x 8 tile map)
+c105ca F_c105ca DISK OPERATION window
+c10624 F_c10624 ENGINEERING SECTION window (building chooser)
+c10836 F_c10836 WEAPONEERING SECTION window (missile silo)
+c10ac4 F_c10ac4 SATELLITE CONSTRUCTION window
+c10cfe F_c10cfe MISSILE CONTROL window
+c1105a F_c1105a draw a bar gauge
+c11174 F_c11174 GEOLOGICAL SURVEY from the menu
+c11186 F_c11186 GEOLOGICAL SURVEY window
+c112ea F_c112ea ORE TELEPORTER window
+c115f6 F_c115f6 ORE TRANSPORTATION with the imperial transporter (prices)
+c1160e F_c1160e ORE TRANSPORTATION window
+c1188a F_c1188a SECURITY REPORT window
+c11926 F_c11926 queue an information message
+c1194a F_c1194a count down the message queue, show the next
+c11978 F_c11978 INFORMATION window
+c11a8a F_c11a8a SHIP INVENTORY window
+c11d6c F_c11d6c STORAGE window
+c11e2e F_c11e2e COMMAND CENTRE window (ore market, transport locations)
+c1202c F_c1202c GRAVITY NULLIFIER window
+c120fe F_c120fe ASTEROID ENGINES window
+c1231e F_c1231e SHIP YARD window
+c12642 F_c12642 ship yard, from a fleet
+c12d8a F_c12d8a ship yard, another entry
+c13266 F_c13266 ship yard queue window
+c13454 F_c13454 COLONY ANALYSIS window (financial fund status)
+c13678 F_c13678 SHIP ORDERS window
+c13cba F_c13cba ship status window
+c13de0 F_c13de0 COLONY SUMMARY window (rename)
+c140da F_c140da POWER FAILURES window
+c141d8 F_c141d8 blueprints from the menu
+c141e6 F_c141e6 BLUEPRINTS window
+c14342 F_c14342 BUILDING COUNTS window
+c145c2 F_c145c2 FLEETS window
+c14cb4 F_c14cb4 QUICK SELECTION window
+c14dd0 F_c14dd0 DEMOLISH BUILDING window
+c14e7e F_c14e7e SCOUT SPY REPORT window
+c169b0 F_c169b0 draw the space view (mode 3)
+c19988 F_c19988 do an icon button's action (table $C199A0 by icon)
+c19a6a F_c19a6a pause (icon 32)
+c19a88 F_c19a88 pop-up menu
+c19b9e F_c19b9e view menu (icon 4)
+c19baa F_c19baa military menu (icon 3)
+c19bc8 F_c19bc8 reports menu (icon 8)
+c19bfe F_c19bfe toggle demolish mode (icon 7, key D)
+c19c1c F_c19c1c toggle ship selection mode (icon 20, key S)
+c19c4e F_c19c4e options menu (icon 26)
+c19c68 F_c19c68 draw a button list
+c19e22 F_c19e22 icon button hit test, pressed look, hold to extract
+c19f16 F_c19f16 text menu hit test (rectangles)
+c19f48 F_c19f48 draw a button pressed / released
+c1a03c F_c1a03c draw the main view's buttons
+c1a074 F_c1a074 extract a held button to the main view (or remove one)
+c1a126 F_c1a126 toggle the overlay view (icon 37/38, space)
+c1a1b8 F_c1a1b8 slot button: next building slot
+c1a1dc F_c1a1dc space view loop (mode 3)
+c1a502 F_c1a502 belt map loop (mode 4)
+c1a93e F_c1a93e spy satellite picker
+c1aec4 F_c1aec4 spy map loop (mode 5)
+c1bcea F_c1bcea win or lose: choose the outro and its text
+c1de40 F_c1de40 random events timer (the authorisation code at the first)
+c22c84 F_c22c84 play a speech sample
+c22eb6 F_c22eb6 play a sound effect
+c23b7e T_c23b7e alien choice menu rectangles
+c23b98 T_c23b98 Sci-Tek menu rectangles
+c23bc2 T_c23bc2 setup menu rectangles
+c27a6a T_c27a6a main pop-up menu
+c27aaa T_c27aaa military pop-up menu
+c27acc T_c27acc view pop-up menu
+c27afa T_c27afa belt map pop-up menu
+c27b3a T_c27b3a reports pop-up menu
+c27b68 T_c27b68 options pop-up menu
+c27b7e T_c27b7e options pop-up menu with the tracker
+c27ba0 T_c27ba0 spy map pop-up menu
+c29544 T_c29544 main view buttons (slot button and 14 extracted places)
+c37080 T_c37080 window descriptors (28, $26 bytes each)
+c09108 V_c09108 pointer x, y (words)
+c0910c V_c0910c last raw key
+c0910e V_c0910e mouse buttons (bit 0 left, bit 1 right)
+c0955a V_c0955a frame flag
+c25e88 V_c25e88 the open window's title, body and bar rectangles
+c2527e V_c2527e window parameters 1-6 (longs)
+c28338 V_c28338 pause countdown
+c29530 V_c29530 the ten building slots (types)
+c3683c V_c3683c F1-F10 asteroids
+c36a3c V_c36a3c selected building slot
+c36e0c V_c36e0c window open: the belt's time stops
+c36e2a V_c36e2a text colour
+c36e38 V_c36e38 view rotation 0-3
+c36e3a V_c36e3a current mode
+c36e3c V_c36e3c next mode asked for
+c36e40 V_c36e40 click mode (0 build, 1 demolish, 2 select ships)

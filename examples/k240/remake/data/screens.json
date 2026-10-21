@@ -1,0 +1,11367 @@
+{
+ "about": "K240's screens, windows and controls: pixels on the 320 x 200 screen; text numbers are texts.json's; frames are rows of 16 x 8 tiles (1 top left, 2 top right, 3 top, 4 bottom, 5 bottom left, 6 bottom right, 7 left, 8 right, 25 inside, 0 nothing); a text row is 10 pixels, a glyph 9 high, proportional; text colour n is palette entry 16 + n. Exported by tools/export/screens.py; explained in notes/screens.md.",
+ "screen": {
+  "width": 320,
+  "height": 200,
+  "textRow": 10,
+  "glyphHeight": 9,
+  "tile": [
+   16,
+   8
+  ]
+ },
+ "icons": {
+  "1": {
+   "name": "setup",
+   "does": "the setup screen (LOAD SAVE ALIEN FX SPEECH DOS END)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "2": {
+   "name": "rename",
+   "does": "colony summary: rename the asteroid (press again to finish)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "3": {
+   "name": "militaryMenu",
+   "does": "pop-up menu military: ship selection, fleets, missile control",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "4": {
+   "name": "viewMenu",
+   "does": "pop-up menu view: rotate, tactical map, belt map, overlay; in windows: pick a target on the map",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "5": {
+   "name": "fleets",
+   "does": "the fleets window",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "6": {
+   "name": "engineering",
+   "does": "the engineering section (building chooser); in the colony summary: building counts",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "7": {
+   "name": "demolishMode",
+   "does": "toggle demolish mode (a click on a building then asks to demolish it); key D",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "8": {
+   "name": "reportsMenu",
+   "does": "pop-up menu reports: spy, colony analysis, survey, Sci-Tek, blueprints",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "9": {
+   "name": "buildingSlot",
+   "does": "the selected building slot (0-9): a click steps to the next slot",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "10": {
+   "name": "exit",
+   "does": "close the menu or window",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "11": {
+   "name": "optionB7",
+   "does": "belt map option (toggle)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "12": {
+   "name": "asteroidNames",
+   "does": "belt map: show the asteroid names (toggle)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "13": {
+   "name": "order9",
+   "does": "ship orders: start new colony",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "14": {
+   "name": "blueprints",
+   "does": "the blueprints window",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "15": {
+   "name": "fleetOrder15",
+   "does": "fleets window button",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "16": {
+   "name": "sciTek",
+   "does": "the Sci-Tek shop",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "17": {
+   "name": "missileControl",
+   "does": "missile control; in missile control: launch",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "18": {
+   "name": "asteroidEngines",
+   "does": "the asteroid engines window",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "19": {
+   "name": "buildOne",
+   "does": "weaponeering: build one more warhead",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "20": {
+   "name": "shipSelection",
+   "does": "toggle ship selection mode (key S); in windows: launch / transport locations",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "21": {
+   "name": "mapSpyAction",
+   "does": "spy map menu button",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "22": {
+   "name": "asteroidView",
+   "does": "back to the asteroid view",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "23": {
+   "name": "order8",
+   "does": "ship orders: explore space",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "24": {
+   "name": "toggle",
+   "does": "in windows: toggle / page",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "25": {
+   "name": "cycle",
+   "does": "ship yard: next ship count",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "26": {
+   "name": "options",
+   "does": "pop-up menu options (asteroid names, tracker)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "27": {
+   "name": "quickSelection",
+   "does": "the quick selection window (function keys)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "28": {
+   "name": "geologicalSurvey",
+   "does": "the geological survey; ship orders: geological survey",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "29": {
+   "name": "colonyAnalysis",
+   "does": "the colony analysis (financial fund status)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "30": {
+   "name": "spyReport",
+   "does": "pick a spy satellite on the map, then the intelligence reports; ship orders: spy mission",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "31": {
+   "name": "order5",
+   "does": "ship orders: go to",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "32": {
+   "name": "pause",
+   "does": "pause the game",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "33": {
+   "name": "oreTransport",
+   "does": "ship orders: the transporter's ore transport",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "34": {
+   "name": "order4",
+   "does": "ship orders: join fleet / go to sector",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "35": {
+   "name": "next",
+   "does": "rotate the view right (cursor right); in windows: next",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "36": {
+   "name": "previous",
+   "does": "rotate the view left (cursor left); in windows: previous",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "37": {
+   "name": "overlay",
+   "does": "toggle the asteroid view's overlay mode (space bar)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "38": {
+   "name": "overlayOn",
+   "does": "the overlay toggle in its other state (space bar)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "39": {
+   "name": "beltMap",
+   "does": "the belt (sector) map",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "40": {
+   "name": "order1",
+   "does": "ship orders: patrol asteroid",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "41": {
+   "name": "ok",
+   "does": "in windows: clear / abort / accept, as the window says",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "42": {
+   "name": "order2",
+   "does": "ship orders: land on surface",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "43": {
+   "name": "tacticalMap",
+   "does": "the tactical map (again: back to the asteroid view)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "44": {
+   "name": "optionB0",
+   "does": "belt map option (toggle)",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "45": {
+   "name": "target",
+   "does": "missile control: pick the target asteroid on the map",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "46": {
+   "name": "colonySummary",
+   "does": "the colony summary",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "47": {
+   "name": "order3",
+   "does": "ship orders: land in hanger",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "48": {
+   "name": "market",
+   "does": "command centre: the ore market",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "49": {
+   "name": "buildSatellite",
+   "does": "satellite construction: build one more",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "50": {
+   "name": "launchSatellite",
+   "does": "satellite construction: launch one",
+   "size": [
+    32,
+    15
+   ]
+  },
+  "52": {
+   "name": "fleetMove",
+   "does": "fleets: deploy on a non-hostile basis",
+   "size": [
+    64,
+    30
+   ]
+  },
+  "53": {
+   "name": "fleetAttack",
+   "does": "fleets: deploy and attack an enemy asteroid",
+   "size": [
+    64,
+    30
+   ]
+  },
+  "54": {
+   "name": "fleetIntercept",
+   "does": "fleets: intercept an enemy fleet",
+   "size": [
+    64,
+    30
+   ]
+  },
+  "55": {
+   "name": "fleetGuard",
+   "does": "fleets: guard an asteroid",
+   "size": [
+    64,
+    30
+   ]
+  }
+ },
+ "mainView": {
+  "pointer": {
+   "xMax": 315,
+   "yMax": 195
+  },
+  "surface": {
+   "about": "the tile under the pointer: X = x/16, Y = y/8 (fractions kept); a = X+Y-6, b = X-Y+6; column = (a+b)/2 (0..16), row = a-b (0..32); tile = row*17 + column",
+   "yMin": 43,
+   "yEnd": 179,
+   "xEnd": 288,
+   "columns": 17,
+   "rows": 33
+  },
+  "slots": {
+   "about": "the fixed building-slot button, then 14 empty places for buttons extracted from the pop-up menus (hold a menu button a second)",
+   "buttons": [
+    {
+     "icon": 9,
+     "x": 288,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 288,
+     "y": 91,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 288,
+     "y": 74,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 288,
+     "y": 57,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 288,
+     "y": 40,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 288,
+     "y": 23,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 288,
+     "y": 6,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 252,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 216,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 180,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 144,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 108,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 72,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 36,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 0,
+     "x": 0,
+     "y": 174,
+     "w": 32,
+     "h": 15
+    }
+   ]
+  },
+  "messageLine": {
+   "x": 0,
+   "y": 190,
+   "chars": 40,
+   "clearHeight": 10
+  },
+  "statusLine": {
+   "moneyText": 561,
+   "moneyX": 252,
+   "dateX": 268,
+   "y": 190,
+   "colour": 12
+  },
+  "stasis": {
+   "text": 106,
+   "x": 200,
+   "y": 4,
+   "colour": 11
+  },
+  "paused": {
+   "text": 557,
+   "x": 16,
+   "y": 190,
+   "dimAfterFrames": 7200
+  },
+  "buildTime": {
+   "texts": [
+    560,
+    559
+   ],
+   "x": 254,
+   "y": 190
+  },
+  "selectedBuilding": {
+   "x": 296,
+   "y": 106,
+   "about": "the selected (or held) building's picture, bottom right, above the slot button"
+  },
+  "version": {
+   "x": 16,
+   "y": 16,
+   "key": "V"
+  }
+ },
+ "popups": {
+  "main": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 1,
+     "x": 102,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 8,
+     "x": 136,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 3,
+     "x": 170,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 4,
+     "x": 102,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 39,
+     "x": 136,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 7,
+     "x": 170,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 6,
+     "x": 102,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 32,
+     "x": 136,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 170,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame7by8",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 112,
+   "frameHeight": 64,
+   "openedBy": "right button on the asteroid view (and the tactical map)"
+  },
+  "reports": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 30,
+     "x": 103,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 29,
+     "x": 137,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 28,
+     "x": 103,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 16,
+     "x": 137,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 14,
+     "x": 103,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 137,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame5by8",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 80,
+   "frameHeight": 64,
+   "openedBy": "main menu, icon 8"
+  },
+  "military": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 20,
+     "x": 137,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 5,
+     "x": 103,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 17,
+     "x": 103,
+     "y": 117,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 137,
+     "y": 117,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame5by5",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 80,
+   "frameHeight": 40,
+   "openedBy": "main menu, icon 3"
+  },
+  "view": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 36,
+     "x": 103,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 35,
+     "x": 137,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 43,
+     "x": 103,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 39,
+     "x": 137,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 37,
+     "x": 103,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 137,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame5by8",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 80,
+   "frameHeight": 64,
+   "openedBy": "main menu, icon 4"
+  },
+  "beltMap": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 26,
+     "x": 102,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 27,
+     "x": 136,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 46,
+     "x": 170,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 17,
+     "x": 102,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 32,
+     "x": 136,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 5,
+     "x": 170,
+     "y": 121,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 22,
+     "x": 102,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 18,
+     "x": 136,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 170,
+     "y": 138,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame7by8",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 112,
+   "frameHeight": 64,
+   "openedBy": "right button on the belt map"
+  },
+  "spyMap": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 21,
+     "x": 103,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 39,
+     "x": 137,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 32,
+     "x": 103,
+     "y": 117,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 137,
+     "y": 117,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame5by5",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 80,
+   "frameHeight": 40,
+   "openedBy": "right button on the spy map"
+  },
+  "options": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 12,
+     "x": 103,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 137,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame5by3",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 80,
+   "frameHeight": 24,
+   "openedBy": "belt map menu, icon 26 (without the tracker)"
+  },
+  "optionsTracker": {
+   "x": 96,
+   "y": 96,
+   "buttons": [
+    {
+     "icon": 44,
+     "x": 103,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 11,
+     "x": 137,
+     "y": 101,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 12,
+     "x": 103,
+     "y": 117,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 137,
+     "y": 117,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "frame": "frame5by5",
+   "frameX": 96,
+   "frameY": 96,
+   "frameWidth": 80,
+   "frameHeight": 40,
+   "openedBy": "belt map menu, icon 26 (with the asteroid tracker bought)"
+  }
+ },
+ "windows": {
+  "engineering": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 18,
+    "width": 144,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame9by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 224,
+    "height": 128,
+    "frame": "frame14by16",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 224,
+    "frameHeight": 128
+   },
+   "bar": {
+    "x": 224,
+    "y": 144,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by7",
+    "frameX": 224,
+    "frameY": 144,
+    "frameWidth": 48,
+    "frameHeight": 56
+   },
+   "buttons": [
+    {
+     "icon": 35,
+     "x": 232,
+     "y": 149,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 36,
+     "x": 232,
+     "y": 165,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 181,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "main menu icon 6",
+   "textBlocks": [
+    "engineering"
+   ]
+  },
+  "satelliteConstruction": {
+   "title": {
+    "x": 64,
+    "y": 16,
+    "text": 475,
+    "width": 144,
+    "height": 24,
+    "textY": 23,
+    "frame": "frame9by3",
+    "frameX": 64,
+    "frameY": 16,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 48,
+    "y": 48,
+    "width": 176,
+    "height": 48,
+    "frame": "frame11by8",
+    "frameX": 48,
+    "frameY": 48,
+    "frameWidth": 176,
+    "frameHeight": 64
+   },
+   "bar": {
+    "x": 240,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame5by8",
+    "frameX": 240,
+    "frameY": 56,
+    "frameWidth": 80,
+    "frameHeight": 64
+   },
+   "buttons": [
+    {
+     "icon": 49,
+     "x": 247,
+     "y": 62,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 41,
+     "x": 281,
+     "y": 62,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 50,
+     "x": 247,
+     "y": 80,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 4,
+     "x": 281,
+     "y": 80,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 281,
+     "y": 98,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on a satellite silo",
+   "textBlocks": [
+    "satelliteConstruction"
+   ]
+  },
+  "weaponeering": {
+   "title": {
+    "x": 64,
+    "y": 0,
+    "text": 77,
+    "width": 144,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame9by3",
+    "frameX": 64,
+    "frameY": 0,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 24,
+    "width": 224,
+    "height": 128,
+    "frame": "frame14by18",
+    "frameX": 16,
+    "frameY": 24,
+    "frameWidth": 224,
+    "frameHeight": 144
+   },
+   "bar": {
+    "x": 240,
+    "y": 80,
+    "width": 48,
+    "height": 40,
+    "frame": "frame5by8",
+    "frameX": 240,
+    "frameY": 80,
+    "frameWidth": 80,
+    "frameHeight": 64
+   },
+   "buttons": [
+    {
+     "icon": 36,
+     "x": 247,
+     "y": 86,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 35,
+     "x": 281,
+     "y": 86,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 19,
+     "x": 247,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 41,
+     "x": 281,
+     "y": 104,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 281,
+     "y": 122,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on a missile silo",
+   "textBlocks": [
+    "weaponeering"
+   ]
+  },
+  "missileControl": {
+   "title": {
+    "x": 48,
+    "y": 8,
+    "text": 101,
+    "width": 144,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame9by3",
+    "frameX": 48,
+    "frameY": 8,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 224,
+    "height": 168,
+    "frame": "frame14by21",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 224,
+    "frameHeight": 168
+   },
+   "bar": {
+    "x": 240,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame5by5",
+    "frameX": 240,
+    "frameY": 56,
+    "frameWidth": 80,
+    "frameHeight": 40
+   },
+   "buttons": [
+    {
+     "icon": 17,
+     "x": 246,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 45,
+     "x": 281,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 41,
+     "x": 246,
+     "y": 77,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 281,
+     "y": 77,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "military menu icon 17 (needs a CPU and a missile silo)",
+   "textBlocks": [
+    "missileControl",
+    "missileControlGuided"
+   ]
+  },
+  "geologicalSurvey": {
+   "title": {
+    "x": 48,
+    "y": 8,
+    "text": 117,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 48,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 208,
+    "height": 160,
+    "frame": "frame13by20",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 208,
+    "frameHeight": 160
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "reports menu icon 28",
+   "textBlocks": [
+    "geologicalSurvey",
+    "surveyNone",
+    "surveyDestroyed"
+   ]
+  },
+  "scoutSpyReport": {
+   "title": {
+    "x": 48,
+    "y": 8,
+    "text": 472,
+    "width": 144,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame9by3",
+    "frameX": 48,
+    "frameY": 8,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 208,
+    "height": 160,
+    "frame": "frame13by20",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 208,
+    "frameHeight": 160
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "a scout's spy mission report",
+   "textBlocks": [
+    "scoutSpyReport"
+   ]
+  },
+  "storage": {
+   "title": {
+    "x": 80,
+    "y": 8,
+    "text": 3,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 80,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 64,
+    "y": 32,
+    "width": 144,
+    "height": 152,
+    "frame": "frame9by19",
+    "frameX": 64,
+    "frameY": 32,
+    "frameWidth": 144,
+    "frameHeight": 152
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on a storage facility or tower",
+   "textBlocks": [
+    "storage"
+   ]
+  },
+  "commandCentre": {
+   "title": {
+    "x": 64,
+    "y": 0,
+    "text": 25,
+    "width": 144,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame9by3",
+    "frameX": 64,
+    "frameY": 0,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 64,
+    "y": 32,
+    "width": 144,
+    "height": 152,
+    "frame": "frame9by19",
+    "frameX": 64,
+    "frameY": 32,
+    "frameWidth": 144,
+    "frameHeight": 152
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on the command centre",
+   "textBlocks": [
+    "market"
+   ]
+  },
+  "demolish": {
+   "title": {
+    "x": 48,
+    "y": 8,
+    "text": 224,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame9by3",
+    "frameX": 48,
+    "frameY": 8,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 32,
+    "y": 40,
+    "width": 160,
+    "height": 72,
+    "frame": "frame11by9",
+    "frameX": 32,
+    "frameY": 40,
+    "frameWidth": 176,
+    "frameHeight": 72
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by5",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 40
+   },
+   "buttons": [
+    {
+     "icon": 41,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 76,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on a building in demolish mode",
+   "textBlocks": [
+    "demolish"
+   ]
+  },
+  "gravityNullifier": {
+   "title": {
+    "x": 80,
+    "y": 8,
+    "text": 13,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 80,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 224,
+    "height": 128,
+    "frame": "frame14by16",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 224,
+    "frameHeight": 128
+   },
+   "bar": {
+    "x": 224,
+    "y": 144,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by5",
+    "frameX": 224,
+    "frameY": 144,
+    "frameWidth": 48,
+    "frameHeight": 40
+   },
+   "buttons": [
+    {
+     "icon": 24,
+     "x": 232,
+     "y": 149,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 165,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on the gravity nullifier",
+   "textBlocks": [
+    "gravityNullifier"
+   ]
+  },
+  "asteroidEngines": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 23,
+    "width": 144,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame9by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 224,
+    "height": 128,
+    "frame": "frame14by16",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 224,
+    "frameHeight": 128
+   },
+   "bar": {
+    "x": 224,
+    "y": 144,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by7",
+    "frameX": 224,
+    "frameY": 144,
+    "frameWidth": 48,
+    "frameHeight": 56
+   },
+   "buttons": [
+    {
+     "icon": 35,
+     "x": 232,
+     "y": 149,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 36,
+     "x": 232,
+     "y": 165,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 181,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on the asteroid engines, belt map icon 18",
+   "textBlocks": [
+    "asteroidEngines"
+   ],
+   "dial": {
+    "centre": [
+     166,
+     87
+    ],
+    "points": [
+     [
+      0,
+      -35
+     ],
+     [
+      9,
+      -33
+     ],
+     [
+      17,
+      -30
+     ],
+     [
+      24,
+      -24
+     ],
+     [
+      30,
+      -17
+     ],
+     [
+      33,
+      -9
+     ],
+     [
+      35,
+      0
+     ],
+     [
+      33,
+      9
+     ],
+     [
+      30,
+      17
+     ],
+     [
+      24,
+      24
+     ],
+     [
+      17,
+      30
+     ],
+     [
+      9,
+      33
+     ],
+     [
+      0,
+      35
+     ],
+     [
+      -9,
+      33
+     ],
+     [
+      -17,
+      30
+     ],
+     [
+      -24,
+      24
+     ],
+     [
+      -30,
+      17
+     ],
+     [
+      -33,
+      9
+     ],
+     [
+      -35,
+      0
+     ],
+     [
+      -33,
+      -9
+     ],
+     [
+      -30,
+      -17
+     ],
+     [
+      -24,
+      -24
+     ],
+     [
+      -17,
+      -30
+     ],
+     [
+      -9,
+      -33
+     ]
+    ]
+   },
+   "picture": {
+    "name": "space.asteroid9",
+    "x": 150,
+    "y": 80
+   }
+  },
+  "shipYard": {
+   "body": {
+    "x": 0,
+    "y": 0,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 0,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 208,
+    "y": 136,
+    "width": 48,
+    "height": 40,
+    "frame": "frame7by5",
+    "frameX": 208,
+    "frameY": 136,
+    "frameWidth": 112,
+    "frameHeight": 40
+   },
+   "buttons": [
+    {
+     "icon": 36,
+     "x": 214,
+     "y": 141,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 35,
+     "x": 282,
+     "y": 141,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 25,
+     "x": 248,
+     "y": 141,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 24,
+     "x": 214,
+     "y": 157,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 41,
+     "x": 248,
+     "y": 157,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 282,
+     "y": 157,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on the construction yard",
+   "textBlocks": [
+    "shipYard"
+   ]
+  },
+  "shipYardQueue": {
+   "body": {
+    "x": 0,
+    "y": 0,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 0,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 208,
+    "y": 160,
+    "width": 32,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 208,
+    "frameY": 160,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 216,
+     "y": 165,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "the tactical map, a yard",
+   "textBlocks": [
+    "shipYardQueue"
+   ]
+  },
+  "colonyAnalysis": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 159,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 176,
+    "y": 168,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 176,
+    "frameY": 168,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 184,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "reports menu icon 29",
+   "textBlocks": [
+    "colonyAnalysis"
+   ]
+  },
+  "powerFailures": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 207,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 176,
+    "y": 168,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 176,
+    "frameY": 168,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 184,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on a power building",
+   "textBlocks": [
+    "powerFailures"
+   ]
+  },
+  "blueprints": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 415,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 144,
+    "y": 168,
+    "width": 48,
+    "height": 40,
+    "frame": "frame7by3_19",
+    "frameX": 144,
+    "frameY": 168,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 36,
+     "x": 150,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 35,
+     "x": 184,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 218,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "reports menu icon 14",
+   "textBlocks": [
+    "blueprints"
+   ]
+  },
+  "buildingCounts": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 467,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 144,
+    "y": 168,
+    "width": 48,
+    "height": 40,
+    "frame": "frame7by3_19",
+    "frameX": 144,
+    "frameY": 168,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 36,
+     "x": 150,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 35,
+     "x": 184,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 218,
+     "y": 173,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "colony summary icon 6",
+   "textBlocks": [
+    "buildingCounts",
+    "buildingCountsFooter"
+   ],
+   "pages": [
+    [
+     4,
+     23,
+     25,
+     26,
+     21,
+     6,
+     14,
+     36,
+     37,
+     13
+    ],
+    [
+     39,
+     38,
+     27,
+     28,
+     20,
+     1,
+     35,
+     9,
+     15,
+     12
+    ],
+    [
+     19,
+     18,
+     24,
+     2,
+     16,
+     30,
+     33,
+     10,
+     11,
+     40
+    ],
+    [
+     22,
+     17,
+     7,
+     29,
+     32,
+     3,
+     5,
+     31,
+     34,
+     8
+    ]
+   ]
+  },
+  "shipOrders": {
+   "title": {
+    "x": 176,
+    "y": 0,
+    "text": 0,
+    "width": 112,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame7by3",
+    "frameX": 176,
+    "frameY": 0,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 0,
+    "width": 240,
+    "height": 120,
+    "frame": "frame8by15",
+    "frameX": 0,
+    "frameY": 0,
+    "frameWidth": 128,
+    "frameHeight": 120
+   },
+   "bar": {
+    "x": 144,
+    "y": 120,
+    "width": 48,
+    "height": 40,
+    "frame": "frame7by8",
+    "frameX": 144,
+    "frameY": 120,
+    "frameWidth": 112,
+    "frameHeight": 64
+   },
+   "buttons": [
+    {
+     "icon": 41,
+     "x": 150,
+     "y": 162,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 218,
+     "y": 162,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 40,
+     "x": 150,
+     "y": 128,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 42,
+     "x": 184,
+     "y": 128,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 47,
+     "x": 218,
+     "y": 128,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 31,
+     "x": 150,
+     "y": 145,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 34,
+     "x": 218,
+     "y": 145,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "a ship picked in ship selection mode, or launched from the inventory",
+   "textBlocks": [
+    "shipStatus"
+   ]
+  },
+  "shipStatus": {
+   "title": {
+    "x": 144,
+    "y": 24,
+    "text": 0,
+    "width": 112,
+    "height": 24,
+    "textY": 31,
+    "frame": "frame7by3",
+    "frameX": 144,
+    "frameY": 24,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 0,
+    "width": 240,
+    "height": 120,
+    "frame": "frame8by15",
+    "frameX": 0,
+    "frameY": 0,
+    "frameWidth": 128,
+    "frameHeight": 120
+   },
+   "bar": {
+    "x": 176,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 176,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 184,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "a ship picked in ship selection mode (no orders)",
+   "textBlocks": [
+    "shipStatus"
+   ]
+  },
+  "quickSelection": {
+   "title": {
+    "x": 64,
+    "y": 8,
+    "text": 151,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 64,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 48,
+    "y": 40,
+    "width": 176,
+    "height": 64,
+    "frame": "frame9by18",
+    "frameX": 48,
+    "frameY": 40,
+    "frameWidth": 144,
+    "frameHeight": 144
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "belt map menu icon 27",
+   "textBlocks": [
+    "quickSelection"
+   ]
+  },
+  "information": {
+   "title": {
+    "x": 48,
+    "y": 8,
+    "text": 288,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 48,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 32,
+    "y": 40,
+    "width": 160,
+    "height": 72,
+    "frame": "frame11by9",
+    "frameX": 32,
+    "frameY": 40,
+    "frameWidth": 176,
+    "frameHeight": 72
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "an event (the message queue)",
+   "textBlocks": [
+    "information"
+   ]
+  },
+  "diskOperation": {
+   "title": {
+    "x": 48,
+    "y": 8,
+    "text": 357,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 48,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 32,
+    "y": 40,
+    "width": 160,
+    "height": 72,
+    "frame": "frame11by9",
+    "frameX": 32,
+    "frameY": 40,
+    "frameWidth": 176,
+    "frameHeight": 72
+   },
+   "openedBy": "a file needs a disk",
+   "textBlocks": [
+    "diskOperation"
+   ]
+  },
+  "securityReport": {
+   "title": {
+    "x": 80,
+    "y": 0,
+    "text": 347,
+    "width": 144,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame9by3",
+    "frameX": 80,
+    "frameY": 0,
+    "frameWidth": 144,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 320,
+    "height": 136,
+    "frame": "frame20by17",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 320,
+    "frameHeight": 136
+   },
+   "bar": {
+    "x": 256,
+    "y": 0,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 256,
+    "frameY": 0,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 264,
+     "y": 5,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "a security event",
+   "textBlocks": [
+    "securityTheft",
+    "securityBlueprint",
+    "securityIncident",
+    "securityMissiles",
+    "securityShip"
+   ]
+  },
+  "shipInventory": {
+   "title": {
+    "x": 80,
+    "y": 0,
+    "text": 171,
+    "width": 112,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame7by3",
+    "frameX": 80,
+    "frameY": 0,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 240,
+    "height": 144,
+    "frame": "frame15by18",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 240,
+    "frameHeight": 144
+   },
+   "bar": {
+    "x": 144,
+    "y": 176,
+    "width": 48,
+    "height": 40,
+    "frame": "frame7by3_19",
+    "frameX": 144,
+    "frameY": 176,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 20,
+     "x": 150,
+     "y": 181,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 41,
+     "x": 184,
+     "y": 181,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 218,
+     "y": 181,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on a landing pad",
+   "textBlocks": [
+    "shipInventory"
+   ]
+  },
+  "oreTransportation": {
+   "title": {
+    "x": 80,
+    "y": 0,
+    "text": 280,
+    "width": 112,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame7by3",
+    "frameX": 80,
+    "frameY": 0,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 240,
+    "height": 136,
+    "frame": "frame15by18",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 240,
+    "frameHeight": 144
+   },
+   "bar": {
+    "x": 208,
+    "y": 8,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by3",
+    "frameX": 208,
+    "frameY": 8,
+    "frameWidth": 48,
+    "frameHeight": 24
+   },
+   "buttons": [
+    {
+     "icon": 10,
+     "x": 216,
+     "y": 13,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "ship orders icon 33 (a transporter)",
+   "textBlocks": [
+    "oreTransportation"
+   ]
+  },
+  "oreTeleporter": {
+   "title": {
+    "x": 80,
+    "y": 0,
+    "text": 12,
+    "width": 112,
+    "height": 24,
+    "textY": 7,
+    "frame": "frame7by3",
+    "frameX": 80,
+    "frameY": 0,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 0,
+    "y": 32,
+    "width": 240,
+    "height": 136,
+    "frame": "frame15by18",
+    "frameX": 0,
+    "frameY": 32,
+    "frameWidth": 240,
+    "frameHeight": 144
+   },
+   "bar": {
+    "x": 256,
+    "y": 32,
+    "width": 48,
+    "height": 40,
+    "frame": "frame3by5",
+    "frameX": 256,
+    "frameY": 32,
+    "frameWidth": 48,
+    "frameHeight": 40
+   },
+   "buttons": [
+    {
+     "icon": 4,
+     "x": 264,
+     "y": 37,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 264,
+     "y": 53,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on an ore teleporter",
+   "textBlocks": [
+    "oreTeleporter"
+   ]
+  },
+  "colonySummary": {
+   "title": {
+    "x": 80,
+    "y": 8,
+    "text": 204,
+    "width": 112,
+    "height": 24,
+    "textY": 15,
+    "frame": "frame7by3",
+    "frameX": 80,
+    "frameY": 8,
+    "frameWidth": 112,
+    "frameHeight": 24
+   },
+   "body": {
+    "x": 16,
+    "y": 32,
+    "width": 208,
+    "height": 160,
+    "frame": "frame13by20",
+    "frameX": 16,
+    "frameY": 32,
+    "frameWidth": 208,
+    "frameHeight": 160
+   },
+   "bar": {
+    "x": 224,
+    "y": 56,
+    "width": 64,
+    "height": 40,
+    "frame": "frame3by7",
+    "frameX": 224,
+    "frameY": 56,
+    "frameWidth": 48,
+    "frameHeight": 56
+   },
+   "buttons": [
+    {
+     "icon": 2,
+     "x": 232,
+     "y": 61,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 6,
+     "x": 232,
+     "y": 76,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 232,
+     "y": 91,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "click on living quarters, life support, CPU or a resiblock; belt map icon 46",
+   "textBlocks": [
+    "colonySummary",
+    "rename"
+   ]
+  },
+  "fleets": {
+   "body": {
+    "x": 0,
+    "y": 0,
+    "width": 320,
+    "height": 56,
+    "frame": "frame20by7",
+    "frameX": 0,
+    "frameY": 0,
+    "frameWidth": 320,
+    "frameHeight": 56
+   },
+   "bar": {
+    "x": 0,
+    "y": 64,
+    "width": 320,
+    "height": 40,
+    "frame": "frame9by14",
+    "frameX": 0,
+    "frameY": 64,
+    "frameWidth": 144,
+    "frameHeight": 112
+   },
+   "buttons": [
+    {
+     "icon": 34,
+     "x": 74,
+     "y": 137,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 52,
+     "x": 7,
+     "y": 69,
+     "w": 64,
+     "h": 30
+    },
+    {
+     "icon": 53,
+     "x": 7,
+     "y": 101,
+     "w": 64,
+     "h": 30
+    },
+    {
+     "icon": 54,
+     "x": 74,
+     "y": 69,
+     "w": 64,
+     "h": 30
+    },
+    {
+     "icon": 55,
+     "x": 74,
+     "y": 101,
+     "w": 64,
+     "h": 30
+    },
+    {
+     "icon": 36,
+     "x": 7,
+     "y": 137,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 35,
+     "x": 40,
+     "y": 137,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 15,
+     "x": 106,
+     "y": 137,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 41,
+     "x": 7,
+     "y": 154,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 24,
+     "x": 40,
+     "y": 154,
+     "w": 32,
+     "h": 15
+    },
+    {
+     "icon": 10,
+     "x": 106,
+     "y": 154,
+     "w": 32,
+     "h": 15
+    }
+   ],
+   "openedBy": "military menu icon 5 (needs a command centre)",
+   "textBlocks": [
+    "fleets"
+   ]
+  }
+ },
+ "textBlocks": {
+  "engineering": {
+   "x": 16,
+   "y": 32,
+   "width": 224,
+   "height": 160,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "slotList",
+     "x": 48,
+     "y": 62
+    },
+    {
+     "op": "centre",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "centre",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 319,
+     "x": 80,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param3",
+     "signed": false,
+     "x": 128,
+     "y": 82
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 32,
+     "y": 112
+    }
+   ],
+   "centreShift": 16,
+   "wrapIndent": 36
+  },
+  "weaponeering": {
+   "x": 16,
+   "y": 24,
+   "width": 224,
+   "height": 160,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param4",
+     "signed": false,
+     "x": 32,
+     "y": 154
+    },
+    {
+     "op": "text",
+     "text": 320,
+     "x": 80,
+     "y": 154
+    },
+    {
+     "op": "centre",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 32,
+     "y": 34
+    },
+    {
+     "op": "centre",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 319,
+     "x": 64,
+     "y": 74
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param3",
+     "signed": false,
+     "x": 128,
+     "y": 74
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 32,
+     "y": 94
+    }
+   ],
+   "centreShift": 16,
+   "wrapIndent": 36
+  },
+  "missileControl": {
+   "x": 16,
+   "y": 32,
+   "width": 224,
+   "height": 210,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 78,
+     "x": 32,
+     "y": 52
+    },
+    {
+     "op": "text",
+     "text": 102,
+     "x": 32,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 82,
+     "x": 32,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 84,
+     "x": 32,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 86,
+     "x": 32,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 88,
+     "x": 32,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 90,
+     "x": 32,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 92,
+     "x": 32,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 94,
+     "x": 32,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 96,
+     "x": 32,
+     "y": 142
+    },
+    {
+     "op": "text",
+     "text": 98,
+     "x": 32,
+     "y": 152
+    },
+    {
+     "op": "text",
+     "text": 321,
+     "x": 32,
+     "y": 172
+    },
+    {
+     "op": "text",
+     "text": 322,
+     "x": 32,
+     "y": 182
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "text",
+     "text": 414,
+     "x": 136,
+     "y": 172
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 136,
+     "y": 182
+    }
+   ]
+  },
+  "missileControlGuided": {
+   "x": 16,
+   "y": 32,
+   "width": 224,
+   "height": 210,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 78,
+     "x": 32,
+     "y": 52
+    },
+    {
+     "op": "text",
+     "text": 102,
+     "x": 32,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 82,
+     "x": 32,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 84,
+     "x": 32,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 86,
+     "x": 32,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 88,
+     "x": 32,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 90,
+     "x": 32,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 92,
+     "x": 32,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 94,
+     "x": 32,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 96,
+     "x": 32,
+     "y": 142
+    },
+    {
+     "op": "text",
+     "text": 98,
+     "x": 32,
+     "y": 152
+    },
+    {
+     "op": "text",
+     "text": 321,
+     "x": 32,
+     "y": 172
+    },
+    {
+     "op": "text",
+     "text": 322,
+     "x": 32,
+     "y": 182
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "targetAccuracy",
+     "signed": false,
+     "x": 128,
+     "y": 172
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 136,
+     "y": 182
+    }
+   ]
+  },
+  "geologicalSurvey": {
+   "x": 16,
+   "y": 32,
+   "width": 208,
+   "height": 200,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "text",
+     "text": 279,
+     "x": 32,
+     "y": 62
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 107,
+     "x": 32,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 108,
+     "x": 32,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 109,
+     "x": 32,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 110,
+     "x": 32,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 111,
+     "x": 32,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 112,
+     "x": 32,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 113,
+     "x": 32,
+     "y": 142
+    },
+    {
+     "op": "text",
+     "text": 114,
+     "x": 32,
+     "y": 152
+    },
+    {
+     "op": "text",
+     "text": 115,
+     "x": 32,
+     "y": 162
+    },
+    {
+     "op": "text",
+     "text": 116,
+     "x": 32,
+     "y": 172
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 184,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 184,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[2]",
+     "signed": false,
+     "x": 184,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[3]",
+     "signed": false,
+     "x": 184,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[4]",
+     "signed": false,
+     "x": 184,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[5]",
+     "signed": false,
+     "x": 184,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[6]",
+     "signed": false,
+     "x": 184,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[7]",
+     "signed": false,
+     "x": 184,
+     "y": 152
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[8]",
+     "signed": false,
+     "x": 184,
+     "y": 162
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[9]",
+     "signed": false,
+     "x": 184,
+     "y": 172
+    }
+   ]
+  },
+  "surveyNone": {
+   "x": 16,
+   "y": 32,
+   "width": 184,
+   "height": 200,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 118,
+     "x": 32,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 119,
+     "x": 32,
+     "y": 132
+    }
+   ]
+  },
+  "surveyDestroyed": {
+   "x": 16,
+   "y": 32,
+   "width": 184,
+   "height": 200,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 164,
+     "x": 32,
+     "y": 82
+    }
+   ]
+  },
+  "storage": {
+   "x": 64,
+   "y": 32,
+   "width": 144,
+   "height": 190,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 80,
+     "y": 42
+    },
+    {
+     "op": "text",
+     "text": 323,
+     "x": 80,
+     "y": 162
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 107,
+     "x": 80,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 108,
+     "x": 80,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 109,
+     "x": 80,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 110,
+     "x": 80,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 111,
+     "x": 80,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 112,
+     "x": 80,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 113,
+     "x": 80,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 114,
+     "x": 80,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 115,
+     "x": 80,
+     "y": 142
+    },
+    {
+     "op": "text",
+     "text": 116,
+     "x": 80,
+     "y": 152
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 160,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 160,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[2]",
+     "signed": false,
+     "x": 160,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[3]",
+     "signed": false,
+     "x": 160,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[4]",
+     "signed": false,
+     "x": 160,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[5]",
+     "signed": false,
+     "x": 160,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[6]",
+     "signed": false,
+     "x": 160,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[7]",
+     "signed": false,
+     "x": 160,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[8]",
+     "signed": false,
+     "x": 160,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[9]",
+     "signed": false,
+     "x": 160,
+     "y": 152
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param2",
+     "signed": false,
+     "x": 112,
+     "y": 162
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param3",
+     "signed": false,
+     "x": 152,
+     "y": 162
+    }
+   ]
+  },
+  "market": {
+   "x": 64,
+   "y": 32,
+   "width": 144,
+   "height": 190,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 334,
+     "x": 80,
+     "y": 42
+    },
+    {
+     "op": "text",
+     "text": 336,
+     "x": 80,
+     "y": 162
+    },
+    {
+     "op": "text",
+     "text": 337,
+     "x": 176,
+     "y": 162
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 107,
+     "x": 80,
+     "y": 52
+    },
+    {
+     "op": "text",
+     "text": 108,
+     "x": 80,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 109,
+     "x": 80,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 110,
+     "x": 80,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 111,
+     "x": 80,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 112,
+     "x": 80,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 113,
+     "x": 80,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 114,
+     "x": 80,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 115,
+     "x": 80,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 116,
+     "x": 80,
+     "y": 142
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 136,
+     "y": 52
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 136,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[2]",
+     "signed": false,
+     "x": 136,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[3]",
+     "signed": false,
+     "x": 136,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[4]",
+     "signed": false,
+     "x": 136,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[5]",
+     "signed": false,
+     "x": 136,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[6]",
+     "signed": false,
+     "x": 136,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[7]",
+     "signed": false,
+     "x": 136,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[8]",
+     "signed": false,
+     "x": 136,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "rows[9]",
+     "signed": false,
+     "x": 136,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "transportDays",
+     "signed": false,
+     "x": 147,
+     "y": 162
+    }
+   ]
+  },
+  "gravityNullifier": {
+   "x": 16,
+   "y": 32,
+   "width": 224,
+   "height": 160,
+   "items": [
+    {
+     "op": "text",
+     "text": 120,
+     "x": 40,
+     "y": 72
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 168,
+     "y": 72
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 40,
+     "y": 112
+    }
+   ],
+   "wrapIndent": 36
+  },
+  "asteroidEngines": {
+   "x": 16,
+   "y": 32,
+   "width": 224,
+   "height": 160,
+   "items": [
+    {
+     "op": "text",
+     "text": 324,
+     "x": 40,
+     "y": 112
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param1",
+     "signed": false,
+     "x": 80,
+     "y": 112
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 125,
+     "x": 24,
+     "y": 132
+    }
+   ]
+  },
+  "shipYard": {
+   "x": 0,
+   "y": 0,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "at",
+     "x": 232,
+     "y": 10
+    },
+    {
+     "op": "string",
+     "string": "(  )"
+    },
+    {
+     "op": "text",
+     "text": 163,
+     "x": 120,
+     "y": 20
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "of": "yard.name",
+     "x": 120,
+     "y": 10
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 2,
+     "of": "yard.count",
+     "signed": false,
+     "x": 233,
+     "y": 10
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "yard.length",
+     "signed": false,
+     "x": 196,
+     "y": 20
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "yard.armour",
+     "signed": false,
+     "x": 196,
+     "y": 30
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "yard.shielded",
+     "signed": false,
+     "x": 228,
+     "y": 30
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "yard.speed",
+     "signed": false,
+     "x": 196,
+     "y": 40
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "yard.days",
+     "signed": false,
+     "x": 190,
+     "y": 50
+    },
+    {
+     "op": "text",
+     "of": "yard.oreAText",
+     "x": 208,
+     "y": 60
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "yard.oreA",
+     "signed": false,
+     "x": 264,
+     "y": 60
+    },
+    {
+     "op": "text",
+     "of": "yard.oreBText",
+     "x": 208,
+     "y": 70
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "yard.oreB",
+     "signed": false,
+     "x": 264,
+     "y": 70
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "yard.cost",
+     "signed": false,
+     "x": 144,
+     "y": 80
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "yard.equipment",
+     "signed": false,
+     "x": 216,
+     "y": 80
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "yard.total",
+     "signed": false,
+     "x": 272,
+     "y": 80
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "yard.hardpoints",
+     "signed": false,
+     "x": 192,
+     "y": 90
+    },
+    {
+     "op": "colour",
+     "colour": 6
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[0]",
+     "x": 120,
+     "y": 100
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[1]",
+     "x": 120,
+     "y": 110
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[2]",
+     "x": 120,
+     "y": 120
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[3]",
+     "x": 224,
+     "y": 100
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[4]",
+     "x": 224,
+     "y": 110
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[5]",
+     "x": 224,
+     "y": 120
+    }
+   ]
+  },
+  "shipYardQueue": {
+   "x": 0,
+   "y": 0,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "text": 166,
+     "x": 120,
+     "y": 20
+    },
+    {
+     "op": "text",
+     "text": 167,
+     "x": 232,
+     "y": 20
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "of": "yard.name",
+     "x": 120,
+     "y": 10
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 2,
+     "of": "yard.count",
+     "signed": false,
+     "x": 216,
+     "y": 20
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "yard.nextShip",
+     "signed": false,
+     "x": 198,
+     "y": 30
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "yard.days",
+     "signed": false,
+     "x": 198,
+     "y": 40
+    },
+    {
+     "op": "text",
+     "of": "yard.oreAText",
+     "x": 208,
+     "y": 50
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "yard.oreA",
+     "signed": false,
+     "x": 264,
+     "y": 50
+    },
+    {
+     "op": "text",
+     "of": "yard.oreBText",
+     "x": 208,
+     "y": 60
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "yard.oreB",
+     "signed": false,
+     "x": 264,
+     "y": 60
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "yard.equipment",
+     "signed": false,
+     "x": 206,
+     "y": 70
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "yard.total",
+     "signed": false,
+     "x": 206,
+     "y": 80
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "yard.hardpoints",
+     "signed": false,
+     "x": 198,
+     "y": 90
+    },
+    {
+     "op": "colour",
+     "colour": 6
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[0]",
+     "x": 120,
+     "y": 100
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[1]",
+     "x": 120,
+     "y": 110
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[2]",
+     "x": 120,
+     "y": 120
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[3]",
+     "x": 224,
+     "y": 100
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[4]",
+     "x": 224,
+     "y": 110
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[5]",
+     "x": 224,
+     "y": 120
+    }
+   ]
+  },
+  "colonyAnalysis": {
+   "x": 0,
+   "y": 32,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 325,
+     "x": 8,
+     "y": 42
+    },
+    {
+     "op": "text",
+     "text": 162,
+     "x": 112,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 326,
+     "x": 8,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "money",
+     "signed": false,
+     "x": 272,
+     "y": 72
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 161,
+     "x": 8,
+     "y": 82
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "fund.construction",
+     "signed": false,
+     "x": 272,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "fund.vehicles",
+     "signed": false,
+     "x": 272,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "fund.intelligence",
+     "signed": false,
+     "x": 272,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "fund.missiles",
+     "signed": false,
+     "x": 272,
+     "y": 112
+    }
+   ]
+  },
+  "information": {
+   "x": 32,
+   "y": 40,
+   "width": 152,
+   "height": 90,
+   "items": [
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 48,
+     "y": 50
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param2",
+     "x": 48,
+     "y": 80
+    },
+    {
+     "op": "stopIfFlag"
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "text",
+     "text": 307,
+     "x": 48,
+     "y": 90
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "param3",
+     "signed": false,
+     "x": 88,
+     "y": 90
+    }
+   ]
+  },
+  "diskOperation": {
+   "x": 32,
+   "y": 40,
+   "width": 152,
+   "height": 90,
+   "items": [
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 356,
+     "x": 48,
+     "y": 60
+    }
+   ]
+  },
+  "quickSelection": {
+   "x": 48,
+   "y": 40,
+   "width": 160,
+   "height": 80,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "centre",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 153,
+     "x": 64,
+     "y": 50
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "centre",
+     "on": false
+    },
+    {
+     "op": "text",
+     "text": 152,
+     "x": 64,
+     "y": 70
+    }
+   ]
+  },
+  "colonySummary": {
+   "x": 16,
+   "y": 32,
+   "width": 208,
+   "height": 200,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "text",
+     "of": "param6",
+     "x": 88,
+     "y": 162
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 206,
+     "x": 32,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 205,
+     "x": 32,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 211,
+     "x": 32,
+     "y": 162
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "text",
+     "text": 327,
+     "x": 32,
+     "y": 112
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "text",
+     "text": 328,
+     "x": 32,
+     "y": 122
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "text",
+     "text": 329,
+     "x": 32,
+     "y": 132
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "text",
+     "text": 330,
+     "x": 32,
+     "y": 142
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param2",
+     "signed": false,
+     "x": 92,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param4",
+     "signed": false,
+     "x": 176,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param5",
+     "signed": true,
+     "x": 92,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param3",
+     "signed": false,
+     "x": 92,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 86,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 129,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[2]",
+     "signed": false,
+     "x": 177,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[3]",
+     "signed": false,
+     "x": 86,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[4]",
+     "signed": false,
+     "x": 129,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[5]",
+     "signed": false,
+     "x": 177,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[6]",
+     "signed": false,
+     "x": 86,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[7]",
+     "signed": false,
+     "x": 129,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[8]",
+     "signed": false,
+     "x": 177,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[9]",
+     "signed": false,
+     "x": 86,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[10]",
+     "signed": false,
+     "x": 129,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "rows[11]",
+     "signed": false,
+     "x": 177,
+     "y": 142
+    },
+    {
+     "op": "string",
+     "of": "slotList",
+     "x": 96,
+     "y": 172
+    }
+   ]
+  },
+  "rename": {
+   "x": 16,
+   "y": 32,
+   "width": 208,
+   "height": 200,
+   "items": [
+    {
+     "op": "centre",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 312,
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "centre",
+     "on": false
+    },
+    {
+     "op": "text",
+     "text": 218,
+     "x": 32,
+     "y": 72
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 96,
+     "y": 72
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "string",
+     "of": "typedText",
+     "x": 96,
+     "y": 102
+    }
+   ]
+  },
+  "powerFailures": {
+   "x": 0,
+   "y": 32,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "centre",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 208,
+     "x": 8,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 209,
+     "x": 8,
+     "y": 92
+    }
+   ]
+  },
+  "fleets": {
+   "x": 0,
+   "y": -4,
+   "width": 312,
+   "height": 70,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 212,
+     "x": 8,
+     "y": 6
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "string",
+     "of": "param3",
+     "x": 80,
+     "y": 6
+    },
+    {
+     "op": "string",
+     "of": "param4",
+     "x": 80,
+     "y": 16
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param1",
+     "signed": false,
+     "x": 236,
+     "y": 6
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 276,
+     "y": 6
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 292,
+     "y": 6
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param5",
+     "signed": false,
+     "x": 260,
+     "y": 16
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 8,
+     "y": 26
+    }
+   ]
+  },
+  "oreTransportation": {
+   "x": 0,
+   "y": 32,
+   "width": 240,
+   "height": 180,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 281,
+     "x": 80,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 107,
+     "x": 16,
+     "y": 52
+    },
+    {
+     "op": "text",
+     "text": 108,
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 109,
+     "x": 16,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 110,
+     "x": 16,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 111,
+     "x": 16,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 112,
+     "x": 16,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 113,
+     "x": 16,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 114,
+     "x": 16,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 115,
+     "x": 16,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 116,
+     "x": 16,
+     "y": 142
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 160,
+     "y": 52
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 160,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[2]",
+     "signed": false,
+     "x": 160,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[3]",
+     "signed": false,
+     "x": 160,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[4]",
+     "signed": false,
+     "x": 160,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[5]",
+     "signed": false,
+     "x": 160,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[6]",
+     "signed": false,
+     "x": 160,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[7]",
+     "signed": false,
+     "x": 160,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[8]",
+     "signed": false,
+     "x": 160,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[9]",
+     "signed": false,
+     "x": 160,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[0]",
+     "signed": false,
+     "x": 198,
+     "y": 52
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[1]",
+     "signed": false,
+     "x": 198,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[2]",
+     "signed": false,
+     "x": 198,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[3]",
+     "signed": false,
+     "x": 198,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[4]",
+     "signed": false,
+     "x": 198,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[5]",
+     "signed": false,
+     "x": 198,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[6]",
+     "signed": false,
+     "x": 198,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[7]",
+     "signed": false,
+     "x": 198,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[8]",
+     "signed": false,
+     "x": 198,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[9]",
+     "signed": false,
+     "x": 198,
+     "y": 142
+    },
+    {
+     "op": "stopIfFlag"
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 340,
+     "x": 256,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[0]",
+     "signed": false,
+     "x": 264,
+     "y": 52
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[1]",
+     "signed": false,
+     "x": 264,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[2]",
+     "signed": false,
+     "x": 264,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[3]",
+     "signed": false,
+     "x": 264,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[4]",
+     "signed": false,
+     "x": 264,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[5]",
+     "signed": false,
+     "x": 264,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[6]",
+     "signed": false,
+     "x": 264,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[7]",
+     "signed": false,
+     "x": 264,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[8]",
+     "signed": false,
+     "x": 264,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "prices[9]",
+     "signed": false,
+     "x": 264,
+     "y": 142
+    }
+   ]
+  },
+  "oreTeleporter": {
+   "x": 0,
+   "y": 32,
+   "width": 240,
+   "height": 180,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 107,
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 108,
+     "x": 16,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 109,
+     "x": 16,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 110,
+     "x": 16,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 111,
+     "x": 16,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 112,
+     "x": 16,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 113,
+     "x": 16,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 114,
+     "x": 16,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 115,
+     "x": 16,
+     "y": 142
+    },
+    {
+     "op": "text",
+     "text": 116,
+     "x": 16,
+     "y": 152
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[0]",
+     "signed": false,
+     "x": 160,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[1]",
+     "signed": false,
+     "x": 160,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[2]",
+     "signed": false,
+     "x": 160,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[3]",
+     "signed": false,
+     "x": 160,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[4]",
+     "signed": false,
+     "x": 160,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[5]",
+     "signed": false,
+     "x": 160,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[6]",
+     "signed": false,
+     "x": 160,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[7]",
+     "signed": false,
+     "x": 160,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[8]",
+     "signed": false,
+     "x": 160,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "rows[9]",
+     "signed": false,
+     "x": 160,
+     "y": 152
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[0]",
+     "signed": false,
+     "x": 198,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[1]",
+     "signed": false,
+     "x": 198,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[2]",
+     "signed": false,
+     "x": 198,
+     "y": 82
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[3]",
+     "signed": false,
+     "x": 198,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[4]",
+     "signed": false,
+     "x": 198,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[5]",
+     "signed": false,
+     "x": 198,
+     "y": 112
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[6]",
+     "signed": false,
+     "x": 198,
+     "y": 122
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[7]",
+     "signed": false,
+     "x": 198,
+     "y": 132
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[8]",
+     "signed": false,
+     "x": 198,
+     "y": 142
+    },
+    {
+     "op": "number",
+     "digits": 5,
+     "of": "second[9]",
+     "signed": false,
+     "x": 198,
+     "y": 152
+    }
+   ]
+  },
+  "shipInventory": {
+   "x": 0,
+   "y": 32,
+   "width": 240,
+   "height": 180,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 8,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 127,
+     "x": 8,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "text": 75,
+     "x": 56,
+     "y": 72
+    },
+    {
+     "op": "text",
+     "text": 128,
+     "x": 8,
+     "y": 82
+    },
+    {
+     "op": "text",
+     "text": 75,
+     "x": 56,
+     "y": 92
+    },
+    {
+     "op": "text",
+     "text": 129,
+     "x": 8,
+     "y": 102
+    },
+    {
+     "op": "text",
+     "text": 75,
+     "x": 56,
+     "y": 112
+    },
+    {
+     "op": "text",
+     "text": 130,
+     "x": 8,
+     "y": 122
+    },
+    {
+     "op": "text",
+     "text": 131,
+     "x": 8,
+     "y": 132
+    },
+    {
+     "op": "text",
+     "text": 132,
+     "x": 8,
+     "y": 142
+    },
+    {
+     "op": "text",
+     "text": 133,
+     "x": 8,
+     "y": 152
+    }
+   ]
+  },
+  "shipStatus": {
+   "x": 0,
+   "y": 0,
+   "width": 240,
+   "height": 150,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 76,
+     "x": 16,
+     "y": 10
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param1",
+     "signed": false,
+     "x": 58,
+     "y": 10
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param2",
+     "signed": false,
+     "x": 92,
+     "y": 10
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 64,
+     "y": 20
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param4",
+     "signed": false,
+     "x": 64,
+     "y": 30
+    },
+    {
+     "op": "colour",
+     "colour": 6
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[0]",
+     "x": 16,
+     "y": 50
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[1]",
+     "x": 16,
+     "y": 60
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[2]",
+     "x": 16,
+     "y": 70
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[3]",
+     "x": 16,
+     "y": 80
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[4]",
+     "x": 16,
+     "y": 90
+    },
+    {
+     "op": "text",
+     "of": "hardpoints[5]",
+     "x": 16,
+     "y": 100
+    }
+   ]
+  },
+  "blueprints": {
+   "x": 0,
+   "y": 32,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 418,
+     "x": 232,
+     "y": 152
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param2",
+     "signed": false,
+     "x": 268,
+     "y": 152
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 292,
+     "y": 152
+    }
+   ]
+  },
+  "demolish": {
+   "x": 32,
+   "y": 40,
+   "width": 160,
+   "height": 90,
+   "items": [
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 235,
+     "x": 48,
+     "y": 50
+    },
+    {
+     "op": "text",
+     "text": 333,
+     "x": 48,
+     "y": 80
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 48,
+     "y": 60
+    }
+   ]
+  },
+  "buildingCounts": {
+   "x": 0,
+   "y": 32,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 418,
+     "x": 232,
+     "y": 42
+    },
+    {
+     "op": "text",
+     "text": 468,
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 104,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param2",
+     "signed": false,
+     "x": 268,
+     "y": 42
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 292,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 469,
+     "x": 40,
+     "y": 62
+    }
+   ]
+  },
+  "buildingCountsFooter": {
+   "x": 0,
+   "y": 32,
+   "width": 320,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 288,
+     "y": 62
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param2",
+     "signed": false,
+     "x": 56,
+     "y": 62
+    }
+   ]
+  },
+  "satelliteConstruction": {
+   "x": 48,
+   "y": 48,
+   "width": 176,
+   "height": 60,
+   "items": [
+    {
+     "op": "text",
+     "text": 476,
+     "x": 64,
+     "y": 58
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 192,
+     "y": 58
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param4",
+     "signed": false,
+     "x": 192,
+     "y": 68
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 112,
+     "y": 88
+    }
+   ]
+  },
+  "scoutSpyReport": {
+   "x": 16,
+   "y": 32,
+   "width": 208,
+   "height": 200,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 473,
+     "x": 32,
+     "y": 42
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 104,
+     "y": 42
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "text",
+     "text": 474,
+     "x": 32,
+     "y": 72
+    },
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param2",
+     "signed": false,
+     "x": 176,
+     "y": 72
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param3",
+     "signed": false,
+     "x": 176,
+     "y": 92
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param4",
+     "signed": false,
+     "x": 176,
+     "y": 102
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param5",
+     "signed": false,
+     "x": 176,
+     "y": 112
+    }
+   ]
+  },
+  "sciTekItem": {
+   "x": 0,
+   "y": 0,
+   "width": 160,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 24,
+     "y": 20
+    },
+    {
+     "op": "text",
+     "text": 319,
+     "x": 192,
+     "y": 20
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "param3",
+     "signed": false,
+     "x": 248,
+     "y": 20
+    },
+    {
+     "op": "text",
+     "text": 411,
+     "x": 192,
+     "y": 40
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "money",
+     "signed": false,
+     "x": 248,
+     "y": 40
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 144,
+     "y": 60
+    },
+    {
+     "op": "stopIfFlag"
+    },
+    {
+     "op": "text",
+     "text": 412,
+     "x": 40,
+     "y": 140
+    }
+   ]
+  },
+  "alienChoice": {
+   "x": 176,
+   "y": 24,
+   "width": 144,
+   "height": 140,
+   "items": [
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "colour",
+     "colour": 13
+    },
+    {
+     "op": "text",
+     "of": "param1",
+     "x": 176,
+     "y": 34
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 176,
+     "y": 64
+    },
+    {
+     "op": "text",
+     "of": "param3",
+     "x": 176,
+     "y": 84
+    },
+    {
+     "op": "text",
+     "of": "param4",
+     "x": 176,
+     "y": 164
+    }
+   ]
+  },
+  "intelligenceMenu": {
+   "x": 0,
+   "y": 0,
+   "width": 224,
+   "height": 230,
+   "items": [
+    {
+     "op": "text",
+     "text": 480,
+     "x": 16,
+     "y": 20
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "fund.intelligence",
+     "signed": false,
+     "x": 232,
+     "y": 20
+    },
+    {
+     "op": "text",
+     "text": 481,
+     "x": 272,
+     "y": 190
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 482,
+     "x": 48,
+     "y": 40
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[0]",
+     "signed": false,
+     "x": 240,
+     "y": 40
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 40
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 484,
+     "x": 48,
+     "y": 50
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[1]",
+     "signed": false,
+     "x": 240,
+     "y": 50
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 50
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 486,
+     "x": 48,
+     "y": 60
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[2]",
+     "signed": false,
+     "x": 240,
+     "y": 60
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 60
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 487,
+     "x": 48,
+     "y": 70
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[3]",
+     "signed": false,
+     "x": 240,
+     "y": 70
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 70
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 488,
+     "x": 48,
+     "y": 80
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[4]",
+     "signed": false,
+     "x": 240,
+     "y": 80
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 80
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 489,
+     "x": 48,
+     "y": 90
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[5]",
+     "signed": false,
+     "x": 240,
+     "y": 90
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 90
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 490,
+     "x": 48,
+     "y": 100
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[6]",
+     "signed": false,
+     "x": 240,
+     "y": 100
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 100
+    },
+    {
+     "op": "skipIfFlag",
+     "items": 3
+    },
+    {
+     "op": "text",
+     "text": 491,
+     "x": 48,
+     "y": 110
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "reportCosts[7]",
+     "signed": false,
+     "x": 240,
+     "y": 110
+    },
+    {
+     "op": "text",
+     "text": 483,
+     "x": 280,
+     "y": 110
+    }
+   ]
+  },
+  "authorisation": {
+   "x": 32,
+   "y": 16,
+   "width": 256,
+   "height": 140,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 11
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 548,
+     "x": 40,
+     "y": 46
+    },
+    {
+     "op": "text",
+     "text": 549,
+     "x": 40,
+     "y": 126
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "text": 550,
+     "x": 40,
+     "y": 26
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "text",
+     "text": 551,
+     "x": 40,
+     "y": 136
+    },
+    {
+     "op": "number",
+     "digits": 4,
+     "of": "param1",
+     "signed": false,
+     "x": 72,
+     "y": 136
+    },
+    {
+     "op": "text",
+     "text": 552,
+     "x": 104,
+     "y": 136
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param2",
+     "signed": false,
+     "x": 128,
+     "y": 136
+    },
+    {
+     "op": "text",
+     "text": 553,
+     "x": 160,
+     "y": 136
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 184,
+     "y": 136
+    },
+    {
+     "op": "colour",
+     "colour": 12
+    },
+    {
+     "op": "string",
+     "of": "typedText",
+     "x": 128,
+     "y": 156
+    }
+   ]
+  },
+  "reportPopulation": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 492,
+     "x": 32,
+     "y": 146
+    },
+    {
+     "op": "number",
+     "digits": 6,
+     "of": "param1",
+     "signed": false,
+     "x": 256,
+     "y": 146
+    }
+   ]
+  },
+  "reportMissiles": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 493,
+     "x": 32,
+     "y": 136
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param1",
+     "signed": false,
+     "x": 102,
+     "y": 146
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param2",
+     "signed": false,
+     "x": 102,
+     "y": 156
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 102,
+     "y": 166
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param4",
+     "signed": false,
+     "x": 102,
+     "y": 176
+    }
+   ]
+  },
+  "reportBuildings": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 494,
+     "x": 32,
+     "y": 136
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param1",
+     "signed": false,
+     "x": 30,
+     "y": 146
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param2",
+     "signed": false,
+     "x": 30,
+     "y": 156
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param3",
+     "signed": false,
+     "x": 30,
+     "y": 166
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param4",
+     "signed": false,
+     "x": 30,
+     "y": 176
+    }
+   ]
+  },
+  "reportKnown": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 495,
+     "x": 32,
+     "y": 136
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 32,
+     "y": 156
+    },
+    {
+     "op": "string",
+     "of": "param2",
+     "x": 176,
+     "y": 156
+    },
+    {
+     "op": "string",
+     "of": "param3",
+     "x": 32,
+     "y": 166
+    },
+    {
+     "op": "string",
+     "of": "param4",
+     "x": 176,
+     "y": 166
+    },
+    {
+     "op": "string",
+     "of": "param5",
+     "x": 32,
+     "y": 176
+    },
+    {
+     "op": "string",
+     "of": "param6",
+     "x": 176,
+     "y": 176
+    }
+   ]
+  },
+  "reportFleet": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 500,
+     "x": 32,
+     "y": 136
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param2",
+     "signed": false,
+     "x": 32,
+     "y": 146
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param1",
+     "signed": false,
+     "x": 32,
+     "y": 156
+    }
+   ]
+  },
+  "reportNoFleet": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 497,
+     "x": 32,
+     "y": 136
+    }
+   ]
+  },
+  "reportNoStrike": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 499,
+     "x": 32,
+     "y": 136
+    }
+   ]
+  },
+  "reportEnemyAsteroids": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 485,
+     "x": 32,
+     "y": 146
+    },
+    {
+     "op": "number",
+     "digits": 3,
+     "of": "param1",
+     "signed": false,
+     "x": 262,
+     "y": 146
+    }
+   ]
+  },
+  "reportFleetDestination": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 496,
+     "x": 32,
+     "y": 136
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 184,
+     "y": 136
+    }
+   ]
+  },
+  "reportStrike": {
+   "x": 16,
+   "y": 136,
+   "width": 224,
+   "height": 40,
+   "items": [
+    {
+     "op": "colour",
+     "colour": 20
+    },
+    {
+     "op": "text",
+     "text": 498,
+     "x": 32,
+     "y": 136
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 184,
+     "y": 136
+    }
+   ]
+  },
+  "securityTheft": {
+   "x": 0,
+   "y": 32,
+   "width": 304,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "text": 348,
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 349,
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "number",
+     "digits": 7,
+     "of": "param2",
+     "signed": false,
+     "x": 24,
+     "y": 92
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 96,
+     "y": 42
+    }
+   ]
+  },
+  "securityBlueprint": {
+   "x": 0,
+   "y": 32,
+   "width": 304,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "text": 348,
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 419,
+     "x": 16,
+     "y": 82
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 96,
+     "y": 42
+    }
+   ]
+  },
+  "securityIncident": {
+   "x": 0,
+   "y": 32,
+   "width": 304,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "text": 348,
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 96,
+     "y": 42
+    }
+   ]
+  },
+  "securityMissiles": {
+   "x": 0,
+   "y": 32,
+   "width": 304,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "text": 348,
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 352,
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 16,
+     "y": 122
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 96,
+     "y": 42
+    }
+   ]
+  },
+  "securityShip": {
+   "x": 0,
+   "y": 32,
+   "width": 304,
+   "height": 170,
+   "items": [
+    {
+     "op": "text",
+     "text": 348,
+     "x": 16,
+     "y": 42
+    },
+    {
+     "op": "wrap",
+     "on": true
+    },
+    {
+     "op": "text",
+     "text": 353,
+     "x": 16,
+     "y": 62
+    },
+    {
+     "op": "text",
+     "of": "param2",
+     "x": 16,
+     "y": 102
+    },
+    {
+     "op": "wrap",
+     "on": false
+    },
+    {
+     "op": "colour",
+     "colour": 7
+    },
+    {
+     "op": "string",
+     "of": "param1",
+     "x": 96,
+     "y": 42
+    }
+   ]
+  }
+ },
+ "frames": {
+  "frame7by8": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame5by8": [
+   [
+    1,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame5by5": [
+   [
+    1,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame5by3": [
+   [
+    1,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame9by3": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame14by16": [
+   [
+    0,
+    0,
+    0,
+    12,
+    13,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    0,
+    0,
+    12,
+    14,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    0,
+    12,
+    14,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    12,
+    14,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    15,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    16
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    17,
+    19
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    17,
+    19
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    18,
+    19
+   ]
+  ],
+  "frame3by7": [
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    6
+   ]
+  ],
+  "frame11by8": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame14by18": [
+   [
+    0,
+    0,
+    0,
+    12,
+    13,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    0,
+    0,
+    12,
+    14,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    0,
+    12,
+    14,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    12,
+    14,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    15,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    16
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    17,
+    19
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    17,
+    19
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    17,
+    19
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    17,
+    19
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    18,
+    19
+   ]
+  ],
+  "frame14by21": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame7by3": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame13by20": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame3by3": [
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    6
+   ]
+  ],
+  "frame9by19": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame11by9": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame3by5": [
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    6
+   ]
+  ],
+  "frame20by17": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame7by5": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame7by3_19": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame8by15": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame9by18": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame15by18": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame20by7": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "frame9by14": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "fleetsPanel": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "fleetsBar": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "yardStrip": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "statusStrip": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "engineeringPicture": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ],
+  "fleetsPicture": [
+   [
+    1,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    7,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    25,
+    8
+   ],
+   [
+    5,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    6
+   ]
+  ]
+ },
+ "textMenus": {
+  "setup": {
+   "text": 593,
+   "x": 16,
+   "y": 182,
+   "choices": [
+    {
+     "x0": 9,
+     "x1": 44,
+     "y0": 180,
+     "y1": 194,
+     "choice": "load"
+    },
+    {
+     "x0": 53,
+     "x1": 86,
+     "y0": 180,
+     "y1": 194,
+     "choice": "save"
+    },
+    {
+     "x0": 95,
+     "x1": 133,
+     "y0": 180,
+     "y1": 194,
+     "choice": "alien"
+    },
+    {
+     "x0": 142,
+     "x1": 163,
+     "y0": 180,
+     "y1": 194,
+     "choice": "fx"
+    },
+    {
+     "x0": 173,
+     "x1": 216,
+     "y0": 180,
+     "y1": 194,
+     "choice": "speech"
+    },
+    {
+     "x0": 226,
+     "x1": 251,
+     "y0": 180,
+     "y1": 194,
+     "choice": "dos"
+    },
+    {
+     "x0": 264,
+     "x1": 288,
+     "y0": 180,
+     "y1": 194,
+     "choice": "end"
+    }
+   ]
+  },
+  "sciTek": {
+   "text": 592,
+   "x": 40,
+   "y": 182,
+   "choices": [
+    {
+     "x0": 35,
+     "x1": 67,
+     "y0": 180,
+     "y1": 195,
+     "choice": "previous"
+    },
+    {
+     "x0": 77,
+     "x1": 107,
+     "y0": 180,
+     "y1": 195,
+     "choice": "next"
+    },
+    {
+     "x0": 119,
+     "x1": 172,
+     "y0": 180,
+     "y1": 195,
+     "choice": "purchase"
+    },
+    {
+     "x0": 184,
+     "x1": 220,
+     "y0": 180,
+     "y1": 195,
+     "choice": "clear"
+    },
+    {
+     "x0": 232,
+     "x1": 256,
+     "y0": 180,
+     "y1": 195,
+     "choice": "end"
+    }
+   ]
+  },
+  "alienChoice": {
+   "text": 591,
+   "x": 16,
+   "y": 172,
+   "choices": [
+    {
+     "x0": 12,
+     "x1": 42,
+     "y0": 170,
+     "y1": 182,
+     "choice": "next"
+    },
+    {
+     "x0": 52,
+     "x1": 85,
+     "y0": 170,
+     "y1": 182,
+     "choice": "play"
+    },
+    {
+     "x0": 95,
+     "x1": 124,
+     "y0": 170,
+     "y1": 182,
+     "choice": "end"
+    }
+   ]
+  }
+ },
+ "codeScreens": {
+  "setup": {
+   "picture": "tetra",
+   "colour": 30,
+   "typewriterFrames": 1,
+   "texts": [
+    {
+     "text": 562,
+     "x": 16,
+     "y": 16
+    },
+    {
+     "text": 69,
+     "x": 16,
+     "y": 32
+    },
+    {
+     "text": 566,
+     "x": 16,
+     "y": 16
+    },
+    {
+     "text": 576,
+     "x": 16,
+     "y": 16
+    },
+    {
+     "text": 563,
+     "x": 16,
+     "y": 16
+    }
+   ],
+   "advert": {
+    "texts": [
+     358,
+     359,
+     360,
+     361,
+     362,
+     363,
+     364,
+     365
+    ],
+    "x": 16,
+    "y": 40,
+    "everyFrames": 400
+   }
+  },
+  "saveGame": {
+   "texts": [
+    {
+     "text": 568,
+     "x": 16,
+     "y": 10
+    },
+    {
+     "text": 569,
+     "x": 16,
+     "y": 10
+    },
+    {
+     "text": 577,
+     "x": 24,
+     "y": 16
+    },
+    {
+     "text": 578,
+     "x": 16,
+     "y": 16
+    },
+    {
+     "text": 579,
+     "x": 16,
+     "y": 36
+    }
+   ]
+  },
+  "diskError": {
+   "texts": [
+    {
+     "text": 570,
+     "x": 16,
+     "y": 10
+    },
+    {
+     "text": 571,
+     "x": 16,
+     "y": 66
+    }
+   ]
+  },
+  "directory": {
+   "texts": [
+    {
+     "text": 572,
+     "x": 16,
+     "y": 22
+    },
+    {
+     "text": 573,
+     "x": 24,
+     "y": 16
+    },
+    {
+     "text": 575,
+     "x": 24,
+     "y": 86
+    }
+   ],
+   "namesX": 100,
+   "namesY": 36
+  },
+  "loadGame": {
+   "texts": [
+    {
+     "text": 580,
+     "x": 16,
+     "y": 10
+    },
+    {
+     "text": 581,
+     "x": 24,
+     "y": 16
+    },
+    {
+     "text": 582,
+     "x": 24,
+     "y": 16
+    },
+    {
+     "text": 583,
+     "x": 16,
+     "y": 10
+    },
+    {
+     "text": 584,
+     "x": 16,
+     "y": 10
+    }
+   ]
+  },
+  "saveName": {
+   "texts": [
+    {
+     "text": 605,
+     "x": 40,
+     "y": 16
+    }
+   ],
+   "nameX": 40,
+   "nameY": 40
+  },
+  "sciTek": {
+   "picture": "scitek",
+   "colour": 28,
+   "texts": [
+    {
+     "text": 585,
+     "x": 24,
+     "y": 16
+    },
+    {
+     "text": 586,
+     "x": 40,
+     "y": 20
+    },
+    {
+     "text": 587,
+     "x": 24,
+     "y": 16
+    }
+   ]
+  },
+  "missionStart": {
+   "texts": [
+    {
+     "text": 597,
+     "x": 16,
+     "y": 32
+    },
+    {
+     "text": 601,
+     "x": 16,
+     "y": 32
+    },
+    {
+     "text": 598,
+     "x": 16,
+     "y": 32
+    },
+    {
+     "text": 600,
+     "x": 16,
+     "y": 32
+    }
+   ]
+  },
+  "lastMinuteIntelligence": {
+   "texts": [
+    {
+     "text": 547,
+     "x": 16,
+     "y": 16
+    },
+    {
+     "text": "hint 541-546",
+     "x": 16,
+     "y": 42
+    },
+    {
+     "text": 223,
+     "x": 16,
+     "y": 92
+    },
+    {
+     "text": 599,
+     "x": 16,
+     "y": 180
+    }
+   ]
+  },
+  "encodedMessage": {
+   "texts": [
+    {
+     "text": 318,
+     "x": 16,
+     "y": 16
+    },
+    {
+     "text": "the message",
+     "x": 16,
+     "y": 56
+    }
+   ]
+  },
+  "authorisation": {
+   "answerX": 80,
+   "answerY": 90
+  },
+  "intelligence": {
+   "texts": [
+    {
+     "text": "report",
+     "x": 16,
+     "y": 140
+    }
+   ]
+  },
+  "diskPrompt": {
+   "texts": [
+    {
+     "text": 356,
+     "x": 24,
+     "y": 56
+    }
+   ]
+  },
+  "version": {
+   "lines": [
+    "K240 - VERSION 2.000,  7-6-94 11:15",
+    "CLICK MOUSE TO CONTINUE GAME..."
+   ],
+   "x": 16,
+   "y": 16
+  }
+ },
+ "bars": {
+  "about": "the bar gauges (fund status, missiles, ores): a step is 4 pixels wide and 7 high, at most 20 steps; ores step by their unit",
+  "step": [
+   4,
+   7
+  ],
+  "maxSteps": 20,
+  "oreUnits": [
+   50,
+   50,
+   50,
+   50,
+   5,
+   5,
+   5,
+   5,
+   1,
+   1
+  ]
+ }
+}

@@ -1,0 +1,247 @@
+{
+ "effects": {
+  "1": {
+   "file": "effect-1.flac",
+   "rate": 6982,
+   "seconds": 0.1527
+  },
+  "2": {
+   "file": "effect-2.flac",
+   "rate": 16574,
+   "seconds": 0.0497
+  },
+  "3": {
+   "file": "effect-3.flac",
+   "rate": 16574,
+   "seconds": 0.0497
+  },
+  "4": {
+   "file": "effect-4.flac",
+   "rate": 18668,
+   "seconds": 0.017
+  },
+  "5": {
+   "file": "effect-5.flac",
+   "rate": 4144,
+   "seconds": 15.2037
+  },
+  "6": {
+   "file": "effect-6.flac",
+   "rate": 7830,
+   "seconds": 6.0
+  },
+  "7": {
+   "file": "effect-7.flac",
+   "rate": 5542,
+   "seconds": 2.8567
+  },
+  "8": {
+   "file": "effect-8.flac",
+   "rate": 4144,
+   "seconds": 2.0333
+  },
+  "9": {
+   "file": "effect-9.flac",
+   "rate": 4144,
+   "seconds": 2.7099
+  },
+  "10": {
+   "file": "effect-10.flac",
+   "rate": 4144,
+   "seconds": 1.1308
+  },
+  "11": {
+   "file": "effect-11.flac",
+   "rate": 7830,
+   "seconds": 2.9349
+  },
+  "12": {
+   "file": "effect-12.flac",
+   "rate": 13964,
+   "seconds": 0.3257
+  },
+  "13": {
+   "file": "effect-13.flac",
+   "rate": 7830,
+   "seconds": 0.3019
+  },
+  "14": {
+   "file": "effect-14.flac",
+   "rate": 4144,
+   "seconds": 12.4952
+  },
+  "15": {
+   "file": "effect-15.flac",
+   "rate": 9309,
+   "seconds": 11.042
+  },
+  "16": {
+   "file": "effect-16.flac",
+   "rate": 7830,
+   "seconds": 1.5425
+  },
+  "17": {
+   "file": "effect-17.flac",
+   "rate": 6982,
+   "seconds": 0.1656
+  },
+  "18": {
+   "file": "effect-18.flac",
+   "rate": 16574,
+   "seconds": 0.4417
+  },
+  "19": {
+   "file": "effect-19.flac",
+   "rate": 8287,
+   "seconds": 0.5655
+  },
+  "20": {
+   "file": "effect-20.flac",
+   "rate": 4144,
+   "seconds": 1.7664
+  },
+  "21": {
+   "file": "effect-21.flac",
+   "rate": 4144,
+   "seconds": 1.1718
+  },
+  "22": {
+   "file": "effect-22.flac",
+   "rate": 6982,
+   "seconds": 0.2074
+  },
+  "23": {
+   "file": "effect-23.flac",
+   "rate": 4144,
+   "seconds": 0.7693
+  }
+ },
+ "speech": {
+  "0": {
+   "name": "attentio",
+   "file": "attentio.flac",
+   "rate": 13185,
+   "seconds": 1.0108
+  },
+  "1": {
+   "name": "alert",
+   "file": "alert.flac",
+   "rate": 13185,
+   "seconds": 1.5794
+  },
+  "2": {
+   "name": "freport",
+   "file": "freport.flac",
+   "rate": 13185,
+   "seconds": 1.2018
+  },
+  "3": {
+   "name": "screport",
+   "file": "screport.flac",
+   "rate": 13185,
+   "seconds": 1.6085
+  },
+  "4": {
+   "name": "creport",
+   "file": "creport.flac",
+   "rate": 13185,
+   "seconds": 1.7101
+  },
+  "5": {
+   "name": "greport",
+   "file": "greport.flac",
+   "rate": 13185,
+   "seconds": 1.5704
+  },
+  "6": {
+   "name": "collisio",
+   "file": "collisio.flac",
+   "rate": 13185,
+   "seconds": 1.3763
+  },
+  "7": {
+   "name": "inbound",
+   "file": "inbound.flac",
+   "rate": 13185,
+   "seconds": 1.4532
+  },
+  "8": {
+   "name": "hosflt",
+   "file": "hosflt.flac",
+   "rate": 13185,
+   "seconds": 1.9102
+  },
+  "9": {
+   "name": "astdesc",
+   "file": "astdesc.flac",
+   "rate": 13185,
+   "seconds": 1.8635
+  },
+  "10": {
+   "name": "resource",
+   "file": "resource.flac",
+   "rate": 13185,
+   "seconds": 2.1364
+  },
+  "11": {
+   "name": "magstorm",
+   "file": "magstorm.flac",
+   "rate": 13185,
+   "seconds": 1.5016
+  },
+  "12": {
+   "name": "radwarn",
+   "file": "radwarn.flac",
+   "rate": 13185,
+   "seconds": 1.3112
+  },
+  "13": {
+   "name": "equipmal",
+   "file": "equipmal.flac",
+   "rate": 13185,
+   "seconds": 2.0912
+  },
+  "14": {
+   "name": "equipmal",
+   "file": "equipmal.flac",
+   "rate": 13185,
+   "seconds": 2.0912
+  },
+  "15": {
+   "name": "secrep",
+   "file": "secrep.flac",
+   "rate": 13185,
+   "seconds": 1.6717
+  },
+  "16": {
+   "name": "meteor",
+   "file": "meteor.flac",
+   "rate": 13185,
+   "seconds": 1.4206
+  },
+  "17": {
+   "name": "farrive",
+   "file": "farrive.flac",
+   "rate": 13185,
+   "seconds": 1.327
+  },
+  "18": {
+   "name": "welcome",
+   "file": "welcome.flac",
+   "rate": 13185,
+   "seconds": 1.7746
+  },
+  "19": {
+   "name": "mlaunch",
+   "file": "mlaunch.flac",
+   "rate": 13185,
+   "seconds": 1.9
+  },
+  "20": {
+   "name": "fdeploy",
+   "file": "fdeploy.flac",
+   "rate": 13185,
+   "seconds": 2.2239
+  }
+ }
+}

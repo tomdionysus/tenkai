@@ -1,0 +1,1108 @@
+{
+ "clock": {
+  "framesPerDay": 100,
+  "fleetUpdatesPerDay": 2,
+  "objectPassesPerSecondOnScreen": 25,
+  "otherAsteroidsPerPass": 6
+ },
+ "ships": {
+  "ORBITAL SHUTTLE": {
+   "armour": 10,
+   "speed": 2,
+   "hardpoints": 0,
+   "buildDays": 10,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 2
+    },
+    {
+     "ore": "CRYSTALITE",
+     "amount": 1
+    }
+   ],
+   "code": 1,
+   "index": 0,
+   "name": "ORBITAL SHUTTLE",
+   "cost": 3000,
+   "length": 13,
+   "builtAt": "CONSTRUCTION YARD"
+  },
+  "ASSAULT FIGHTER": {
+   "armour": 20,
+   "speed": 3,
+   "hardpoints": 1,
+   "buildDays": 20,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 2
+    },
+    {
+     "ore": "CRYSTALITE",
+     "amount": 2
+    }
+   ],
+   "code": 2,
+   "index": 1,
+   "name": "ASSAULT FIGHTER",
+   "cost": 6000,
+   "length": 13,
+   "builtAt": "CONSTRUCTION YARD"
+  },
+  "COMBAT EAGLE": {
+   "armour": 30,
+   "speed": 3,
+   "hardpoints": 2,
+   "buildDays": 30,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 4
+    },
+    {
+     "ore": "CRYSTALITE",
+     "amount": 4
+    }
+   ],
+   "code": 3,
+   "index": 2,
+   "name": "COMBAT EAGLE",
+   "cost": 8000,
+   "length": 10,
+   "builtAt": "CONSTRUCTION YARD"
+  },
+  "SCOUTSHIP": {
+   "armour": 5,
+   "speed": 2,
+   "hardpoints": 1,
+   "buildDays": 20,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 4
+    },
+    {
+     "ore": "CRYSTALITE",
+     "amount": 2
+    }
+   ],
+   "code": 4,
+   "index": 3,
+   "name": "SCOUTSHIP",
+   "cost": 3000,
+   "length": 12,
+   "builtAt": "CONSTRUCTION YARD"
+  },
+  "DESTRUCTOR": {
+   "armour": 40,
+   "speed": 2,
+   "hardpoints": 3,
+   "buildDays": 48,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 8
+    },
+    {
+     "ore": "CRYSTALITE",
+     "amount": 6
+    }
+   ],
+   "code": 53,
+   "index": 4,
+   "name": "DESTRUCTOR",
+   "cost": 15000,
+   "length": 34,
+   "builtAt": "ORBITAL SPACE DOCK",
+   "dockAnimationPeriod": 8,
+   "dockCell": [
+    11,
+    10
+   ]
+  },
+  "TERMINATOR": {
+   "armour": 50,
+   "speed": 1,
+   "hardpoints": 4,
+   "buildDays": 80,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 8
+    },
+    {
+     "ore": "DRAGONIUM",
+     "amount": 2
+    }
+   ],
+   "code": 54,
+   "index": 5,
+   "name": "TERMINATOR",
+   "cost": 34000,
+   "length": 52,
+   "builtAt": "ORBITAL SPACE DOCK",
+   "dockAnimationPeriod": 8,
+   "dockCell": [
+    11,
+    14
+   ]
+  },
+  "TRANSPORTER": {
+   "armour": 40,
+   "speed": 1,
+   "hardpoints": 2,
+   "buildDays": 114,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 6
+    },
+    {
+     "ore": "DRAGONIUM",
+     "amount": 1
+    }
+   ],
+   "code": 55,
+   "index": 6,
+   "name": "TRANSPORTER",
+   "cost": 24000,
+   "length": 105,
+   "builtAt": "ORBITAL SPACE DOCK",
+   "dockAnimationPeriod": 3,
+   "dockCell": [
+    15,
+    15
+   ]
+  },
+  "FLEET BATTLESHIP": {
+   "armour": 70,
+   "speed": 1,
+   "hardpoints": 6,
+   "buildDays": 114,
+   "ores": [
+    {
+     "ore": "SELENIUM",
+     "amount": 8
+    },
+    {
+     "ore": "DRAGONIUM",
+     "amount": 6
+    }
+   ],
+   "code": 56,
+   "index": 7,
+   "name": "FLEET BATTLESHIP",
+   "cost": 60000,
+   "length": 92,
+   "builtAt": "ORBITAL SPACE DOCK",
+   "dockAnimationPeriod": 3,
+   "dockCell": [
+    15,
+    15
+   ]
+  },
+  "ORBITAL SPACE DOCK": {
+   "armour": 120,
+   "speed": 1,
+   "hardpoints": 4,
+   "buildDays": 86,
+   "ores": [
+    {
+     "ore": "BYTANIUM",
+     "amount": 10
+    },
+    {
+     "ore": "DRAGONIUM",
+     "amount": 20
+    }
+   ],
+   "code": 57,
+   "index": 8,
+   "name": "ORBITAL SPACE DOCK",
+   "cost": 200000,
+   "length": 215,
+   "builtAt": "ORBITAL SPACE DOCK",
+   "dockAnimationPeriod": 1,
+   "dockCell": [
+    3,
+    18
+   ]
+  }
+ },
+ "equipment": {
+  "ION CANNON": {
+   "index": 0,
+   "cost": 1000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "surface",
+    "chancePercent": 50,
+    "hits": 1,
+    "damage": 5
+   }
+  },
+  "DISRUPTOR": {
+   "index": 1,
+   "cost": 6000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "surface",
+    "chancePercent": 20,
+    "hits": 4,
+    "damage": 5,
+    "pattern": "2x2"
+   }
+  },
+  "NAPALM ORB": {
+   "index": 2,
+   "cost": 4000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "surface",
+    "chancePercent": 20,
+    "hits": 1,
+    "napalm": true
+   }
+  },
+  "CHAOS BOMB": {
+   "index": 3,
+   "cost": 12000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "surface",
+    "chancePercent": 20,
+    "hits": 4,
+    "napalm": true,
+    "pattern": "2x2"
+   }
+  },
+  "VORTEX MINE": {
+   "index": 4,
+   "cost": 5000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "surface",
+    "chancePercent": 20,
+    "alienChancePercent": 10,
+    "vortex": true
+   }
+  },
+  "LASER": {
+   "index": 5,
+   "cost": 1000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "ship",
+    "chancePercent": 30,
+    "damage": 2
+   }
+  },
+  "PHOTON CANNON": {
+   "index": 6,
+   "cost": 4500,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "ship",
+    "chancePercent": 30,
+    "damage": 8
+   }
+  },
+  "PLASMA CANNON": {
+   "index": 7,
+   "cost": 9000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "ship",
+    "chancePercent": 30,
+    "damage": 5
+   }
+  },
+  "STATIC INDUCER": {
+   "index": 8,
+   "cost": 4500,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "ship",
+    "chancePercent": 10,
+    "disables": true,
+    "disabledPasses": 100
+   }
+  },
+  "WARP GENERATOR": {
+   "index": 9,
+   "cost": 9000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "self",
+    "shieldOnCycles": 3,
+    "shieldOffCycles": 2,
+    "hitWhileOn": 1
+   }
+  },
+  "DEFLECTOR": {
+   "index": 10,
+   "cost": 12000,
+   "armourBonus": 0,
+   "whenFired": {
+    "kind": "self",
+    "halvesHits": true
+   }
+  },
+  "SHIELD X10": {
+   "index": 11,
+   "cost": 1500,
+   "armourBonus": 10
+  },
+  "SHIELD X20": {
+   "index": 12,
+   "cost": 3000,
+   "armourBonus": 20
+  },
+  "SHIELD X30": {
+   "index": 13,
+   "cost": 5000,
+   "armourBonus": 30
+  },
+  "SHIELD X40": {
+   "index": 14,
+   "cost": 6500,
+   "armourBonus": 40
+  },
+  "SHIELD X50": {
+   "index": 15,
+   "cost": 8000,
+   "armourBonus": 50
+  }
+ },
+ "combat": {
+  "fireCycle": {
+   "start": 16,
+   "firesAt": 0,
+   "resetAt": -7,
+   "passesPerCycle": 23
+  },
+  "target": "walk the enemy list (seedByte >> 4) nodes, wrapping; then seedByte += 7",
+  "deflectorDivides": 2,
+  "warpShieldHit": 1,
+  "staticInducerDisabledPasses": 100,
+  "surfaceHitsBeforeBlast": {
+   "player": 20,
+   "aliens": 15
+  },
+  "surfaceBlastDamage": 120
+ },
+ "fleets": {
+  "max": 8,
+  "maxShips": 65,
+  "defaultRetreatPercent": 100,
+  "arriveWithin": 8,
+  "interceptWithin": 8,
+  "guardRange": 40,
+  "stepsPerDay": {
+   "deploy": 2,
+   "attack": 1,
+   "intercept": 1,
+   "alienGoHome": 2,
+   "alienAttack": 1,
+   "alienAttackRaces3and4": 2
+  }
+ },
+ "missiles": {
+  "EXPLOSIVE": {
+   "warhead": 0,
+   "cost": 1000,
+   "ore": "SELENIUM",
+   "oreAmount": 1,
+   "blueprint": null,
+   "effect": {
+    "cells": 4,
+    "pattern": "2x2",
+    "damage": 10
+   }
+  },
+  "AREA EXPLOSIVE": {
+   "warhead": 1,
+   "cost": 8000,
+   "ore": "BARIUM",
+   "oreAmount": 2,
+   "blueprint": null,
+   "effect": {
+    "cells": 25,
+    "pattern": "5x5 spiral",
+    "damage": 10
+   }
+  },
+  "NAPALM": {
+   "warhead": 2,
+   "cost": 6000,
+   "ore": "QUAZINC",
+   "oreAmount": 1,
+   "blueprint": null,
+   "effect": {
+    "cells": 25,
+    "pattern": "5x5 spiral",
+    "napalm": true
+   }
+  },
+  "HELLFIRE": {
+   "warhead": 3,
+   "cost": 20000,
+   "ore": "QUAZINC",
+   "oreAmount": 3,
+   "blueprint": null,
+   "effect": {
+    "cells": 9,
+    "pattern": "3x3",
+    "napalm": true,
+    "spreadingFires": true
+   }
+  },
+  "NUCLEAR": {
+   "warhead": 4,
+   "cost": 50000,
+   "ore": "ASTEROS",
+   "oreAmount": 5,
+   "blueprint": "NUCLEAR MISSILE",
+   "effect": {
+    "everyBuilding": 7,
+    "shipsDestroyedPercent": 25,
+    "fallout": 7
+   }
+  },
+  "SCATTER": {
+   "warhead": 5,
+   "cost": 10000,
+   "ore": "SELENIUM",
+   "oreAmount": 3,
+   "blueprint": null,
+   "effect": {
+    "centreExplosion": true,
+    "randomCells": 25,
+    "damage": 10
+   }
+  },
+  "VIRUS": {
+   "warhead": 6,
+   "cost": 30000,
+   "ore": "TRAXIUM",
+   "oreAmount": 1,
+   "blueprint": "VIRUS MISSILE",
+   "effect": {
+    "cells": 9,
+    "pattern": "3x3",
+    "damage": 120,
+    "virus": true
+   }
+  },
+  "MEGA": {
+   "warhead": 7,
+   "cost": 65500,
+   "ore": "NEXOS",
+   "oreAmount": 1,
+   "blueprint": "MEGA MISSILE",
+   "effect": {
+    "destroysAsteroid": true
+   }
+  },
+  "STASIS": {
+   "warhead": 8,
+   "cost": 40000,
+   "ore": "KORELLIUM",
+   "oreAmount": 2,
+   "blueprint": "STASIS MISSILE",
+   "effect": {
+    "stasis": true,
+    "releaseChancePercent": 30,
+    "releaseEveryDays": 32
+   }
+  },
+  "VORTEX": {
+   "warhead": 9,
+   "cost": 9000,
+   "ore": "CRYSTALITE",
+   "oreAmount": 3,
+   "blueprint": null,
+   "effect": {
+    "vortex": true
+   }
+  },
+  "ANTI-VIRUS": {
+   "warhead": 10,
+   "cost": 10000,
+   "ore": "BARIUM",
+   "oreAmount": 4,
+   "blueprint": "ANTI-VIRUS MISSILE",
+   "effect": {
+    "neutralisesVirus": true,
+    "fallout": -1
+   }
+  }
+ },
+ "missileRules": {
+  "limitEach": 10,
+  "limitWithBlueprint": 20,
+  "buildEveryDays": 8,
+  "buildChanceWithoutPower": 40,
+  "launchChancePerSiloPerDay": 70,
+  "accuracy": {
+   "minDistance": 25,
+   "maxDistance": 225,
+   "formula": "(225 - clamp(distance, 25, 225)) >> 1"
+  },
+  "antiMissile": {
+   "playerMissileBase": 20,
+   "playerMissilePerPod": 4,
+   "alienMissileBase": 20,
+   "alienMissilePerPod": 2,
+   "cap": 70,
+   "podsStopAtShortfall": 5
+  },
+  "warheadAltitude": 200,
+  "fallPerPass": 8,
+  "shotDownAltitude": 50,
+  "arriveWithin": 8,
+  "napalmDamage": 5,
+  "napalmDamageRace6": 8,
+  "fireDamagePerLoop": 1,
+  "fireDamagePerLoopRace6": 2,
+  "hellfireSpreadChance": [
+   4,
+   20
+  ],
+  "vortex": {
+   "splitAt": 99,
+   "damageFrom": 51,
+   "dieFrom": 48,
+   "damage": 2,
+   "damageRace5": 5
+  },
+  "virusSpreadEveryDays": 6,
+  "virusDamage": 120,
+  "neutralisedRevertChance": [
+   1,
+   8
+  ],
+  "cometKilledBy": [
+   "NUCLEAR",
+   "MEGA"
+  ],
+  "cometWithin": 4
+ },
+ "turrets": {
+  "LASER TURRET": {
+   "damage": 2
+  },
+  "PLASMA TURRET": {
+   "damage": 5
+  },
+  "PHOTON TURRET": {
+   "damage": 8
+  },
+  "alsoLaser": [
+   "PROTECTED SOLAR MATRIX",
+   "PROTECTED RESIBLOCK",
+   "PROTECTED STORAGE TOWER",
+   "PROTECTED ENV/CTRL"
+  ],
+  "reloadDays": 5,
+  "optimiserMultiplies": 2,
+  "stopAtShortfall": 13
+ },
+ "repair": {
+  "everyDays": 8,
+  "healthPerTime": 1,
+  "buildingArmourBonus": 10,
+  "stopAtShortfall": 19
+ },
+ "construction": {
+  "yardStopAtShortfall": 11,
+  "chanceWithoutPower": 40,
+  "batch": 3,
+  "batchWithDroids": 6
+ },
+ "transporter": {
+  "cargo": 2000,
+  "max": 10,
+  "storePerFacility": 300,
+  "transferSteps": {
+   "SELENIUM": 50,
+   "ASTEROS": 50,
+   "BARIUM": 50,
+   "CRYSTALITE": 50,
+   "QUAZINC": 5,
+   "BYTANIUM": 5,
+   "KORELLIUM": 5,
+   "DRAGONIUM": 5,
+   "TRAXIUM": 1,
+   "NEXOS": 1
+  }
+ },
+ "satellites": {
+  "cost": 10000,
+  "ore": "BARIUM",
+  "oreAmount": 2,
+  "buildEveryDays": 16
+ },
+ "intelligence": {
+  "prices": {
+   "POPULATION": 8000,
+   "MISSILE INVENTORY": 15000,
+   "NUMBER OF ENEMY ASTEROIDS": 30000,
+   "OUR ASTEROIDS KNOWN TO ENEMY": 40000,
+   "BUILDING INVENTORY": 8000,
+   "MAKEUP OF DEPLOYED FLEET": 25000,
+   "DESTINATION OF DEPLOYED FLEET": 25000,
+   "DESTINATION OF MISSILE STRIKE": 25000
+  },
+  "accurateChancePercent": 80
+ },
+ "orders": {
+  "names": [
+   "PATROL ASTEROID",
+   "LAND ON SURFACE",
+   "LAND IN HANGER",
+   "JOIN FLEET",
+   "GO TO",
+   "GEOLOGICAL SURVEY",
+   "SPY MISSION",
+   "EXPLORE SPACE",
+   "START NEW COLONY",
+   "RETURN TO"
+  ],
+  "combinations": [
+   {
+    "orders": [
+     "PATROL ASTEROID"
+    ],
+    "verbs": [
+     3,
+     8,
+     1,
+     8,
+     1,
+     17,
+     8,
+     1,
+     8,
+     1,
+     9,
+     25,
+     1
+    ]
+   },
+   {
+    "orders": [
+     "LAND ON SURFACE"
+    ],
+    "verbs": [
+     3,
+     9,
+     7,
+     1,
+     2
+    ]
+   },
+   {
+    "orders": [
+     "LAND IN HANGER"
+    ],
+    "verbs": [
+     3,
+     9,
+     22,
+     1,
+     2
+    ]
+   },
+   {
+    "orders": [
+     "JOIN FLEET"
+    ],
+    "verbs": [
+     29
+    ]
+   },
+   {
+    "orders": [
+     "GO TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     8,
+     1,
+     8,
+     1,
+     17,
+     8,
+     1,
+     8,
+     1,
+     9,
+     5
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "PATROL ASTEROID"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     8,
+     1,
+     8,
+     1,
+     17,
+     8,
+     1,
+     8,
+     1,
+     9,
+     5
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "LAND ON SURFACE"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     7,
+     1,
+     2
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "LAND IN HANGER"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     22,
+     1,
+     2
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "GEOLOGICAL SURVEY",
+     "RETURN TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     39,
+     7,
+     1,
+     2,
+     19,
+     3,
+     18,
+     16,
+     9,
+     20,
+     38
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "SPY MISSION",
+     "RETURN TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     42,
+     38
+    ]
+   },
+   {
+    "orders": [
+     "SCOUT AFTER EXPLORE",
+     "EXPLORE SPACE",
+     "RETURN TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     23,
+     24,
+     16,
+     9,
+     38
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "START NEW COLONY"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     27,
+     1,
+     28
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "GEOLOGICAL SURVEY",
+     "RETURN TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     39,
+     7,
+     1,
+     2,
+     19,
+     3,
+     18,
+     16,
+     9,
+     20,
+     38
+    ]
+   },
+   {
+    "orders": [
+     "GO TO",
+     "SPY MISSION",
+     "RETURN TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     16,
+     9,
+     42,
+     38
+    ]
+   },
+   {
+    "orders": [
+     "SCOUT AFTER EXPLORE",
+     "EXPLORE SPACE",
+     "RETURN TO"
+    ],
+    "verbs": [
+     3,
+     18,
+     23,
+     24,
+     16,
+     9,
+     38
+    ]
+   },
+   {
+    "orders": [
+     "START NEW COLONY"
+    ],
+    "verbs": [
+     27,
+     1,
+     28
+    ]
+   }
+  ]
+ },
+ "colony": {
+  "cost": 30000,
+  "sleepDays": 500
+ },
+ "sectors": [
+  [
+   20,
+   20
+  ],
+  [
+   60,
+   20
+  ],
+  [
+   100,
+   20
+  ],
+  [
+   140,
+   20
+  ],
+  [
+   180,
+   20
+  ],
+  [
+   220,
+   20
+  ],
+  [
+   260,
+   20
+  ],
+  [
+   300,
+   20
+  ],
+  [
+   20,
+   60
+  ],
+  [
+   60,
+   60
+  ],
+  [
+   100,
+   60
+  ],
+  [
+   140,
+   60
+  ],
+  [
+   180,
+   60
+  ],
+  [
+   220,
+   60
+  ],
+  [
+   260,
+   60
+  ],
+  [
+   300,
+   60
+  ],
+  [
+   20,
+   100
+  ],
+  [
+   60,
+   100
+  ],
+  [
+   100,
+   100
+  ],
+  [
+   140,
+   100
+  ],
+  [
+   180,
+   100
+  ],
+  [
+   220,
+   100
+  ],
+  [
+   260,
+   100
+  ],
+  [
+   300,
+   100
+  ],
+  [
+   20,
+   140
+  ],
+  [
+   60,
+   140
+  ],
+  [
+   100,
+   140
+  ],
+  [
+   140,
+   140
+  ],
+  [
+   180,
+   140
+  ],
+  [
+   220,
+   140
+  ],
+  [
+   260,
+   140
+  ],
+  [
+   300,
+   140
+  ],
+  [
+   20,
+   180
+  ],
+  [
+   60,
+   180
+  ],
+  [
+   100,
+   180
+  ],
+  [
+   140,
+   180
+  ],
+  [
+   180,
+   180
+  ],
+  [
+   220,
+   180
+  ],
+  [
+   260,
+   180
+  ],
+  [
+   300,
+   180
+  ]
+ ],
+ "bounty": {
+  "enemyColony": 100000,
+  "alienShipCode66": 5000,
+  "alienShipCode67": 10000
+ }
+}

@@ -1,0 +1,83 @@
+F_c095b4 random(d0): the generator, remainder by signed word division
+c09605 random state (three bytes; c09600 a saved copy)
+F_c0a814 game: setup screen and the screens' dispatch loop
+F_c0a954 load the race's files aliens/a<n>data4.bin, data3, data1, data2
+F_c0aa26 new game: the belt, the player's asteroid, the alien's home, 16 random asteroids
+F_c0ab72 relocate graphics records at load (overwrites the spawn table's first records)
+F_c0ad4a relocate the race's graphics records
+F_c0c90e copy-protection screen (the manual's word)
+F_c0cb72 start a mission (scenario d1) and its briefing
+F_c0cd92 load a scenario (race files, reset, relocate)
+F_c0cda2 reset the game state for a new mission
+F_c0d0e0 alien choice screen (portrait, turning planet, texts)
+F_c0d3e4 blit a planet frame (2 planes + mask)
+F_c0d4ba blit a race portrait (3 planes + mask)
+F_c0f33c site test via the screen-cell map
+F_c0f346 site test of a surface cell: space, building, free, obstructed
+F_c0f372 place a building on the current asteroid
+F_c11926 queue a message (shown later)
+F_c11978 show a message (text, asteroid, bonus, kind, speech)
+F_c1202c gravity nullifier window
+F_c120fe asteroid engines window
+F_c15dd0 scout exploring a sector
+F_c15f2a scout's report of asteroids found
+F_c1a4be square root (Newton)
+F_c1a4de distance between two points
+F_c1ab82 draw the sensor cover bitmap
+F_c1b05c comet: move and hit
+F_c1b178 direction from one asteroid to another
+F_c1b1f0 list colonies and alien asteroids
+F_c1b264 random asteroid with no owner
+F_c1b28c random live asteroid
+F_c1b2be work out the nullifiers' holds
+F_c1b340 collision warning
+F_c1b40a anything within 16 of an asteroid
+F_c1b444 one turn of the asteroid movement round
+F_c1b4dc random asteroid appearance
+F_c1b4f6 asteroid appears in a spawn region
+F_c1b698 ore deposits of a new asteroid
+F_c1b6d2 one movement step, leaving the sector
+F_c1b754 collision test
+F_c1b7be arrivals after a destruction
+F_c1b7f8 colony destroyed message
+F_c1b81e destroy an asteroid
+F_c1b9d6 the player's last asteroid destroyed (explosion)
+F_c1bd92 sensor discovery
+F_c1c28e an asteroid slot's surface, buildings and counts
+F_c1c35e building under construction, daily
+F_c1c4e6 the game tick (called each screen-loop pass)
+F_c1c756 every colony's buildings, daily
+F_c1c8c0 new day: the date
+F_c1c93a every 8 days colony routine
+F_c1de40 random events
+F_c1df8c random colony of the player's
+F_c1df2e event: magnetic storm
+F_c1df56 event: scout lost
+F_c1dfb0 event: radiation leak
+F_c1dfcc event: solar flare
+F_c1dff4 event: alien asteroid found
+F_c1e054 event: more ore
+F_c1e088 event: less ore
+F_c1e0de destroy a random building of a type
+F_c1e120 event: powerplant burnout
+F_c1e144 event: gravitational anomaly
+F_c1e168 event: air loss
+F_c1e186 event: water loss
+F_c1e1a4 event: power loss
+F_c1e1c2 event: gravitational vortex
+F_c1e21a event: virus outbreak
+F_c1e252 event: bribe
+F_c1e274 event: comet
+F_c1e298 event: reinforcements
+F_c1e35c event: new transporter
+F_c1e3fc event: meteor shower warning
+F_c1e426 meteor shower falls
+F_c1e4c4 yearly ore prices
+F_c1e4f6 event: ore prices fixed
+F_c1e53c Imperial transporter countdown
+F_c200c6 alien home setup by scenario
+F_c204b0 place an alien building layout
+F_c204e4 place one alien building
+F_c21a9c make an alien unit
+F_c0fa6c place a building at start
+F_c152be blit a shape with clipping (sensor cover, comet)

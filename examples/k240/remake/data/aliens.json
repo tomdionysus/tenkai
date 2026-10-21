@@ -1,0 +1,2670 @@
+{
+ "races": {
+  "KLL-KP-QUA": {
+   "number": 1,
+   "name": "KLL-KP-QUA",
+   "home": "(TAU CETI III)",
+   "description": "LIKE TERRAN INSECTS, THEY OPERATE AS A HIVE INTELLIGENCE, PROTECTING THEIR EGG-LAYING QUEEN. THEIR ACTIONS ARE VERY PREDICTABLE.",
+   "difficulty": "EASY",
+   "hint": "LOOK FOR THE PATTERN IN THE ENEMY ATTACKS. IT IS VERY PREDICTABLE.",
+   "parameters": {
+    "decisionEveryDays": 60,
+    "fleetTimerStart": 70,
+    "colonyShipTimerStart": 200,
+    "missileTimerStart": 25,
+    "overBuildChancePercent": 20,
+    "timerA": 0,
+    "timerB": 0,
+    "laserDamage": 2,
+    "plasmaDamage": 4,
+    "photonDamage": 6,
+    "missileAlarmRange": 16,
+    "fleetAlarmRange": 40,
+    "turretReloadDays": 8,
+    "startFlags": 0
+   },
+   "buildings": {
+    "80 HIVE": {
+     "type": 80,
+     "name": "HIVE",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 8,
+     "buildFlags": 10,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "81 POWER STORE": {
+     "type": 81,
+     "name": "POWER STORE",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 8,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "82 ORE STORAGE CHAMBER": {
+     "type": 82,
+     "name": "ORE STORAGE CHAMBER",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 8,
+     "buildFlags": 10,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "84 POWER COLLECTOR": {
+     "type": 84,
+     "name": "POWER COLLECTOR",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 5,
+     "buildFlags": 5,
+     "byte8": 2,
+     "intelClass": "power"
+    },
+    "85 SCIENCE HIVE": {
+     "type": 85,
+     "name": "SCIENCE HIVE",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 35,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "87 WEAPON PLANT": {
+     "type": 87,
+     "name": "WEAPON PLANT",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 18,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "88 MINE": {
+     "type": 88,
+     "name": "MINE",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 15,
+     "buildFlags": 14,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "90 SCREEN GENERATOR": {
+     "type": 90,
+     "name": "SCREEN GENERATOR",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 28,
+     "buildFlags": 45,
+     "byte8": 2,
+     "intelClass": "defence"
+    },
+    "94 MISSILE BAY": {
+     "type": 94,
+     "name": "MISSILE BAY",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 10,
+     "buildFlags": 24,
+     "byte8": 0,
+     "intelClass": "offence"
+    },
+    "96 COMMUNICATIONS TOWER": {
+     "type": 96,
+     "name": "COMMUNICATIONS TOWER",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 40,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "97 TURRET": {
+     "type": 97,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 30,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "98 TURRET": {
+     "type": 98,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 20,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "101 DATA HIVE": {
+     "type": 101,
+     "name": "DATA HIVE",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 15,
+     "buildFlags": 50,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "103 POWER CONVERTERS": {
+     "type": 103,
+     "name": "POWER CONVERTERS",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 28,
+     "buildFlags": 25,
+     "byte8": 3,
+     "intelClass": "power"
+    },
+    "104 QUEEN'S CHAMBER": {
+     "type": 104,
+     "name": "QUEEN'S CHAMBER",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 100,
+     "buildFlags": 16,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "105 SHIP CONSTRUCTION FACTORY": {
+     "type": 105,
+     "name": "SHIP CONSTRUCTION FACTORY",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 28,
+     "buildFlags": 20,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "106 LANDING PAD": {
+     "type": 106,
+     "name": "LANDING PAD",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 8,
+     "buildFlags": 12,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "107 TURRET": {
+     "type": 107,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 16,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "109 HIBERNATION HIVE": {
+     "type": 109,
+     "name": "HIBERNATION HIVE",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 16,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "117 PROTEIN PLANT": {
+     "type": 117,
+     "name": "PROTEIN PLANT",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 10,
+     "byte8": 3,
+     "intelClass": "general"
+    }
+   },
+   "buildPlans": [
+    [
+     107,
+     98,
+     84,
+     94
+    ],
+    [
+     104,
+     80,
+     103,
+     117
+    ],
+    [
+     107,
+     101,
+     96,
+     84
+    ],
+    [
+     105,
+     106,
+     106,
+     87
+    ],
+    [
+     88,
+     88,
+     82,
+     84
+    ],
+    [
+     103,
+     81,
+     81,
+     84
+    ],
+    [
+     80,
+     109,
+     80,
+     117
+    ],
+    [
+     83,
+     97,
+     94,
+     90
+    ]
+   ],
+   "missileWeightsPercent": {
+    "EXPLOSIVE": 39,
+    "AREA EXPLOSIVE": 28,
+    "NAPALM": 7,
+    "NUCLEAR": 3,
+    "SCATTER": 12,
+    "VIRUS": 6,
+    "VORTEX": 5
+   },
+   "missileYieldClasses": {
+    "EXPLOSIVE": "low",
+    "AREA EXPLOSIVE": "medium",
+    "NAPALM": "medium",
+    "HELLFIRE": null,
+    "NUCLEAR": "high",
+    "SCATTER": "high",
+    "VIRUS": "other",
+    "MEGA": null,
+    "STASIS": null,
+    "VORTEX": "low",
+    "ANTI-VIRUS": null
+   },
+   "ships": {
+    "60": {
+     "code": 60,
+     "armour": 10,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      6,
+      11
+     ],
+     "buildWeightPercent": 16,
+     "buildDays": 35
+    },
+    "61": {
+     "code": 61,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 3,
+     "weapons": [
+      6,
+      0,
+      5
+     ],
+     "buildWeightPercent": 40,
+     "buildDays": 35
+    },
+    "62": {
+     "code": 62,
+     "armour": 80,
+     "speed": 2,
+     "hardpoints": 0,
+     "weapons": [],
+     "buildWeightPercent": 16,
+     "buildDays": 30
+    },
+    "63": {
+     "code": 63,
+     "armour": 10,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      5
+     ],
+     "buildWeightPercent": 11,
+     "buildDays": 15
+    },
+    "64": {
+     "code": 64,
+     "armour": 40,
+     "speed": 2,
+     "hardpoints": 4,
+     "weapons": [
+      5,
+      6,
+      2,
+      1
+     ],
+     "buildWeightPercent": 8,
+     "buildDays": 45
+    },
+    "65": {
+     "code": 65,
+     "armour": 20,
+     "speed": 1,
+     "hardpoints": 0,
+     "weapons": [],
+     "buildWeightPercent": 5,
+     "buildDays": 20
+    },
+    "66": {
+     "code": 66,
+     "armour": 20,
+     "speed": 1,
+     "hardpoints": 2,
+     "weapons": [
+      0,
+      7
+     ],
+     "buildWeightPercent": 2,
+     "buildDays": 95
+    },
+    "67": {
+     "code": 67,
+     "armour": 60,
+     "speed": 1,
+     "hardpoints": 6,
+     "weapons": [
+      5,
+      6,
+      0,
+      1,
+      10,
+      2
+     ],
+     "buildWeightPercent": 2,
+     "buildDays": 95
+    }
+   }
+  },
+  "LAK'MAJ'TRAAL (ORE-EATERS)": {
+   "number": 2,
+   "name": "LAK'MAJ'TRAAL (ORE-EATERS)",
+   "home": "(M53 GALAXY)",
+   "description": "FROM THE GALAXY IN SAGITTARIUS. THEY MOVE SWIFTLY BETWEEN SECTORS, STRIPPING PLANETS OF MINERALS AND METALS. THEY HAVE LAID WASTE EVERY SECTOR IN THEIR HOME GALAXY.",
+   "difficulty": "EASY",
+   "hint": "BE CAREFUL WHEN TAKING OVER AN ENEMY ASTEROID.",
+   "parameters": {
+    "decisionEveryDays": 60,
+    "fleetTimerStart": 30,
+    "colonyShipTimerStart": 30,
+    "missileTimerStart": 35,
+    "overBuildChancePercent": 10,
+    "timerA": 200,
+    "timerB": 0,
+    "laserDamage": 2,
+    "plasmaDamage": 4,
+    "photonDamage": 6,
+    "missileAlarmRange": 16,
+    "fleetAlarmRange": 40,
+    "turretReloadDays": 6,
+    "startFlags": 0
+   },
+   "buildings": {
+    "80 CIVILIAN DOME": {
+     "type": 80,
+     "name": "CIVILIAN DOME",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 22,
+     "buildFlags": 18,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "81 CAPACITOR": {
+     "type": 81,
+     "name": "CAPACITOR",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 22,
+     "buildFlags": 20,
+     "byte8": 0,
+     "intelClass": "power"
+    },
+    "82 ORE DEPOT": {
+     "type": 82,
+     "name": "ORE DEPOT",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 16,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "83 DEFENCE BATTERY": {
+     "type": 83,
+     "name": "DEFENCE BATTERY",
+     "size": "1x1",
+     "maxCount": 8,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 36,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "85 SCIENCE DOME": {
+     "type": 85,
+     "name": "SCIENCE DOME",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 20,
+     "buildFlags": 32,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "87 MILITARY RESEARCH DOME": {
+     "type": 87,
+     "name": "MILITARY RESEARCH DOME",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 36,
+     "byte8": 0,
+     "intelClass": "offence"
+    },
+    "88 ROBOTIC MINING DRILL": {
+     "type": 88,
+     "name": "ROBOTIC MINING DRILL",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 26,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "90 SHIELD GENERATOR": {
+     "type": 90,
+     "name": "SHIELD GENERATOR",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 53,
+     "byte8": 3,
+     "intelClass": "defence"
+    },
+    "93 ADVANCED MINING DRILL": {
+     "type": 93,
+     "name": "ADVANCED MINING DRILL",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 36,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "94 ROCKET BATTERY": {
+     "type": 94,
+     "name": "ROCKET BATTERY",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 15,
+     "buildFlags": 20,
+     "byte8": 0,
+     "intelClass": "offence"
+    },
+    "96 DETECTION CLUSTER": {
+     "type": 96,
+     "name": "DETECTION CLUSTER",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "97 TURRET": {
+     "type": 97,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 35,
+     "byte8": 0,
+     "intelClass": "offence"
+    },
+    "98 TURRET": {
+     "type": 98,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 42,
+     "byte8": 0,
+     "intelClass": "offence"
+    },
+    "99 ENVIRONMENT PROCESSOR": {
+     "type": 99,
+     "name": "ENVIRONMENT PROCESSOR",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 36,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "103 TURBINE ARRAY": {
+     "type": 103,
+     "name": "TURBINE ARRAY",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 48,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "104 COMMAND BUNKER": {
+     "type": 104,
+     "name": "COMMAND BUNKER",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 40,
+     "buildFlags": 44,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "105 LAUNCH FACILITY": {
+     "type": 105,
+     "name": "LAUNCH FACILITY",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 40,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "107 TURRET": {
+     "type": 107,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 25,
+     "byte8": 0,
+     "intelClass": "offence"
+    }
+   },
+   "buildPlans": [
+    [
+     88,
+     88,
+     82,
+     93
+    ],
+    [
+     80,
+     104,
+     103,
+     99
+    ],
+    [
+     107,
+     98,
+     97,
+     94
+    ],
+    [
+     80,
+     81,
+     81,
+     103
+    ],
+    [
+     87,
+     85,
+     94,
+     96
+    ],
+    [
+     90,
+     105,
+     83,
+     81
+    ],
+    [
+     88,
+     82,
+     80,
+     99
+    ],
+    [
+     88,
+     82,
+     83,
+     107
+    ]
+   ],
+   "missileWeightsPercent": {
+    "EXPLOSIVE": 32,
+    "AREA EXPLOSIVE": 22,
+    "NUCLEAR": 3,
+    "SCATTER": 15,
+    "VIRUS": 5,
+    "MEGA": 2,
+    "STASIS": 3,
+    "VORTEX": 8,
+    "ANTI-VIRUS": 10
+   },
+   "missileYieldClasses": {
+    "EXPLOSIVE": "low",
+    "AREA EXPLOSIVE": "medium",
+    "NAPALM": null,
+    "HELLFIRE": null,
+    "NUCLEAR": "high",
+    "SCATTER": "medium",
+    "VIRUS": "other",
+    "MEGA": "high",
+    "STASIS": "other",
+    "VORTEX": "high",
+    "ANTI-VIRUS": "medium"
+   },
+   "ships": {
+    "60": {
+     "code": 60,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      6
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 55
+    },
+    "61": {
+     "code": 61,
+     "armour": 30,
+     "speed": 3,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      0,
+      5
+     ],
+     "buildWeightPercent": 42,
+     "buildDays": 55
+    },
+    "62": {
+     "code": 62,
+     "armour": 30,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      5,
+      0,
+      2
+     ],
+     "buildWeightPercent": 15,
+     "buildDays": 65
+    },
+    "63": {
+     "code": 63,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      6
+     ],
+     "buildWeightPercent": 15,
+     "buildDays": 30
+    },
+    "64": {
+     "code": 64,
+     "armour": 40,
+     "speed": 2,
+     "hardpoints": 5,
+     "weapons": [
+      5,
+      6,
+      4,
+      1,
+      10
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 65
+    },
+    "65": {
+     "code": 65,
+     "armour": 50,
+     "speed": 1,
+     "hardpoints": 0,
+     "weapons": [],
+     "buildWeightPercent": null,
+     "buildDays": null
+    },
+    "66": {
+     "code": 66,
+     "armour": 25,
+     "speed": 1,
+     "hardpoints": 2,
+     "weapons": [
+      2,
+      6
+     ],
+     "buildWeightPercent": 3,
+     "buildDays": 90
+    },
+    "67": {
+     "code": 67,
+     "armour": 70,
+     "speed": 1,
+     "hardpoints": 6,
+     "weapons": [
+      7,
+      6,
+      8,
+      1,
+      10,
+      3
+     ],
+     "buildWeightPercent": 5,
+     "buildDays": 110
+    }
+   }
+  },
+  "AX-ZILANTH'S": {
+   "number": 3,
+   "name": "AX-ZILANTH'S",
+   "home": "(BETA HYDRAE IV)",
+   "description": "NEWLY ARRIVED IN SECTOR K240. DISCOVERED IN THE CAPELLA SECTOR, THEY HAVE PROVEN HIGHLY AGGRESSIVE AND CAPABLE OF GREAT CUNNING.",
+   "difficulty": "MEDIUM",
+   "hint": "KEEP A CLOSE WATCH ON THE POSITIONS OF ENEMY ASTEROIDS.",
+   "parameters": {
+    "decisionEveryDays": 60,
+    "fleetTimerStart": 130,
+    "colonyShipTimerStart": 35,
+    "missileTimerStart": 30,
+    "overBuildChancePercent": 15,
+    "timerA": 0,
+    "timerB": 0,
+    "laserDamage": 3,
+    "plasmaDamage": 5,
+    "photonDamage": 8,
+    "missileAlarmRange": 80,
+    "fleetAlarmRange": 30,
+    "turretReloadDays": 6,
+    "startFlags": 0
+   },
+   "buildings": {
+    "80 PERSONNEL PODULE": {
+     "type": 80,
+     "name": "PERSONNEL PODULE",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "81 ENERGY ACCUMULATOR": {
+     "type": 81,
+     "name": "ENERGY ACCUMULATOR",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 12,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "82 RESOURCE PODULE": {
+     "type": 82,
+     "name": "RESOURCE PODULE",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 22,
+     "buildFlags": 10,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "85 ATOMISER": {
+     "type": 85,
+     "name": "ATOMISER",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 25,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "87 ENGINEERING PLANT": {
+     "type": 87,
+     "name": "ENGINEERING PLANT",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 30,
+     "byte8": 3,
+     "intelClass": "offence"
+    },
+    "88 ORE EXTRACTOR": {
+     "type": 88,
+     "name": "ORE EXTRACTOR",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 12,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "90 DEFENCE SHIELD": {
+     "type": 90,
+     "name": "DEFENCE SHIELD",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 36,
+     "buildFlags": 60,
+     "byte8": 2,
+     "intelClass": "defence"
+    },
+    "92 REPULSE GENERATOR": {
+     "type": 92,
+     "name": "REPULSE GENERATOR",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 44,
+     "byte8": 2,
+     "intelClass": "defence"
+    },
+    "94 MISSILE SILO": {
+     "type": 94,
+     "name": "MISSILE SILO",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 10,
+     "buildFlags": 25,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "96 SENSORY MATRIX": {
+     "type": 96,
+     "name": "SENSORY MATRIX",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 10,
+     "buildFlags": 15,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "97 TURRET": {
+     "type": 97,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 20,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "98 TURRET": {
+     "type": 98,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 40,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "99 ATMOSPHERIC REGULATOR": {
+     "type": 99,
+     "name": "ATMOSPHERIC REGULATOR",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 20,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "102 PROPULSION UNIT": {
+     "type": 102,
+     "name": "PROPULSION UNIT",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 55,
+     "byte8": 2,
+     "intelClass": "defence"
+    },
+    "103 REACTOR": {
+     "type": 103,
+     "name": "REACTOR",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 26,
+     "buildFlags": 51,
+     "byte8": 3,
+     "intelClass": "power"
+    },
+    "104 STRATEGY CONTROL": {
+     "type": 104,
+     "name": "STRATEGY CONTROL",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 36,
+     "buildFlags": 50,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "105 SPACECRAFT DOCK": {
+     "type": 105,
+     "name": "SPACECRAFT DOCK",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 25,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "106 STABILISING PLATFORM": {
+     "type": 106,
+     "name": "STABILISING PLATFORM",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 8,
+     "buildFlags": 15,
+     "byte8": 0,
+     "intelClass": "general"
+    },
+    "114 SCIENCE PODULE": {
+     "type": 114,
+     "name": "SCIENCE PODULE",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 14,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "117 NUTRIENT PODULE": {
+     "type": 117,
+     "name": "NUTRIENT PODULE",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 15,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "118 MASS DISPLACEMENT PODULE": {
+     "type": 118,
+     "name": "MASS DISPLACEMENT PODULE",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 100,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "119 SUBSPACE DETECTORS": {
+     "type": 119,
+     "name": "SUBSPACE DETECTORS",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 24,
+     "buildFlags": 25,
+     "byte8": 3,
+     "intelClass": "defence"
+    }
+   },
+   "buildPlans": [
+    [
+     103,
+     97,
+     98,
+     94
+    ],
+    [
+     99,
+     80,
+     103,
+     117
+    ],
+    [
+     96,
+     92,
+     81,
+     118
+    ],
+    [
+     102,
+     105,
+     106,
+     87
+    ],
+    [
+     104,
+     81,
+     80,
+     117
+    ],
+    [
+     80,
+     85,
+     119,
+     106
+    ],
+    [
+     88,
+     88,
+     82,
+     94
+    ],
+    [
+     90,
+     114,
+     103,
+     94
+    ]
+   ],
+   "missileWeightsPercent": {
+    "EXPLOSIVE": 8,
+    "AREA EXPLOSIVE": 23,
+    "HELLFIRE": 8,
+    "NUCLEAR": 5,
+    "SCATTER": 18,
+    "VIRUS": 7,
+    "MEGA": 3,
+    "STASIS": 5,
+    "VORTEX": 8,
+    "ANTI-VIRUS": 15
+   },
+   "missileYieldClasses": {
+    "EXPLOSIVE": "other",
+    "AREA EXPLOSIVE": "medium",
+    "NAPALM": null,
+    "HELLFIRE": "high",
+    "NUCLEAR": "high",
+    "SCATTER": "medium",
+    "VIRUS": "other",
+    "MEGA": "high",
+    "STASIS": "other",
+    "VORTEX": "medium",
+    "ANTI-VIRUS": "other"
+   },
+   "ships": {
+    "60": {
+     "code": 60,
+     "armour": 30,
+     "speed": 3,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      9
+     ],
+     "buildWeightPercent": 20,
+     "buildDays": 30
+    },
+    "61": {
+     "code": 61,
+     "armour": 40,
+     "speed": 3,
+     "hardpoints": 3,
+     "weapons": [
+      7,
+      9,
+      1
+     ],
+     "buildWeightPercent": 20,
+     "buildDays": 35
+    },
+    "62": {
+     "code": 62,
+     "armour": 40,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      5,
+      0,
+      2
+     ],
+     "buildWeightPercent": null,
+     "buildDays": null
+    },
+    "63": {
+     "code": 63,
+     "armour": 15,
+     "speed": 2,
+     "hardpoints": 1,
+     "weapons": [
+      6
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 10
+    },
+    "64": {
+     "code": 64,
+     "armour": 50,
+     "speed": 2,
+     "hardpoints": 4,
+     "weapons": [
+      9,
+      7,
+      3,
+      1
+     ],
+     "buildWeightPercent": 20,
+     "buildDays": 40
+    },
+    "65": {
+     "code": 65,
+     "armour": 60,
+     "speed": 2,
+     "hardpoints": 5,
+     "weapons": [
+      9,
+      7,
+      3,
+      1,
+      4
+     ],
+     "buildWeightPercent": 20,
+     "buildDays": 50
+    },
+    "66": {
+     "code": 66,
+     "armour": 35,
+     "speed": 1,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      6
+     ],
+     "buildWeightPercent": 3,
+     "buildDays": 60
+    },
+    "67": {
+     "code": 67,
+     "armour": 90,
+     "speed": 1,
+     "hardpoints": 6,
+     "weapons": [
+      7,
+      6,
+      3,
+      1,
+      7,
+      3
+     ],
+     "buildWeightPercent": 7,
+     "buildDays": 90
+    }
+   }
+  },
+  "TYLARAN EMPIRE": {
+   "number": 4,
+   "name": "TYLARAN EMPIRE",
+   "home": "(DENEB MIRA III)",
+   "description": "DISCOVERED SOME TIME AGO, THEY HAVE ONLY RECENTLY ATTAINED THE STARSHIP TECHNOLOGY TO REACH OUR FRONTIER SECTORS. GREEDY AND SELFISH, BUT OTHERWISE A LIMITED THREAT.",
+   "difficulty": "MEDIUM",
+   "hint": "THE ENEMY ARE KNOWN TO POSSESS ASTEROID ENGINES.",
+   "parameters": {
+    "decisionEveryDays": 70,
+    "fleetTimerStart": 40,
+    "colonyShipTimerStart": 45,
+    "missileTimerStart": 0,
+    "overBuildChancePercent": 15,
+    "timerA": 0,
+    "timerB": 0,
+    "laserDamage": 4,
+    "plasmaDamage": 6,
+    "photonDamage": 10,
+    "missileAlarmRange": 0,
+    "fleetAlarmRange": 0,
+    "turretReloadDays": 6,
+    "startFlags": 0
+   },
+   "buildings": {
+    "80 HABITAT": {
+     "type": 80,
+     "name": "HABITAT",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "84 POWER GENERATOR": {
+     "type": 84,
+     "name": "POWER GENERATOR",
+     "size": "1x1",
+     "maxCount": 8,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 22,
+     "byte8": 2,
+     "intelClass": "power"
+    },
+    "85 RAD SHIELD": {
+     "type": 85,
+     "name": "RAD SHIELD",
+     "size": "1x1",
+     "maxCount": 5,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 35,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "90 FORCE FIELD NODE": {
+     "type": 90,
+     "name": "FORCE FIELD NODE",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 32,
+     "buildFlags": 60,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "91 SEISMIC ATOMISER": {
+     "type": 91,
+     "name": "SEISMIC ATOMISER",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 30,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "96 DATA GATHERER": {
+     "type": 96,
+     "name": "DATA GATHERER",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 15,
+     "buildFlags": 35,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "97 TURRET": {
+     "type": 97,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 40,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "98 TURRET": {
+     "type": 98,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 20,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "102 THRUSTERS": {
+     "type": 102,
+     "name": "THRUSTERS",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 61,
+     "byte8": 3,
+     "intelClass": "offence"
+    },
+    "103 POWER COLLECTOR": {
+     "type": 103,
+     "name": "POWER COLLECTOR",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 29,
+     "buildFlags": 61,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "104 CONTROL CENTRE": {
+     "type": 104,
+     "name": "CONTROL CENTRE",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 70,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "105 FLEET FACTORY": {
+     "type": 105,
+     "name": "FLEET FACTORY",
+     "size": "2x2",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 25,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "107 TURRET": {
+     "type": 107,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 15,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "114 SCIENCE FACILITY": {
+     "type": 114,
+     "name": "SCIENCE FACILITY",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 35,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "116 ENERGISER": {
+     "type": 116,
+     "name": "ENERGISER",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 55,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "117 PROTON LAUNCHER": {
+     "type": 117,
+     "name": "PROTON LAUNCHER",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 25,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "118 WARP MANIPULATOR": {
+     "type": 118,
+     "name": "WARP MANIPULATOR",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 28,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "119 FLUXXER": {
+     "type": 119,
+     "name": "FLUXXER",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 30,
+     "byte8": 3,
+     "intelClass": "power"
+    }
+   },
+   "buildPlans": [
+    [
+     117,
+     118,
+     107,
+     84
+    ],
+    [
+     80,
+     103,
+     80,
+     104
+    ],
+    [
+     105,
+     119,
+     84,
+     97
+    ],
+    [
+     102,
+     91,
+     98,
+     103
+    ],
+    [
+     85,
+     90,
+     98,
+     97
+    ],
+    [
+     116,
+     98,
+     97,
+     84
+    ],
+    [
+     114,
+     107,
+     96,
+     80
+    ],
+    [
+     118,
+     98,
+     105,
+     85
+    ]
+   ],
+   "missileWeightsPercent": {},
+   "missileYieldClasses": {
+    "EXPLOSIVE": null,
+    "AREA EXPLOSIVE": null,
+    "NAPALM": null,
+    "HELLFIRE": null,
+    "NUCLEAR": null,
+    "SCATTER": null,
+    "VIRUS": null,
+    "MEGA": null,
+    "STASIS": null,
+    "VORTEX": null,
+    "ANTI-VIRUS": null
+   },
+   "ships": {
+    "60": {
+     "code": 60,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      7
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 40
+    },
+    "61": {
+     "code": 61,
+     "armour": 30,
+     "speed": 3,
+     "hardpoints": 3,
+     "weapons": [
+      6,
+      0,
+      4
+     ],
+     "buildWeightPercent": 20,
+     "buildDays": 40
+    },
+    "62": {
+     "code": 62,
+     "armour": 40,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      5,
+      0,
+      2
+     ],
+     "buildWeightPercent": null,
+     "buildDays": null
+    },
+    "63": {
+     "code": 63,
+     "armour": 5,
+     "speed": 2,
+     "hardpoints": 1,
+     "weapons": [
+      5
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 20
+    },
+    "65": {
+     "code": 65,
+     "armour": 30,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      7
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 50
+    },
+    "64": {
+     "code": 64,
+     "armour": 50,
+     "speed": 2,
+     "hardpoints": 4,
+     "weapons": [
+      8,
+      7,
+      4,
+      12
+     ],
+     "buildWeightPercent": 40,
+     "buildDays": 90
+    },
+    "66": {
+     "code": 66,
+     "armour": 20,
+     "speed": 1,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      6
+     ],
+     "buildWeightPercent": 5,
+     "buildDays": 60
+    },
+    "67": {
+     "code": 67,
+     "armour": 100,
+     "speed": 1,
+     "hardpoints": 6,
+     "weapons": [
+      7,
+      7,
+      0,
+      4,
+      12,
+      12
+     ],
+     "buildWeightPercent": 5,
+     "buildDays": 110
+    }
+   }
+  },
+  "THE RIGELLIAN CONFEDERATION": {
+   "number": 5,
+   "name": "THE RIGELLIAN CONFEDERATION",
+   "home": "(RIGEL SYSTEM)",
+   "description": "AN ANCIENT AND HIGHLY ADVANCED CULTURE WHO REFUSE ALL ATTEMPTS TO OPEN TRADE NEGOTIATIONS. LITTLE IS KNOWN ABOUT THEM. SUSPECTED DEADLY.",
+   "difficulty": "HARD",
+   "hint": "THE ENEMY ARE KNOWN TO POSSESS VERY SENSITIVE SPY SENSORS.",
+   "parameters": {
+    "decisionEveryDays": 60,
+    "fleetTimerStart": 50,
+    "colonyShipTimerStart": 35,
+    "missileTimerStart": 30,
+    "overBuildChancePercent": 25,
+    "timerA": 100,
+    "timerB": 100,
+    "laserDamage": 5,
+    "plasmaDamage": 7,
+    "photonDamage": 0,
+    "missileAlarmRange": 40,
+    "fleetAlarmRange": 30,
+    "turretReloadDays": 6,
+    "startFlags": 0
+   },
+   "buildings": {
+    "80 COMMUNITY": {
+     "type": 80,
+     "name": "COMMUNITY",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "81 ENERGY GLOBE": {
+     "type": 81,
+     "name": "ENERGY GLOBE",
+     "size": "1x1",
+     "maxCount": 5,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 24,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "82 STORAGE RACKS": {
+     "type": 82,
+     "name": "STORAGE RACKS",
+     "size": "1x1",
+     "maxCount": 5,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 14,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "83 DEFENCE BATTERY": {
+     "type": 83,
+     "name": "DEFENCE BATTERY",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 40,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "84 ENERGY GATHERER": {
+     "type": 84,
+     "name": "ENERGY GATHERER",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 10,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "85 FILTRATION PLANT": {
+     "type": 85,
+     "name": "FILTRATION PLANT",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 30,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "87 WEAPONS FACILITY": {
+     "type": 87,
+     "name": "WEAPONS FACILITY",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 26,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "88 EXTRACTOR": {
+     "type": 88,
+     "name": "EXTRACTOR",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 14,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "90 SHIELD GENERATOR": {
+     "type": 90,
+     "name": "SHIELD GENERATOR",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 45,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "92 GRAVITIC CONVERTOR": {
+     "type": 92,
+     "name": "GRAVITIC CONVERTOR",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 42,
+     "byte8": 2,
+     "intelClass": "defence"
+    },
+    "93 EXTRACTOR": {
+     "type": 93,
+     "name": "EXTRACTOR",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 22,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "94 MISSILE LAUNCHER": {
+     "type": 94,
+     "name": "MISSILE LAUNCHER",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 18,
+     "buildFlags": 28,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "96 PROBES": {
+     "type": 96,
+     "name": "PROBES",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 5,
+     "buildFlags": 26,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "97 TURRET": {
+     "type": 97,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 36,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "101 DEEP SPACE PROBES": {
+     "type": 101,
+     "name": "DEEP SPACE PROBES",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 22,
+     "buildFlags": 35,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "103 REACTOR CORE": {
+     "type": 103,
+     "name": "REACTOR CORE",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 26,
+     "buildFlags": 40,
+     "byte8": 2,
+     "intelClass": "power"
+    },
+    "104 STRATEGIC BUNKER": {
+     "type": 104,
+     "name": "STRATEGIC BUNKER",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 32,
+     "buildFlags": 45,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "105 GROUND DOCK": {
+     "type": 105,
+     "name": "GROUND DOCK",
+     "size": "2x2",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 35,
+     "byte8": 2,
+     "intelClass": "offence"
+    },
+    "107 TURRET": {
+     "type": 107,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 10,
+     "buildFlags": 16,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "109 COMMUNITY": {
+     "type": 109,
+     "name": "COMMUNITY",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 32,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "114 SCIENCE LABS": {
+     "type": 114,
+     "name": "SCIENCE LABS",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 32,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "117 FARM": {
+     "type": 117,
+     "name": "FARM",
+     "size": "1x1",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 24,
+     "byte8": 3,
+     "intelClass": "general"
+    }
+   },
+   "buildPlans": [
+    [
+     83,
+     87,
+     94,
+     84
+    ],
+    [
+     104,
+     80,
+     117,
+     84
+    ],
+    [
+     92,
+     109,
+     103,
+     82
+    ],
+    [
+     107,
+     97,
+     84,
+     81
+    ],
+    [
+     88,
+     81,
+     114,
+     109
+    ],
+    [
+     93,
+     103,
+     105,
+     94
+    ],
+    [
+     85,
+     96,
+     94,
+     117
+    ],
+    [
+     90,
+     84,
+     101,
+     82
+    ]
+   ],
+   "missileWeightsPercent": {
+    "EXPLOSIVE": 30,
+    "AREA EXPLOSIVE": 24,
+    "NUCLEAR": 5,
+    "SCATTER": 15,
+    "VIRUS": 3,
+    "MEGA": 3,
+    "VORTEX": 10,
+    "ANTI-VIRUS": 10
+   },
+   "missileYieldClasses": {
+    "EXPLOSIVE": "low",
+    "AREA EXPLOSIVE": "medium",
+    "NAPALM": null,
+    "HELLFIRE": null,
+    "NUCLEAR": "high",
+    "SCATTER": "medium",
+    "VIRUS": "other",
+    "MEGA": "high",
+    "STASIS": null,
+    "VORTEX": "other",
+    "ANTI-VIRUS": "other"
+   },
+   "ships": {
+    "60": {
+     "code": 60,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 2,
+     "weapons": [
+      7,
+      0
+     ],
+     "buildWeightPercent": 25,
+     "buildDays": 25
+    },
+    "61": {
+     "code": 61,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 2,
+     "weapons": [
+      17,
+      7
+     ],
+     "buildWeightPercent": 25,
+     "buildDays": 40
+    },
+    "62": {
+     "code": 62,
+     "armour": 40,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      5,
+      0,
+      2
+     ],
+     "buildWeightPercent": null,
+     "buildDays": null
+    },
+    "63": {
+     "code": 63,
+     "armour": 15,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      5
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 10
+    },
+    "64": {
+     "code": 64,
+     "armour": 60,
+     "speed": 2,
+     "hardpoints": 4,
+     "weapons": [
+      9,
+      7,
+      1,
+      1
+     ],
+     "buildWeightPercent": 20,
+     "buildDays": 60
+    },
+    "65": {
+     "code": 65,
+     "armour": 50,
+     "speed": 2,
+     "hardpoints": 4,
+     "weapons": [
+      9,
+      7,
+      5,
+      13
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 80
+    },
+    "66": {
+     "code": 66,
+     "armour": 30,
+     "speed": 1,
+     "hardpoints": 2,
+     "weapons": [
+      5,
+      5
+     ],
+     "buildWeightPercent": 5,
+     "buildDays": 70
+    },
+    "67": {
+     "code": 67,
+     "armour": 100,
+     "speed": 1,
+     "hardpoints": 6,
+     "weapons": [
+      7,
+      7,
+      0,
+      1,
+      1,
+      5
+     ],
+     "buildWeightPercent": 7,
+     "buildDays": 100
+    }
+   }
+  },
+  "SWIXARANS": {
+   "number": 6,
+   "name": "SWIXARANS",
+   "home": "(CORE SYSTEMS)",
+   "description": "ABANDONING THEIR HOMEWORLDS AT THE CENTRE OF THE GALAXY, THEY ARE SEARCHING SECTOR K240 FOR NEW WORLDS. ADVANCED AND EXTREMELY DANGEROUS.",
+   "difficulty": "HARD",
+   "hint": "THE MAIN ENEMY ASTEROID IS PROTECTED BY A CLOAKING DEVICE.  YOU MUST DESTROY ALL CLOAK GENERATORS ORBITING OTHER ENEMY ASTEROIDS BEFORE YOU CAN DETECT THE MAIN ASTEROID!",
+   "parameters": {
+    "decisionEveryDays": 50,
+    "fleetTimerStart": 40,
+    "colonyShipTimerStart": 120,
+    "missileTimerStart": 30,
+    "overBuildChancePercent": 25,
+    "timerA": 0,
+    "timerB": 0,
+    "laserDamage": 0,
+    "plasmaDamage": 7,
+    "photonDamage": 11,
+    "missileAlarmRange": 30,
+    "fleetAlarmRange": 20,
+    "turretReloadDays": 5,
+    "startFlags": 4
+   },
+   "buildings": {
+    "80 TISSUE ORGAN": {
+     "type": 80,
+     "name": "TISSUE ORGAN",
+     "size": "1x1",
+     "maxCount": 8,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 2,
+     "intelClass": "general"
+    },
+    "81 POWER ORGAN": {
+     "type": 81,
+     "name": "POWER ORGAN",
+     "size": "1x1",
+     "maxCount": 5,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 14,
+     "byte8": 2,
+     "intelClass": "power"
+    },
+    "83 TENTACULAR DEFENDER": {
+     "type": 83,
+     "name": "TENTACULAR DEFENDER",
+     "size": "1x1",
+     "maxCount": 5,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 40,
+     "byte8": 1,
+     "intelClass": "defence"
+    },
+    "84 SOLAR CELLS": {
+     "type": 84,
+     "name": "SOLAR CELLS",
+     "size": "1x1",
+     "maxCount": 8,
+     "hardCap": false,
+     "health": 10,
+     "buildFlags": 10,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "87 CLASSIFIED DIVISION": {
+     "type": 87,
+     "name": "CLASSIFIED DIVISION",
+     "size": "1x1",
+     "maxCount": 3,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 16,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "90 SHIELD LIMB": {
+     "type": 90,
+     "name": "SHIELD LIMB",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 28,
+     "buildFlags": 35,
+     "byte8": 2,
+     "intelClass": "defence"
+    },
+    "92 T-SPACE GENERATOR": {
+     "type": 92,
+     "name": "T-SPACE GENERATOR",
+     "size": "1x1",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 24,
+     "buildFlags": 32,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "94 ROCKET PORTAL": {
+     "type": 94,
+     "name": "ROCKET PORTAL",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "96 RECEPTOR CELLS": {
+     "type": 96,
+     "name": "RECEPTOR CELLS",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 10,
+     "buildFlags": 16,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "97 TURRET": {
+     "type": 97,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 16,
+     "buildFlags": 20,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "98 TURRET": {
+     "type": 98,
+     "name": "TURRET",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 28,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "101 TRACTOR GENERATOR": {
+     "type": 101,
+     "name": "TRACTOR GENERATOR",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 28,
+     "buildFlags": 40,
+     "byte8": 3,
+     "intelClass": "defence"
+    },
+    "103 SURGE GENERATOR": {
+     "type": 103,
+     "name": "SURGE GENERATOR",
+     "size": "2x2",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 30,
+     "byte8": 1,
+     "intelClass": "power"
+    },
+    "104 BRAIN": {
+     "type": 104,
+     "name": "BRAIN",
+     "size": "2x2",
+     "maxCount": 1,
+     "hardCap": true,
+     "health": 80,
+     "buildFlags": 35,
+     "byte8": 3,
+     "intelClass": "general"
+    },
+    "105 DOCKING PORTAL": {
+     "type": 105,
+     "name": "DOCKING PORTAL",
+     "size": "2x2",
+     "maxCount": 4,
+     "hardCap": false,
+     "health": 24,
+     "buildFlags": 35,
+     "byte8": 1,
+     "intelClass": "offence"
+    },
+    "114 SCIENCE BRAIN": {
+     "type": 114,
+     "name": "SCIENCE BRAIN",
+     "size": "1x1",
+     "maxCount": 2,
+     "hardCap": false,
+     "health": 20,
+     "buildFlags": 14,
+     "byte8": 1,
+     "intelClass": "general"
+    },
+    "117 STOMACH": {
+     "type": 117,
+     "name": "STOMACH",
+     "size": "1x1",
+     "maxCount": 6,
+     "hardCap": false,
+     "health": 22,
+     "buildFlags": 14,
+     "byte8": 1,
+     "intelClass": "general"
+    }
+   },
+   "buildPlans": [
+    [
+     92,
+     103,
+     80,
+     101
+    ],
+    [
+     80,
+     117,
+     84,
+     104
+    ],
+    [
+     83,
+     97,
+     94,
+     84
+    ],
+    [
+     87,
+     94,
+     81,
+     98
+    ],
+    [
+     117,
+     80,
+     103,
+     90
+    ],
+    [
+     114,
+     105,
+     84,
+     80
+    ],
+    [
+     117,
+     96,
+     80,
+     97
+    ],
+    [
+     83,
+     98,
+     81,
+     80
+    ]
+   ],
+   "missileWeightsPercent": {
+    "EXPLOSIVE": 20,
+    "AREA EXPLOSIVE": 24,
+    "SCATTER": 10,
+    "VIRUS": 3,
+    "MEGA": 2,
+    "STASIS": 11,
+    "VORTEX": 25,
+    "ANTI-VIRUS": 5
+   },
+   "missileYieldClasses": {
+    "EXPLOSIVE": "low",
+    "AREA EXPLOSIVE": "medium",
+    "NAPALM": null,
+    "HELLFIRE": null,
+    "NUCLEAR": null,
+    "SCATTER": "medium",
+    "VIRUS": "other",
+    "MEGA": "high",
+    "STASIS": "other",
+    "VORTEX": "medium",
+    "ANTI-VIRUS": "high"
+   },
+   "ships": {
+    "60": {
+     "code": 60,
+     "armour": 20,
+     "speed": 3,
+     "hardpoints": 3,
+     "weapons": [
+      6,
+      0,
+      9
+     ],
+     "buildWeightPercent": 28,
+     "buildDays": 30
+    },
+    "61": {
+     "code": 61,
+     "armour": 30,
+     "speed": 3,
+     "hardpoints": 3,
+     "weapons": [
+      7,
+      14,
+      9
+     ],
+     "buildWeightPercent": 25,
+     "buildDays": 40
+    },
+    "62": {
+     "code": 62,
+     "armour": 40,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      6,
+      5,
+      0,
+      2
+     ],
+     "buildWeightPercent": null,
+     "buildDays": null
+    },
+    "63": {
+     "code": 63,
+     "armour": 10,
+     "speed": 3,
+     "hardpoints": 1,
+     "weapons": [
+      6
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 10
+    },
+    "64": {
+     "code": 64,
+     "armour": 50,
+     "speed": 2,
+     "hardpoints": 4,
+     "weapons": [
+      7,
+      7,
+      1,
+      14
+     ],
+     "buildWeightPercent": 10,
+     "buildDays": 60
+    },
+    "65": {
+     "code": 65,
+     "armour": 20,
+     "speed": 2,
+     "hardpoints": 2,
+     "weapons": [
+      7,
+      0
+     ],
+     "buildWeightPercent": 15,
+     "buildDays": 20
+    },
+    "66": {
+     "code": 66,
+     "armour": 100,
+     "speed": 1,
+     "hardpoints": 3,
+     "weapons": [
+      7,
+      7,
+      15
+     ],
+     "buildWeightPercent": 5,
+     "buildDays": 90
+    },
+    "67": {
+     "code": 67,
+     "armour": 80,
+     "speed": 1,
+     "hardpoints": 6,
+     "weapons": [
+      7,
+      7,
+      0,
+      1,
+      1,
+      14
+     ],
+     "buildWeightPercent": 7,
+     "buildDays": 90
+    }
+   }
+  }
+ },
+ "salvos": {
+  "ORE-EATERS NEAR": {
+   "SCATTER": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "VORTEX": {
+    "count": 1,
+    "chancePercent": 100
+   },
+   "ANTI-VIRUS": {
+    "count": 4,
+    "chancePercent": 100
+   }
+  },
+  "ORE-EATERS STOCKED": {
+   "EXPLOSIVE": {
+    "count": 6,
+    "chancePercent": 100
+   },
+   "AREA EXPLOSIVE": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "STASIS": {
+    "count": 1,
+    "chancePercent": 100
+   }
+  },
+  "ORE-EATERS TIMER": {
+   "VIRUS": {
+    "count": 1,
+    "chancePercent": 20
+   }
+  },
+  "AX-ZILANTH DAMAGE 220": {
+   "HELLFIRE": {
+    "count": 6,
+    "chancePercent": 100
+   },
+   "NUCLEAR": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "VIRUS": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "MEGA": {
+    "count": 1,
+    "chancePercent": 100
+   },
+   "STASIS": {
+    "count": 1,
+    "chancePercent": 100
+   }
+  },
+  "AX-ZILANTH DAMAGE 150": {
+   "AREA EXPLOSIVE": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "HELLFIRE": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "SCATTER": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "STASIS": {
+    "count": 1,
+    "chancePercent": 100
+   },
+   "VORTEX": {
+    "count": 3,
+    "chancePercent": 100
+   }
+  },
+  "AX-ZILANTH DAMAGE 50": {
+   "HELLFIRE": {
+    "count": 3,
+    "chancePercent": 100
+   }
+  },
+  "RIGELLIAN TIMER": {
+   "NUCLEAR": {
+    "count": 2,
+    "chancePercent": 100
+   },
+   "SCATTER": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "ANTI-VIRUS": {
+    "count": 4,
+    "chancePercent": 100
+   }
+  },
+  "RIGELLIAN RANDOM": {
+   "VIRUS": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "VORTEX": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "ANTI-VIRUS": {
+    "count": 3,
+    "chancePercent": 100
+   }
+  },
+  "RIGELLIAN ALARM": {
+   "EXPLOSIVE": {
+    "count": 6,
+    "chancePercent": 100
+   },
+   "AREA EXPLOSIVE": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "NUCLEAR": {
+    "count": 2,
+    "chancePercent": 100
+   },
+   "SCATTER": {
+    "count": 3,
+    "chancePercent": 100
+   },
+   "MEGA": {
+    "count": 1,
+    "chancePercent": 100
+   }
+  },
+  "SWIXARAN SPOTTED": {
+   "EXPLOSIVE": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "STASIS": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "VORTEX": {
+    "count": 4,
+    "chancePercent": 100
+   },
+   "ANTI-VIRUS": {
+    "count": 2,
+    "chancePercent": 100
+   }
+  }
+ },
+ "order": [
+  "KLL-KP-QUA",
+  "LAK'MAJ'TRAAL (ORE-EATERS)",
+  "AX-ZILANTH'S",
+  "TYLARAN EMPIRE",
+  "THE RIGELLIAN CONFEDERATION",
+  "SWIXARANS"
+ ]
+}

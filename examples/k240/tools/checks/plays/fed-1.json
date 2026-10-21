@@ -1,0 +1,38 @@
+{
+  "about": "Scenario 1, the player idle, but the first colony's C.P.U. given its first rates again every 100 days (a check's patch, in both), so the game lasts and the aliens can be watched for 500 days.",
+  "scenario": 1,
+  "actions": [
+    {
+      "day": 100,
+      "feed": [
+        300,
+        250,
+        250
+      ]
+    },
+    {
+      "day": 200,
+      "feed": [
+        300,
+        250,
+        250
+      ]
+    },
+    {
+      "day": 300,
+      "feed": [
+        300,
+        250,
+        250
+      ]
+    },
+    {
+      "day": 400,
+      "feed": [
+        300,
+        250,
+        250
+      ]
+    }
+  ]
+}

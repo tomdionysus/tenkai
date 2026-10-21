@@ -1,0 +1,16 @@
+{
+  "about": "Scenario 1: the funds set and a few buildings put up on the first asteroid in the first weeks, then nothing more (draws-check and monte runs with a player who builds).",
+  "scenario": 1,
+  "actions": [
+    { "day": 29, "fund": "CONSTRUCTION", "amount": 200000 },
+    { "day": 30, "build": "LIVING QUARTERS", "cell": [12, 9] },
+    { "day": 31, "build": "SOLAR PANEL", "cell": [10, 12] },
+    { "day": 32, "build": "SOLAR PANEL", "cell": [14, 7] },
+    { "day": 33, "build": "MINE", "cell": [16, 13] },
+    { "day": 34, "build": "POWER STORE", "cell": [13, 9] },
+    { "day": 35, "build": "SOLAR GENERATOR", "cell": [15, 11] },
+    { "day": 36, "build": "RESIBLOCK", "cell": [17, 6] },
+    { "day": 40, "build": "LANDING PAD", "cell": [12, 11] },
+    { "day": 42, "build": "MISSILE SILO", "cell": [14, 9] }
+  ]
+}

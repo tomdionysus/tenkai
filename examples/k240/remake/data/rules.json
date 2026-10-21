@@ -1,0 +1,1775 @@
+{
+ "about": "The colony rules of K240, read from the original program. Names are the game's English texts. A day is 100 frames (2 seconds); see notes/rules.md for every formula.",
+ "ores": {
+  "SELENIUM": {
+   "index": 0,
+   "startPrice": 50,
+   "priceBase": 20,
+   "priceStep": 5,
+   "priceRange": 20,
+   "transferStep": 50,
+   "minedBy": "MINE"
+  },
+  "ASTEROS": {
+   "index": 1,
+   "startPrice": 80,
+   "priceBase": 30,
+   "priceStep": 5,
+   "priceRange": 14,
+   "transferStep": 50,
+   "minedBy": "MINE"
+  },
+  "BARIUM": {
+   "index": 2,
+   "startPrice": 150,
+   "priceBase": 100,
+   "priceStep": 5,
+   "priceRange": 20,
+   "transferStep": 50,
+   "minedBy": "MINE"
+  },
+  "CRYSTALITE": {
+   "index": 3,
+   "startPrice": 400,
+   "priceBase": 200,
+   "priceStep": 10,
+   "priceRange": 60,
+   "transferStep": 50,
+   "minedBy": "MINE"
+  },
+  "QUAZINC": {
+   "index": 4,
+   "startPrice": 1200,
+   "priceBase": 1000,
+   "priceStep": 5,
+   "priceRange": 100,
+   "transferStep": 5,
+   "minedBy": "DEEP BORE MINE"
+  },
+  "BYTANIUM": {
+   "index": 5,
+   "startPrice": 1300,
+   "priceBase": 1000,
+   "priceStep": 5,
+   "priceRange": 200,
+   "transferStep": 5,
+   "minedBy": "DEEP BORE MINE"
+  },
+  "KORELLIUM": {
+   "index": 6,
+   "startPrice": 2300,
+   "priceBase": 2000,
+   "priceStep": 10,
+   "priceRange": 150,
+   "transferStep": 5,
+   "minedBy": "DEEP BORE MINE"
+  },
+  "DRAGONIUM": {
+   "index": 7,
+   "startPrice": 3500,
+   "priceBase": 3000,
+   "priceStep": 10,
+   "priceRange": 200,
+   "transferStep": 5,
+   "minedBy": "DEEP BORE MINE"
+  },
+  "TRAXIUM": {
+   "index": 8,
+   "startPrice": 50000,
+   "priceBase": 50000,
+   "priceStep": 400,
+   "priceRange": 250,
+   "transferStep": 1,
+   "minedBy": "SEISMIC PENETRATOR"
+  },
+  "NEXOS": {
+   "index": 9,
+   "startPrice": 150000,
+   "priceBase": 100000,
+   "priceStep": 1600,
+   "priceRange": 250,
+   "transferStep": 1,
+   "minedBy": "SEISMIC PENETRATOR"
+  }
+ },
+ "buildings": {
+  "LIVING QUARTERS": {
+   "id": 1,
+   "description": "COMPLETE FACILITIES FOR THE COMFORT OF 50 EMPLOYEES.",
+   "cost": 1000,
+   "armour": 5,
+   "buildDays": 32,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 2,
+   "houses": 50,
+   "inBuildMenu": true
+  },
+  "POWER STORE": {
+   "id": 2,
+   "description": "STORES SURPLUS POWER FOR LATER USE.",
+   "cost": 1500,
+   "armour": 34,
+   "buildDays": 32,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 4,
+   "storesPower": 200,
+   "inBuildMenu": true
+  },
+  "STORAGE FACILITY": {
+   "id": 3,
+   "description": "STORES ORE FOR LATER USE OR FOR TRANSPORTATION.",
+   "cost": 1500,
+   "armour": 24,
+   "buildDays": 20,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 1,
+   "powerOrder": 5,
+   "storesOre": 300,
+   "inBuildMenu": true
+  },
+  "ANTI-MISSILE POD": {
+   "id": 4,
+   "description": "DEFENSIVE WEAPON THAT AUTOMATICALLY TARGETS INCOMING MISSILES.",
+   "cost": 7000,
+   "armour": 16,
+   "buildDays": 36,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 3,
+   "powerOrder": 35,
+   "shootsMissiles": true,
+   "needsBlueprint": "ANTI-MISSILE POD",
+   "inBuildMenu": true
+  },
+  "SOLAR PANEL": {
+   "id": 5,
+   "description": "HARNESS THE SUN'S POWER. GENERATES 2MW/DAY, OR 4MW WITH A POWER AMPLIFIER.",
+   "cost": 500,
+   "armour": 5,
+   "buildDays": 8,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 6,
+   "makesPower": 2,
+   "inBuildMenu": true
+  },
+  "DECONTAMINATION FILTER": {
+   "id": 6,
+   "description": "SPECIAL ENERGY FIELDS LESSEN THE PENETRATION OF RADIATION INTO COLONY BUILDINGS.",
+   "cost": 8000,
+   "armour": 24,
+   "buildDays": 32,
+   "buildStages": 2,
+   "cells": 1,
+   "powerUse": 3,
+   "powerOrder": 20,
+   "lowersRadiation": 3,
+   "inBuildMenu": true
+  },
+  "SOLAR GENERATOR": {
+   "id": 7,
+   "description": "MORE EFFICIENT THAN SOLAR PANELS. GENERATES 4MW/DAY, OR 8MW WITH A POWER AMPLIFIER.",
+   "cost": 1500,
+   "armour": 10,
+   "buildDays": 10,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 7,
+   "makesPower": 4,
+   "inBuildMenu": true
+  },
+  "WEAPONS FACTORY": {
+   "id": 8,
+   "description": "HIGH-SECURITY FACILITY FOR THE CONSTRUCTION OF ALL WEAPONS AND WARHEADS.",
+   "cost": 4400,
+   "armour": 24,
+   "buildDays": 32,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 30,
+   "inBuildMenu": true
+  },
+  "MINE": {
+   "id": 9,
+   "description": "ROBOTIC DRILL-HEADS CAN EXTRACT COMMON TYPES OF ORE.",
+   "cost": 4000,
+   "armour": 20,
+   "buildDays": 32,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 1,
+   "powerOrder": 31,
+   "mines": "common",
+   "workers": 8,
+   "inBuildMenu": true
+  },
+  "SATELLITE SILO": {
+   "id": 10,
+   "description": "LAUNCHING BAY FOR LONG-DISTANCE SPY SATELLITES.",
+   "cost": 5000,
+   "armour": 10,
+   "buildDays": 24,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 36,
+   "inBuildMenu": true
+  },
+  "SCREEN GENERATOR": {
+   "id": 11,
+   "description": "GENERATES A PROTECTIVE SCREEN AROUND SEVERAL NEIGHBOURING BUILDINGS",
+   "cost": 20000,
+   "armour": 36,
+   "buildDays": 52,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 19,
+   "needsBlueprint": "SCREEN GENERATOR",
+   "inBuildMenu": true
+  },
+  "ORE TELEPORTER": {
+   "id": 12,
+   "description": "TELEPORTS CONTAINERS OF ORE BETWEEN ASTEROIDS. A TELEPORTER IS NEEDED AT BOTH ENDS.",
+   "cost": 45000,
+   "armour": 36,
+   "buildDays": 48,
+   "buildStages": 1,
+   "cells": 1,
+   "powerUse": 1,
+   "powerOrder": 38,
+   "needsBlueprint": "ORE TELEPORTER",
+   "inBuildMenu": true
+  },
+  "GRAVITY NULLIFIER": {
+   "id": 13,
+   "description": "CREATES A GRAVITY FIELD THAT HOLDS THE ASTEROID AND ALL NEIGHBOURING ASTEROIDS STATIONARY.",
+   "cost": 35000,
+   "armour": 24,
+   "buildDays": 52,
+   "buildStages": 1,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 37,
+   "gravityField": true,
+   "needsBlueprint": "GRAVITY NULLIFIER",
+   "inBuildMenu": true
+  },
+  "DEEP BORE MINE": {
+   "id": 14,
+   "description": "HIGH-PERFORMANCE DRILL-HEADS FOR EXTRACTING VALUABLE ORES.",
+   "cost": 5500,
+   "armour": 20,
+   "buildDays": 36,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 32,
+   "mines": "valuable",
+   "workers": 8,
+   "inBuildMenu": true
+  },
+  "MISSILE SILO": {
+   "id": 15,
+   "description": "CAPABLE OF LAUNCHING ANY TYPE OF MISSILE.",
+   "cost": 4300,
+   "armour": 15,
+   "buildDays": 32,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 14,
+   "workers": 8,
+   "inBuildMenu": true
+  },
+  "REPAIR FACILITY": {
+   "id": 16,
+   "description": "MONITORS AND DIRECTS THE REPAIRING OF COLONY BUILDINGS.",
+   "cost": 20000,
+   "armour": 20,
+   "buildDays": 36,
+   "buildStages": 1,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 21,
+   "repairs": true,
+   "needsBlueprint": "REPAIR FACILITY",
+   "inBuildMenu": true
+  },
+  "SENSOR ARRAY": {
+   "id": 17,
+   "description": "PROVIDES ATTACK WARNINGS AND OTHER SENSOR INFORMATION.",
+   "cost": 3500,
+   "armour": 15,
+   "buildDays": 36,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 28,
+   "inBuildMenu": true
+  },
+  "PLASMA TURRET": {
+   "id": 18,
+   "description": "A WEAPON OF GREATER DEVASTATION THAN A LASER TURRET. EFFICIENT ON POWER USE TOO.",
+   "cost": 5500,
+   "armour": 20,
+   "buildDays": 30,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 3,
+   "powerOrder": 26,
+   "turretDamage": 5,
+   "needsBlueprint": "PLASMA TURRET",
+   "inBuildMenu": true
+  },
+  "PHOTON TURRET": {
+   "id": 19,
+   "description": "THE BEST ENERGY WEAPON AVAILABLE AT THIS TIME. FIRES PHOTON PACKETS CAPABLE OF DEVASTATING ARMOUR.",
+   "cost": 7500,
+   "armour": 20,
+   "buildDays": 52,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 5,
+   "powerOrder": 25,
+   "turretDamage": 8,
+   "needsBlueprint": "PHOTON TURRET",
+   "inBuildMenu": true
+  },
+  "LIFE SUPPORT": {
+   "id": 20,
+   "description": "PROVIDES VITAL AIR FOR UP TO 500 EMPLOYEES.",
+   "cost": 13000,
+   "armour": 24,
+   "buildDays": 48,
+   "buildStages": 2,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 15,
+   "makesAir": 500,
+   "inBuildMenu": true
+  },
+  "C.P.U.": {
+   "id": 21,
+   "description": "NO ASTEROID ENGINES ON THIS ASTEROID!",
+   "cost": 8000,
+   "armour": 36,
+   "buildDays": 40,
+   "buildStages": 3,
+   "cells": 4,
+   "powerUse": 0,
+   "powerOrder": 0,
+   "houses": 100,
+   "makesPower": 8,
+   "storesPower": 50,
+   "storesAir": 1000,
+   "storesFood": 1000,
+   "storesWater": 1000,
+   "inBuildMenu": false
+  },
+  "SEISMIC PENETRATOR": {
+   "id": 22,
+   "description": "THE ONLY MINE SOPHISTICATED ENOUGH TO EXTRACT TRAXIUM AND NEXOS ORE.",
+   "cost": 26500,
+   "armour": 24,
+   "buildDays": 42,
+   "buildStages": 2,
+   "cells": 4,
+   "powerUse": 3,
+   "powerOrder": 34,
+   "mines": "rare",
+   "workers": 8,
+   "needsBlueprint": "SEISMIC PENETRATOR",
+   "inBuildMenu": true
+  },
+  "ASTEROID ENGINES": {
+   "id": 23,
+   "description": "ALLOWS CONTROLLED MOVEMENT OF AN ASTEROID.",
+   "cost": 45000,
+   "armour": 28,
+   "buildDays": 64,
+   "buildStages": 1,
+   "cells": 4,
+   "powerUse": 0,
+   "powerOrder": 39,
+   "needsBlueprint": "ASTEROID ENGINES",
+   "inBuildMenu": true
+  },
+  "POWERPLANT": {
+   "id": 24,
+   "description": "USES ASTEROS ORE IN A FUSION PROCESS, TO GENERATE 32MW/DAY.",
+   "cost": 10000,
+   "armour": 34,
+   "buildDays": 40,
+   "buildStages": 2,
+   "cells": 4,
+   "powerUse": 0,
+   "powerOrder": 1,
+   "makesPower": 32,
+   "needsBlueprint": "POWERPLANT",
+   "inBuildMenu": true
+  },
+  "COMMAND CENTRE": {
+   "id": 25,
+   "description": "THE NERVE CENTRE OF THE COLONY. SPECIALIST STAFF MONITOR ENEMY ACTIVITY AND CONTROL YOUR FLEETS.",
+   "cost": 8000,
+   "armour": 36,
+   "buildDays": 32,
+   "buildStages": 2,
+   "cells": 4,
+   "powerUse": 3,
+   "powerOrder": 18,
+   "workers": 8,
+   "inBuildMenu": true
+  },
+  "CONSTRUCTION YARD": {
+   "id": 26,
+   "description": "CAPABLE OF CONSTRUCTING SMALLER SPACECRAFT.",
+   "cost": 7500,
+   "armour": 20,
+   "buildDays": 32,
+   "buildStages": 2,
+   "cells": 4,
+   "powerUse": 2,
+   "powerOrder": 29,
+   "buildsShips": true,
+   "workers": 8,
+   "inBuildMenu": true
+  },
+  "LANDING PAD": {
+   "id": 27,
+   "description": "PROVIDES ACCESS TO THE UNDERGROUND SHIP HANGERS.",
+   "cost": 300,
+   "armour": 5,
+   "buildDays": 16,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 13,
+   "inBuildMenu": true
+  },
+  "LASER TURRET": {
+   "id": 28,
+   "description": "A GENERAL PURPOSE, AUTO-TRACKING, DEFENCE TURRET",
+   "cost": 3400,
+   "armour": 16,
+   "buildDays": 24,
+   "buildStages": 0,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 27,
+   "turretDamage": 2,
+   "inBuildMenu": true
+  },
+  "SOLAR MATRIX": {
+   "id": 29,
+   "description": "A HUGE MATRIX OF SOLAR PANELS TO USE SPACE MORE EFFECTIVELY. GENERATES 8MW/DAY, OR 16MW WITH A POWER AMPLIFIER.",
+   "cost": 5000,
+   "armour": 10,
+   "buildDays": 32,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 8,
+   "makesPower": 8,
+   "needsBlueprint": "SOLAR MATRIX",
+   "inBuildMenu": true
+  },
+  "RESIBLOCK": {
+   "id": 30,
+   "description": "LIVING QUARTERS FOR 150 EMPLOYEES, AND FULL RECREATIONAL FACILITIES.",
+   "cost": 3000,
+   "armour": 10,
+   "buildDays": 48,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 3,
+   "houses": 150,
+   "inBuildMenu": true
+  },
+  "STORAGE TOWER": {
+   "id": 31,
+   "description": "CAPABLE OF STORING HUGE QUANTITIES OF ORES.",
+   "cost": 3000,
+   "armour": 32,
+   "buildDays": 40,
+   "buildStages": 2,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 10,
+   "storesOre": 600,
+   "inBuildMenu": true
+  },
+  "PROTECTED SOLAR MATRIX": {
+   "id": 32,
+   "description": "PROTECTED BY A WEAPON TURRET.",
+   "cost": 7200,
+   "armour": 20,
+   "buildDays": 48,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 9,
+   "makesPower": 8,
+   "turretDamage": 2,
+   "needsBlueprint": "SOLAR MATRIX",
+   "inBuildMenu": true
+  },
+  "PROTECTED RESIBLOCK": {
+   "id": 33,
+   "description": "PROTECTED BY A WEAPON TURRET.",
+   "cost": 8500,
+   "armour": 20,
+   "buildDays": 56,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 5,
+   "powerOrder": 22,
+   "houses": 150,
+   "turretDamage": 2,
+   "inBuildMenu": true
+  },
+  "PROTECTED STORAGE TOWER": {
+   "id": 34,
+   "description": "PROTECTED BY A WEAPON TURRET.",
+   "cost": 7500,
+   "armour": 32,
+   "buildDays": 48,
+   "buildStages": 2,
+   "cells": 1,
+   "powerUse": 4,
+   "powerOrder": 23,
+   "storesOre": 600,
+   "turretDamage": 2,
+   "inBuildMenu": true
+  },
+  "MEDICAL CENTRE": {
+   "id": 35,
+   "description": "POSSESSES FULL DIAGNOSIS, SURGERY AND CRYOGENIC FACILITIES, MANNED BY A HIGHLY-TRAINED TEAM.",
+   "cost": 5000,
+   "armour": 15,
+   "buildDays": 30,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 1,
+   "powerOrder": 24,
+   "curesVirus": true,
+   "inBuildMenu": true
+  },
+  "ENVIRONMENT CONTROL": {
+   "id": 36,
+   "description": "THIS FACILITY MONITORS AIR, FOOD AND WATER GENERATION AND STORES SURPLUS FOR DISTRIBUTION IN AN EMERGENCY SITUATION.",
+   "cost": 3200,
+   "armour": 34,
+   "buildDays": 20,
+   "buildStages": 2,
+   "cells": 1,
+   "powerUse": 0,
+   "powerOrder": 11,
+   "storesAir": 5000,
+   "storesFood": 600,
+   "storesWater": 600,
+   "inBuildMenu": true
+  },
+  "PROTECTED ENV/CTRL": {
+   "id": 37,
+   "description": "CONSIDERING THE IMPORTANCE OF THIS FACILITY, IT IS WISE TO PROTECT IT.",
+   "cost": 8500,
+   "armour": 52,
+   "buildDays": 32,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 3,
+   "powerOrder": 12,
+   "storesAir": 5000,
+   "storesFood": 600,
+   "storesWater": 600,
+   "turretDamage": 2,
+   "inBuildMenu": true
+  },
+  "HYDROPONICS": {
+   "id": 38,
+   "description": "FOOD IS GROWN FROM HIGH-PROTEIN, NUTRIENT-RICH ALGAE. PROVISION FOR 400 EMPLOYEES.",
+   "cost": 7000,
+   "armour": 24,
+   "buildDays": 16,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 17,
+   "makesFood": 400,
+   "inBuildMenu": true
+  },
+  "HYDRATION PLANT": {
+   "id": 39,
+   "description": "EXTRACTS WATER FROM ICE TRAPPED DEEP IN THE ASTEROID. PROVISION FOR 500 EMPLOYEES.",
+   "cost": 5000,
+   "armour": 20,
+   "buildDays": 20,
+   "buildStages": 3,
+   "cells": 1,
+   "powerUse": 1,
+   "powerOrder": 16,
+   "makesWater": 500,
+   "inBuildMenu": true
+  },
+  "SECURITY CENTRE": {
+   "id": 40,
+   "description": "COLONY LIFE IS HARD AND DANGEROUS. EMPLOYEES MUST BE PERSUADED TO BEHAVE.",
+   "cost": 4500,
+   "armour": 15,
+   "buildDays": 24,
+   "buildStages": 2,
+   "cells": 1,
+   "powerUse": 2,
+   "powerOrder": 33,
+   "policing": true,
+   "inBuildMenu": true
+  }
+ },
+ "buildMenu": [
+  {
+   "building": "LIVING QUARTERS",
+   "needsBlueprint": null
+  },
+  {
+   "building": "RESIBLOCK",
+   "needsBlueprint": null
+  },
+  {
+   "building": "PROTECTED RESIBLOCK",
+   "needsBlueprint": null
+  },
+  {
+   "building": "MEDICAL CENTRE",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SECURITY CENTRE",
+   "needsBlueprint": null
+  },
+  {
+   "building": "DECONTAMINATION FILTER",
+   "needsBlueprint": null
+  },
+  {
+   "building": "POWER STORE",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SOLAR PANEL",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SOLAR GENERATOR",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SOLAR MATRIX",
+   "needsBlueprint": "SOLAR MATRIX"
+  },
+  {
+   "building": "PROTECTED SOLAR MATRIX",
+   "needsBlueprint": "SOLAR MATRIX"
+  },
+  {
+   "building": "POWERPLANT",
+   "needsBlueprint": "POWERPLANT"
+  },
+  {
+   "building": "MINE",
+   "needsBlueprint": null
+  },
+  {
+   "building": "DEEP BORE MINE",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SEISMIC PENETRATOR",
+   "needsBlueprint": "SEISMIC PENETRATOR"
+  },
+  {
+   "building": "ORE TELEPORTER",
+   "needsBlueprint": "ORE TELEPORTER"
+  },
+  {
+   "building": "STORAGE FACILITY",
+   "needsBlueprint": null
+  },
+  {
+   "building": "STORAGE TOWER",
+   "needsBlueprint": null
+  },
+  {
+   "building": "PROTECTED STORAGE TOWER",
+   "needsBlueprint": null
+  },
+  {
+   "building": "CONSTRUCTION YARD",
+   "needsBlueprint": null
+  },
+  {
+   "building": "LANDING PAD",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SENSOR ARRAY",
+   "needsBlueprint": null
+  },
+  {
+   "building": "COMMAND CENTRE",
+   "needsBlueprint": null
+  },
+  {
+   "building": "WEAPONS FACTORY",
+   "needsBlueprint": null
+  },
+  {
+   "building": "LASER TURRET",
+   "needsBlueprint": null
+  },
+  {
+   "building": "PLASMA TURRET",
+   "needsBlueprint": "PLASMA TURRET"
+  },
+  {
+   "building": "PHOTON TURRET",
+   "needsBlueprint": "PHOTON TURRET"
+  },
+  {
+   "building": "MISSILE SILO",
+   "needsBlueprint": null
+  },
+  {
+   "building": "ANTI-MISSILE POD",
+   "needsBlueprint": "ANTI-MISSILE POD"
+  },
+  {
+   "building": "HYDROPONICS",
+   "needsBlueprint": null
+  },
+  {
+   "building": "HYDRATION PLANT",
+   "needsBlueprint": null
+  },
+  {
+   "building": "LIFE SUPPORT",
+   "needsBlueprint": null
+  },
+  {
+   "building": "ENVIRONMENT CONTROL",
+   "needsBlueprint": null
+  },
+  {
+   "building": "PROTECTED ENV/CTRL",
+   "needsBlueprint": null
+  },
+  {
+   "building": "SCREEN GENERATOR",
+   "needsBlueprint": "SCREEN GENERATOR"
+  },
+  {
+   "building": "GRAVITY NULLIFIER",
+   "needsBlueprint": "GRAVITY NULLIFIER"
+  },
+  {
+   "building": "REPAIR FACILITY",
+   "needsBlueprint": "REPAIR FACILITY"
+  },
+  {
+   "building": "SATELLITE SILO",
+   "needsBlueprint": null
+  },
+  {
+   "building": "ASTEROID ENGINES",
+   "needsBlueprint": "ASTEROID ENGINES"
+  }
+ ],
+ "quickKeys": [
+  "RESIBLOCK",
+  "LIVING QUARTERS",
+  "MISSILE SILO",
+  "MINE",
+  "LANDING PAD",
+  "SOLAR PANEL",
+  "POWER STORE",
+  "SOLAR GENERATOR",
+  "CONSTRUCTION YARD",
+  "COMMAND CENTRE"
+ ],
+ "power": {
+  "order": [
+   "C.P.U.",
+   "POWERPLANT",
+   "LIVING QUARTERS",
+   "RESIBLOCK",
+   "POWER STORE",
+   "STORAGE FACILITY",
+   "SOLAR PANEL",
+   "SOLAR GENERATOR",
+   "SOLAR MATRIX",
+   "PROTECTED SOLAR MATRIX",
+   "STORAGE TOWER",
+   "ENVIRONMENT CONTROL",
+   "PROTECTED ENV/CTRL",
+   "LANDING PAD",
+   "MISSILE SILO",
+   "LIFE SUPPORT",
+   "HYDRATION PLANT",
+   "HYDROPONICS",
+   "COMMAND CENTRE",
+   "SCREEN GENERATOR",
+   "DECONTAMINATION FILTER",
+   "REPAIR FACILITY",
+   "PROTECTED RESIBLOCK",
+   "PROTECTED STORAGE TOWER",
+   "MEDICAL CENTRE",
+   "PHOTON TURRET",
+   "PLASMA TURRET",
+   "LASER TURRET",
+   "SENSOR ARRAY",
+   "CONSTRUCTION YARD",
+   "WEAPONS FACTORY",
+   "MINE",
+   "DEEP BORE MINE",
+   "SECURITY CENTRE",
+   "SEISMIC PENETRATOR",
+   "ANTI-MISSILE POD",
+   "SATELLITE SILO",
+   "GRAVITY NULLIFIER",
+   "ORE TELEPORTER",
+   "ASTEROID ENGINES"
+  ],
+  "production": {
+   "SOLAR PANEL": 2,
+   "SOLAR GENERATOR": 4,
+   "SOLAR MATRIX": 8,
+   "PROTECTED SOLAR MATRIX": 8,
+   "C.P.U.": 8,
+   "POWERPLANT": 32
+  },
+  "solarDoubledBy": "POWER AMPLIFIER",
+  "powerplantNeedsDeposit": "ASTEROS",
+  "specialUse": {
+   "SCREEN GENERATOR": {
+    "perBuilding": 7
+   },
+   "GRAVITY NULLIFIER": {
+    "perBuildingWhenActive": 4
+   },
+   "ASTEROID ENGINES": {
+    "perBuilding": "asteroid speed + 2"
+   }
+  },
+  "store": {
+   "C.P.U.": 50,
+   "POWER STORE": 200
+  },
+  "storeDoubledBy": "HI-ENERGY POWER STORES"
+ },
+ "colony": {
+  "cost": 30000,
+  "incomePerDay": {
+   "base": 100,
+   "perColonist": 2
+  },
+  "housing": {
+   "C.P.U.": 100,
+   "LIVING QUARTERS": 50,
+   "RESIBLOCK": 150,
+   "PROTECTED RESIBLOCK": 150
+  },
+  "cpuStart": {
+   "population": 50,
+   "air": 300,
+   "food": 250,
+   "water": 250,
+   "declinePerDay": 1
+  },
+  "air": {
+   "made": {
+    "LIFE SUPPORT": 500
+   },
+   "store": {
+    "C.P.U.": 1000,
+    "ENVIRONMENT CONTROL": 5000,
+    "PROTECTED ENV/CTRL": 5000
+   },
+   "shortageKills": "all of the shortfall"
+  },
+  "food": {
+   "made": {
+    "HYDROPONICS": 400
+   },
+   "store": {
+    "C.P.U.": 1000,
+    "ENVIRONMENT CONTROL": 600,
+    "PROTECTED ENV/CTRL": 600
+   },
+   "shortageKills": {
+    "divisor": 10,
+    "plus": 1
+   }
+  },
+  "water": {
+   "made": {
+    "HYDRATION PLANT": 500
+   },
+   "store": {
+    "C.P.U.": 1000,
+    "ENVIRONMENT CONTROL": 600,
+    "PROTECTED ENV/CTRL": 600
+   },
+   "shortageKills": {
+    "divisor": 5,
+    "plus": 1
+   }
+  },
+  "growth": {
+   "birthChance": "6 in 10",
+   "deathChance": "1 in 10"
+  },
+  "radiationDeathPercent": [
+   0,
+   10,
+   11,
+   13,
+   14,
+   17,
+   20,
+   25,
+   33,
+   50,
+   100
+  ],
+  "workers": {
+   "perBuilding": 8,
+   "order": [
+    "MINE",
+    [
+     "DEEP BORE MINE",
+     "SEISMIC PENETRATOR"
+    ],
+    "CONSTRUCTION YARD",
+    "MISSILE SILO",
+    "COMMAND CENTRE"
+   ],
+   "understaffedWorkChance": "4 in 10"
+  },
+  "storagePerBuilding": {
+   "STORAGE FACILITY": 300,
+   "STORAGE TOWER": 600,
+   "PROTECTED STORAGE TOWER": 600
+  },
+  "buildingsPerAsteroid": 100
+ },
+ "security": {
+  "level": {
+   "most": 310,
+   "risesWhen": "(population - 50) / 100 > security centres",
+   "otherwiseFalls": 1,
+   "airFoodWaterShortageAdds": 2,
+   "securityCentreBuiltSubtracts": 100
+  },
+  "quietBelow": 40,
+  "daysBetweenIncidents": {
+   "low": 30,
+   "random": 30
+  },
+  "tiers": [
+   {
+    "below": 100,
+    "report": "LOW MORALE.",
+    "incidents": [
+     {
+      "roll": "random(2) != 0",
+      "what": "strike",
+      "days": "random(20) + 10"
+     },
+     {
+      "roll": "random(2) == 0",
+      "what": "theft",
+      "amount": "random(90) * 100 + 1000"
+     }
+    ]
+   },
+   {
+    "below": 200,
+    "report": "SOCIAL UNREST.",
+    "incidents": [
+     {
+      "roll": 0,
+      "what": "theft",
+      "amount": "random(400) * 100 + 10000"
+     },
+     {
+      "roll": 1,
+      "what": "strike",
+      "days": "random(70) + 30"
+     },
+     {
+      "roll": 2,
+      "what": "desertion",
+      "people": "random(10) + 5"
+     }
+    ]
+   },
+   {
+    "below": 300,
+    "report": "MAJOR CRIMINAL ACTIVITY.",
+    "incidents": [
+     {
+      "roll": 0,
+      "what": "theft",
+      "amount": "random(500) * 100 + 50000"
+     },
+     {
+      "roll": 1,
+      "what": "desertion",
+      "people": "random(20) + 10"
+     },
+     {
+      "roll": 2,
+      "what": "missileTheft"
+     },
+     {
+      "roll": 3,
+      "what": "shipTheft",
+      "ships": [
+       "ASSAULT FIGHTER",
+       "SCOUTSHIP"
+      ]
+     }
+    ]
+   },
+   {
+    "below": null,
+    "report": "SECURITY ALERT!",
+    "incidents": [
+     {
+      "roll": 0,
+      "what": "theft",
+      "amount": "random(400) * 1000 + 100000"
+     },
+     {
+      "roll": 1,
+      "what": "desertion",
+      "people": "random(20) + 10"
+     },
+     {
+      "roll": 2,
+      "what": "shipTheft",
+      "ships": [
+       "ASSAULT FIGHTER",
+       "COMBAT EAGLE",
+       "SCOUTSHIP",
+       "TRANSPORTER"
+      ]
+     },
+     {
+      "roll": 3,
+      "what": "missileTheft"
+     },
+     {
+      "roll": 4,
+      "what": "blueprintTheft"
+     }
+    ]
+   }
+  ]
+ },
+ "funds": {
+  "names": [
+   "MONEY",
+   "CONSTRUCTION",
+   "VEHICLES",
+   "INTELLIGENCE",
+   "MISSILES"
+  ],
+  "sliderSteps": {
+   "5K": {
+    "unit": 5000,
+    "most": 19
+   },
+   "100K": {
+    "unit": 100000,
+    "most": 9
+   },
+   "1M": {
+    "unit": 1000000,
+    "most": 10
+   }
+  },
+  "theftOrder": [
+   "MONEY",
+   "CONSTRUCTION",
+   "VEHICLES",
+   "INTELLIGENCE",
+   "MISSILES"
+  ]
+ },
+ "missiles": {
+  "EXPLOSIVE": {
+   "description": "A CONVENTIONAL (AND CHEAP) WARHEAD FOR GENERAL USE.\nORE NEEDED: 1 SELENIUM.",
+   "cost": 1000,
+   "ore": "SELENIUM",
+   "oreAmount": 1
+  },
+  "AREA EXPLOSIVE.": {
+   "description": "A STANDARD WARHEAD WITH A LARGER AREA OF DESTRUCTION.\nORE NEEDED: 2 BARIUM.",
+   "cost": 8000,
+   "ore": "BARIUM",
+   "oreAmount": 2
+  },
+  "NAPALM": {
+   "description": "AN ADVANCED INCENDIARY DEVICE USING PLASMA GAS TO MELT MOST STRUCTURES.\nORE NEEDED: 1 QUAZINC.",
+   "cost": 6000,
+   "ore": "QUAZINC",
+   "oreAmount": 1
+  },
+  "HELLFIRE": {
+   "description": "A DEADLY SUBSTANCE CAPABLE OF SPREADING ACROSS AN ENTIRE ASTEROID. EFFECTIVE ON DENSELY POPULATED ASTEROIDS.\nORE NEEDED: 3 QUAZINC.",
+   "cost": 20000,
+   "ore": "QUAZINC",
+   "oreAmount": 3
+  },
+  "NUCLEAR": {
+   "description": "THIS MULTI-MEGATON DEVICE WILL DESTROY MOST STRUCTURES ON THE TARGET ASTEROID, AS WELL AS SHIPS IN ORBIT.\nORE NEEDED: 5 ASTEROS.",
+   "cost": 50000,
+   "ore": "ASTEROS",
+   "oreAmount": 5
+  },
+  "SCATTER": {
+   "description": "OVER THE TARGET ASTEROID THIS MISSILE SPLITS INTO SEVERAL CONVENTIONAL EXPLOSIVE MISSILES FOR AN IMPROVED HIT RATIO.\nORE NEEDED: 3 SELENIUM.",
+   "cost": 10000,
+   "ore": "SELENIUM",
+   "oreAmount": 3
+  },
+  "VIRUS": {
+   "description": "THIS VOLATILE SUBSTANCE DISSOLVES THE VERY FABRIC OF AN ASTEROID, SPREADING SWIFTLY.\nORE NEEDED: 1 TRAXIUM.",
+   "cost": 30000,
+   "ore": "TRAXIUM",
+   "oreAmount": 1
+  },
+  "MEGA": {
+   "description": "THE POWER UNLEASHED BY THIS WARHEAD RESULTS IN THE DESTRUCTION OF AN ENTIRE ASTEROID. USE WITH CARE!\nORE NEEDED: 1 NEXOS.",
+   "cost": 65500,
+   "ore": "NEXOS",
+   "oreAmount": 1
+  },
+  "STASIS": {
+   "description": "NEW ADVANCES IN TEMPORAL PHYSICS ALLOW AN ENTIRE ASTEROID TO BE FROZEN, INCAPABLE OF ACTION, FOR A PERIOD OF TIME. ORE NEEDED: 2 KORELLIUM.",
+   "cost": 40000,
+   "ore": "KORELLIUM",
+   "oreAmount": 2
+  },
+  "VORTEX": {
+   "description": "UNLEASHES AN ELECTRICAL STORM THAT WILL WANDER ACROSS THE TARGET ASTEROID, DAMAGING EVERYTHING IT TOUCHES.\nORE NEEDED: 3 CRYSTALITE.",
+   "cost": 9000,
+   "ore": "CRYSTALITE",
+   "oreAmount": 3
+  },
+  "ANTI-VIRUS": {
+   "description": "USED TO HALT THE SPREAD OF AN ASTEROID VIRUS. IT WILL NEUTRALISE THE VIRUS AND THEN ITSELF.\nORE NEEDED: 4 BARIUM.",
+   "cost": 10000,
+   "ore": "BARIUM",
+   "oreAmount": 4
+  }
+ },
+ "missileRules": {
+  "limitEach": 10,
+  "limitWithBlueprint": 20,
+  "limitBlueprint": "MISSILE BAY EXTENSION",
+  "buildEveryDays": 8,
+  "fund": "MISSILES",
+  "needs": "WEAPONS FACTORY"
+ },
+ "satellites": {
+  "cost": 10000,
+  "ore": "BARIUM",
+  "oreAmount": 2,
+  "buildEveryDays": 16,
+  "fund": "INTELLIGENCE",
+  "needs": "WEAPONS FACTORY"
+ },
+ "ships": {
+  "ORBITAL SHUTTLE": {
+   "index": 0,
+   "code": 1,
+   "armour": 10,
+   "speed": 2,
+   "hardpoints": 0,
+   "buildDays": 10,
+   "cost": 3000,
+   "length": 13,
+   "travelClass": 0,
+   "oreA": "SELENIUM",
+   "oreAAmount": 2,
+   "oreB": "CRYSTALITE",
+   "oreBAmount": 1
+  },
+  "ASSAULT FIGHTER": {
+   "index": 1,
+   "code": 2,
+   "armour": 20,
+   "speed": 3,
+   "hardpoints": 1,
+   "buildDays": 20,
+   "cost": 6000,
+   "length": 13,
+   "travelClass": 0,
+   "oreA": "SELENIUM",
+   "oreAAmount": 2,
+   "oreB": "CRYSTALITE",
+   "oreBAmount": 2
+  },
+  "COMBAT EAGLE": {
+   "index": 2,
+   "code": 3,
+   "armour": 30,
+   "speed": 3,
+   "hardpoints": 2,
+   "buildDays": 30,
+   "cost": 8000,
+   "length": 10,
+   "travelClass": 0,
+   "oreA": "SELENIUM",
+   "oreAAmount": 4,
+   "oreB": "CRYSTALITE",
+   "oreBAmount": 4
+  },
+  "SCOUTSHIP": {
+   "index": 3,
+   "code": 4,
+   "armour": 5,
+   "speed": 2,
+   "hardpoints": 1,
+   "buildDays": 20,
+   "cost": 3000,
+   "length": 12,
+   "travelClass": 0,
+   "oreA": "SELENIUM",
+   "oreAAmount": 4,
+   "oreB": "CRYSTALITE",
+   "oreBAmount": 2
+  },
+  "DESTRUCTOR": {
+   "index": 4,
+   "code": 53,
+   "armour": 40,
+   "speed": 2,
+   "hardpoints": 3,
+   "buildDays": 48,
+   "cost": 15000,
+   "length": 34,
+   "travelClass": 8,
+   "oreA": "SELENIUM",
+   "oreAAmount": 8,
+   "oreB": "CRYSTALITE",
+   "oreBAmount": 6
+  },
+  "TERMINATOR": {
+   "index": 5,
+   "code": 54,
+   "armour": 50,
+   "speed": 1,
+   "hardpoints": 4,
+   "buildDays": 80,
+   "cost": 34000,
+   "length": 52,
+   "travelClass": 8,
+   "oreA": "SELENIUM",
+   "oreAAmount": 8,
+   "oreB": "DRAGONIUM",
+   "oreBAmount": 2
+  },
+  "TRANSPORTER": {
+   "index": 6,
+   "code": 55,
+   "armour": 40,
+   "speed": 1,
+   "hardpoints": 2,
+   "buildDays": 114,
+   "cost": 24000,
+   "length": 105,
+   "travelClass": 3,
+   "oreA": "SELENIUM",
+   "oreAAmount": 6,
+   "oreB": "DRAGONIUM",
+   "oreBAmount": 1
+  },
+  "FLEET BATTLESHIP": {
+   "index": 7,
+   "code": 56,
+   "armour": 70,
+   "speed": 1,
+   "hardpoints": 6,
+   "buildDays": 114,
+   "cost": 60000,
+   "length": 92,
+   "travelClass": 3,
+   "oreA": "SELENIUM",
+   "oreAAmount": 8,
+   "oreB": "DRAGONIUM",
+   "oreBAmount": 6
+  },
+  "ORBITAL SPACE DOCK": {
+   "index": 8,
+   "code": 57,
+   "armour": 120,
+   "speed": 1,
+   "hardpoints": 4,
+   "buildDays": 86,
+   "cost": 200000,
+   "length": 215,
+   "travelClass": 1,
+   "oreA": "BYTANIUM",
+   "oreAAmount": 10,
+   "oreB": "DRAGONIUM",
+   "oreBAmount": 20
+  }
+ },
+ "shipRules": {
+  "fund": "VEHICLES",
+  "yardsInAll": 64,
+  "needs": "WEAPONS FACTORY",
+  "doubledBy": "CONSTRUCTION DROIDS"
+ },
+ "weapons": {
+  "ION CANNON": {
+   "index": 0,
+   "cost": 1000,
+   "armourBonus": 0
+  },
+  "DISRUPTOR": {
+   "index": 1,
+   "cost": 6000,
+   "armourBonus": 0
+  },
+  "NAPALM ORB": {
+   "index": 2,
+   "cost": 4000,
+   "armourBonus": 0
+  },
+  "CHAOS BOMB": {
+   "index": 3,
+   "cost": 12000,
+   "armourBonus": 0
+  },
+  "VORTEX MINE": {
+   "index": 4,
+   "cost": 5000,
+   "armourBonus": 0
+  },
+  "LASER": {
+   "index": 5,
+   "cost": 1000,
+   "armourBonus": 0
+  },
+  "PHOTON CANNON": {
+   "index": 6,
+   "cost": 4500,
+   "armourBonus": 0
+  },
+  "PLASMA CANNON": {
+   "index": 7,
+   "cost": 9000,
+   "armourBonus": 0
+  },
+  "STATIC INDUCER": {
+   "index": 8,
+   "cost": 4500,
+   "armourBonus": 0
+  },
+  "WARP GENERATOR": {
+   "index": 9,
+   "cost": 9000,
+   "armourBonus": 0
+  },
+  "DEFLECTOR": {
+   "index": 10,
+   "cost": 12000,
+   "armourBonus": 0
+  },
+  "SHIELD X10": {
+   "index": 11,
+   "cost": 1500,
+   "armourBonus": 10
+  },
+  "SHIELD X20": {
+   "index": 12,
+   "cost": 3000,
+   "armourBonus": 20
+  },
+  "SHIELD X30": {
+   "index": 13,
+   "cost": 5000,
+   "armourBonus": 30
+  },
+  "SHIELD X40": {
+   "index": 14,
+   "cost": 6500,
+   "armourBonus": 40
+  },
+  "SHIELD X50": {
+   "index": 15,
+   "cost": 8000,
+   "armourBonus": 50
+  }
+ },
+ "blueprints": {
+  "2ND GENERATION MINES": {
+   "number": 1,
+   "description": "THIS MULTI-HEADED DRILL BIT WILL DOUBLE THE OUTPUT OF ALL YOUR MINES, BOTH EXISTING AND FUTURE.",
+   "page": 1,
+   "place": 1,
+   "price": 55000,
+   "effect": "Mines dig every 2nd day instead of every 4th."
+  },
+  "2ND GEN DEEP BORE MINES": {
+   "number": 2,
+   "description": "THIS MULTI-HEADED DRILL BIT WILL DOUBLE THE OUTPUT OF ALL YOUR MINES, BOTH EXISTING AND FUTURE.",
+   "page": 1,
+   "place": 2,
+   "price": 75000,
+   "effect": "Deep bore mines dig every 8th day instead of every 16th."
+  },
+  "ANTI-MISSILE POD": {
+   "number": 3,
+   "description": "UPON DETECTION OF INCOMING WARHEADS, TRACER FIRE WILL ATTEMPT TO KNOCK OUT THE WARHEADS BEFORE THEY REACH THE ASTEROID.",
+   "page": 1,
+   "place": 3,
+   "price": 250000,
+   "effect": "Allows the ANTI-MISSILE POD."
+  },
+  "ANTI-VIRUS MISSILE": {
+   "number": 4,
+   "description": "USED TO HALT THE SPREAD OF AN ASTEROID VIRUS. IT WILL NEUTRALISE THE VIRUS AND THEN ITSELF.\nORE NEEDED: 4 BARIUM.",
+   "page": 1,
+   "place": 4,
+   "price": 100000,
+   "effect": "Allows the ANTI-VIRUS missile."
+  },
+  "ASTEROID ENGINES": {
+   "number": 5,
+   "description": "USING THESE ENGINES YOU CAN SPECIFY THE EXACT DIRECTION AND SPEED OF YOUR ASTEROID, STEERING IT FROM IMMINENT COLLISIONS.",
+   "page": 1,
+   "place": 5,
+   "price": 190000,
+   "effect": "Allows ASTEROID ENGINES."
+  },
+  "ASTEROID TRACKER": {
+   "number": 6,
+   "description": "THIS DEVICE MONITORS AND TRACKS ALL KNOWN ASTEROIDS. THEIR PATHS AND SPEEDS WILL BE DISPLAYED ON YOUR TACTICAL VIEW OF THE ASTEROID FIELD.",
+   "page": 1,
+   "place": 6,
+   "price": 40000,
+   "effect": "Asteroid paths and speeds shown on the tactical view."
+  },
+  "BUILDING ARMOUR": {
+   "number": 7,
+   "description": "THE SPECIFICATIONS FOR THE LATEST HARDENED CONSTRUCTION MATERIALS. ALL YOUR FUTURE BUILDINGS WILL BENEFIT FROM A GREATER RESILIENCE TO ATTACK.",
+   "page": 2,
+   "place": 1,
+   "price": 110000,
+   "effect": "New buildings get 10 more armour (repair also restores to the higher value)."
+  },
+  "CONSTRUCTION DROIDS": {
+   "number": 8,
+   "description": "THESE ARE PUT TO WORK IN YOUR CONSTRUCTION YARDS, ENABLING THEM TO CONSTRUCT TWICE AS MANY SHIPS AS BEFORE.",
+   "page": 2,
+   "place": 2,
+   "price": 20000,
+   "effect": "Construction yards build twice as many ships."
+  },
+  "DEFLECTOR": {
+   "number": 9,
+   "description": "(HARDPOINT) IT ENERGISES THE HULL TO DEFLECT MOST OF THE ENERGY OF AN ATTACK. CAN BE USED WITH EXISTING SHIELDS.",
+   "page": 2,
+   "place": 3,
+   "price": 115000,
+   "effect": "Allows the DEFLECTOR hardpoint."
+  },
+  "FLEET BATTLESHIP": {
+   "number": 10,
+   "description": "THE MOST POWERFUL WARSHIP AVAILABLE AT THIS TIME. AT 92M LONG, IT HAS THE LATEST TECHNOLOGY ABOARD, AND SIX WEAPON HARDPOINTS.",
+   "page": 2,
+   "place": 4,
+   "price": 150000,
+   "effect": "Allows the FLEET BATTLESHIP."
+  },
+  "GRAVITY NULLIFIER": {
+   "number": 11,
+   "description": "CREATES A GRAVITY FIELD THAT HOLDS THE ASTEROID AND ALL NEIGHBOURING ASTEROIDS STATIONARY.",
+   "page": 2,
+   "place": 5,
+   "price": 70000,
+   "effect": "Allows the GRAVITY NULLIFIER."
+  },
+  "HI-ENERGY POWER STORES": {
+   "number": 12,
+   "description": "AN ENHANCEMENT IN POWER STORAGE TECHNIQUES DOUBLES THE CAPACITY OF ALL EXISTING AND FUTURE POWER STORES.",
+   "page": 2,
+   "place": 6,
+   "price": 15000,
+   "effect": "Power stores hold twice as much."
+  },
+  "IMPROVED SENSORS": {
+   "number": 13,
+   "description": "SCI-TEK ENGINEERS WILL INSTALL SENSORS IN ALL YOUR ASTEROIDS, REMOVING THE NEED FOR SENSOR ARRAYS.",
+   "page": 3,
+   "place": 1,
+   "price": 34000,
+   "effect": "Sensors on every asteroid without sensor arrays."
+  },
+  "MEGA MISSILE": {
+   "number": 14,
+   "description": "THE POWER UNLEASHED BY THIS WARHEAD RESULTS IN THE DESTRUCTION OF AN ENTIRE ASTEROID. USE WITH CARE!\nORE NEEDED: 1 NEXOS.",
+   "page": 3,
+   "place": 2,
+   "price": 500000,
+   "effect": "Allows the MEGA missile."
+  },
+  "MISSILE BAY EXTENSION": {
+   "number": 15,
+   "description": "A NEW LOADING RACK SYSTEM ENABLES YOU TO STORE TWICE AS MANY MISSILES ON EACH ASTEROID, YET STILL LOAD AND LAUNCH THEM AT THE SAME RATE.",
+   "page": 3,
+   "place": 3,
+   "price": 30000,
+   "effect": "Missile limit per type is 20 instead of 10."
+  },
+  "MISSILE GUIDANCE SYSTEM": {
+   "number": 16,
+   "description": "THIS DEVICE ACCURATELY MEASURES THE DISTANCE TO THE TARGET ASTEROID AND OFFERS AN ESTIMATE OF THE CHANCE OF THE MISSILES SUCCESSFULLY HITTING.",
+   "page": 3,
+   "place": 4,
+   "price": 35000,
+   "effect": "Missile window shows the target accuracy."
+  },
+  "NUCLEAR MISSILE": {
+   "number": 17,
+   "description": "THIS MULTI-MEGATON DEVICE WILL DESTROY MOST STRUCTURES ON THE TARGET ASTEROID, AS WELL AS SHIPS IN ORBIT.\nORE NEEDED: 5 ASTEROS.",
+   "page": 3,
+   "place": 5,
+   "price": 300000,
+   "effect": "Allows the NUCLEAR missile."
+  },
+  "ORE TELEPORTER": {
+   "number": 18,
+   "description": "CONSTRUCT A NETWORK OF THESE ON YOUR ASTEROIDS AND YOU CAN INSTANTANEOUSLY TRANSMIT ORES BETWEEN ASTEROIDS, PROVIDING YOU HAVE STORAGE SPACE.",
+   "page": 3,
+   "place": 6,
+   "price": 150000,
+   "effect": "Allows the ORE TELEPORTER."
+  },
+  "PHOTON TURRET": {
+   "number": 19,
+   "description": "THE BEST ENERGY WEAPON AVAILABLE AT THIS TIME. FIRES PHOTON PACKETS CAPABLE OF DEVASTATING ARMOUR.",
+   "page": 4,
+   "place": 1,
+   "price": 100000,
+   "effect": "Allows the PHOTON TURRET."
+  },
+  "PLASMA TURRET": {
+   "number": 20,
+   "description": "A WEAPON OF GREATER DEVASTATION THAN A LASER TURRET. EFFICIENT ON POWER USE TOO.",
+   "page": 4,
+   "place": 2,
+   "price": 60000,
+   "effect": "Allows the PLASMA TURRET."
+  },
+  "POWER AMPLIFIER": {
+   "number": 21,
+   "description": "THIS DEVICE MODIFIES ALL EXISTING AND FUTURE GENERATORS THAT RELY UPON HARNESSING THE SUN'S POWER. IT DOUBLES ALL POWER OUTPUT FROM THOSE GENERATORS.",
+   "page": 4,
+   "place": 3,
+   "price": 100000,
+   "effect": "Solar panels, generators and matrices make twice the power."
+  },
+  "POWERPLANT": {
+   "number": 22,
+   "description": "A COST EFFICIENT MEANS OF GENERATING POWER, UP TO 20MW/DAY. THE FUSION PROCESS USES ASTEROS ORE.",
+   "page": 4,
+   "place": 4,
+   "price": 40000,
+   "effect": "Allows the POWERPLANT."
+  },
+  "REPAIR FACILITY": {
+   "number": 23,
+   "description": "DIRECTS A FLEET OF DROIDS THAT MOVE ABOUT THE COLONY AND REPAIR DAMAGED BUILDINGS AND SPACECRAFT.",
+   "page": 4,
+   "place": 5,
+   "price": 150000,
+   "effect": "Allows the REPAIR FACILITY."
+  },
+  "SCREEN GENERATOR": {
+   "number": 24,
+   "description": "THE GENERATOR CREATES A SCREEN PROTECTING NEIGHBOURING BUILDINGS AGAINST ENEMY ATTACKS. THE SCREEN IS NOT YET PERFECTED, AND USES MUCH POWER.",
+   "page": 4,
+   "place": 6,
+   "price": 175000,
+   "effect": "Allows the SCREEN GENERATOR."
+  },
+  "SEISMIC PENETRATOR": {
+   "number": 25,
+   "description": "PROVIDES THE CAPABILITY TO LOCATE AND EXTRACT THE EXTREMELY VALUABLE TRAXIUM AND NEXOS ORES, WHICH EXISTING MINES CANNOT EXTRACT.",
+   "page": 5,
+   "place": 1,
+   "price": 120000,
+   "effect": "Allows the SEISMIC PENETRATOR."
+  },
+  "SHIELD X40": {
+   "number": 26,
+   "description": "THOUGH THIS DEVICE FILLS AN ENTIRE SHIP HARDPOINT, IT PROVIDES THE SHIP WITH GREATER ARMOUR.",
+   "page": 5,
+   "place": 2,
+   "price": 30000,
+   "effect": "Allows the SHIELD X40 hardpoint."
+  },
+  "SHIELD X50": {
+   "number": 27,
+   "description": "THOUGH THIS DEVICE FILLS AN ENTIRE SHIP HARDPOINT, IT PROVIDES THE SHIP WITH GREATER ARMOUR.",
+   "page": 5,
+   "place": 3,
+   "price": 40000,
+   "effect": "Allows the SHIELD X50 hardpoint."
+  },
+  "SOLAR MATRIX": {
+   "number": 28,
+   "description": "A HUGE MATRIX OF SOLAR PANELS TO USE SPACE MORE EFFECTIVELY. GENERATES 8MW/DAY, OR 16MW WITH A POWER AMPLIFIER.",
+   "page": 5,
+   "place": 4,
+   "price": 30000,
+   "effect": "Allows the SOLAR MATRIX and PROTECTED SOLAR MATRIX."
+  },
+  "STATIC INDUCER": {
+   "number": 29,
+   "description": "(HARDPOINT) IT EMITS A POWERFUL E.M. BEAM TO SCRAMBLE THE ELECTRONICS OF AN ENEMY SHIP, RENDERING IT TEMPORARILY VULNERABLE TO ALL ATTACKS.",
+   "page": 5,
+   "place": 5,
+   "price": 80000,
+   "effect": "Allows the STATIC INDUCER hardpoint."
+  },
+  "STASIS MISSILE": {
+   "number": 30,
+   "description": "NEW ADVANCES IN TEMPORAL PHYSICS ALLOW AN ENTIRE ASTEROID TO BE FROZEN, INCAPABLE OF ACTION, FOR A PERIOD OF TIME. ORE NEEDED: 2 KORELLIUM.",
+   "page": 5,
+   "place": 6,
+   "price": 250000,
+   "effect": "Allows the STASIS missile."
+  },
+  "TERMINATOR": {
+   "number": 31,
+   "description": "A VERY EFFECTIVE WARSHIP. IT HAS GREATER ARMOUR THAN EXISTING SHIPS AND FOUR HARDPOINTS FOR MOUNTING WEAPONS.",
+   "page": 6,
+   "place": 1,
+   "price": 90000,
+   "effect": "Allows the TERMINATOR."
+  },
+  "TURRET OPTIMISER": {
+   "number": 32,
+   "description": "THIS DEVICE IS A REAL BREAKTHROUGH. IT MODIFIES ALL EXISTING AND FUTURE TURRETS. THEIR DAMAGE CAPABILITY IS DOUBLED, WITHOUT USING MORE POWER.",
+   "page": 6,
+   "place": 2,
+   "price": 240000,
+   "effect": "Turrets do twice the damage."
+  },
+  "VIRUS MISSILE": {
+   "number": 33,
+   "description": "DEPOSITS A SUBSTANCE THAT SPREADS RAPIDLY ACROSS THE TARGET ASTEROID. IT DESTROYS ANY STRUCTURE THAT IT CONTACTS. ORE NEEDED:\n1 TRAXIUM.",
+   "page": 6,
+   "place": 3,
+   "price": 350000,
+   "effect": "Allows the VIRUS missile."
+  },
+  "WARP GENERATOR": {
+   "number": 34,
+   "description": "(HARDPOINT) OFFERS TOTAL PROTECTION AGAINST ATTACK. IT CANNOT BE MAINTAINED PERMANENTLY, BUT IS PULSED ON AND OFF AT REGULAR INTERVALS.",
+   "page": 6,
+   "place": 4,
+   "price": 75000,
+   "effect": "Allows the WARP GENERATOR hardpoint."
+  }
+ },
+ "scenarios": {
+  "1": {
+   "blueprints": [
+    "GRAVITY NULLIFIER"
+   ],
+   "money": 400000
+  },
+  "2": {
+   "blueprints": [
+    "GRAVITY NULLIFIER"
+   ],
+   "money": 300000
+  },
+  "3": {
+   "blueprints": [
+    "GRAVITY NULLIFIER",
+    "SHIELD X40",
+    "SOLAR MATRIX"
+   ],
+   "money": 250000
+  },
+  "4": {
+   "blueprints": [
+    "ASTEROID TRACKER",
+    "MISSILE GUIDANCE SYSTEM",
+    "POWERPLANT"
+   ],
+   "money": 250000
+  },
+  "5": {
+   "blueprints": [
+    "BUILDING ARMOUR",
+    "CONSTRUCTION DROIDS"
+   ],
+   "money": 250000
+  },
+  "6": {
+   "blueprints": [
+    "CONSTRUCTION DROIDS",
+    "PLASMA TURRET",
+    "SCREEN GENERATOR"
+   ],
+   "money": 250000
+  }
+ },
+ "market": {
+  "transporterFirstDays": 150,
+  "transporterIntervalDays": {
+   "base": 150,
+   "random": 20,
+   "times": 10
+  },
+  "warningDaysBefore": 5,
+  "loadingDays": 50,
+  "departWarningAt": 7,
+  "leavesAt": 2,
+  "paysAt": 0,
+  "cargoLimit": 2000,
+  "newPricesEveryYear": true
+ },
+ "intelligenceReports": {
+  "prices": [
+   8000,
+   15000,
+   30000,
+   40000,
+   8000,
+   25000,
+   25000,
+   25000
+  ]
+ }
+}
