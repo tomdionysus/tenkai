@@ -18,7 +18,7 @@ npm install
 python3 tools/shr.py original/blood.exe            # see below: unpacks into original/
 node tools/build.mjs                               # data/: tiles, palettes, maps, sequences, QAVs, sounds as PNG, JSON and WAV
 node tools/music.cjs                               # data/music/: the MIDIs rendered to MP3 (FluidSynth, a GM soundfont)
-../../node_modules/.bin/esbuild src/main.js --bundle --outfile=bundle.js
+npm run build                                     # dist/main.js, and dist/fly.js for the fly-through page
 node server/index.mjs                              # http://127.0.0.1:8053/
 ```
 
@@ -56,6 +56,27 @@ C or Ctrl crouches; E or Enter opens and uses; the left button or F fires, the r
   `replay.mjs` plays the same inputs through the server and compares, `random.mjs` compares the random draws,
   `montecarlo.mjs` writes demos of random input for the original to play and scores both.
 - `TODO/`: the plan (`ACTIVE.md`) and the record of what was found (`COMPLETED.md`).
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.mjs` is its entry, the game's rules beneath it
+- `common/`: what the client and the server both import (no Tenkai, no browser)
+- `data/`: the converted assets the game loads, made by the tools from the original: tracked
+- `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
+- `tools/`: the extraction, data and check tools
+- `formats/`: readers of the original's file formats
+- `fidelity/`: the checks against the original
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `original/`: the original's own files (git-ignored: your own copy goes here)
+- `dist/`: the built page (git-ignored)
+- `fly.html`: another page of the game (a test page or a tool)
+- `status/`: the game's own (see above)
+- `status.html`: another page of the game (a test page or a tool)
 
 ## Credits
 

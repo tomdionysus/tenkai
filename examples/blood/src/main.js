@@ -124,8 +124,8 @@ export default class BloodClient extends GameEngine {
    * The view angles, once a drawn frame (the engine's frame hook; a frame holds none, one or two steps): the mouse
    * and the turning keys. The steps send them on to the server, which turns the player by them
    */
-  frame (dt) {
-    super.frame(dt)
+  beforeDraw (dt) {
+    super.beforeDraw(dt)
     if (!this.client || !this.client.player || !this.world) return
     const i = this.input, m = this.mouse.read()
     this.look.ang = (this.look.ang + m.dx * 2 + i.axis('left', 'right') * 1024 * dt + 2048 * 4) % 2048
