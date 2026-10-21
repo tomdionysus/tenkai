@@ -16,13 +16,17 @@ const palettes = ShadeTable.palettesFromImage(game.getAsset('palettes').element)
 const rgba = table.colors(palettes[0])                                  // width 256, height table.rows
  */
 class ShadeTable {
+  declare entries: number
+  declare rows: number
+  declare table: Uint8Array
+
   /**
-   * @param {object} options
-   * @param {Uint8Array} options.table The rows one after another, `entries` numbers each
-   * @param {integer} options.rows How many rows
-   * @param {integer} options.entries Numbers a row (default 256)
+   * @param options
+   * @param options.table The rows one after another, `entries` numbers each
+   * @param options.rows How many rows
+   * @param options.entries Numbers a row (default 256)
    */
-  constructor (options = {}) {
+  constructor (options: ShadeTableOptions = {}) {
     this.entries = options.entries || 256
     this.rows = options.rows || Math.floor((options.table ? options.table.length : 0) / this.entries)
     this.table = options.table || new Uint8Array(this.rows * this.entries)
@@ -31,10 +35,10 @@ class ShadeTable {
   /**
    * A table from an image whose pixels are the numbers (a grey PNG, the red channel read), a row of the image a
    * row of the table.
-   * @param {HTMLImageElement|HTMLCanvasElement} image
-   * @returns {ShadeTable}
+   * @param image
+   * @returns
    */
-  static fromImage (image) {
+  static fromImage (image: HTMLImageElement | HTMLCanvasElement): ShadeTable {
     var p = ShadeTable.pixels(image)
     var table = new Uint8Array(p.width * p.height)
     for (var i = 0; i < table.length; i++) table[i] = p.data[i * 4]
@@ -43,12 +47,12 @@ class ShadeTable {
 
   /**
    * Palettes from an image with one a row: each pixel's colour an entry.
-   * @param {HTMLImageElement|HTMLCanvasElement} image
-   * @returns {Palette[]}
+   * @param image
+   * @returns
    */
-  static palettesFromImage (image) {
+  static palettesFromImage (image: HTMLImageElement | HTMLCanvasElement): Palette[] {
     var p = ShadeTable.pixels(image)
-    var out = []
+    var out: Palette[] = []
     for (var row = 0; row < p.height; row++) {
       var colors = new Uint8Array(p.width * 3)
       for (var i = 0; i < p.width; i++) {
@@ -64,28 +68,28 @@ class ShadeTable {
 
   /**
    * An image's pixels, RGBA, through a canvas.
-   * @param {HTMLImageElement|HTMLCanvasElement} image
-   * @param {function} createCanvas Makes a canvas (default `document.createElement('canvas')`)
-   * @returns {object} `{ width, height, data }`
+   * @param image
+   * @param createCanvas Makes a canvas (default `document.createElement('canvas')`)
+   * @returns `{ width, height, data }`
    */
-  static pixels (image, createCanvas) {
-    var width = image.naturalWidth || image.width
-    var height = image.naturalHeight || image.height
+  static pixels (image: HTMLImageElement | HTMLCanvasElement, createCanvas?: () => HTMLCanvasElement): ImagePixels {
+    var width = (image as HTMLImageElement).naturalWidth || image.width
+    var height = (image as HTMLImageElement).naturalHeight || image.height
     var canvas = createCanvas ? createCanvas() : document.createElement('canvas')
     canvas.width = width
     canvas.height = height
-    var c = canvas.getContext('2d')
+    var c = canvas.getContext('2d')!
     c.drawImage(image, 0, 0)
     return { width, height, data: c.getImageData(0, 0, width, height).data }
   }
 
   /**
    * The table's cells as colours through a palette: RGBA, `entries` wide, `rows` high, every colour opaque.
-   * @param {Palette|Uint8Array} palette A Palette, or red, green and blue for each entry in turn
-   * @returns {Uint8Array}
+   * @param palette A Palette, or red, green and blue for each entry in turn
+   * @returns
    */
-  colors (palette) {
-    var rgb = palette.colors || palette
+  colors (palette: Palette | Uint8Array): Uint8Array {
+    var rgb = 'colors' in palette ? palette.colors : palette
     var out = new Uint8Array(this.table.length * 4)
     for (var i = 0, o = 0; i < this.table.length; i++, o += 4) {
       var c = this.table[i] * 3
@@ -96,6 +100,20 @@ class ShadeTable {
     }
     return out
   }
+}
+
+/** The options of a {@link ShadeTable}. */
+export interface ShadeTableOptions {
+  table?: Uint8Array
+  rows?: number
+  entries?: number
+}
+
+/** An image's pixels, RGBA, four values a pixel row by row. */
+export interface ImagePixels {
+  width: number
+  height: number
+  data: Uint8ClampedArray
 }
 
 export default ShadeTable

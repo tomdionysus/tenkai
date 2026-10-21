@@ -24,14 +24,20 @@ iso.toWorld(20, 10)            // { x: 10, y: 0 } (at height 0)
 const wreckers = new IsometricProjection({ xAxis: [-2, -1], yAxis: [2, -1], origin: [2048, 3072] })
  */
 class IsometricProjection {
+  declare xAxis: [number, number]
+  declare yAxis: [number, number]
+  declare zScale: number
+  declare origin: [number, number]
+  declare _det: number
+
   /**
-   * @param {object} options
-   * @param {number[]} options.xAxis Screen pixels for one unit of x, [dx, dy] (optional, default [2, 1])
-   * @param {number[]} options.yAxis Screen pixels for one unit of y (optional, default [-2, 1])
-   * @param {number} options.zScale Screen pixels up for one unit of z (optional, default 1)
-   * @param {number[]} options.origin Screen position of the world's origin (optional, default [0, 0])
+   * @param options
+   * @param options.xAxis Screen pixels for one unit of x, [dx, dy] (optional, default [2, 1])
+   * @param options.yAxis Screen pixels for one unit of y (optional, default [-2, 1])
+   * @param options.zScale Screen pixels up for one unit of z (optional, default 1)
+   * @param options.origin Screen position of the world's origin (optional, default [0, 0])
    */
-  constructor (options = {}) {
+  constructor (options: IsometricProjectionOptions = {}) {
     this.xAxis = options.xAxis || [2, 1]
     this.yAxis = options.yAxis || [-2, 1]
     this.zScale = options.zScale === undefined ? 1 : options.zScale
@@ -43,12 +49,11 @@ class IsometricProjection {
 
   /**
    * Where a world position appears: the screen point on the ground below it, and its height in pixels.
-   * @param {number} x
-   * @param {number} y
-   * @param {number} z (optional, default 0)
-   * @returns {{x: number, y: number, elevation: number}}
+   * @param x
+   * @param y
+   * @param z (optional, default 0)
    */
-  project (x, y, z = 0) {
+  project (x: number, y: number, z = 0): ProjectedPoint {
     return {
       x: this.origin[0] + x * this.xAxis[0] + y * this.yAxis[0],
       y: this.origin[1] + x * this.xAxis[1] + y * this.yAxis[1],
@@ -58,24 +63,22 @@ class IsometricProjection {
 
   /**
    * The screen point of a world position.
-   * @param {number} x
-   * @param {number} y
-   * @param {number} z (optional, default 0)
-   * @returns {{x: number, y: number}}
+   * @param x
+   * @param y
+   * @param z (optional, default 0)
    */
-  toScreen (x, y, z = 0) {
+  toScreen (x: number, y: number, z = 0): { x: number, y: number } {
     var p = this.project(x, y, z)
     return { x: p.x, y: p.y - p.elevation }
   }
 
   /**
    * The world position at a screen point, at a given height: where the mouse points on a floor, say.
-   * @param {number} sx
-   * @param {number} sy
-   * @param {number} z Height of the plane to find the point on (optional, default 0)
-   * @returns {{x: number, y: number}}
+   * @param sx
+   * @param sy
+   * @param z Height of the plane to find the point on (optional, default 0)
    */
-  toWorld (sx, sy, z = 0) {
+  toWorld (sx: number, sy: number, z = 0): { x: number, y: number } {
     var dx = sx - this.origin[0]
     var dy = sy + z * this.zScale - this.origin[1]
     return this.vectorToWorld(dx, dy)
@@ -84,11 +87,10 @@ class IsometricProjection {
   /**
    * The world vector (in x and y) that moves a point by a screen vector: for controls that follow the
    * screen, where "up" means up the screen whichever way the world's axes run.
-   * @param {number} dx
-   * @param {number} dy
-   * @returns {{x: number, y: number}}
+   * @param dx
+   * @param dy
    */
-  vectorToWorld (dx, dy) {
+  vectorToWorld (dx: number, dy: number): { x: number, y: number } {
     var [ax, ay] = this.xAxis
     var [bx, by] = this.yAxis
     return {
@@ -100,13 +102,27 @@ class IsometricProjection {
   /**
    * How far away a world position is: larger is nearer the viewer. Things are drawn in increasing order of
    * depth, then height. It is the ground point's screen y.
-   * @param {number} x
-   * @param {number} y
-   * @returns {number}
+   * @param x
+   * @param y
    */
-  depth (x, y) {
+  depth (x: number, y: number): number {
     return this.origin[1] + x * this.xAxis[1] + y * this.yAxis[1]
   }
+}
+
+/** A projected world position: the screen point on the ground below it, and its height in pixels. */
+export interface ProjectedPoint {
+  x: number
+  y: number
+  elevation: number
+}
+
+/** The options of an {@link IsometricProjection}. */
+export interface IsometricProjectionOptions {
+  xAxis?: [number, number]
+  yAxis?: [number, number]
+  zScale?: number
+  origin?: [number, number]
 }
 
 export default IsometricProjection

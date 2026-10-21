@@ -11,32 +11,51 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+/** A line of a source file that names addresses. */
+export interface SourceTrailRow {
+  line: number
+  refs: string[]
+  text: string
+}
+
+/** A source file's lines that name addresses. */
+export interface SourceTrailFile {
+  name: string
+  file: string
+  rows: SourceTrailRow[]
+}
+
 export class SourceTrail {
-  static PATTERN = /F_[0-9A-F]{4,5}|\$[0-9A-F]{3,5}\b|L_[0-9A-F]{4,5}/g
+  static readonly PATTERN = /F_[0-9A-F]{4,5}|\$[0-9A-F]{3,5}\b|L_[0-9A-F]{4,5}/g
+
+  declare commit: string
+  declare folder: string
+  declare notes: string
+  declare pattern: RegExp
 
   /**
-   * @param {string} commit the git commit whose source still names addresses
-   * @param {string} folder the source folder, relative to the repository root
-   * @param {string} notes the folder to write the trail into
-   * @param {RegExp} pattern a global regex for addresses
+   * @param commit the git commit whose source still names addresses
+   * @param folder the source folder, relative to the repository root
+   * @param notes the folder to write the trail into
+   * @param pattern a global regex for addresses
    */
-  constructor (commit, folder, notes, pattern = SourceTrail.PATTERN) {
+  constructor (commit: string, folder: string, notes: string, pattern: RegExp = SourceTrail.PATTERN) {
     this.commit = commit
     this.folder = folder.replace(/\/?$/, '/')
     this.notes = notes
     this.pattern = pattern
   }
 
-  git (...args) {
+  git (...args: string[]): string {
     return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 })
   }
 
-  /** @returns {{name: string, rows: {line: number, refs: string[], text: string}[]}[]} per file */
-  collect () {
+  /** @returns per file, its name, path and the lines naming addresses */
+  collect (): SourceTrailFile[] {
     const files = this.git('ls-tree', '--name-only', this.commit, this.folder).split('\n').filter((f) => /\.(m?js|ts)$/.test(f))
-    const out = []
+    const out: SourceTrailFile[] = []
     for (const file of files) {
-      const rows = []
+      const rows: SourceTrailRow[] = []
       this.git('show', this.commit + ':' + file).split('\n').forEach((text, i) => {
         const found = text.match(this.pattern)
         if (found) rows.push({ line: i + 1, refs: [...new Set(found)], text: text.trim() })
@@ -47,7 +66,7 @@ export class SourceTrail {
   }
 
   /** Write one Markdown file per source file; returns the number of lines recorded. */
-  write () {
+  write (): number {
     fs.mkdirSync(this.notes, { recursive: true })
     let total = 0
     for (const { name, file, rows } of this.collect()) {

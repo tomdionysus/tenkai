@@ -9,47 +9,63 @@ cursor.define('forward', arrowImage, 8, 0)
 // in a Scene's draw:
 cursor.draw(context, game.mouseX, game.mouseY, hotspots.cursorAt(game.mouseX, game.mouseY, 'hand'))
  */
+import type { Picture } from './types.ts'
+
 class Cursor {
+  declare cursors: Record<string, CursorImage>
+  declare hidden: boolean
+  /** How many times it has been hidden and not yet shown again (`hide` and `show`). */
+  declare hides: number
+
   constructor () {
     this.cursors = {}
     this.hidden = false
-    /** How many times it has been hidden and not yet shown again (`hide` and `show`). */
     this.hides = 0
   }
 
   /** Hidden until shown as many times: a cut-scene within a cut-scene keeps it hidden until both are over. */
-  hide () {
+  hide (): void {
     this.hides++
   }
 
-  show () {
+  show (): void {
     this.hides = Math.max(0, this.hides - 1)
   }
 
   /**
    * Define a cursor.
-   * @param {*} id The cursor's name or number
-   * @param {HTMLImageElement|HTMLCanvasElement} image The picture
-   * @param {number} x The hotspot (the point that clicks) within the picture
-   * @param {number} y
+   * @param id The cursor's name or number
+   * @param image The picture
+   * @param x The hotspot (the point that clicks) within the picture
+   * @param y
    */
-  define (id, image, x = 0, y = 0) {
+  define (id: CursorId, image: Picture, x: number = 0, y: number = 0): void {
     this.cursors[id] = { image, x, y }
   }
 
   /**
    * Draw a cursor with its hotspot at (x, y).
-   * @param {CanvasRenderingContext2D} context
-   * @param {number} x Mouse position
-   * @param {number} y
-   * @param {*} id The cursor to draw; nothing is drawn if it is undefined or unknown
+   * @param context
+   * @param x Mouse position
+   * @param y
+   * @param id The cursor to draw; nothing is drawn if it is undefined or unknown
    */
-  draw (context, x, y, id) {
+  draw (context: CanvasRenderingContext2D, x: number | null | undefined, y: number, id: CursorId | null | undefined): void {
     if (this.hidden || this.hides > 0 || x == null || isNaN(x) || isNaN(y)) return
-    var c = this.cursors[id]
+    var c = this.cursors[String(id)]
     if (!c) return
     context.drawImage(c.image, Math.round(x - c.x), Math.round(y - c.y))
   }
+}
+
+/** A cursor's name or number. */
+export type CursorId = string | number
+
+/** A defined cursor: its picture and the point in it that clicks. */
+export interface CursorImage {
+  image: Picture
+  x: number
+  y: number
 }
 
 export default Cursor

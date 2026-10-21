@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import Shroud from '../lib/Shroud.ts'
 import TiledScene from '../lib/TiledScene.ts'
+import type { ShroudOptions } from '../lib/Shroud.ts'
 
 describe('Shroud', () => {
   // A 3x3 map; edge tiles are [mask, 1], the unseen tile [0, 2]
-  var make = (edge) => {
+  var make = (edge?: ShroudOptions['edge']) => {
     var scene = new TiledScene({ tileWidth: 1, tileHeight: 1, layers: { 0: [] } })
     return new Shroud({ scene, layer: 1, columns: 3, rows: 3, unseen: [0, 2], edges: (m) => [m, 1], edge })
   }
-  var only = (cells) => (x, y) => cells.includes(x + ',' + y)
+  var only = (cells: string[]) => (x: number, y: number) => cells.includes(x + ',' + y)
 
   it('should cover the whole map until something is seen', () => {
     var shroud = make()

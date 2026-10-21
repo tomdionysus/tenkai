@@ -12,29 +12,45 @@ const regions = new PixelRegions(image.width, image.height)
 const reached = regions.flood((i) => regions.edge(i), black)
 for (let i = 0; i < reached.length; i++) if (reached[i]) d[i * 4 + 3] = 0
  */
+/** A test of pixel i. */
+export type PixelTest = (i: number) => boolean
+
+export interface PixelFloodOptions {
+  /** Joined at the corners too (default false) */
+  diagonal?: boolean
+}
+
+export interface PixelIslandsOptions {
+  /** Joined at the corners too (default true) */
+  diagonal?: boolean
+}
+
 class PixelRegions {
+  declare width: number
+  declare height: number
+
   /**
-   * @param {integer} width
-   * @param {integer} height
+   * @param width
+   * @param height
    */
-  constructor (width, height) {
+  constructor (width: number, height: number) {
     this.width = width
     this.height = height
   }
 
   /** Whether pixel i is on the picture's border. */
-  edge (i) {
+  edge (i: number): boolean {
     const x = i % this.width
     const y = (i - x) / this.width
     return x === 0 || y === 0 || x === this.width - 1 || y === this.height - 1
   }
 
   // Pixel i's neighbours: side by side, or with the corners too
-  neighbours (i, diagonal) {
+  neighbours (i: number, diagonal: boolean): number[] {
     const w = this.width
     const x = i % w
     const y = (i - x) / w
-    const out = []
+    const out: number[] = []
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         if ((!dx && !dy) || (!diagonal && dx && dy)) continue
@@ -49,16 +65,16 @@ class PixelRegions {
   /**
    * A flood fill: every pixel `through` lets in that is joined (side by side, or with the corners when `diagonal`)
    * to a starting pixel (one that `start` and `through` both pass).
-   * @param {function} start `start(i)`: whether pixel i starts the flood
-   * @param {function} through `through(i)`: whether the flood goes through pixel i
-   * @param {object} options
-   * @param {boolean} options.diagonal Joined at the corners too (default false)
-   * @returns {Uint8Array} 1 for each pixel reached
+   * @param start `start(i)`: whether pixel i starts the flood
+   * @param through `through(i)`: whether the flood goes through pixel i
+   * @param options
+   * @param options.diagonal Joined at the corners too (default false)
+   * @returns 1 for each pixel reached
    */
-  flood (start, through, { diagonal = false } = {}) {
+  flood (start: PixelTest, through: PixelTest, { diagonal = false }: PixelFloodOptions = {}): Uint8Array {
     const n = this.width * this.height
     const reached = new Uint8Array(n)
-    const queue = []
+    const queue: number[] = []
     for (let i = 0; i < n; i++) {
       if (start(i) && through(i)) {
         reached[i] = 1
@@ -66,7 +82,7 @@ class PixelRegions {
       }
     }
     while (queue.length) {
-      for (const m of this.neighbours(queue.pop(), diagonal)) {
+      for (const m of this.neighbours(queue.pop() as number, diagonal)) {
         if (!reached[m] && through(m)) {
           reached[m] = 1
           queue.push(m)
@@ -79,15 +95,15 @@ class PixelRegions {
   /**
    * The islands of pixels `solid` passes, each the indexes of its pixels, joined at the corners too unless
    * `diagonal` is false.
-   * @param {function} solid `solid(i)`
-   * @param {object} options
-   * @param {boolean} options.diagonal (default true)
-   * @returns {integer[][]}
+   * @param solid `solid(i)`
+   * @param options
+   * @param options.diagonal (default true)
+   * @returns each island's pixel indexes
    */
-  islands (solid, { diagonal = true } = {}) {
+  islands (solid: PixelTest, { diagonal = true }: PixelIslandsOptions = {}): number[][] {
     const n = this.width * this.height
     const seen = new Uint8Array(n)
-    const out = []
+    const out: number[][] = []
     for (let start = 0; start < n; start++) {
       if (seen[start] || !solid(start)) continue
       const island = [start]
@@ -108,15 +124,15 @@ class PixelRegions {
   /**
    * The hollows inside the solid parts: pixels not solid that the outside cannot reach once the parts are grown by
    * `r` (gaps of up to 2r closed), less those within `r` of the outside (so the parts keep their edges).
-   * @param {function} solid `solid(i)`
-   * @param {integer} r How far the parts are grown
-   * @returns {Uint8Array} 1 for each pixel of a hollow
+   * @param solid `solid(i)`
+   * @param r How far the parts are grown
+   * @returns 1 for each pixel of a hollow
    */
-  hollows (solid, r) {
+  hollows (solid: PixelTest, r: number): Uint8Array {
     const w = this.width
     const h = this.height
     const n = w * h
-    const around = (i, mark) => {
+    const around = (i: number, mark: Uint8Array): void => {
       const x = i % w
       const y = (i - x) / w
       for (let dy = -r; dy <= r; dy++) {

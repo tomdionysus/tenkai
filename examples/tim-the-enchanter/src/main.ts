@@ -1,14 +1,21 @@
 import { GameEngine, TiledScene, Entity, Sheet, MessageLog, Page } from '../../../index.ts'
-import ORIGINAL_MAP from '../data/map.json' with { type: 'json' }
-import TILESET from '../assets/tileset_dungeon.json' with { type: 'json' }
-import Editor from './editor.js'
+import type { GameEngineOptions } from '../../../lib/GameEngine.ts'
+import type { ClipDef } from '../../../lib/Sheet.ts'
+import MAP_JSON from '../data/map.json' with { type: 'json' }
+import TILESET_JSON from '../assets/tileset_dungeon.json' with { type: 'json' }
+import Editor from './editor.ts'
+import type { Direction, GameMap, Tileset, TimMode } from './types.ts'
+
+// The game's own room and tileset, in the shapes the game writes them
+const ORIGINAL_MAP = MAP_JSON as unknown as GameMap
+const TILESET = TILESET_JSON as unknown as Tileset
 
 const TILE = 64
 // Seconds to walk one tile, and how high a hop rises above the higher of its two ends, in pixels
 const STEP_TIME = 0.4
 const HOP_HEIGHT = 14
 
-const DIRECTIONS = {
+const DIRECTIONS: Record<Direction, { row: number, dx: number, dy: number }> = {
   down: { row: 0, dx: 0, dy: 1 },
   left: { row: 1, dx: -1, dy: 0 },
   right: { row: 2, dx: 1, dy: 0 },
@@ -22,8 +29,20 @@ const SAVE_KEY = 'tenkai-tim-the-enchanter-map'
  * depth-sorted TiledScene, so Gallagher passes behind and in front of the furniture, and jumps up onto it.
  * Tab switches to the map editor.
  */
-class TimTheEnchanter extends GameEngine {
-  constructor (options = {}) {
+export class TimTheEnchanter extends GameEngine {
+  declare page: Page
+  declare messages: MessageLog
+  declare dungeon: Sheet
+  declare catSheet: Sheet
+  declare room: TiledScene
+  declare cat: Cat
+  declare play: Play
+  declare editor: Editor
+  declare mode: TimMode
+  declare map: GameMap
+  declare torches?: Entity[]
+
+  constructor (options: TimTheEnchanterOptions) {
     super(Object.assign({
       enableScroll: false,
       enableZoom: false,
@@ -38,13 +57,13 @@ class TimTheEnchanter extends GameEngine {
     this.messages = new MessageLog({ hold: 180 })
   }
 
-  init () {
+  init (): void {
     this.dungeon = new Sheet(Object.assign({ image: this.getAsset('dungeon') }, TILESET))
 
     // Gallagher's sheet: three frames for each of four directions, one direction per row. His position is
     // the bottom middle of his tile, where he stands.
-    var clips = {}
-    for (var dir in DIRECTIONS) clips[dir] = { row: DIRECTIONS[dir].row, columns: [0, 1, 2, 1], delay: 100, loop: true }
+    var clips: Record<string, ClipDef> = {}
+    for (var [dir, d] of Object.entries(DIRECTIONS)) clips[dir] = { row: d.row, columns: [0, 1, 2, 1], delay: 100, loop: true }
     this.catSheet = new Sheet({ image: this.getAsset('gallagher'), tileWidth: TILE, tileHeight: TILE, anchor: [TILE / 2, TILE], clips })
 
     this.room = this.addScene('room', new TiledScene({
@@ -56,20 +75,23 @@ class TimTheEnchanter extends GameEngine {
 
     this.play = new Play(this)
     this.editor = new Editor(this)
-    this.loadMap(this.page.stored(SAVE_KEY) || copy(ORIGINAL_MAP))
+    this.loadMap((this.page.stored(SAVE_KEY) as GameMap | null) || copy(ORIGINAL_MAP))
     this.setMode(this.play)
 
     this.addEventListener('mousedown', () => { if (this.mode.click) this.mode.click(this.mouseX, this.mouseY) })
   }
 
   // Put a map in the room: its layers, solidity overrides and torches, with Gallagher at the start
-  loadMap (map) {
+  loadMap (map: GameMap): void {
     this.map = map
     this.room.layers = map.layers
     this.room.clearSolid()
-    for (var key in map.solid) this.room.setSolid(...key.split(',').map(Number), map.solid[key])
+    for (var key in map.solid) {
+      var [x, y] = key.split(',').map(Number)
+      this.room.setSolid(x, y, map.solid[key])
+    }
 
-    for (var old of this.torches || []) this.room.removeEntity(old.name)
+    for (var old of this.torches || []) if (old.name !== undefined) this.room.removeEntity(old.name)
     this.torches = map.torches.map((t, i) => {
       // A torch hangs on the face of the wall, which stands at the top of its row, so the torch stands just in
       // front of that line, behind anything on the floor below it
@@ -81,28 +103,28 @@ class TimTheEnchanter extends GameEngine {
     this.cat.place(map.start.x, map.start.y, map.start.facing)
   }
 
-  update (dt) {
+  update (dt: number): void {
     this.messages.step()
     if (this.input.pressed('mode')) this.setMode(this.mode === this.play ? this.editor : this.play)
     super.update(dt)
   }
 
-  say (text) {
+  say (text: string): void {
     this.messages.say(text)
   }
 
-  saveMap () {
+  saveMap (): void {
     this.page.store(SAVE_KEY, this.map)
     console.log(JSON.stringify(this.map))
   }
 
-  revertMap () {
+  revertMap (): void {
     this.page.store(SAVE_KEY, undefined)
     this.loadMap(copy(ORIGINAL_MAP))
   }
 
   // Over the room: the editor's markers, then the title and help in the room's empty corner, and messages
-  drawOverlay (context) {
+  drawOverlay (context: CanvasRenderingContext2D): void {
     if (this.mode.drawMarkers) this.mode.drawMarkers(context)
     context.save()
     context.textBaseline = 'top'
@@ -131,14 +153,22 @@ class TimTheEnchanter extends GameEngine {
  * bed, a table. Walking off something hops him down to the floor.
  */
 class Cat {
-  constructor (game, entity) {
+  declare game: TimTheEnchanter
+  declare entity: Entity
+  declare step: Step | null
+  declare height: number
+  declare x: number
+  declare y: number
+  declare facing: Direction
+
+  constructor (game: TimTheEnchanter, entity: Entity) {
     this.game = game
     this.entity = entity
     this.step = null
     this.height = 0
   }
 
-  place (x, y, facing) {
+  place (x: number, y: number, facing: Direction): void {
     this.x = x
     this.y = y
     this.facing = facing
@@ -148,44 +178,44 @@ class Cat {
     this.stand()
   }
 
-  moveEntity (x, y, elevation) {
+  moveEntity (x: number, y: number, elevation: number): void {
     this.entity.x = Math.round(x * TILE + TILE / 2)
     this.entity.y = Math.round((y + 1) * TILE)
     this.entity.elevation = Math.round(elevation)
   }
 
   // Whether the floor of a cell is open to walk on
-  floorOpen (x, y) {
+  floorOpen (x: number, y: number): boolean {
     return !this.game.room.isSolid(x, y)
   }
 
   // The height of the lowest thing in a cell he could stand on top of, or null
-  surfaceAt (x, y) {
+  surfaceAt (x: number, y: number): number | null {
     var room = this.game.room
-    var heights = room.tilesAt(x, y).map((t) => room.sheet.info(t.tile, t.overrides).surface).filter((h) => h != null)
+    var heights = room.tilesAt(x, y).map((t) => room.sheet.info(t.tile, t.overrides ?? undefined).surface).filter((h): h is number => h != null)
     return heights.length ? Math.min(...heights) : null
   }
 
-  stand () {
+  stand (): void {
     this.entity.stop()
     this.entity.tile = [1, DIRECTIONS[this.facing].row]
   }
 
   // Walk a cell: along the floor, along the top of something at his height, or down off it. Returns whether
   // a step started.
-  go (dir) {
+  go (dir: Direction): boolean {
     var d = DIRECTIONS[dir]
     this.facing = dir
     var x = this.x + d.dx
     var y = this.y + d.dy
-    var to = null
+    var to: number | null = null
     if (this.height > 0 && this.surfaceAt(x, y) === this.height) to = this.height
     else if (this.floorOpen(x, y)) to = 0
     return to === null ? (this.stand(), false) : this.startStep(x, y, to, dir)
   }
 
   // Jump a cell: up onto whatever can be stood on there, or down to the floor, or a hop along it
-  jump (dir) {
+  jump (dir: Direction): boolean {
     var d = DIRECTIONS[dir]
     this.facing = dir
     var x = this.x + d.dx
@@ -195,14 +225,14 @@ class Cat {
     return to === null ? (this.stand(), false) : this.startStep(x, y, to, dir, true)
   }
 
-  startStep (x, y, to, dir, jumping = false) {
+  startStep (x: number, y: number, to: number, dir: Direction, jumping: boolean = false): boolean {
     this.step = { fromX: this.x, fromY: this.y, toX: x, toY: y, from: this.height, to, arc: jumping || to !== this.height, t: 0 }
     this.entity.play(dir)
     return true
   }
 
   // Move along the current step; at its end, report the cell arrived in
-  update (dt) {
+  update (dt: number): [number, number] | null {
     var s = this.step
     if (!s) return null
     s.t = Math.min(1, s.t + dt / STEP_TIME)
@@ -218,23 +248,28 @@ class Cat {
 }
 
 /** Walking about. */
-class Play {
-  constructor (game) {
+class Play implements TimMode {
+  declare game: TimTheEnchanter
+  declare help: string[]
+  declare jumpWanted: boolean
+
+  constructor (game: TimTheEnchanter) {
     this.game = game
     this.help = ['Arrow keys: walk', 'Space: jump up onto a chair, the bed or a table', 'Tab: map editor']
   }
 
-  enter () {
+  enter (): void {
     this.jumpWanted = false
     this.game.cat.stand()
   }
 
-  update (dt) {
+  // Returns what the cat's step returned, which the engine does not use
+  update (dt: number): boolean | void {
     var game = this.game
     var cat = game.cat
     // A jump asked for in the middle of a step happens when the step ends
     if (game.input.pressed('jump')) this.jumpWanted = true
-    var arrived = cat.update(dt)
+    const arrived = cat.update(dt)
     if (arrived) {
       var trigger = game.map.triggers.find((t) => t.x === arrived[0] && t.y === arrived[1])
       if (trigger && trigger.type === 'exit') game.say('A way out. There is nothing beyond it yet.')
@@ -252,10 +287,27 @@ class Play {
   }
 }
 
-function copy (o) {
+function copy<T> (o: T): T {
   return JSON.parse(JSON.stringify(o))
 }
 
 var game = new TimTheEnchanter({ targetId: 'game', page: new Page({ window }) })
 game.start()
-window.game = game
+Object.assign(window, { game })
+
+/** A step between two cells: where from and to, at what heights, whether it arcs, and how far along (0 to 1). */
+interface Step {
+  fromX: number
+  fromY: number
+  toX: number
+  toY: number
+  from: number
+  to: number
+  arc: boolean
+  t: number
+}
+
+/** The options of {@link TimTheEnchanter}: the engine's, and the page the map is kept in. */
+export interface TimTheEnchanterOptions extends GameEngineOptions {
+  page: Page
+}

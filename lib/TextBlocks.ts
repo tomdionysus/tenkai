@@ -27,17 +27,28 @@ const blocks = new TextBlocks({ blocks: layout.textBlocks, text: new IndexedText
 blocks.draw(frame, 'engineering', { param1: 'LIVING QUARTERS', param3: 1000 })
 blocks.draw(frame, 'engineering', values, { colours: (c) => ({ 1: c + 16 }) })   // in a window's colours
  */
+import type IndexedText from './IndexedText.ts'
+import type { TextDrawOptions } from './IndexedText.ts'
+import type IndexedSurface from './IndexedSurface.ts'
+
 class TextBlocks {
+  declare blocks: Record<string, TextBlock>
+  declare text: IndexedText
+  declare words: (n: number) => string
+  declare colours: TextColours
+  declare margin: number
+  declare startColour: number
+
   /**
-   * @param {object} options
-   * @param {object} options.blocks By name: the blocks
-   * @param {IndexedText} options.text What draws them
-   * @param {function} options.words `(n) => string`: a text by its number
-   * @param {function} options.colours `(colour) => colours by the font's layer` (default `{ 1: colour }`)
-   * @param {integer} options.margin Wrapped lines run this much short of the block's width (default 0)
-   * @param {integer} options.startColour A block's colour until an item changes it (default 1)
+   * @param options
+   * @param options.blocks By name: the blocks
+   * @param options.text What draws them
+   * @param options.words `(n) => string`: a text by its number
+   * @param options.colours `(colour) => colours by the font's layer` (default `{ 1: colour }`)
+   * @param options.margin Wrapped lines run this much short of the block's width (default 0)
+   * @param options.startColour A block's colour until an item changes it (default 1)
    */
-  constructor ({ blocks, text, words, colours = (c) => ({ 1: c }), margin = 0, startColour = 1 }) {
+  constructor ({ blocks, text, words, colours = (c) => ({ 1: c }), margin = 0, startColour = 1 }: TextBlocksOptions) {
     this.blocks = blocks
     this.text = text
     this.words = words
@@ -47,21 +58,21 @@ class TextBlocks {
   }
 
   /** Whether there is a block of that name. */
-  has (name) {
+  has (name: string): boolean {
     return !!this.blocks[name]
   }
 
   /**
    * A block drawn with its values; nothing for an unknown name.
-   * @param {IndexedSurface} surface
-   * @param {string} name
-   * @param {object} values By the names its items use; `flag` for the stop and skip items (a boolean, or `(n)` asked
+   * @param surface
+   * @param name
+   * @param values By the names its items use; `flag` for the stop and skip items (a boolean, or `(n)` asked
    *   at each with its ordinal)
-   * @param {object} options
-   * @param {IndexedText} options.text Another font's text to draw it with (default the one given)
-   * @param {function} options.colours Other colours for this drawing, as the constructor's
+   * @param options
+   * @param options.text Another font's text to draw it with (default the one given)
+   * @param options.colours Other colours for this drawing, as the constructor's
    */
-  draw (surface, name, values = {}, options = {}) {
+  draw (surface: IndexedSurface, name: string, values: TextValues = {}, options: TextBlockDrawOptions = {}): void {
     var block = this.blocks[name]
     if (!block) return
     var text = options.text || this.text
@@ -72,7 +83,7 @@ class TextBlocks {
     var pen = { x: block.x, y: block.y }
     var items = block.items
     var flags = 0
-    var flag = (n) => (typeof values.flag === 'function' ? values.flag(n) : values.flag)
+    var flag = (n: number): unknown => (typeof values.flag === 'function' ? values.flag(n) : values.flag)
     for (var i = 0; i < items.length; i++) {
       var it = items[i]
       switch (it.op) {
@@ -87,20 +98,20 @@ class TextBlocks {
           var s = this.itemWords(it, values)
           if (s === null) continue
           var plain = it.string !== undefined
-          var x = plain ? pen.x : it.x
-          var drawOptions = { colours: colours(colour) }
+          var x = plain ? pen.x : it.x!
+          var drawOptions: TextDrawOptions = { colours: colours(colour) }
           if (centre) {
             x = block.x + (block.centreShift || 0)
             drawOptions.centre = block.width
           }
           if (wrap) drawOptions.wrap = block.width - this.margin - (block.wrapIndent || 0)
-          text.draw(surface, s, x, plain ? pen.y : it.y, drawOptions)
+          text.draw(surface, s, x, plain ? pen.y : it.y!, drawOptions)
           break
         }
         case 'number': {
           var v = values[it.of]
           if (v === undefined || v === null) continue
-          text.number(surface, it.signed ? v : Math.abs(v), it.x, it.y, it.digits, { colours: colours(colour) })
+          text.number(surface, it.signed ? Number(v) : Math.abs(Number(v)), it.x, it.y, it.digits, { colours: colours(colour) })
           break
         }
       }
@@ -108,13 +119,77 @@ class TextBlocks {
   }
 
   /** A text or string item's words, or null when its value is missing. */
-  itemWords (it, values) {
+  itemWords (it: TextWordsItem, values: TextValues): string | null {
     if (it.op === 'text' && it.text !== undefined) return this.words(it.text)
     if (it.string !== undefined) return it.string
-    var v = values[it.of]
+    var v = values[it.of!]
     if (v === undefined || v === null || v === '') return null
     return it.op === 'text' && typeof v === 'number' ? this.words(v) : String(v)
   }
 }
+
+/** The colours by the font's layer for a block's colour. */
+export type TextColours = (colour: number) => Record<number, number>
+
+/** The options of {@link TextBlocks}. */
+export interface TextBlocksOptions {
+  blocks: Record<string, TextBlock>
+  text: IndexedText
+  words: (n: number) => string
+  colours?: TextColours
+  margin?: number
+  startColour?: number
+}
+
+/** The options of {@link TextBlocks#draw}. */
+export interface TextBlockDrawOptions {
+  text?: IndexedText
+  colours?: TextColours
+}
+
+/** A block's values by the names its items use, and the `flag` its stop and skip items ask. */
+export interface TextValues {
+  flag?: boolean | ((n: number) => unknown)
+  [name: string]: unknown
+}
+
+/** A block of laid-out text. */
+export interface TextBlock {
+  x: number
+  y: number
+  width: number
+  items: TextItem[]
+  centreShift?: number
+  wrapIndent?: number
+}
+
+/** A `text` or `string` item: a text by its number, a plain string, or a value (`of`). */
+export interface TextWordsItem {
+  op: 'text' | 'string'
+  text?: number
+  string?: string
+  of?: string
+  x?: number
+  y?: number
+}
+
+/** A `number` item: a value right-aligned in `digits` places. */
+export interface TextNumberItem {
+  op: 'number'
+  of: string
+  x: number
+  y: number
+  digits: number
+  signed?: boolean
+}
+
+/** An item of a {@link TextBlock}, by its `op`. */
+export type TextItem =
+  | { op: 'colour', colour: number }
+  | { op: 'centre' | 'wrap', on: boolean }
+  | { op: 'at', x: number, y: number }
+  | { op: 'stopIfFlag' | 'skipIfFlag', items?: number }
+  | TextWordsItem
+  | TextNumberItem
 
 export default TextBlocks

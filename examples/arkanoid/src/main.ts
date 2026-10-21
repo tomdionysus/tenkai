@@ -1,4 +1,5 @@
 import { GameEngine, Scene, Entity, Sheet } from '../../../index.ts'
+import type { GameEngineOptions } from '../../../lib/GameEngine.ts'
 
 const COLUMNS = 10
 const BRICK_WIDTH = 64
@@ -9,8 +10,24 @@ const ROWS = ['grey', 'red', 'yellow', 'green', 'blue', 'purple']
 const PADDLE_SPEED = 600
 const BALL_SPEED = 380
 
+// A brick: its hits left and what it scores
+type Brick = Entity & { hits: number, points: number }
+
 class Arkanoid extends GameEngine {
-  constructor (options = {}) {
+  declare sheets: Record<string, Sheet>
+  declare board: Scene
+  declare paddle: Entity
+  declare ball: Entity
+  declare bricks: Brick[]
+  declare score: number
+  declare lives: number
+  declare level: number
+  declare serving: boolean
+  declare message: string | null
+  declare vx: number
+  declare vy: number
+
+  constructor (options: GameEngineOptions = {}) {
     super(Object.assign({
       enableScroll: false,
       enableZoom: false,
@@ -23,7 +40,7 @@ class Arkanoid extends GameEngine {
     for (var colour of ROWS) this.addAsset(colour, 'assets/element_' + colour + '_rectangle_glossy.png')
   }
 
-  init () {
+  init (): void {
     // Each sprite is a whole image, so each sheet is one tile
     this.sheets = {}
     for (var name of ['paddle', 'ball', 'cracked'].concat(ROWS)) this.sheets[name] = new Sheet({ image: this.getAsset(name) })
@@ -47,25 +64,26 @@ class Arkanoid extends GameEngine {
     this.newGame()
   }
 
-  newGame () {
+  newGame (): void {
     this.score = 0
     this.lives = 3
     this.level = 0
     this.nextLevel()
   }
 
-  nextLevel () {
+  nextLevel (): void {
     this.level++
     this.bricks = []
     ROWS.forEach((colour, row) => {
       for (var col = 0; col < COLUMNS; col++) {
-        var brick = this.board.addEntity('brick' + row + '_' + col, new Entity({
+        var brick = Object.assign(this.board.addEntity('brick' + row + '_' + col, new Entity({
           sheet: this.sheets[colour],
           x: col * BRICK_WIDTH,
           y: BRICKS_TOP + row * BRICK_HEIGHT
-        }))
-        brick.hits = colour === 'grey' ? 2 : 1
-        brick.points = (ROWS.length - row) * 10
+        })), {
+          hits: colour === 'grey' ? 2 : 1,
+          points: (ROWS.length - row) * 10
+        })
         this.bricks.push(brick)
       }
     })
@@ -73,12 +91,12 @@ class Arkanoid extends GameEngine {
   }
 
   // Put the ball on the paddle, waiting to be launched
-  serve () {
+  serve (): void {
     this.serving = true
     this.message = 'CLICK OR PRESS SPACE TO LAUNCH'
   }
 
-  launch () {
+  launch (): void {
     if (this.lives === 0) return this.newGame()
     if (!this.serving) return
     this.serving = false
@@ -88,7 +106,7 @@ class Arkanoid extends GameEngine {
     this.vy = -speed * Math.sqrt(0.75)
   }
 
-  update (dt) {
+  update (dt: number): void {
     if (this.input.pressed('launch')) this.launch()
 
     var paddle = this.paddle
@@ -107,7 +125,7 @@ class Arkanoid extends GameEngine {
     for (var i = 0; i < steps && !this.serving; i++) this.move(dt / steps)
   }
 
-  move (dt) {
+  move (dt: number): void {
     var ball = this.ball
     var paddle = this.paddle
     var size = ball.width
@@ -150,7 +168,7 @@ class Arkanoid extends GameEngine {
         brick.sheet = this.sheets.cracked
       } else {
         this.score += brick.points
-        this.board.removeEntity(brick.name)
+        if (brick.name !== undefined) this.board.removeEntity(brick.name)
         this.bricks.splice(this.bricks.indexOf(brick), 1)
         if (this.bricks.length === 0) this.nextLevel()
       }
@@ -158,7 +176,7 @@ class Arkanoid extends GameEngine {
     }
   }
 
-  drawText (context) {
+  drawText (context: CanvasRenderingContext2D): void {
     context.fillStyle = '#ffffff'
     context.font = 'bold 20px system-ui, sans-serif'
     context.textAlign = 'left'
@@ -172,10 +190,18 @@ class Arkanoid extends GameEngine {
   }
 }
 
-function overlaps (a, b) {
+// Whether two boxes, each its top left and size, overlap
+function overlaps (a: Box, b: Box): boolean {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
+}
+
+interface Box {
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 var game = new Arkanoid({ targetId: 'game' })
 game.start()
-window.game = game
+Object.assign(window, { game })

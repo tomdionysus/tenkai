@@ -1,5 +1,8 @@
 import Scene from './Scene.ts'
+import type { SceneOptions } from './Scene.ts'
 import Sheet from './Sheet.ts'
+import type { TileInfo } from './Sheet.ts'
+import type { Tile } from './types.ts'
 
 /**
  * TiledScene draws a map built from the tiles of a {@link Sheet}, in layers, with entities among them.
@@ -28,47 +31,52 @@ room.addEntity('cat', cat)
 if (!room.isSolid(x + 1, y)) walk()
  */
 class TiledScene extends Scene {
+  declare sheet: Sheet
+  declare _solid: Record<string, boolean>
+  declare _layers: TileLayers
+  declare _pieces: DepthPieces | null
+
   /**
-	* @param {object} options The options for the TiledScene, as well as those of {@link Scene}:
-	* @property {Sheet} sheet The tiles (or `asset` with `tileWidth` and `tileHeight`, for a plain grid)
-	* @property {object|Array} layers The map: layers keyed by number, each a grid of tile placements
-	* @property {number} perspectiveMode `TiledScene.PERSPECTIVE_OVERHEAD` or `TiledScene.PERSPECTIVE_DEPTH`
+	* @param options The options for the TiledScene, as well as those of {@link Scene}:
+	* @property sheet The tiles (or `asset` with `tileWidth` and `tileHeight`, for a plain grid)
+	* @property layers The map: layers keyed by number, each a grid of tile placements
+	* @property perspectiveMode `TiledScene.PERSPECTIVE_OVERHEAD` or `TiledScene.PERSPECTIVE_DEPTH`
 	*/
-  constructor (options = {}) {
+  constructor (options: TiledSceneOptions = {}) {
     super(options)
     this.sheet = options.sheet || new Sheet({ image: options.asset, tileWidth: options.tileWidth || 32, tileHeight: options.tileHeight || 32 })
     this._solid = {}
     this.layers = options.layers || {}
   }
 
-  get tileWidth () { return this.sheet.tileWidth }
-  get tileHeight () { return this.sheet.tileHeight }
+  get tileWidth (): number { return this.sheet.tileWidth }
+  get tileHeight (): number { return this.sheet.tileHeight }
 
   /** The map's layers. Setting them replaces the whole map. */
-  get layers () { return this._layers }
-  set layers (layers) {
+  get layers (): TileLayers { return this._layers }
+  set layers (layers: TileLayers) {
     this._layers = layers
     this.invalidate()
   }
 
   /** Call after changing `layers` in place, so the next draw sees the change. `setTile` does this itself. */
-  invalidate () {
+  invalidate (): void {
     this._pieces = null
   }
 
   // Map queries and editing
 
   /** The keys of the layers, as numbers in ascending order. */
-  get layerKeys () {
+  get layerKeys (): number[] {
     return Object.keys(this._layers).map(Number).sort((a, b) => a - b)
   }
 
   /**
    * The placements in a cell, lowest layer first.
-   * @returns {Array} Each `{ layer, tile, overrides }`
+   * @returns Each `{ layer, tile, overrides }`
    */
-  tilesAt (x, y) {
-    var out = []
+  tilesAt (x: number, y: number): PlacedTile[] {
+    var out: PlacedTile[] = []
     for (var z of this.layerKeys) {
       var p = this._cell(z, x, y)
       if (p) out.push({ layer: z, tile: [p[0], p[1]], overrides: p[2] || null })
@@ -76,19 +84,19 @@ class TiledScene extends Scene {
     return out
   }
 
-  _cell (z, x, y) {
+  _cell (z: number, x: number, y: number): TilePlacement | null | undefined {
     var layer = this._layers[z]
     return layer && layer[y] ? layer[y][x] : null
   }
 
   /**
    * Place a tile, or remove one with `null`. Creates the layer and rows as needed.
-   * @param {number} z The layer
-   * @param {integer} x Cell column
-   * @param {integer} y Cell row
-   * @param {Array|null} placement `[column, row]`, `[column, row, overrides]`, or null
+   * @param z The layer
+   * @param x Cell column
+   * @param y Cell row
+   * @param placement `[column, row]`, `[column, row, overrides]`, or null
    */
-  setTile (z, x, y, placement) {
+  setTile (z: number, x: number, y: number, placement: TilePlacement | null): void {
     var layer = this._layers[z] || (this._layers[z] = [])
     while (layer.length <= y) layer.push([])
     layer[y][x] = placement
@@ -99,35 +107,35 @@ class TiledScene extends Scene {
    * Whether a cell blocks movement: a cell override if there is one, otherwise whether any of its tiles is
    * solid. A cell with no tiles at all is solid, so the edge of the map holds things in.
    */
-  isSolid (x, y) {
+  isSolid (x: number, y: number): boolean {
     var key = x + ',' + y
     if (key in this._solid) return this._solid[key]
     var tiles = this.tilesAt(x, y)
-    return tiles.length === 0 || tiles.some((t) => this.sheet.info(t.tile, t.overrides).solid)
+    return tiles.length === 0 || tiles.some((t) => this.sheet.info(t.tile, t.overrides || undefined).solid)
   }
 
   /**
    * Override whether a cell is solid, such as a doorway through a wall tile. `null` removes the override.
    */
-  setSolid (x, y, solid) {
+  setSolid (x: number, y: number, solid: boolean | null | undefined): void {
     var key = x + ',' + y
     if (solid == null) delete this._solid[key]
     else this._solid[key] = !!solid
   }
 
   /** Remove every solidity override. */
-  clearSolid () {
+  clearSolid (): void {
     this._solid = {}
   }
 
   /** The cell containing a point in the scene's coordinates, as [x, y]. */
-  cellAt (px, py) {
+  cellAt (px: number, py: number): [number, number] {
     return [Math.floor(px / this.tileWidth), Math.floor(py / this.tileHeight)]
   }
 
   // Drawing
 
-  drawContent (context) {
+  drawContent (context: CanvasRenderingContext2D): void {
     if (!this._sceneOrderMap) this.sortScenesZ()
     if (this.perspectiveMode === TiledScene.PERSPECTIVE_DEPTH) return this._drawDepth(context)
 
@@ -137,12 +145,12 @@ class TiledScene extends Scene {
   }
 
   // Every z that has a layer or a child scene, in ascending order
-  _layerOrder () {
-    var zs = new Set(Object.keys(this._layers).concat(Object.keys(this._sceneOrderMap)).map(Number))
+  _layerOrder (): number[] {
+    var zs = new Set(Object.keys(this._layers).concat(Object.keys(this._sceneOrderMap!)).map(Number))
     return Array.from(zs).sort((a, b) => a - b)
   }
 
-  _drawLayer (context, z) {
+  _drawLayer (context: CanvasRenderingContext2D, z: number): void {
     var layer = this._layers[z]
     if (layer) {
       // Only the cells that can be seen
@@ -157,7 +165,8 @@ class TiledScene extends Scene {
         var x0 = b ? Math.max(0, Math.floor(b[0] / w)) : 0
         var x1 = b ? Math.min(row.length, Math.ceil(b[2] / w)) : row.length
         for (var x = x0; x < x1; x++) {
-          if (row[x]) this.sheet.draw(context, row[x], x * w, y * h)
+          const placed = row[x]
+          if (placed) this.sheet.draw(context, placed, x * w, y * h)
         }
       }
     }
@@ -165,7 +174,7 @@ class TiledScene extends Scene {
   }
 
   // Depth drawing: the ground, then upright tiles merged with the entities in depth order
-  _drawDepth (context) {
+  _drawDepth (context: CanvasRenderingContext2D): void {
     var pieces = this._depthPieces()
     for (var g of pieces.ground) this.sheet.draw(context, g.tile, g.x, g.y)
 
@@ -190,10 +199,10 @@ class TiledScene extends Scene {
 
   // Every placement, resolved into ground pieces and upright pieces in depth order. Cached until the map
   // changes.
-  _depthPieces () {
+  _depthPieces (): DepthPieces {
     if (this._pieces) return this._pieces
-    var ground = []
-    var upright = []
+    var ground: DepthPiece[] = []
+    var upright: UprightPiece[] = []
     var w = this.tileWidth
     var h = this.tileHeight
     var order = 0
@@ -206,13 +215,12 @@ class TiledScene extends Scene {
           var p = row[x]
           if (!p) continue
           var info = this.sheet.info(p, p[2])
-          var piece = { tile: [p[0], p[1]], x: x * w, y: y * h, elevation: info.elevation, order: order++ }
+          var piece: DepthPiece = { tile: [p[0], p[1]], x: x * w, y: y * h, elevation: info.elevation, order: order++ }
           if (info.flat) {
             ground.push(piece)
           } else {
             // The line its object stands on: the bottom of the row `stand` rows below this one
-            piece.base = (y + 1 + info.stand) * h
-            upright.push(piece)
+            upright.push(Object.assign(piece, { base: (y + 1 + info.stand) * h }))
           }
         }
       }
@@ -222,6 +230,53 @@ class TiledScene extends Scene {
     this._pieces = { ground, upright }
     return this._pieces
   }
+}
+
+/**
+ * A tile placed in a cell: `[column, row]`, or `[column, row, overrides]` to change what the sheet says about the
+ * tile for this placement (see {@link Sheet#info}).
+ */
+export type TilePlacement = [number, number, TileInfo?]
+
+/** A layer of a {@link TiledScene}'s map: rows of cells, each a placement or null. */
+export type TileLayer = Array<Array<TilePlacement | null | undefined>>
+
+/** A {@link TiledScene}'s map: layers keyed by number. */
+export type TileLayers = Record<number, TileLayer>
+
+/** A placement found in a cell by {@link TiledScene#tilesAt}. */
+export interface PlacedTile {
+  layer: number
+  tile: Tile
+  overrides: TileInfo | null
+}
+
+/** A tile resolved for drawing in depth order, at its top-left in pixels. */
+export interface DepthPiece {
+  tile: Tile
+  x: number
+  y: number
+  elevation: number
+  order: number
+}
+
+/** An upright tile resolved for drawing in depth order, with the line its object stands on. */
+export interface UprightPiece extends DepthPiece {
+  base: number
+}
+
+/** The map's tiles resolved for drawing in depth order: the flat ones, then the upright ones. */
+export interface DepthPieces {
+  ground: DepthPiece[]
+  upright: UprightPiece[]
+}
+
+/** The options of a {@link TiledScene}. */
+export interface TiledSceneOptions extends SceneOptions {
+  sheet?: Sheet
+  tileWidth?: number
+  tileHeight?: number
+  layers?: TileLayers
 }
 
 export default TiledScene

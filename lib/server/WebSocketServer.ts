@@ -4,6 +4,11 @@
 // lost) and closes them, so their players leave and their officers are free.
 
 import crypto from 'crypto'
+import type { IncomingMessage, Server } from 'http'
+import type { Socket } from 'net'
+import type { GameConnection, GameServer } from './GameServer.ts'
+import type { Logger } from './Logger.ts'
+import type { WebSocketConnectionOptions } from './WebSocketConnection.ts'
 import { WebSocketConnection } from './WebSocketConnection.ts'
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
@@ -18,20 +23,47 @@ const sockets = new WebSocketServer({ http: web, server: gameServer, path: '/gam
 sockets.start()
 web.listen(8053)
  */
+/** Options for each {@link WebSocketConnection}: its limits. */
+export type ConnectionLimits = Pick<WebSocketConnectionOptions, 'maxMessage' | 'highWater' | 'stuckFor'>
+
+/** The options of a {@link WebSocketServer}. */
+export interface WebSocketServerOptions {
+  http: Server
+  server: GameServer
+  path?: string | null
+  maxClients?: number
+  heartbeat?: number
+  silence?: number
+  connection?: ConnectionLimits
+  compress?: boolean
+  log?: Logger | null
+}
+
 export class WebSocketServer {
+  declare compress: boolean
+  declare server: GameServer
+  declare path: string | null
+  declare maxClients: number
+  declare heartbeat: number
+  declare silence: number
+  declare connectionOptions: ConnectionLimits
+  declare log: Logger | null
+  declare connections: Set<WebSocketConnection>
+  declare timer: ReturnType<typeof setInterval> | null
+
   /**
-   * @param {object} options
-   * @param {object} options.http A Node `http.Server` (its `upgrade` requests are taken)
-   * @param {GameServer} options.server The game server the connections join
-   * @param {string} options.path The path WebSocket requests ask for (default any)
-   * @param {number} options.maxClients The most connections at once (default 16)
-   * @param {number} options.heartbeat Milliseconds between pings (default 15000)
-   * @param {number} options.silence Milliseconds without a word from a client before it is closed (default 45000)
-   * @param {object} options.connection Options for each WebSocketConnection (maxMessage, highWater, stuckFor)
-   * @param {boolean} options.compress Agree to permessage-deflate when a client offers it (default true)
-   * @param {Logger} options.log For connections opened, closed and refused (optional)
+   * @param options
+   * @param options.http A Node `http.Server` (its `upgrade` requests are taken)
+   * @param options.server The game server the connections join
+   * @param options.path The path WebSocket requests ask for (default any)
+   * @param options.maxClients The most connections at once (default 16)
+   * @param options.heartbeat Milliseconds between pings (default 15000)
+   * @param options.silence Milliseconds without a word from a client before it is closed (default 45000)
+   * @param options.connection Options for each WebSocketConnection (maxMessage, highWater, stuckFor)
+   * @param options.compress Agree to permessage-deflate when a client offers it (default true)
+   * @param options.log For connections opened, closed and refused (optional)
    */
-  constructor ({ http, server, path = null, maxClients = 16, heartbeat = 15000, silence = 45000, connection = {}, compress = true, log = null }) {
+  constructor ({ http, server, path = null, maxClients = 16, heartbeat = 15000, silence = 45000, connection = {}, compress = true, log = null }: WebSocketServerOptions) {
     this.compress = compress
     this.server = server
     this.path = path
@@ -42,25 +74,26 @@ export class WebSocketServer {
     this.log = log
     this.connections = new Set()
     this.timer = null
-    http.on('upgrade', (req, socket) => this.upgrade(req, socket))
+    // An HTTP server's upgraded socket is a net.Socket
+    http.on('upgrade', (req, socket) => this.upgrade(req, socket as Socket))
   }
 
   /** Starts the heartbeat. */
-  start () {
+  start (): void {
     if (this.timer) return
     this.timer = setInterval(() => this.beat(), this.heartbeat)
     this.timer.unref()
   }
 
   // Every client pinged; the silent ones closed
-  beat () {
+  beat (): void {
     for (const c of [...this.connections]) c.alive(this.silence)
   }
 
-  upgrade (req, socket) {
+  upgrade (req: IncomingMessage, socket: Socket): void {
     socket.on('error', () => socket.destroy())
     const key = req.headers['sec-websocket-key']
-    if (!key || req.headers.upgrade?.toLowerCase() !== 'websocket' || (this.path && req.url.split('?')[0] !== this.path)) {
+    if (!key || req.headers.upgrade?.toLowerCase() !== 'websocket' || (this.path && req.url!.split('?')[0] !== this.path)) {
       socket.end('HTTP/1.1 400 Bad Request\r\n\r\n')
       return
     }
@@ -75,14 +108,14 @@ export class WebSocketServer {
     const extension = deflate ? 'Sec-WebSocket-Extensions: permessage-deflate; server_no_context_takeover; client_no_context_takeover\r\n' : ''
     socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n' + extension + '\r\n')
     const address = req.socket.remoteAddress
-    let game = null
+    let game: GameConnection | null = null
     const connection = new WebSocketConnection(Object.assign({}, this.connectionOptions, {
       socket,
       deflate,
-      onMessage: (text) => this.server.receive(game, text),
+      onMessage: (text: string) => this.server.receive(game!, text),
       onClose: () => {
         this.connections.delete(connection)
-        this.server.disconnect(game)
+        this.server.disconnect(game!)
         if (this.log) this.log.info(`connection from ${address} closed (${this.connections.size} open)`)
       }
     }))
@@ -94,9 +127,9 @@ export class WebSocketServer {
   /**
    * Closes every connection (going away): each client is told and its game ends. Settles once the closes are
    * written, or after `wait` milliseconds at most (default 1000).
-   * @returns {Promise}
+   * @returns Settles when they are closed
    */
-  close (wait = 1000) {
+  close (wait = 1000): Promise<unknown> {
     if (this.timer) clearInterval(this.timer)
     this.timer = null
     const ends = [...this.connections].map((c) => new Promise((resolve) => {

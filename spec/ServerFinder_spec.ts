@@ -1,34 +1,37 @@
 import { describe, it, expect } from 'vitest'
 import ServerFinder from '../lib/ServerFinder.ts'
 import ServerConfig from '../lib/ServerConfig.ts'
+import type { AddressRequest } from '../lib/ServerConfig.ts'
+import type { FinderSocket } from '../lib/ServerFinder.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('ServerFinder', () => {
   // A storage that keeps items in a map
   function storage () {
-    const items = new Map()
-    return { getItem: (k) => items.get(k) || null, setItem: (k, v) => items.set(k, v) }
+    const items = new Map<string, string>()
+    return { getItem: (k: string) => items.get(k) || null, setItem: (k: string, v: string) => items.set(k, v) }
   }
 
   // A socket factory where only the addresses in `answering` open (asynchronously); the rest fail
-  function sockets (answering) {
-    const made = []
-    const socket = (address) => {
-      const listeners = {}
-      const s = { address, close () {}, addEventListener: (name, fn) => { listeners[name] = fn } }
+  function sockets (answering: string[]) {
+    const made: string[] = []
+    const socket = (address: string) => {
+      const listeners: Record<string, () => void> = {}
+      const s = { address, close () {}, addEventListener: (name: string, fn: () => void) => { listeners[name] = fn } }
       made.push(address)
       setTimeout(() => (answering.includes(address) ? listeners.open() : listeners.error()), 0)
-      return s
+      return stub<FinderSocket>(s)
     }
     return { socket, made }
   }
 
   // A config screen that answers with the addresses given, in turn, recording what it was told
-  function config (answers) {
-    const told = []
+  function config (answers: string[]) {
+    const told: string[] = []
     return {
       told,
-      ask: ({ message, address }) => { told.push('ask: ' + message + ' [' + address + ']'); return Promise.resolve(answers.shift()) },
-      say: (message) => told.push('say: ' + message),
+      ask: ({ message, address }: AddressRequest) => { told.push('ask: ' + message + ' [' + address + ']'); return Promise.resolve(answers.shift() as string) },
+      say: (message: string) => told.push('say: ' + message),
       hide: () => told.push('hide')
     }
   }
@@ -62,7 +65,7 @@ describe('ServerFinder', () => {
     const finder = new ServerFinder({ key: 'k', location, storage: storage(), socket: net.socket })
     const found = await finder.find()
     expect(found.address).toBe('ws://example.org:8053/game')
-    expect(found.socket.address).toBe('ws://example.org:8053/game')
+    expect((found.socket as FinderSocket & { address: string }).address).toBe('ws://example.org:8053/game')
     expect(net.made).toEqual(['ws://other:1/game', 'ws://example.org:8053/game'])
   })
 
@@ -85,7 +88,7 @@ describe('ServerFinder', () => {
   })
 
   it('should give up on a socket that does not open in time', async () => {
-    const finder = new ServerFinder({ key: 'k', location, storage: storage(), wait: 5, socket: () => ({ close () {}, addEventListener () {} }) })
+    const finder = new ServerFinder({ key: 'k', location, storage: storage(), wait: 5, socket: () => stub<FinderSocket>({ close () {}, addEventListener () {} }) })
     expect(await finder.open('ws://silent/game')).toBeNull()
     const throwing = new ServerFinder({ key: 'k', location, storage: storage(), socket: () => { throw new Error('bad address') } })
     expect(await throwing.open('nonsense')).toBeNull()

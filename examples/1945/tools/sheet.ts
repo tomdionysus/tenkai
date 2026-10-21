@@ -1,12 +1,19 @@
 // The game's sprite sheet made from the art: assets/sprite.png has its tiles boxed by grey grid lines, which show
 // as hairlines round a sprite drawn rotated or at a fraction of a pixel (the browser samples a texel past the
 // tile's edge). This erases the grid lines, leaving transparency between the tiles, and writes data/sprites.png,
-// which src/sprites.js cuts with the same offsets and spacing.
+// which src/sprites.ts cuts with the same offsets and spacing.
 //
-//   node tools/sheet.mjs
+//   npx tsx tools/sheet.ts
 import fs from 'fs'
 import zlib from 'zlib'
 import { PNG } from '../../../index.ts'
+
+/** An RGBA picture: 4 bytes a pixel, the rows one after another. */
+interface RGBA {
+  width: number
+  height: number
+  data: Buffer
+}
 
 const FROM = new URL('../assets/sprite.png', import.meta.url)
 const TO = new URL('../data/sprites.png', import.meta.url)
@@ -31,7 +38,7 @@ const GRIDS = [
   { x: 199, y: 199, w: 98, h: 98, s: 1, cols: 1, rows: 1 } // the bomber's first box
 ]
 
-function readPNG (file) {
+function readPNG (file: URL): RGBA {
   const p = PNG.decode(fs.readFileSync(file), zlib.inflateSync)
   if (p.channels === 4) return { width: p.width, height: p.height, data: Buffer.from(p.data.buffer, p.data.byteOffset, p.data.length) }
   // Other kinds as RGBA
@@ -43,13 +50,13 @@ function readPNG (file) {
   return { width: p.width, height: p.height, data: out }
 }
 
-function writePNG (file, { width, height, data }) {
+function writePNG (file: URL, { width, height, data }: RGBA): void {
   fs.writeFileSync(file, PNG.encode({ width, height, channels: 4, data }, zlib.deflateSync))
 }
 
 const image = readPNG(FROM)
 let erased = 0
-const clear = (x, y) => {
+const clear = (x: number, y: number): void => {
   if (x < 0 || y < 0 || x >= image.width || y >= image.height) return
   const o = (y * image.width + x) * 4
   if (image.data[o + 3] !== 255 || Math.abs(image.data[o] - GREY[0]) > NEAR || Math.abs(image.data[o + 1] - GREY[1]) > NEAR || Math.abs(image.data[o + 2] - GREY[2]) > NEAR) return

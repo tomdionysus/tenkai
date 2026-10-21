@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import StateDiff from '../lib/StateDiff.ts'
 
 describe('StateDiff', () => {
-  const roundTrip = (a, b) => {
+  const roundTrip = (a: unknown, b: unknown): unknown => {
     const patch = StateDiff.diff(a, b)
     const sent = patch === undefined ? undefined : JSON.parse(JSON.stringify(patch))
     return StateDiff.apply(a, sent)
@@ -36,7 +36,7 @@ describe('StateDiff', () => {
   it('should not change the state it is given', () => {
     const a = { list: [1, 2], o: { k: 1 } }
     const copy = JSON.parse(JSON.stringify(a))
-    StateDiff.apply(a, StateDiff.diff(a, { list: [3], o: {} }))
+    StateDiff.apply<unknown>(a, StateDiff.diff<unknown>(a, { list: [3], o: {} }))
     expect(a).toEqual(copy)
   })
 })

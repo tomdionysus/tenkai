@@ -1,3 +1,6 @@
+import type IndexedSurface from './IndexedSurface.ts'
+import type { Rect } from './types.ts'
+
 /**
  * Minimap draws a tile map small, as strategy games' radars show it: part of the map (its playable area) a few
  * pixels a tile, scaled up as far as whole pixels go to fill a rectangle of an {@link IndexedSurface}, each cell in a
@@ -17,40 +20,44 @@ radar.draw(frame, {
 const cell = radar.cellAt(mouseX, mouseY, map.limits)
  */
 class Minimap {
+  declare rect: Rect
+  declare background: number | null
+  declare outline: number | undefined
+
   /**
-   * @param {object} options
-   * @property {object} rect Where it draws: `{ x, y, width, height }`
-   * @property {integer} background The colour under it (default 0; null leaves what is there)
-   * @property {integer} outline The view's outline colour
+   * @param options
+   * @property rect Where it draws: `{ x, y, width, height }`
+   * @property background The colour under it (default 0; null leaves what is there)
+   * @property outline The view's outline colour
    */
-  constructor (options) {
+  constructor (options: MinimapOptions) {
     this.rect = options.rect
     this.background = options.background === undefined ? 0 : options.background
     this.outline = options.outline
   }
 
   /** Pixels a cell, for an area of the map: as many whole pixels as fill the rectangle (at least 1). */
-  scale (area) {
+  scale (area: Rect): number {
     var r = this.rect
     return Math.max(1, Math.floor(Math.min(r.width / area.width, r.height / area.height)))
   }
 
   /**
    * Draws it.
-   * @param {IndexedSurface} surface
-   * @param {object} options
-   * @param {object} options.area The part of the map shown: `{ x, y, width, height }` in cells
-   * @param {function} options.colour `(x, y) => colour or null`, for each cell of the area (optional); a function
+   * @param surface
+   * @param options
+   * @param options.area The part of the map shown: `{ x, y, width, height }` in cells
+   * @param options.colour `(x, y) => colour or null`, for each cell of the area (optional); a function
    *   `(surface, px, py, size)` in place of a colour draws the cell itself
-   * @param {object[]} options.dots `{ x, y, colour }` each, in map cells (optional); `colour` may be such a function
-   * @param {object} options.view The main view's cells, `{ x, y, width, height }`, outlined (optional)
+   * @param options.dots `{ x, y, colour }` each, in map cells (optional); `colour` may be such a function
+   * @param options.view The main view's cells, `{ x, y, width, height }`, outlined (optional)
    */
-  draw (surface, options) {
+  draw (surface: IndexedSurface, options: MinimapDrawOptions): void {
     var r = this.rect
     var a = options.area
     var k = this.scale(a)
     if (this.background !== null) surface.fill(r.x, r.y, r.width, r.height, this.background)
-    var cell = (x, y, c) => {
+    var cell = (x: number, y: number, c: MinimapColour | null | undefined): void => {
       if (c === null || c === undefined) return
       var px = r.x + (x - a.x) * k
       var py = r.y + (y - a.y) * k
@@ -71,7 +78,7 @@ class Minimap {
   }
 
   /** The cell `{ x, y }` under a point on the minimap, or null. */
-  cellAt (px, py, area) {
+  cellAt (px: number, py: number, area: Rect): { x: number, y: number } | null {
     var r = this.rect
     if (px < r.x || py < r.y || px >= r.x + r.width || py >= r.y + r.height) return null
     var k = this.scale(area)
@@ -79,14 +86,14 @@ class Minimap {
   }
 
   // The view's edges, a pixel wide, clipped to the rectangle
-  _outline (surface, view, a, k) {
+  _outline (surface: IndexedSurface, view: Rect, a: Rect, k: number): void {
     var r = this.rect
     var vx = r.x + (view.x - a.x) * k
     var vy = r.y + (view.y - a.y) * k
     var vw = Math.min(view.width, a.width) * k
     var vh = Math.min(view.height, a.height) * k
-    var c = this.outline
-    var line = (x, y, len, vertical) => {
+    var c = this.outline!
+    var line = (x: number, y: number, len: number, vertical: boolean): void => {
       for (var i = 0; i < len; i++) {
         var px = vertical ? x : x + i
         var py = vertical ? y + i : y
@@ -98,6 +105,31 @@ class Minimap {
     line(vx, vy, vh, true)
     line(vx + vw - 1, vy, vh, true)
   }
+}
+
+/** A cell's or a dot's colour: a palette number, or a function `(surface, px, py, size)` that draws it. */
+export type MinimapColour = number | ((surface: IndexedSurface, px: number, py: number, size: number) => void)
+
+/** A thing shown on a {@link Minimap}, at a map cell. */
+export interface MinimapDot {
+  x: number
+  y: number
+  colour: MinimapColour | null | undefined
+}
+
+/** The options of a {@link Minimap}. */
+export interface MinimapOptions {
+  rect: Rect
+  background?: number | null
+  outline?: number
+}
+
+/** What {@link Minimap#draw} draws. */
+export interface MinimapDrawOptions {
+  area: Rect
+  colour?: (x: number, y: number) => MinimapColour | null | undefined
+  dots?: MinimapDot[]
+  view?: Rect
 }
 
 export default Minimap

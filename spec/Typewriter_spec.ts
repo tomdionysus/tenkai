@@ -3,7 +3,7 @@ import Typewriter from '../lib/Typewriter.ts'
 
 describe('Typewriter', () => {
   it('should let out a letter a tick, telling each as it comes, and say when all are out', () => {
-    const came = []
+    const came: string[] = []
     const typing = new Typewriter({ letter: (ch, i) => came.push(ch + i) })
     expect(typing.tick('AB')).toBe(false)
     expect(typing.shown('AB')).toEqual('A')
@@ -16,7 +16,7 @@ describe('Typewriter', () => {
   })
 
   it('should wait so many ticks between letters, and take a count in place of the text', () => {
-    const came = []
+    const came: string[] = []
     const typing = new Typewriter({ every: 3, letter: (ch) => came.push(ch) })
     typing.tick(2)
     typing.tick(2)

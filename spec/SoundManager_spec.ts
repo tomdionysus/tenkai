@@ -1,27 +1,72 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import type { Mock } from 'vitest'
 import SoundManager from '../lib/SoundManager.ts'
+import { stub } from './helpers/spies.ts'
+
+// A buffer source the spec ends and looks at; the manager sets its onended and loop points
+interface FakeSource {
+  playbackRate: { value: number }
+  connect (next: unknown): unknown
+  start: Mock
+  stop: Mock
+  onended: () => void
+  loop?: boolean
+  loopStart?: number
+  loopEnd?: number
+}
+
+interface FakeGain {
+  gain: { value: number, setTargetAtTime: Mock }
+  connect?: (next: unknown) => unknown
+}
+
+interface FakePanner {
+  pan: { value: number }
+  connect (next: unknown): unknown
+}
+
+interface FakeAudioContext {
+  state: string
+  currentTime: number
+  destination: object
+  sources: FakeSource[]
+  resume: Mock
+  decodeAudioData (data: unknown): Promise<{ decoded: unknown, duration: number }>
+  createGain (): FakeGain
+  createBufferSource (): FakeSource
+  createStereoPanner?: () => FakePanner
+}
+
+// A media element the spec looks at; the manager sets its loop and volume
+interface FakeElement {
+  src?: string
+  play (): Promise<void>
+  pause (): void
+  loop?: boolean
+  volume?: number
+}
 
 // A minimal stand-in for the Web Audio API
-function fakeContext () {
-  var ctx = {
+function fakeContext (): FakeAudioContext {
+  var ctx: FakeAudioContext = {
     state: 'running',
     currentTime: 0,
     destination: {},
     sources: [],
     resume: vi.fn(),
-    decodeAudioData: (data) => Promise.resolve({ decoded: data, duration: 10 }),
+    decodeAudioData: (data: unknown) => Promise.resolve({ decoded: data, duration: 10 }),
     createGain: () => {
-      var gain = { gain: { value: 1, setTargetAtTime: vi.fn() } }
-      gain.connect = (next) => next
+      var gain: FakeGain = { gain: { value: 1, setTargetAtTime: vi.fn() } }
+      gain.connect = (next: unknown) => next
       return gain
     },
     createBufferSource: () => {
-      var source = {
+      var source = stub<FakeSource>({
         playbackRate: { value: 1 },
-        connect: (next) => next,
+        connect: (next: unknown) => next,
         start: vi.fn(),
         stop: vi.fn().mockImplementation(() => source.onended && source.onended())
-      }
+      })
       ctx.sources.push(source)
       return source
     }
@@ -30,14 +75,14 @@ function fakeContext () {
 }
 
 describe('SoundManager', () => {
-  var ctx, sounds
+  var ctx: FakeAudioContext, sounds: SoundManager
   beforeEach(() => {
     ctx = fakeContext()
-    global.fetch = vi.fn().mockImplementation((url) => Promise.resolve({ ok: !url.includes('missing'), arrayBuffer: () => Promise.resolve(url) }))
-    sounds = new SoundManager({ base: 'snd/', context: ctx })
+    Object.assign(globalThis, { fetch: vi.fn().mockImplementation((url: string) => Promise.resolve({ ok: !url.includes('missing'), arrayBuffer: () => Promise.resolve(url) })) })
+    sounds = new SoundManager({ base: 'snd/', context: stub<AudioContext>(ctx) })
   })
 
-  afterEach(() => { delete global.fetch })
+  afterEach(() => { delete (globalThis as Partial<typeof globalThis>).fetch })
 
   it('should load each sound once, with the base prefixed', async () => {
     await sounds.load('a.wav')
@@ -85,7 +130,7 @@ describe('SoundManager', () => {
   })
 
   it('should stop the previous effect when effects are exclusive', async () => {
-    sounds = new SoundManager({ context: ctx, exclusiveEffects: true })
+    sounds = new SoundManager({ context: stub<AudioContext>(ctx), exclusiveEffects: true })
     sounds.playEffect('a.wav')
     await new Promise((resolve) => setTimeout(resolve, 0))
     sounds.playEffect('b.wav')
@@ -132,14 +177,14 @@ describe('SoundManager', () => {
   })
 
   it('should stream music from a media element, replacing what is playing', () => {
-    var elements = []
+    var elements: FakeElement[] = []
     var music = new SoundManager({
       base: 'music/',
-      context: ctx,
-      createMusic: (src) => {
-        var el = { src, play: vi.fn().mockReturnValue(Promise.resolve()), pause: vi.fn() }
+      context: stub<AudioContext>(ctx),
+      createMusic: (src: string) => {
+        var el: FakeElement = { src, play: vi.fn().mockReturnValue(Promise.resolve()), pause: vi.fn() }
         elements.push(el)
-        return el
+        return stub<HTMLAudioElement>(el)
       }
     })
     music.playMusic('theme.mp3', { volume: 0.6 })
@@ -259,8 +304,8 @@ describe('SoundManager', () => {
     })
 
     it('should scale streamed music by the music channel', () => {
-      var element = { play: () => Promise.resolve(), pause: () => {} }
-      sounds = new SoundManager({ context: ctx, createMusic: () => element })
+      var element: FakeElement = { play: () => Promise.resolve(), pause: () => {} }
+      sounds = new SoundManager({ context: stub<AudioContext>(ctx), createMusic: () => stub<HTMLAudioElement>(element) })
       sounds.playMusic('m.ogg', { volume: 0.5 })
       sounds.setChannelVolume('music', 0.5)
       expect(element.volume).toEqual(0.25)
@@ -288,9 +333,9 @@ describe('SoundManager', () => {
 describe('SoundManager positional sound', () => {
   it('should pan a sound through a stereo panner when asked, and not otherwise', () => {
     var ctx = fakeContext()
-    var panners = []
-    ctx.createStereoPanner = () => { var p = { pan: { value: 0 }, connect: (next) => next }; panners.push(p); return p }
-    var sounds = new SoundManager({ context: ctx })
+    var panners: FakePanner[] = []
+    ctx.createStereoPanner = () => { var p: FakePanner = { pan: { value: 0 }, connect: (next: unknown) => next }; panners.push(p); return p }
+    var sounds = new SoundManager({ context: stub<AudioContext>(ctx) })
     vi.spyOn(sounds, 'load').mockReturnValue(new Promise(() => {}))
     sounds.play('a.wav', { pan: 0.5 })
     expect(panners.length).toEqual(1)
@@ -318,8 +363,8 @@ describe('SoundManager positional sound', () => {
 describe('SoundManager handle elapsed', () => {
   it('should count seconds into the sound from where it was started or sought', async () => {
     const ctx = fakeContext()
-    const sounds = new SoundManager({ context: ctx })
-    vi.spyOn(sounds, 'load').mockReturnValue(Promise.resolve({ duration: 10 }))
+    const sounds = new SoundManager({ context: stub<AudioContext>(ctx) })
+    vi.spyOn(sounds, 'load').mockReturnValue(Promise.resolve(stub<AudioBuffer>({ duration: 10 })))
     const h = sounds.play('a.wav', { offset: 2 })
     expect(h.elapsed).toBe(0)
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve()

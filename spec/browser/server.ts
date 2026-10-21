@@ -15,7 +15,7 @@ http.createServer((req, res) => {
     let rest = ''
     run.stdout.on('data', (chunk) => {
       const lines = (rest + chunk).split('\n')
-      rest = lines.pop()
+      rest = lines.pop() ?? ''
       for (const line of lines) if (line.startsWith('{')) res.write('data: ' + line + '\n\n')
     })
     run.stderr.on('data', (chunk) => res.write('data: ' + JSON.stringify({ event: 'stderr', text: String(chunk) }) + '\n\n'))

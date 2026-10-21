@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
-import { spyObject } from './helpers/spies.ts'
+import { spyObject, stub } from './helpers/spies.ts'
 import StartScreen from '../lib/StartScreen.ts'
+import type { StartScreenLayout } from '../lib/StartScreen.ts'
+import type { Rect } from '../lib/types.ts'
 import TenkaiLogo from '../lib/TenkaiLogo.ts'
 
 describe('StartScreen', () => {
@@ -9,8 +11,24 @@ describe('StartScreen', () => {
     c.measureText.mockReturnValue({ width: 10 })
     return c
   }
-  var target = () => {
-    var listeners = {}
+  type Listener = (e: object) => void
+  interface Target {
+    listeners: Record<string, Listener>
+    addEventListener: (type: string, fn: Listener) => void
+    removeEventListener: (type: string) => void
+  }
+  interface Overlay extends Target {
+    style: Record<string, string>
+    getContext: () => unknown
+    parentNode?: object | null
+    width?: number
+    height?: number
+  }
+  // A layout the spec knows has its cover
+  type Covered = StartScreenLayout & { cover: Rect }
+  type PageWindow = Window & typeof globalThis
+  var target = (): Target => {
+    var listeners: Record<string, Listener> = {}
     return {
       listeners,
       addEventListener: (type, fn) => { listeners[type] = fn },
@@ -27,8 +45,8 @@ describe('StartScreen', () => {
   })
 
   it('should size everything from the shorter side', () => {
-    var s = new StartScreen({ logo: { complete: true, naturalWidth: 300, naturalHeight: 200 } })
-    s._logoImage = s.logo
+    var s = new StartScreen({ logo: stub<HTMLImageElement>({ complete: true, naturalWidth: 300, naturalHeight: 200 }) })
+    s._logoImage = s.logo as HTMLImageElement
     var wide = s.layout(1200, 600)
     var tall = s.layout(600, 1200)
     expect(wide.title.size).toEqual(50)
@@ -39,10 +57,10 @@ describe('StartScreen', () => {
   })
 
   it('should put cover art above the title, centred with the lines under it', () => {
-    var s = new StartScreen({ logo: null, cover: { complete: true, naturalWidth: 400, naturalHeight: 400 } })
-    s._coverImage = s.cover
+    var s = new StartScreen({ logo: null, cover: stub<HTMLImageElement>({ complete: true, naturalWidth: 400, naturalHeight: 400 }) })
+    s._coverImage = s.cover as HTMLImageElement
     var plain = new StartScreen({ logo: null }).layout(1200, 600)
-    var l = s.layout(1200, 600)
+    var l = s.layout(1200, 600) as Covered
     // Half the shorter side, square, in the middle across
     expect(l.cover).toEqual({ x: 450, y: l.cover.y, width: 300, height: 300 })
     // Above the title, the title, subtitle and prompt moved down together
@@ -52,14 +70,14 @@ describe('StartScreen', () => {
     var below = 600 - (l.prompt.y + l.prompt.size / 2)
     expect(Math.abs(l.cover.y - below)).toBeLessThan(2)
     var c = context()
-    s.draw(c, 1200, 600, 0)
+    s.draw(stub<CanvasRenderingContext2D>(c), 1200, 600, 0)
     expect(c.drawImage).toHaveBeenCalledWith(s.cover, 450, l.cover.y, 300, 300)
   })
 
   it('should keep cover art within a narrow screen', () => {
-    var s = new StartScreen({ logo: null, cover: { complete: true, naturalWidth: 800, naturalHeight: 400 } })
-    s._coverImage = s.cover
-    var l = s.layout(300, 900)
+    var s = new StartScreen({ logo: null, cover: stub<HTMLImageElement>({ complete: true, naturalWidth: 800, naturalHeight: 400 }) })
+    s._coverImage = s.cover as HTMLImageElement
+    var l = s.layout(300, 900) as Covered
     expect(l.cover.width).toBeLessThanOrEqual(300)
     expect(l.cover.x).toBeGreaterThanOrEqual(0)
   })
@@ -69,9 +87,10 @@ describe('StartScreen', () => {
     var c = context()
     // At 25 pixels (300 / 12) it would be 900 wide: shrunk to 90% of 400, 10 pixels
     c.measureText.mockReturnValue({ width: 900 })
-    var fonts = {}
-    c.fillText.mockImplementation((text) => { fonts[text] = c.font })
-    s.draw(c, 400, 300, 0)
+    var fonts: Record<string, string> = {}
+    var ctx = stub<CanvasRenderingContext2D>(c)
+    c.fillText.mockImplementation((text) => { fonts[text as string] = ctx.font })
+    s.draw(ctx, 400, 300, 0)
     expect(fonts['A VERY LONG TITLE']).toEqual('bold 10px sans-serif')
   })
 
@@ -80,7 +99,7 @@ describe('StartScreen', () => {
     var element = Object.assign(target(), { width: 320, height: 200, getContext: () => c })
     var win = target()
     var started = vi.fn()
-    var s = new StartScreen({ title: 'Test', logo: null }).show({ element, window: win, onStart: started })
+    var s = new StartScreen({ title: 'Test', logo: null }).show({ element: stub<HTMLCanvasElement>(element), window: stub<PageWindow>(win), onStart: started })
     expect(c.fillText).toHaveBeenCalledWith('Test', 160, expect.any(Number))
     expect(c.fillText).toHaveBeenCalledWith('Click or press any key to start', 160, expect.any(Number))
     win.listeners.keydown({ type: 'keydown', key: 'Tab' })
@@ -94,21 +113,21 @@ describe('StartScreen', () => {
 
   it('should cover the window on a page of its own, at the screen\'s density, following its size', () => {
     var c = context()
-    var overlay = Object.assign(target(), { style: {}, getContext: () => c, parentNode: null })
-    var body = { appendChild: (o) => { o.parentNode = body }, removeChild: vi.fn() }
+    var overlay: Overlay = Object.assign(target(), { style: {}, getContext: () => c, parentNode: null })
+    var body = { appendChild: (o: Overlay) => { o.parentNode = body }, removeChild: vi.fn() }
     var doc = { body, createElement: () => overlay }
-    var frames = []
+    var frames: FrameRequestCallback[] = []
     var win = Object.assign(target(), {
       innerWidth: 800,
       innerHeight: 500,
       devicePixelRatio: 2,
       getComputedStyle: () => ({}),
-      requestAnimationFrame: (f) => { frames.push(f); return frames.length },
+      requestAnimationFrame: (f: FrameRequestCallback) => { frames.push(f); return frames.length },
       cancelAnimationFrame: () => {}
     })
     var element = Object.assign(target(), { width: 320, height: 200, getContext: () => context() })
     var started = vi.fn()
-    new StartScreen({ title: 'Test', logo: null }).show({ element, window: win, document: doc, onStart: started })
+    new StartScreen({ title: 'Test', logo: null }).show({ element: stub<HTMLCanvasElement>(element), window: stub<PageWindow>(win), document: stub<Document>(doc), onStart: started })
     expect(overlay.width).toEqual(1600)
     expect(overlay.height).toEqual(1000)
     expect(overlay.style.width).toEqual('800px')
@@ -117,7 +136,7 @@ describe('StartScreen', () => {
     // The window gets smaller: the next frame lays it out again
     win.innerWidth = 400
     win.innerHeight = 600
-    frames.pop()(100)
+    ;(frames.pop() as FrameRequestCallback)(100)
     expect(overlay.width).toEqual(800)
     expect(c.fillText).toHaveBeenCalledWith('Test', 200, expect.any(Number))
     // A click on it starts the game and takes it away
@@ -128,11 +147,11 @@ describe('StartScreen', () => {
 
   it('should cover only the game canvas when asked, where it shows in the window', () => {
     var c = context()
-    var overlay = Object.assign(target(), { style: {}, getContext: () => c })
+    var overlay: Overlay = Object.assign(target(), { style: {}, getContext: () => c })
     var doc = { body: { appendChild: () => {} }, createElement: () => overlay }
     var win = Object.assign(target(), { innerWidth: 1000, innerHeight: 700, getComputedStyle: () => ({}) })
     var element = Object.assign(target(), { width: 960, height: 600, getContext: () => context(), getBoundingClientRect: () => ({ left: 20, top: 50, right: 980, bottom: 650 }) })
-    new StartScreen({ fit: 'canvas', logo: null }).show({ element, window: win, document: doc })
+    new StartScreen({ fit: 'canvas', logo: null }).show({ element: stub<HTMLCanvasElement>(element), window: stub<PageWindow>(win), document: stub<Document>(doc) })
     expect(overlay.style.left).toEqual('20px')
     expect(overlay.style.top).toEqual('50px')
     expect(overlay.width).toEqual(960)

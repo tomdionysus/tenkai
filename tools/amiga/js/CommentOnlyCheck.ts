@@ -11,20 +11,33 @@ import path from 'path'
 import { createRequire } from 'module'
 import { fileURLToPath } from 'url'
 
+/** Code in, the same code minified out. */
+export type CodeTransform = (code: string) => string
+
+/** A changed file and what changed in it. */
+export interface CommentOnlyResult {
+  file: string
+  verdict: 'same' | 'code changed' | 'new file'
+}
+
 export class CommentOnlyCheck {
+  declare folder: string
+  declare commit: string
+  declare transform: CodeTransform
+
   /**
-   * @param {string} folder the source folder, relative to the repository root
-   * @param {string} commit the commit to compare with
-   * @param {function} transform (code) => minified code; default esbuild's transformSync
+   * @param folder the source folder, relative to the repository root
+   * @param commit the commit to compare with
+   * @param transform (code) => minified code; default esbuild's transformSync
    */
-  constructor (folder, commit = 'HEAD', transform = null) {
+  constructor (folder: string, commit: string = 'HEAD', transform: CodeTransform | null = null) {
     this.folder = folder
     this.commit = commit
     this.transform = transform || CommentOnlyCheck.esbuild()
   }
 
-  static esbuild () {
-    let esbuild = null
+  static esbuild (): CodeTransform {
+    let esbuild: typeof import('esbuild') | null = null
     for (const from of [path.join(process.cwd(), 'noop.js'), fileURLToPath(import.meta.url)]) {
       try {
         esbuild = createRequire(from)('esbuild')
@@ -32,18 +45,19 @@ export class CommentOnlyCheck {
       } catch (e) {}
     }
     if (!esbuild) throw new Error('esbuild not found (from the current folder or this script\'s)')
-    return (code) => esbuild.transformSync(code, { minify: true, loader: 'ts', format: 'esm' }).code
+    const found = esbuild
+    return (code) => found.transformSync(code, { minify: true, loader: 'ts', format: 'esm' }).code
   }
 
-  git (...args) {
+  git (...args: string[]): string {
     return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 })
   }
 
-  /** @returns {{file: string, verdict: 'same'|'code changed'|'new file'}[]} */
-  results () {
+  /** @returns each changed file with its verdict */
+  results (): CommentOnlyResult[] {
     const changed = this.git('diff', '--name-only', this.commit, '--', this.folder).split('\n').filter((f) => /\.(m?js|ts)$/.test(f))
     const root = this.git('rev-parse', '--show-toplevel').trim()
-    return changed.map((file) => {
+    return changed.map((file): CommentOnlyResult => {
       let before
       try {
         before = this.git('show', this.commit + ':' + file)

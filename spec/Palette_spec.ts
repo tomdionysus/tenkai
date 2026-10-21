@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import Palette from '../lib/Palette.ts'
+import type { PaletteCycle } from '../lib/Palette.ts'
 
 describe('Palette', () => {
   var ramp = () => new Palette({ size: 8, colors: [0, 0, 0, 10, 10, 10, 20, 20, 20, 30, 30, 30, 40, 40, 40, 50, 50, 50, 60, 60, 60, 70, 70, 70] })
@@ -51,7 +52,7 @@ describe('Palette', () => {
 
   it('should run colour cycles by their delays', () => {
     var p = ramp()
-    var rotated = []
+    var rotated: PaletteCycle[] = []
     var c = p.addCycle({ start: 1, end: 3, delay: 3 })
     p.addCycle({ start: 5, end: 6, delay: 0 })
     p.advanceCycles(2, (cycle) => rotated.push(cycle))
@@ -70,7 +71,7 @@ describe('Palette', () => {
 
   it('should map every entry through a function into a new palette', () => {
     var p = ramp()
-    var seen = []
+    var seen: number[] = []
     var grey = p.map((c, i) => { seen.push(i); return [c[0] * 2, 0, i] })
     expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
     expect(grey.size).toEqual(8)

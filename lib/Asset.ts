@@ -11,7 +11,7 @@ class Asset {
 
   /**
 	* Create a new Asset with the specified options
-	* @param {object} options The options object for the Asset - see below
+	* @param options The options object for the Asset - see below
 	* @example
 import { Asset } from 'tenkai'
 
@@ -27,7 +27,7 @@ var asset = new Asset({
 
   /**
 	* Load the Asset asynchronously from its src and optionally trigger the supplied callback when available.
-	* @param {function} callback The callback function to invoke when the asset has been loaded
+	* @param callback The callback function to invoke when the asset has been loaded
 	* @example
 asset.load((err, as) => {
   console.log("Asset "+as.name+" Loaded")

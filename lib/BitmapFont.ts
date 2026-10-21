@@ -1,3 +1,59 @@
+import type { Picture, PictureSource, Rect } from './types.ts'
+
+/** The options of a {@link BitmapFont}. */
+export interface BitmapFontOptions {
+  image?: PictureSource | null
+  cellWidth: number
+  cellHeight: number
+  columns?: number
+  originX?: number
+  originY?: number
+  pitchX?: number
+  pitchY?: number
+  characters?: string | Record<string, number>
+  widths?: number[] | Record<string, number> | null
+  spacing?: number
+  lineHeight?: number
+  lineBreak?: string | null
+  upperCase?: boolean
+  ink?: string
+}
+
+/** The options of {@link BitmapFont.fromBits}: the constructor's, without `image`, and the glyphs' bits. */
+export interface BitmapFontBitsOptions extends Omit<BitmapFontOptions, 'image'> {
+  /** Each cell's rows (a missing glyph is an empty cell) */
+  bits: (number[] | null | undefined)[]
+  /** `createCanvas(width, height)` (optional, default a DOM canvas) */
+  createCanvas?: (width: number, height: number) => HTMLCanvasElement
+}
+
+/** The options of {@link BitmapFont.readBits}. */
+export interface ReadBitsOptions {
+  /** Cells a row (default the image's width / cellWidth) */
+  columns?: number
+  /** `createCanvas(width, height)` (default a DOM canvas) */
+  createCanvas?: (width: number, height: number) => HTMLCanvasElement
+}
+
+/** How {@link BitmapFont#draw} draws text. */
+export interface BitmapFontDrawOptions {
+  /** Recolour the glyphs' ink (optional) */
+  colour?: string
+  /** Wrap to this width (optional) */
+  maxWidth?: number
+  /** 'left', 'center' or 'right' of x (optional, default 'left') */
+  align?: 'left' | 'center' | 'right'
+  /** `{ x, y, width, height }`: draw only inside this window (optional) */
+  clip?: Rect
+}
+
+/** The size of text in pixels, and its number of lines. */
+export interface TextSize {
+  width: number
+  height: number
+  lines: number
+}
+
 /**
  * A BitmapFont draws text from a sheet of glyphs: an image divided into equal cells, as old games stored their
  * fonts. It maps characters to cells, can recolour the glyphs (once per colour, cached), breaks lines at a
@@ -20,30 +76,47 @@ const font = new BitmapFont({
 font.draw(context, 'WARNING#PLASMODIAN WAVE', 40, 32, { colour: '#cc0000' })
  */
 class BitmapFont {
+  declare image: PictureSource | null | undefined
+  declare cellWidth: number
+  declare cellHeight: number
+  declare _columns: number | undefined
+  declare originX: number
+  declare originY: number
+  declare pitchX: number
+  declare pitchY: number
+  declare spacing: number
+  declare lineHeight: number
+  declare lineBreak: string | null
+  declare upperCase: boolean
+  declare ink: string
+  declare glyphs: Record<string, number>
+  declare widths: number[] | Record<string, number> | null
+  declare _tinted: Record<string, HTMLCanvasElement>
+
   /**
-   * @param {object} options
-   * @param {Asset|HTMLImageElement|HTMLCanvasElement} options.image The glyph sheet, or an Asset holding it
-   * @param {integer} options.cellWidth Width of a glyph cell
-   * @param {integer} options.cellHeight Height of a glyph cell
-   * @param {integer} options.columns Cells to a row of the sheet (optional, default the image's width / pitchX)
-   * @param {integer} options.originX Where the cells start on the sheet, for a font that is a region of a larger
+   * @param options
+   * @param options.image The glyph sheet, or an Asset holding it
+   * @param options.cellWidth Width of a glyph cell
+   * @param options.cellHeight Height of a glyph cell
+   * @param options.columns Cells to a row of the sheet (optional, default the image's width / pitchX)
+   * @param options.originX Where the cells start on the sheet, for a font that is a region of a larger
    *   picture (optional, default 0)
-   * @param {integer} options.originY
-   * @param {integer} options.pitchX The distance from one cell to the next on the sheet, for cells with a gap
+   * @param options.originY
+   * @param options.pitchX The distance from one cell to the next on the sheet, for cells with a gap
    *   between them (optional, default cellWidth)
-   * @param {integer} options.pitchY Likewise down the sheet (optional, default cellHeight)
-   * @param {string|object} options.characters The character of each cell in order, as a string, or an object
+   * @param options.pitchY Likewise down the sheet (optional, default cellHeight)
+   * @param options.characters The character of each cell in order, as a string, or an object
    *   mapping characters to cell numbers
-   * @param {number[]|object} options.widths Advance of each cell (array) or character (object), for proportional
+   * @param options.widths Advance of each cell (array) or character (object), for proportional
    *   fonts (optional, default cellWidth for all)
-   * @param {integer} options.spacing Extra pixels between characters (optional, default 0)
-   * @param {integer} options.lineHeight Pixels from one line to the next (optional, default cellHeight + 2)
-   * @param {string} options.lineBreak A character that also breaks lines, besides '\n' (optional)
-   * @param {boolean} options.upperCase Draw lower case as upper case (optional, default false)
-   * @param {string} options.ink The colour of the glyphs' pixels that `colour` replaces (optional, default
+   * @param options.spacing Extra pixels between characters (optional, default 0)
+   * @param options.lineHeight Pixels from one line to the next (optional, default cellHeight + 2)
+   * @param options.lineBreak A character that also breaks lines, besides '\n' (optional)
+   * @param options.upperCase Draw lower case as upper case (optional, default false)
+   * @param options.ink The colour of the glyphs' pixels that `colour` replaces (optional, default
    *   '#ffffff'); other pixels, such as a black outline, keep theirs
    */
-  constructor (options = {}) {
+  constructor (options: BitmapFontOptions = {} as BitmapFontOptions) {
     this.image = options.image
     this.cellWidth = options.cellWidth
     this.cellHeight = options.cellHeight
@@ -66,22 +139,22 @@ class BitmapFont {
   }
 
   /** The image element (resolving an Asset). */
-  get element () {
-    return this.image && this.image.element ? this.image.element : this.image
+  get element (): Picture | null | undefined {
+    return this.image && 'element' in this.image && this.image.element ? this.image.element : (this.image as Picture | null | undefined)
   }
 
-  get columns () {
+  get columns (): number {
     return this._columns || Math.max(1, Math.floor(((this.element ? this.element.width : this.pitchX) - this.originX) / this.pitchX))
   }
 
   /** The cell of a character, or undefined if the font has none. */
-  glyph (c) {
+  glyph (c: string): number | undefined {
     if (this.upperCase) c = c.toUpperCase()
     return this.glyphs[c]
   }
 
   /** How far a character moves the pen. */
-  advance (c) {
+  advance (c: string): number {
     var w = this.cellWidth
     if (this.widths) {
       var g = this.glyph(c)
@@ -92,7 +165,7 @@ class BitmapFont {
   }
 
   /** The text split at line breaks. */
-  lines (text) {
+  lines (text: string): string[] {
     var s = String(text)
     if (this.lineBreak) s = s.split(this.lineBreak).join('\n')
     return s.split('\n')
@@ -100,17 +173,17 @@ class BitmapFont {
 
   /**
    * The text's size in pixels.
-   * @param {string} text
-   * @returns {object} `{ width, height, lines }`
+   * @param text
+   * @returns `{ width, height, lines }`
    */
-  measure (text) {
+  measure (text: string): TextSize {
     var lines = this.lines(text)
     var width = 0
     for (var line of lines) width = Math.max(width, this.lineWidth(line))
     return { width, height: (lines.length - 1) * this.lineHeight + this.cellHeight, lines: lines.length }
   }
 
-  lineWidth (line) {
+  lineWidth (line: string): number {
     var w = 0
     for (var c of Array.from(line)) w += this.advance(c)
     return w ? w - this.spacing : 0
@@ -119,10 +192,9 @@ class BitmapFont {
   /**
    * Break text into lines no wider than `width` pixels, at spaces where it can (a word too long for a line is
    * broken anywhere). Existing line breaks are kept.
-   * @returns {string[]}
    */
-  wrap (text, width) {
-    var out = []
+  wrap (text: string, width: number): string[] {
+    var out: string[] = []
     for (var para of this.lines(text)) {
       var line = ''
       for (var word of para.split(' ')) {
@@ -147,18 +219,18 @@ class BitmapFont {
 
   /**
    * Draw text with its top left at (x, y).
-   * @param {CanvasRenderingContext2D} context
-   * @param {string} text
-   * @param {number} x
-   * @param {number} y
-   * @param {object} options
-   * @param {string} options.colour Recolour the glyphs' ink (optional)
-   * @param {number} options.maxWidth Wrap to this width (optional)
-   * @param {string} options.align 'left', 'center' or 'right' of x (optional, default 'left')
-   * @param {object} options.clip `{ x, y, width, height }`: draw only inside this window (optional)
-   * @returns {object} The size drawn, as from {@link BitmapFont#measure}
+   * @param context
+   * @param text
+   * @param x
+   * @param y
+   * @param options
+   * @param options.colour Recolour the glyphs' ink (optional)
+   * @param options.maxWidth Wrap to this width (optional)
+   * @param options.align 'left', 'center' or 'right' of x (optional, default 'left')
+   * @param options.clip `{ x, y, width, height }`: draw only inside this window (optional)
+   * @returns The size drawn, as from {@link BitmapFont#measure}
    */
-  draw (context, text, x, y, options = {}) {
+  draw (context: CanvasRenderingContext2D, text: string, x: number, y: number, options: BitmapFontDrawOptions = {}): TextSize {
     var lines = options.maxWidth ? this.wrap(text, options.maxWidth) : this.lines(text)
     var image = options.colour ? this.tinted(options.colour) : this.element
     if (options.clip) {
@@ -191,12 +263,12 @@ class BitmapFont {
    * The sheet with its ink pixels recoloured, made once per colour. Where no canvas is available the sheet is
    * used as it is.
    */
-  tinted (colour) {
+  tinted (colour: string): Picture | null | undefined {
     if (this._tinted[colour]) return this._tinted[colour]
     var image = this.element
     var canvas = typeof document !== 'undefined' && document.createElement ? document.createElement('canvas') : null
     var context = canvas && canvas.getContext ? canvas.getContext('2d') : null
-    if (!image || !context) return image
+    if (!image || !canvas || !context) return image
     canvas.width = image.width
     canvas.height = image.height
     context.drawImage(image, 0, 0)
@@ -220,24 +292,23 @@ class BitmapFont {
    * A font from glyphs given as rows of bits rather than a picture (as fonts are stored in many old games' code):
    * each glyph is a list of numbers, one a row, whose set bits, highest first, are its ink. The glyphs are drawn
    * white on a sheet of `columns` cells to a row, so `colour` recolours them as any font's.
-   * @param {object} options As the constructor's, without `image`, and:
-   * @param {number[][]} options.bits Each cell's rows (a missing glyph is an empty cell)
-   * @param {function} options.createCanvas `createCanvas(width, height)` (optional, default a DOM canvas)
-   * @returns {BitmapFont}
+   * @param options As the constructor's, without `image`, and:
+   * @param options.bits Each cell's rows (a missing glyph is an empty cell)
+   * @param options.createCanvas `createCanvas(width, height)` (optional, default a DOM canvas)
    */
-  static fromBits (options) {
+  static fromBits (options: BitmapFontBitsOptions): BitmapFont {
     var columns = options.columns || 16
     var w = options.cellWidth
     var h = options.cellHeight
     var bits = options.bits
-    var create = options.createCanvas || function (width, height) {
+    var create = options.createCanvas || function (width: number, height: number): HTMLCanvasElement {
       var c = document.createElement('canvas')
       c.width = width
       c.height = height
       return c
     }
     var canvas = create(columns * w, Math.max(1, Math.ceil(bits.length / columns)) * h)
-    var context = canvas.getContext('2d')
+    var context = canvas.getContext('2d')!
     context.fillStyle = '#ffffff'
     bits.forEach(function (rows, g) {
       if (!rows) return
@@ -254,26 +325,25 @@ class BitmapFont {
    * A font sheet's glyphs as rows of bits (the inverse of `fromBits`): for each of `count` cells, `cellHeight`
    * numbers whose set bits, highest first, are its ink (alpha 128 or more), for drawing glyphs into an
    * {@link IndexedSurface} (`bits`).
-   * @param {HTMLImageElement|HTMLCanvasElement} image The sheet
-   * @param {integer} cellWidth
-   * @param {integer} cellHeight
-   * @param {integer} count How many cells
-   * @param {object} options
-   * @param {integer} options.columns Cells a row (default the image's width / cellWidth)
-   * @param {function} options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
-   * @returns {number[][]}
+   * @param image The sheet
+   * @param cellWidth
+   * @param cellHeight
+   * @param count How many cells
+   * @param options
+   * @param options.columns Cells a row (default the image's width / cellWidth)
+   * @param options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
    */
-  static readBits (image, cellWidth, cellHeight, count, options = {}) {
+  static readBits (image: HTMLImageElement | HTMLCanvasElement, cellWidth: number, cellHeight: number, count: number, options: ReadBitsOptions = {}): number[][] {
     var columns = options.columns || Math.floor(image.width / cellWidth)
     var canvas = options.createCanvas ? options.createCanvas(image.width, image.height) : document.createElement('canvas')
     canvas.width = image.width
     canvas.height = image.height
-    var context = canvas.getContext('2d')
+    var context = canvas.getContext('2d')!
     context.drawImage(image, 0, 0)
     var d = context.getImageData(0, 0, image.width, image.height).data
-    var glyphs = []
+    var glyphs: number[][] = []
     for (var g = 0; g < count; g++) {
-      var rows = []
+      var rows: number[] = []
       for (var r = 0; r < cellHeight; r++) {
         var row = 0
         for (var k = 0; k < cellWidth; k++) {
@@ -289,7 +359,7 @@ class BitmapFont {
   }
 
   /** '#rgb' or '#rrggbb' as [r, g, b]. */
-  static rgb (colour) {
+  static rgb (colour: string): number[] {
     var h = colour.replace('#', '')
     if (h.length === 3) h = h.split('').map((c) => c + c).join('')
     return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))

@@ -12,30 +12,34 @@ gl.bufferData(gl.ARRAY_BUFFER, batch.vertices, gl.STREAM_DRAW)
 gl.drawArrays(gl.TRIANGLES, 0, batch.count)
  */
 class QuadBatch {
+  declare floats: number
+  declare data: Float32Array
+  /** Vertices gathered since `begin`. */
+  declare count: number
+
   /**
-   * @param {object} options
-   * @param {integer} options.floats Numbers a vertex (a corner's own and the quad's shared ones together)
-   * @param {integer} options.capacity Quads to make room for at first (default 256; it grows)
+   * @param options
+   * @param options.floats Numbers a vertex (a corner's own and the quad's shared ones together)
+   * @param options.capacity Quads to make room for at first (default 256; it grows)
    */
-  constructor (options = {}) {
+  constructor (options: QuadBatchOptions = {}) {
     this.floats = options.floats || 4
     this.data = new Float32Array(this.floats * 6 * (options.capacity || 256))
-    /** Vertices gathered since `begin`. */
     this.count = 0
   }
 
   /** Starts over: the next quad is the first. */
-  begin () {
+  begin (): void {
     this.count = 0
   }
 
   /**
    * Adds a quad: its four corners in order round it (clockwise or anti-clockwise), each corner's own numbers,
    * and the numbers every vertex of it shares.
-   * @param {number[][]} corners Four arrays of a corner's numbers
-   * @param {number[]} shared The quad's numbers, after each corner's (optional)
+   * @param corners Four arrays of a corner's numbers
+   * @param shared The quad's numbers, after each corner's (optional)
    */
-  quad (corners, shared = []) {
+  quad (corners: ArrayLike<number>[], shared: ArrayLike<number> = []): void {
     var n = this.floats
     if ((this.count + 6) * n > this.data.length) {
       var more = new Float32Array(this.data.length * 2)
@@ -54,9 +58,15 @@ class QuadBatch {
   }
 
   /** The vertices gathered, as a view of the array to give the buffer. */
-  get vertices () {
+  get vertices (): Float32Array {
     return this.data.subarray(0, this.count * this.floats)
   }
+}
+
+/** The options of a {@link QuadBatch}. */
+export interface QuadBatchOptions {
+  floats?: number
+  capacity?: number
 }
 
 export default QuadBatch

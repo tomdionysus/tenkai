@@ -3,11 +3,25 @@ import Entity from '../lib/Entity.ts'
 import Sheet from '../lib/Sheet.ts'
 import Scene from '../lib/Scene.ts'
 import ContextMock2D from './mocks/ContextMock2D.ts'
+import { stub } from './helpers/spies.ts'
+import type Container from '../lib/Container.ts'
+import type { Picture } from '../lib/types.ts'
+
+// A context that keeps its alpha across save and restore
+interface AlphaContext {
+  globalAlpha: number
+  saved?: number
+  save (): void
+  restore (): void
+  translate (): void
+  scale (): void
+  rotate (): void
+}
 
 describe('Entity', () => {
-  var image, sheet
+  var image: Picture, sheet: Sheet
   beforeEach(() => {
-    image = { width: 256, height: 128 }
+    image = stub<Picture>({ width: 256, height: 128 })
     sheet = new Sheet({
       image,
       tileWidth: 32,
@@ -44,7 +58,7 @@ describe('Entity', () => {
     })
 
     it('should make a sheet from a single image', () => {
-      var e = new Entity({ image: { element: { width: 40, height: 20 } } })
+      var e = new Entity({ image: { element: stub<Picture>({ width: 40, height: 20 }) } })
       expect([e.width, e.height]).toEqual([40, 20])
       expect(e.origin).toEqual([0, 0])
     })
@@ -52,7 +66,7 @@ describe('Entity', () => {
     it('should find the game through its parents', () => {
       var game = { isGameEngine: true }
       var scene = new Scene()
-      scene.parent = game
+      scene.parent = stub<Container>(game)
       var e = new Entity()
       var child = new Entity()
       scene.addEntity('e', e)
@@ -63,19 +77,19 @@ describe('Entity', () => {
   })
 
   describe('draw', () => {
-    var context
+    var context: ContextMock2D
     beforeEach(() => { context = new ContextMock2D() })
 
     it('should draw its tile with the anchor at its position, raised by its elevation', () => {
       var e = new Entity({ sheet, tile: [2, 1], x: 100, y: 50, elevation: 8 })
-      e.draw(context)
+      e.draw(stub<CanvasRenderingContext2D>(context))
       expect(context.translate).toHaveBeenCalledWith(100, 42)
       expect(context.drawImage).toHaveBeenCalledWith(image, 64, 32, 32, 32, -16, -30, 32, 32)
     })
 
     it('should scale, rotate and flip about the anchor', () => {
       var e = new Entity({ sheet, scale: 2, rotate: 1, flipX: true })
-      e.draw(context)
+      e.draw(stub<CanvasRenderingContext2D>(context))
       expect(context.scale).toHaveBeenCalledWith(2, 2)
       expect(context.rotate).toHaveBeenCalledWith(1)
       expect(context.scale).toHaveBeenCalledWith(-1, 1)
@@ -83,7 +97,7 @@ describe('Entity', () => {
 
     it('should use the sheet offset and spacing', () => {
       var spaced = new Sheet({ image, tileWidth: 32, tileHeight: 32, offsetX: 1, offsetY: 2, spacing: 3 })
-      new Entity({ sheet: spaced, tile: [2, 1] }).draw(context)
+      new Entity({ sheet: spaced, tile: [2, 1] }).draw(stub<CanvasRenderingContext2D>(context))
       expect(context.drawImage).toHaveBeenCalledWith(image, 71, 37, 32, 32, 0, 0, 32, 32)
     })
 
@@ -92,18 +106,18 @@ describe('Entity', () => {
       var child = new Entity()
       vi.spyOn(child, 'draw').mockImplementation(() => {})
       e.addEntity('child', child)
-      e.draw(context)
+      e.draw(stub<CanvasRenderingContext2D>(context))
       expect(child.draw).toHaveBeenCalledWith(context)
     })
 
     it('should draw nothing when invisible', () => {
-      new Entity({ sheet, visible: false }).draw(context)
+      new Entity({ sheet, visible: false }).draw(stub<CanvasRenderingContext2D>(context))
       expect(context.save).not.toHaveBeenCalled()
     })
   })
 
   describe('animation', () => {
-    var e
+    var e: Entity
     beforeEach(() => { e = new Entity({ sheet }) })
 
     it('should show the first frame of a clip at once', () => {
@@ -236,13 +250,13 @@ describe('Entity', () => {
   })
 
   it('should draw at its alpha, and not at all at 0', () => {
-    const drawn = []
-    const sheet = { tileWidth: 8, tileHeight: 8, anchor: [0, 0], draw: (context) => drawn.push(context.globalAlpha) }
-    const context = { globalAlpha: 1, save () { this.saved = this.globalAlpha }, restore () { this.globalAlpha = this.saved }, translate () {}, scale () {}, rotate () {} }
-    const e = new Entity({ sheet, tile: [0, 0], alpha: 0.25 })
-    e.draw(context)
+    const drawn: number[] = []
+    const sheet = { tileWidth: 8, tileHeight: 8, anchor: [0, 0], draw: (context: CanvasRenderingContext2D) => drawn.push(context.globalAlpha) }
+    const context: AlphaContext = { globalAlpha: 1, save () { this.saved = this.globalAlpha }, restore () { this.globalAlpha = this.saved as number }, translate () {}, scale () {}, rotate () {} }
+    const e = new Entity({ sheet: stub<Sheet>(sheet), tile: [0, 0], alpha: 0.25 })
+    e.draw(stub<CanvasRenderingContext2D>(context))
     e.alpha = 0
-    e.draw(context)
+    e.draw(stub<CanvasRenderingContext2D>(context))
     expect(drawn).toEqual([0.25])
     expect(context.globalAlpha).toBe(1)
   })

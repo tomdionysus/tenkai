@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Logger from '../lib/Logger.ts'
 
 describe('Logger', () => {
-  var x1
+  var x1: Logger
 
   beforeEach(() => {
     x1 = new Logger()

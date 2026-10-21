@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import Sheet from '../lib/Sheet.ts'
 import ContextMock2D from './mocks/ContextMock2D.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('Sheet', () => {
-  var image = { width: 200, height: 100 }
+  var image = stub<HTMLImageElement>({ width: 200, height: 100 })
 
   it('should default to the whole image as one tile', () => {
     var sheet = new Sheet({ image: { element: image } })
@@ -21,7 +22,7 @@ describe('Sheet', () => {
   it('should draw a tile', () => {
     var sheet = new Sheet({ image, tileWidth: 20, tileHeight: 20 })
     var context = new ContextMock2D()
-    sheet.draw(context, [1, 2], 5, 6)
+    sheet.draw(stub<CanvasRenderingContext2D>(context), [1, 2], 5, 6)
     expect(context.drawImage).toHaveBeenCalledWith(image, 20, 40, 20, 20, 5, 6, 20, 20)
   })
 
@@ -72,14 +73,14 @@ describe('Sheet', () => {
 
 describe('Sheet packed frames', () => {
   it('should draw a frame by its rectangle at its offset', () => {
-    const image = { width: 100, height: 50 }
+    const image = stub<HTMLImageElement>({ width: 100, height: 50 })
     const sheet = new Sheet({ image, frames: [[0, 0, 10, 20, 2, 3], [10, 0, 30, 8]], anchor: [5, 20], clips: { go: { frames: [[1, 0], [0, 0]] } } })
     expect(sheet.source([1, 0])).toEqual([10, 0, 30, 8])
     expect([sheet.tileWidth, sheet.tileHeight, sheet.columns, sheet.rows]).toEqual([30, 20, 2, 1])
-    const calls = []
-    sheet.draw({ drawImage (...a) { calls.push(a) } }, [0, 0], 100, 200)
-    sheet.draw({ drawImage (...a) { calls.push(a) } }, [1, 0], 0, 0)
+    const calls: unknown[][] = []
+    sheet.draw(stub<CanvasRenderingContext2D>({ drawImage (...a: unknown[]) { calls.push(a) } }), [0, 0], 100, 200)
+    sheet.draw(stub<CanvasRenderingContext2D>({ drawImage (...a: unknown[]) { calls.push(a) } }), [1, 0], 0, 0)
     expect(calls).toEqual([[image, 0, 0, 10, 20, 102, 203, 10, 20], [image, 10, 0, 30, 8, 0, 0, 30, 8]])
-    expect(sheet.clip('go').frames).toEqual([[1, 0], [0, 0]])
+    expect(sheet.clip('go')!.frames).toEqual([[1, 0], [0, 0]])
   })
 })

@@ -1,4 +1,6 @@
 import { Sheet } from '../../../index.ts'
+import type { ClipDef, ClipFrame, SheetOptions } from '../../../lib/Sheet.ts'
+import type { PictureSource } from '../../../lib/types.ts'
 
 // Regions of assets/sprite.png. The image is laid out as several grids of different sized tiles separated by
 // 1-2px borders, so each region is its own Sheet over the same image. Within a region, tile [x, y] is the x-th
@@ -8,7 +10,7 @@ import { Sheet } from '../../../index.ts'
 // All aircraft in the image face up the screen; enemies are rotated to face their direction of travel.
 
 // A one-shot animation whose last tile only flashes up: it is shown for a single step (a delay of 0)
-const endingBriefly = (count) => Array.from({ length: count }, (_, i) => i < count - 1 ? [i, 0] : [i, 0, 0])
+const endingBriefly = (count: number): ClipFrame[] => Array.from({ length: count }, (_, i): ClipFrame => i < count - 1 ? [i, 0] : [i, 0, 0])
 
 const REGIONS = {
   // Lockheed P-38 Lightning, 3 propeller frames
@@ -27,7 +29,7 @@ const REGIONS = {
     tileWidth: 32,
     tileHeight: 32,
     spacing: 1,
-    clips: [0, 1, 2, 3].reduce((clips, livery) => Object.assign(clips, { ['fly' + livery]: { columns: [livery * 3, livery * 3 + 1, livery * 3 + 2], delay: 50, loop: true } }), {})
+    clips: [0, 1, 2, 3].reduce<Record<string, ClipDef>>((clips, livery) => Object.assign(clips, { ['fly' + livery]: { columns: [livery * 3, livery * 3 + 1, livery * 3 + 2], delay: 50, loop: true } }), {})
   },
 
   // White hit silhouettes: [0, 0] P-38, [0, 1] Zero, [0, 2] bomber
@@ -66,17 +68,23 @@ const REGIONS = {
   logo: { offsetX: 26, offsetY: 544, tileWidth: 498, tileHeight: 143 },
   pressSpace: { offsetX: 465, offsetY: 31, tileWidth: 220, tileHeight: 40 },
   gameOver: { offsetX: 506, offsetY: 368, tileWidth: 172, tileHeight: 17 }
-}
+} satisfies Record<string, Region>
+
+/** A region of the image: a sheet's options, its tile size given. */
+type Region = SheetOptions & { tileWidth: number, tileHeight: number }
+
+/** The sheets, by region name. */
+export type Sprites = Record<keyof typeof REGIONS, Sheet>
 
 /**
  * Make a Sheet for each region of the sprite image.
- * @returns {object} Sheets by name
+ * @returns Sheets by name
  */
-export default function sheets (image) {
-  var out = {}
+export default function sheets (image: PictureSource): Sprites {
+  var out = {} as Sprites
   for (var name in REGIONS) {
-    var r = REGIONS[name]
-    out[name] = new Sheet(Object.assign({ image, anchor: [r.tileWidth / 2, r.tileHeight / 2] }, r))
+    var r: Region = REGIONS[name as keyof typeof REGIONS]
+    out[name as keyof typeof REGIONS] = new Sheet(Object.assign({ image, anchor: [r.tileWidth / 2, r.tileHeight / 2] }, r))
   }
   return out
 }

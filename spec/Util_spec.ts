@@ -1,37 +1,38 @@
 import { describe, it, expect, vi } from 'vitest'
 import { spyObject } from './helpers/spies.ts'
 import Util from '../lib/Util.ts'
+import type { Rectangle } from '../lib/types.ts'
 
 describe('intersects', () => {
   it('should return true when rectangles intersect, case 1', () => {
-    var r1 = [1, 1, 4, 4]
-    var r2 = [3, 3, 7, 7]
+    var r1: Rectangle = [1, 1, 4, 4]
+    var r2: Rectangle = [3, 3, 7, 7]
     expect(Util.intersects(r1, r2)).toBeTruthy()
   })
 
   it('should return true when rectangles intersect, case 2', () => {
-    var r1 = [1, 3, 4, 7]
-    var r2 = [3, 1, 7, 4]
+    var r1: Rectangle = [1, 3, 4, 7]
+    var r2: Rectangle = [3, 1, 7, 4]
     expect(Util.intersects(r1, r2)).toBeTruthy()
   })
 
   it('should return false when rectangles do not intersect, case 2', () => {
-    var r1 = [1, 1, 4, 4]
-    var r2 = [5, 5, 9, 9]
+    var r1: Rectangle = [1, 1, 4, 4]
+    var r2: Rectangle = [5, 5, 9, 9]
     expect(Util.intersects(r1, r2)).toBeFalsy()
   })
 })
 
 describe('bounding', () => {
   it('should return bounding box for both rectangles case 1', () => {
-    var r1 = [1, 1, 4, 4]
-    var r2 = [3, 3, 7, 7]
+    var r1: Rectangle = [1, 1, 4, 4]
+    var r2: Rectangle = [3, 3, 7, 7]
     expect(Util.bounding(r1, r2)).toEqual([1, 1, 7, 7])
   })
 
   it('should return bounding box for both rectangles case 2', () => {
-    var r1 = [1, 3, 4, 7]
-    var r2 = [3, 1, 7, 4]
+    var r1: Rectangle = [1, 3, 4, 7]
+    var r2: Rectangle = [3, 1, 7, 4]
     expect(Util.bounding(r1, r2)).toEqual([1, 1, 7, 7])
   })
 })
@@ -64,9 +65,9 @@ describe('sortBy', () => {
 
 describe('delay', () => {
   it('should sort objects by property', () => {
-    var cb = spyObject(['callback']); var f
+    var cb = spyObject(['callback']); var f!: () => void
 
-    vi.spyOn(global, 'setTimeout').mockImplementation((fn) => { f = fn })
+    vi.spyOn(global, 'setTimeout').mockImplementation(((fn: () => void) => { f = fn }) as never)
 
     Util.delay(cb.callback, 10, 1, 2, 'THREE')
 
@@ -80,9 +81,9 @@ describe('delay', () => {
 
 describe('debounce', () => {
   it('should set up functions correctly', () => {
-    var cb = spyObject(['callback']); var f; var ff
+    var cb = spyObject(['callback']); var f; var ff!: () => unknown
 
-    vi.spyOn(Util, 'delay').mockImplementation((fn, w, t, a) => { ff = fn })
+    vi.spyOn(Util, 'delay').mockImplementation(((fn: () => unknown, w: number, t: unknown, a: unknown) => { ff = fn }) as never)
 
     var fn2 = Util.debounce(cb.callback, 10)
 
@@ -95,9 +96,9 @@ describe('debounce', () => {
   })
 
   it('should not call if cancelled', () => {
-    var cb = spyObject(['callback']); var f; var ff
+    var cb = spyObject(['callback']); var f; var ff!: () => unknown
 
-    vi.spyOn(Util, 'delay').mockImplementation((fn) => { ff = fn })
+    vi.spyOn(Util, 'delay').mockImplementation(((fn: () => unknown) => { ff = fn }) as never)
 
     var fn2 = Util.debounce(cb.callback, 10)
 

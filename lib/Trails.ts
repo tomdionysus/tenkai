@@ -11,16 +11,18 @@ trails.tick(characters.map((c) => [c.id, c.body]))
 entity.world = trails.between(c.id, c.body, a)
  */
 class Trails {
+  declare trails: Map<unknown, Trail>
+
   constructor () {
     this.trails = new Map()
   }
 
   /**
    * A tick has run: each thing's position now (pairs of key and `{ x, y, z }`). Things not given are forgotten.
-   * @param {Iterable} pairs [key, position] pairs
+   * @param pairs [key, position] pairs
    */
-  tick (pairs) {
-    const seen = new Map()
+  tick (pairs: Iterable<[unknown, TrailPosition]>): void {
+    const seen = new Map<unknown, Trail>()
     for (const [key, p] of pairs) {
       const t = this.trails.get(key)
       const at = { x: p.x, y: p.y, z: p.z || 0 }
@@ -30,16 +32,15 @@ class Trails {
   }
 
   /** Where a thing was at the tick before, or `p` (where it is) if it is not known. */
-  from (key, p) {
+  from (key: unknown, p: TrailPosition): TrailPosition {
     const t = this.trails.get(key)
     return t ? t.from : p
   }
 
   /**
    * A thing's position `a` of the way (0 to 1) from where it was at the tick before to `p`, where it is now.
-   * @returns {{x: number, y: number, z: number}}
    */
-  between (key, p, a) {
+  between (key: unknown, p: TrailPosition, a: number): { x: number, y: number, z: number } {
     const f = this.from(key, p)
     const z = p.z || 0
     const fz = f.z || 0
@@ -47,9 +48,22 @@ class Trails {
   }
 
   /** Forget everything: the next frames draw things where they are (a new level, a jump). */
-  clear () {
+  clear (): void {
     this.trails = new Map()
   }
+}
+
+/** A thing's position; `z` is 0 if not given. */
+export interface TrailPosition {
+  x: number
+  y: number
+  z?: number
+}
+
+/** Where a thing was at the tick before (`from`) and at the last tick (`last`). */
+export interface Trail {
+  from: TrailPosition
+  last: TrailPosition
 }
 
 export default Trails

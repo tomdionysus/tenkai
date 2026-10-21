@@ -1,3 +1,7 @@
+import type TiledScene from './TiledScene.ts'
+import type { TileLayer, TilePlacement } from './TiledScene.ts'
+import type { Rect } from './types.ts'
+
 /**
  * Shroud is the fog of war over a {@link TiledScene}: one layer of the scene's map that covers the cells a
  * player has not seen with a tile of their own, and edges seen ground where it meets unseen ground with a tile
@@ -22,17 +26,25 @@ const shroud = new Shroud({
 shroud.update((x, y) => seen[y][x], view)  // view: { x, y, width, height } in cells, or nothing for all of it
  */
 class Shroud {
+  declare scene: TiledScene
+  declare layer: number
+  declare columns: number
+  declare rows: number
+  declare unseen: TilePlacement
+  declare edges: (mask: number) => TilePlacement
+  declare edge: 'seen' | 'unseen'
+
   /**
-   * @param {object} options
-   * @property {TiledScene} scene The scene whose layer it is
-   * @property {number} layer The layer's key, above the ground and the scene's things
-   * @property {integer} columns The map's width in cells
-   * @property {integer} rows The map's height in cells
-   * @property {Array} unseen The placement for a cell not seen
-   * @property {function} edges `(mask) => placement`, for a seen cell with unseen neighbours (mask 0 to 14)
-   * @property {string} edge `'seen'` (the default) or `'unseen'`: what the cells off the map count as
+   * @param options
+   * @property scene The scene whose layer it is
+   * @property layer The layer's key, above the ground and the scene's things
+   * @property columns The map's width in cells
+   * @property rows The map's height in cells
+   * @property unseen The placement for a cell not seen
+   * @property edges `(mask) => placement`, for a seen cell with unseen neighbours (mask 0 to 14)
+   * @property edge `'seen'` (the default) or `'unseen'`: what the cells off the map count as
    */
-  constructor (options) {
+  constructor (options: ShroudOptions) {
     this.scene = options.scene
     this.layer = options.layer
     this.columns = options.columns
@@ -40,32 +52,32 @@ class Shroud {
     this.unseen = options.unseen
     this.edges = options.edges
     this.edge = options.edge || 'seen'
-    var grid = []
+    var grid: TileLayer = []
     for (var y = 0; y < this.rows; y++) grid.push(new Array(this.columns).fill(this.unseen))
     this.scene.layers[this.layer] = grid
     this.scene.invalidate()
   }
 
   /** The layer's grid of placements. */
-  get grid () {
+  get grid (): TileLayer {
     return this.scene.layers[this.layer]
   }
 
   /**
    * The mask of a seen cell's seen neighbours (north 1, east 2, south 4, west 8).
-   * @param {function} seen `(x, y) => boolean`, for cells on the map
+   * @param seen `(x, y) => boolean`, for cells on the map
    */
-  mask (seen, x, y) {
-    var at = (cx, cy) => (cx < 0 || cy < 0 || cx >= this.columns || cy >= this.rows) ? this.edge === 'seen' : !!seen(cx, cy)
+  mask (seen: (x: number, y: number) => unknown, x: number, y: number): number {
+    var at = (cx: number, cy: number): boolean => (cx < 0 || cy < 0 || cx >= this.columns || cy >= this.rows) ? this.edge === 'seen' : !!seen(cx, cy)
     return (at(x, y - 1) ? 1 : 0) | (at(x + 1, y) ? 2 : 0) | (at(x, y + 1) ? 4 : 0) | (at(x - 1, y) ? 8 : 0)
   }
 
   /**
    * Brings the cells up to date with what has been seen.
-   * @param {function} seen `(x, y) => boolean`, for cells on the map
-   * @param {object} [area] `{ x, y, width, height }` in cells: only these (the view), or the whole map
+   * @param seen `(x, y) => boolean`, for cells on the map
+   * @param area `{ x, y, width, height }` in cells: only these (the view), or the whole map (optional)
    */
-  update (seen, area) {
+  update (seen: (x: number, y: number) => unknown, area?: Rect | null): void {
     var a = area || { x: 0, y: 0, width: this.columns, height: this.rows }
     var grid = this.grid
     var x0 = Math.max(0, a.x)
@@ -84,6 +96,17 @@ class Shroud {
     }
     this.scene.invalidate()
   }
+}
+
+/** The options of a {@link Shroud}. */
+export interface ShroudOptions {
+  scene: TiledScene
+  layer: number
+  columns: number
+  rows: number
+  unseen: TilePlacement
+  edges: (mask: number) => TilePlacement
+  edge?: 'seen' | 'unseen'
 }
 
 export default Shroud

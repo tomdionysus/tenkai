@@ -1,3 +1,24 @@
+import type { Command, Fields, GameEvent, Place, PlaceSnapshot } from './Place.ts'
+
+/** A player in a game: numbered from 1, with a name, in one place (an index into the state's `places`). */
+export interface Player {
+  number: number
+  name: string
+  place: number
+}
+
+/** A game's whole state as plain data: its tick count, its players and each place's snapshot. */
+export interface GameSnapshot {
+  ticks: number
+  players: Player[]
+  places: PlaceSnapshot[]
+}
+
+/** The options of a {@link GameState}. */
+export interface GameStateOptions {
+  places?: Place[]
+  maxPlayers?: number
+}
 
 /**
  * The whole state of a game: its places ({@link Place}), its players, and its tick count, advanced by commands.
@@ -15,12 +36,19 @@ const player = state.join('Ann')
 const events = state.tick([{ player: player.number, stick: 'up' }])
  */
 export class GameState {
+  declare places: Place[]
+  declare maxPlayers: number
+  /** The players: `{ number, name, place }`, place an index into `places`. */
+  declare players: Player[]
+  /** Ticks run. */
+  declare ticks: number
+
   /**
-   * @param {object} options
-   * @param {Place[]} options.places The places, ticked in this order
-   * @param {number} options.maxPlayers How many players may join (default 1)
+   * @param options
+   * @param options.places The places, ticked in this order
+   * @param options.maxPlayers How many players may join (default 1)
    */
-  constructor (options = {}) {
+  constructor (options: GameStateOptions = {}) {
     this.places = (options.places || []).slice()
     this.maxPlayers = options.maxPlayers || 1
     /** The players: `{ number, name, place }`, place an index into `places`. */
@@ -32,10 +60,10 @@ export class GameState {
   /**
    * A player joins, or null when the game is full or `joined` refuses. Players are numbered from 1, the lowest
    * free number first.
-   * @param {string} name
-   * @param {*} wish What the player asks for (a character, a team), given to `joined`
+   * @param name
+   * @param wish What the player asks for (a character, a team), given to `joined`
    */
-  join (name, wish) {
+  join (name: string, wish?: unknown): Player | null {
     if (this.players.length >= this.maxPlayers) return null
     let number = 1
     while (this.players.some((p) => p.number === number)) number++
@@ -47,7 +75,7 @@ export class GameState {
   }
 
   /** A player leaves. */
-  leave (number) {
+  leave (number: number): void {
     const player = this.player(number)
     if (!player) return
     this.players.splice(this.players.indexOf(player), 1)
@@ -55,18 +83,18 @@ export class GameState {
   }
 
   /** The player with this number, or undefined. */
-  player (number) {
+  player (number: number): Player | undefined {
     return this.players.find((p) => p.number === number)
   }
 
   /**
    * One tick. Commands are `{ player, ... }`; they are applied in player order, so the same commands give the
    * same state wherever the game runs. Returns the tick's events, each `{ name, data, to, place }`.
-   * @param {object[]} commands
+   * @param commands
    */
-  tick (commands = []) {
+  tick (commands: Command[] = []): GameEvent[] {
     const ordered = commands.slice().sort((a, b) => a.player - b.player)
-    const events = []
+    const events: GameEvent[] = []
     this.places.forEach((place, i) => {
       const mine = ordered.filter((c) => {
         const p = this.player(c.player)
@@ -80,7 +108,7 @@ export class GameState {
   }
 
   /** Whether an event is for a player: for everyone, for everyone in the player's place, or for them alone. */
-  isFor (event, player) {
+  isFor (event: GameEvent, player: Player): boolean {
     const to = event.to
     if (!to) return event.place === undefined || event.place === player.place || event.everywhere === true
     if (to.player !== undefined) return to.player === player.number
@@ -89,12 +117,12 @@ export class GameState {
   }
 
   /** The whole state, as plain data. */
-  snapshot () {
+  snapshot (): GameSnapshot {
     return { ticks: this.ticks, players: this.players.map((p) => Object.assign({}, p)), places: this.places.map((p) => p.snapshot()) }
   }
 
   /** Puts the state back as a snapshot says (the same places, in the same order). */
-  restore (snapshot) {
+  restore (snapshot: GameSnapshot): void {
     this.ticks = snapshot.ticks
     this.players = snapshot.players.map((p) => Object.assign({}, p))
     snapshot.places.forEach((s, i) => this.places[i].restore(s))
@@ -104,14 +132,14 @@ export class GameState {
    * A player's action, done at once (between ticks): given to the player's place (`place.act(action, player)`).
    * Returns the events it raised, each marked with the place.
    */
-  act (player, action) {
+  act (player: Player, action: Fields): GameEvent[] {
     const place = this.places[player.place]
     if (!place || !place.act) return []
     return (place.act(action, player) || []).map((e) => Object.assign({ place: player.place }, e))
   }
 
   /** What a player is sent: their part of a fresh snapshot (`viewOf`). */
-  view (player) {
+  view (player: Player): unknown {
     return this.viewOf(player, this.snapshot())
   }
 
@@ -120,16 +148,16 @@ export class GameState {
    * it). A subclass sends less: the player's own place, or not what only another player draws. It must not change
    * the snapshot: return a new object where it differs.
    */
-  viewOf (player, snapshot) {
+  viewOf (player: Player, snapshot: GameSnapshot): unknown {
     return snapshot
   }
 
   /** A game's rules over a tick's events (default none). */
-  rules (events) {}
+  rules (events: GameEvent[]): void {}
 
   /** A player joining: set up their character and place; return false to refuse (default: accept). */
-  joined (player, wish) {}
+  joined (player: Player, wish: unknown): boolean | void {}
 
   /** A player gone (default: nothing). */
-  left (player) {}
+  left (player: Player): void {}
 }

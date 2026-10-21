@@ -3,17 +3,27 @@
   "version": "0.4.0",
   "type": "module",
   "exports": {
-    ".": "./index.ts",
-    "./server": "./server.ts",
-    "./lib/*": "./lib/*"
+    ".": "./dist/index.js",
+    "./server": "./dist/server.js",
+    "./lib/*": "./dist/lib/*"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=24"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "typecheck": "tsx tools/typecheck.ts",
     "test": "vitest run",
     "coverage": "vitest run --coverage --project tenkai",
-    "example:1945": "esbuild examples/1945/src/main.js --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
-    "example:arkanoid": "esbuild examples/arkanoid/src/main.js --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
-    "example:tim": "esbuild examples/tim-the-enchanter/src/main.js --bundle --outfile=examples/tim-the-enchanter/dist/main.js --servedir=examples/tim-the-enchanter --serve=8048",
-    "build:examples": "esbuild examples/1945/src/main.js examples/arkanoid/src/main.js examples/tim-the-enchanter/src/main.js --bundle --minify --outdir=examples --entry-names=[dir]/dist/main"
+    "example:1945": "esbuild examples/1945/src/main.ts --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
+    "example:arkanoid": "esbuild examples/arkanoid/src/main.ts --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
+    "example:tim": "esbuild examples/tim-the-enchanter/src/main.ts --bundle --outfile=examples/tim-the-enchanter/dist/main.js --servedir=examples/tim-the-enchanter --serve=8048",
+    "build:examples": "esbuild examples/1945/src/main.ts examples/arkanoid/src/main.ts examples/tim-the-enchanter/src/main.ts --bundle --minify --outdir=examples --entry-names=[dir]/dist/main"
   },
   "author": "Tom Cully <tomhughcully@gmail.com>",
   "license": "GPL-3.0-or-later",

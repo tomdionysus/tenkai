@@ -2,12 +2,12 @@
 
 export class WavFile {
   /**
-   * @param {Int16Array} samples
-   * @param {number} rate samples a second
-   * @param {number} channels 1 or 2
-   * @returns {Buffer}
+   * @param samples
+   * @param rate samples a second
+   * @param channels 1 or 2
+   * @returns the file
    */
-  static pcm16 (samples, rate, channels = 2) {
+  static pcm16 (samples: Int16Array, rate: number, channels: number = 2): Buffer {
     const header = Buffer.alloc(44)
     const bytes = samples.length * 2
     header.write('RIFF', 0)

@@ -1,3 +1,6 @@
+import type Palette from './Palette.ts'
+import type { Rect } from './types.ts'
+
 /**
  * An IndexedSurface is a picture made of palette indices rather than colours: a width, a height and one
  * number per pixel, shown through a {@link Palette}. Palette games draw everything this way, so that colour
@@ -16,15 +19,20 @@ frame.blit(room, { sx: 100, w: 320, dy: 16 })
 frame.blit(text)
  */
 class IndexedSurface {
+  declare width: number
+  declare height: number
+  declare transparent: boolean
+  declare pixels: Pixels
+
   /**
-   * @param {object} options
-   * @param {integer} options.width
-   * @param {integer} options.height
-   * @param {boolean} options.transparent Pixels may be -1, meaning transparent (optional, default false)
-   * @param {Uint8Array|Int16Array} options.pixels Pixels to use, row by row, not copied (optional, default
+   * @param options
+   * @param options.width
+   * @param options.height
+   * @param options.transparent Pixels may be -1, meaning transparent (optional, default false)
+   * @param options.pixels Pixels to use, row by row, not copied (optional, default
    * all 0, or all -1 when transparent)
    */
-  constructor (options = {}) {
+  constructor (options: IndexedSurfaceOptions) {
     this.width = options.width
     this.height = options.height
     this.transparent = !!options.transparent
@@ -35,21 +43,21 @@ class IndexedSurface {
 
   /**
    * Set every pixel to a colour.
-   * @param {integer} color (optional, default -1 for transparent surfaces, otherwise 0)
+   * @param color (optional, default -1 for transparent surfaces, otherwise 0)
    */
-  clear (color = this.transparent ? -1 : 0) {
+  clear (color: number = this.transparent ? -1 : 0): void {
     this.pixels.fill(color)
   }
 
   /**
    * Fill a rectangle, clipped to the surface.
-   * @param {integer} x
-   * @param {integer} y
-   * @param {integer} w
-   * @param {integer} h
-   * @param {integer} color
+   * @param x
+   * @param y
+   * @param w
+   * @param h
+   * @param color
    */
-  fill (x, y, w, h, color) {
+  fill (x: number, y: number, w: number, h: number, color: number): void {
     var x0 = Math.max(0, x)
     var x1 = Math.min(this.width, x + w)
     var y1 = Math.min(this.height, y + h)
@@ -59,22 +67,22 @@ class IndexedSurface {
 
   /**
    * One pixel; outside the surface, -1 for transparent surfaces and 0 otherwise.
-   * @param {integer} x
-   * @param {integer} y
-   * @returns {integer}
+   * @param x
+   * @param y
+   * @returns
    */
-  get (x, y) {
+  get (x: number, y: number): number {
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return this.transparent ? -1 : 0
     return this.pixels[y * this.width + x]
   }
 
   /**
    * Set one pixel, if it is on the surface.
-   * @param {integer} x
-   * @param {integer} y
-   * @param {integer} color
+   * @param x
+   * @param y
+   * @param color
    */
-  set (x, y, color) {
+  set (x: number, y: number, color: number): void {
     if (x < 0 || y < 0 || x >= this.width || y >= this.height) return
     this.pixels[y * this.width + x] = color
   }
@@ -82,13 +90,13 @@ class IndexedSurface {
   /**
    * A line one pixel wide, clipped to the surface: `length` pixels from (x, y), to the right or, when `vertical`,
    * down.
-   * @param {integer} x
-   * @param {integer} y
-   * @param {integer} length
-   * @param {integer} color
-   * @param {boolean} vertical (optional, default false)
+   * @param x
+   * @param y
+   * @param length
+   * @param color
+   * @param vertical (optional, default false)
    */
-  line (x, y, length, color, vertical = false) {
+  line (x: number, y: number, length: number, color: number, vertical = false): void {
     for (var i = 0; i < length; i++) {
       if (vertical) this.set(x, y + i, color)
       else this.set(x + i, y, color)
@@ -98,14 +106,14 @@ class IndexedSurface {
   /**
    * A rectangle's edges, one pixel wide, clipped to the surface: the top and left in `color`, the bottom and right
    * in `color2` (the same colour unless given: a bevel's light and dark sides).
-   * @param {integer} x
-   * @param {integer} y
-   * @param {integer} w
-   * @param {integer} h
-   * @param {integer} color
-   * @param {integer} color2 (optional, default `color`)
+   * @param x
+   * @param y
+   * @param w
+   * @param h
+   * @param color
+   * @param color2 (optional, default `color`)
    */
-  outline (x, y, w, h, color, color2 = color, options = {}) {
+  outline (x: number, y: number, w: number, h: number, color: number, color2: number = color, options: OutlineOptions = {}): void {
     if (w <= 0 || h <= 0) return
     if (options.corners === 'first') {
       // The top and left drawn last: the top-right and bottom-left corners in `color`
@@ -125,16 +133,16 @@ class IndexedSurface {
    * A one-bit picture, such as a font's glyph: each row is a number whose set bits, highest first, are drawn in
    * `color`; the other pixels are left as they are (ink only), or drawn in `paper` when it is given (a solid cell).
    * Clipped to the surface.
-   * @param {integer[]} rows One number per row
-   * @param {integer} x Left
-   * @param {integer} y Top
-   * @param {integer} color
-   * @param {integer} width Bits a row (optional, default 8)
-   * @param {integer} paper The colour of the clear bits (optional: left as they are)
+   * @param rows One number per row
+   * @param x Left
+   * @param y Top
+   * @param color
+   * @param width Bits a row (optional, default 8)
+   * @param paper The colour of the clear bits (optional: left as they are)
    */
-  bits (rows, x, y, color, width = 8, paper) {
+  bits (rows: ArrayLike<number>, x: number, y: number, color: number, width = 8, paper?: number | null): void {
     var top = 1 << (width - 1)
-    var solid = paper !== undefined && paper !== null
+    const solid = paper !== undefined && paper !== null
     for (var r = 0; r < rows.length; r++) {
       var row = rows[r] || 0
       if (!row && !solid) continue
@@ -148,13 +156,13 @@ class IndexedSurface {
   /**
    * A colour table for `blit`'s `map` and `remap`: every number to itself but `from[k]` to `to[k]`, as a picture
    * drawn in one set of colours is shown in another (a house's, a shadow's).
-   * @param {integer[]} from
-   * @param {integer[]} to
-   * @param {integer} size How many numbers (default 256)
-   * @returns {integer[]}
+   * @param from
+   * @param to
+   * @param size How many numbers (default 256)
+   * @returns
    */
-  static table (from, to, size = 256) {
-    var table = []
+  static table (from: number[], to: number[], size = 256): number[] {
+    var table: number[] = []
     for (var i = 0; i < size; i++) table[i] = i
     from.forEach(function (f, k) { table[f] = to[k] })
     return table
@@ -163,11 +171,11 @@ class IndexedSurface {
   /**
    * Every pixel's number mapped through a table (an array, or a function of the number): palette tricks such as
    * darkening a picture by clearing a bit of its numbers, or swapping two colours. Transparent pixels stay so.
-   * @param {integer[]|function} table
-   * @returns {IndexedSurface} this surface
+   * @param table
+   * @returns this surface
    */
-  remap (table, rect = null) {
-    var map = typeof table === 'function' ? table : function (c) { return table[c] === undefined ? c : table[c] }
+  remap (table: ColourTable, rect: Rect | null = null): this {
+    var map = typeof table === 'function' ? table : function (c: number): number { return table[c] === undefined ? c : table[c] }
     var p = this.pixels
     if (!rect) {
       for (var i = 0; i < p.length; i++) if (p[i] >= 0) p[i] = map(p[i])
@@ -187,19 +195,19 @@ class IndexedSurface {
    * This surface's pixels under a picture's shape put through a colour table: a shadow that darkens whatever it falls
    * on (a table clearing a bit of each number, or one of darker colours), as palette games cast them. The picture's
    * own colours are not drawn; its set pixels (not -1, nor `key`) say where the shadow falls.
-   * @param {IndexedSurface} src The shape
-   * @param {object} options
-   * @param {integer[]|function} options.table What each pixel under the shape becomes (an array, or a function of
+   * @param src The shape
+   * @param options
+   * @param options.table What each pixel under the shape becomes (an array, or a function of
    * the number)
-   * @param {integer} options.dx Where the shape's top left goes on this surface (optional, default 0)
-   * @param {integer} options.dy (optional, default 0)
-   * @param {integer} options.key A colour of the shape to treat as not set (optional)
-   * @param {object} options.clip Shade only inside this rectangle of this surface: { x, y, width, height } (optional)
-   * @returns {IndexedSurface} this surface
+   * @param options.dx Where the shape's top left goes on this surface (optional, default 0)
+   * @param options.dy (optional, default 0)
+   * @param options.key A colour of the shape to treat as not set (optional)
+   * @param options.clip Shade only inside this rectangle of this surface: { x, y, width, height } (optional)
+   * @returns this surface
    */
-  shade (src, options) {
-    var table = options.table
-    var map = typeof table === 'function' ? table : function (c) { return table[c] === undefined ? c : table[c] }
+  shade (src: IndexedSurface, options: ShadeOptions): this {
+    const table = options.table
+    var map = typeof table === 'function' ? table : function (c: number): number { return table[c] === undefined ? c : table[c] }
     var dx = options.dx || 0
     var dy = options.dy || 0
     var key = options.key
@@ -226,9 +234,9 @@ class IndexedSurface {
   /**
    * The surface turned upside down (its rows in reverse order), in place: a picture drawn the other way up, as the
    * original games mirror a sprite top to bottom.
-   * @returns {IndexedSurface} this surface
+   * @returns this surface
    */
-  flipVertical () {
+  flipVertical (): this {
     var w = this.width
     var p = this.pixels
     for (var top = 0, bottom = this.height - 1; top < bottom; top++, bottom--) {
@@ -247,11 +255,11 @@ class IndexedSurface {
    * Within a rectangle, the pixels of one colour that reach its edge through that colour (four ways) made
    * transparent, and those it encloses left: a round shape's square background cut away and its inside kept, as a
    * knob drawn on black. Only on a transparent surface.
-   * @param {object} rect `{ x, y, width, height }`, clipped to the surface
-   * @param {integer} colour The background's number
-   * @returns {IndexedSurface} this surface
+   * @param rect `{ x, y, width, height }`, clipped to the surface
+   * @param colour The background's number
+   * @returns this surface
    */
-  clearEdges (rect, colour) {
+  clearEdges (rect: Rect, colour: number): this {
     if (!this.transparent) return this
     var x0 = Math.max(0, rect.x)
     var y0 = Math.max(0, rect.y)
@@ -259,8 +267,8 @@ class IndexedSurface {
     var y1 = Math.min(this.height, rect.y + rect.height)
     var p = this.pixels
     var w = this.width
-    var stack = []
-    var push = function (x, y) {
+    var stack: number[] = []
+    var push = function (x: number, y: number): void {
       if (x < x0 || y < y0 || x >= x1 || y >= y1 || p[y * w + x] !== colour) return
       p[y * w + x] = -1
       stack.push(x, y)
@@ -274,8 +282,8 @@ class IndexedSurface {
       push(x1 - 1, y)
     }
     while (stack.length) {
-      var sy = stack.pop()
-      var sx = stack.pop()
+      var sy = stack.pop()!
+      var sx = stack.pop()!
       push(sx + 1, sy)
       push(sx - 1, sy)
       push(sx, sy + 1)
@@ -288,17 +296,17 @@ class IndexedSurface {
    * The surface as a canvas through a palette: a picture to draw again and again (a sprite sheet in one
    * character's colours, a gauge's graphic). Ranges of rows can take other palettes (`regions`, as
    * {@link IndexedScene}'s); transparent pixels are transparent.
-   * @param {Palette} palette
-   * @param {object} options
-   * @param {object[]} options.regions Other palettes from a row down, each `{ from, palette }`, in order (optional)
-   * @param {function} options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
-   * @returns {HTMLCanvasElement}
+   * @param palette
+   * @param options
+   * @param options.regions Other palettes from a row down, each `{ from, palette }`, in order (optional)
+   * @param options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
+   * @returns
    */
-  toCanvas (palette, options = {}) {
+  toCanvas (palette: Palette, options: ToCanvasOptions = {}): HTMLCanvasElement {
     var canvas = options.createCanvas ? options.createCanvas(this.width, this.height) : document.createElement('canvas')
     canvas.width = this.width
     canvas.height = this.height
-    var context = canvas.getContext('2d')
+    var context = canvas.getContext('2d')!
     var image = context.createImageData(this.width, this.height)
     var regions = options.regions || []
     this.toRGBA(palette, image.data, 0, regions.length ? regions[0].from : this.height)
@@ -313,15 +321,15 @@ class IndexedSurface {
    * A picture (an image or canvas in a palette's colours) as palette numbers: each pixel the first entry of exactly
    * its colour, `missing` (0) for a colour not in the palette, and transparent (-1) where the picture is (alpha
    * under 128). Takes part of the picture when given a rectangle.
-   * @param {HTMLImageElement|HTMLCanvasElement} image
-   * @param {Palette} palette
-   * @param {object} options
-   * @param {integer} options.x, options.y, options.width, options.height The part taken (default all)
-   * @param {integer} options.missing The number for a colour not in the palette (default 0)
-   * @param {function} options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
-   * @returns {IndexedSurface} A transparent surface
+   * @param image
+   * @param palette
+   * @param options
+   * @param options.x, options.y, options.width, options.height The part taken (default all)
+   * @param options.missing The number for a colour not in the palette (default 0)
+   * @param options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
+   * @returns A transparent surface
    */
-  static fromImage (image, palette, options = {}) {
+  static fromImage (image: HTMLImageElement | HTMLCanvasElement, palette: Palette, options: FromImageOptions = {}): IndexedSurface {
     var x = options.x || 0
     var y = options.y || 0
     var width = options.width === undefined ? image.width : options.width
@@ -329,10 +337,10 @@ class IndexedSurface {
     var canvas = options.createCanvas ? options.createCanvas(width, height) : document.createElement('canvas')
     canvas.width = width
     canvas.height = height
-    var context = canvas.getContext('2d')
+    var context = canvas.getContext('2d')!
     context.drawImage(image, -x, -y)
     var d = context.getImageData(0, 0, width, height).data
-    var lookup = new Map()
+    var lookup = new Map<number, number>()
     for (var i = palette.size - 1; i >= 0; i--) {
       var c = palette.get(i)
       lookup.set((c[0] << 16) | (c[1] << 8) | c[2], i)
@@ -344,7 +352,7 @@ class IndexedSurface {
       var o = j * 4
       if (d[o + 3] < 128) continue
       var key = (d[o] << 16) | (d[o + 1] << 8) | d[o + 2]
-      p[j] = lookup.has(key) ? lookup.get(key) : missing
+      p[j] = lookup.has(key) ? lookup.get(key) as number : missing
     }
     return surface
   }
@@ -352,35 +360,35 @@ class IndexedSurface {
   /**
    * The pixels of a band of whole rows, as a view sharing this surface's memory, for drawing code that
    * works on a plain array.
-   * @param {integer} y First row
-   * @param {integer} height Number of rows
-   * @returns {Uint8Array|Int16Array}
+   * @param y First row
+   * @param height Number of rows
+   * @returns
    */
-  rows (y, height) {
+  rows (y: number, height: number): Pixels {
     return this.pixels.subarray(y * this.width, (y + height) * this.width)
   }
 
   /**
    * Copy a rectangle of another surface onto this one, clipped to both. Pixels of a transparent source that
    * are -1 are skipped, as are pixels equal to `key` when one is given, and pixels whose `mask` value is 0.
-   * @param {IndexedSurface} src
-   * @param {object} options
-   * @param {integer} options.sx Left of the source rectangle (optional, default 0)
-   * @param {integer} options.sy Top of the source rectangle (optional, default 0)
-   * @param {integer} options.w Width (optional, default the rest of the source)
-   * @param {integer} options.h Height (optional, default the rest of the source)
-   * @param {integer} options.dx Where the rectangle goes on this surface (optional, default 0)
-   * @param {integer} options.dy (optional, default 0)
-   * @param {integer} options.key A colour of the source to treat as transparent (optional)
-   * @param {Uint8Array} options.mask One value per source pixel, laid out like it; 0 means do not draw, as
+   * @param src
+   * @param options
+   * @param options.sx Left of the source rectangle (optional, default 0)
+   * @param options.sy Top of the source rectangle (optional, default 0)
+   * @param options.w Width (optional, default the rest of the source)
+   * @param options.h Height (optional, default the rest of the source)
+   * @param options.dx Where the rectangle goes on this surface (optional, default 0)
+   * @param options.dy (optional, default 0)
+   * @param options.key A colour of the source to treat as transparent (optional)
+   * @param options.mask One value per source pixel, laid out like it; 0 means do not draw, as
    * for an image with one-bit alpha (optional)
-   * @param {integer[]} options.map A colour table: each pixel drawn as `map[colour]` (a glyph's colours in the
+   * @param options.map A colour table: each pixel drawn as `map[colour]` (a glyph's colours in the
    * text's, a sprite in a shadow's) (optional)
-   * @param {boolean} options.flip Mirror the rectangle left to right (a sprite facing the other way) (optional)
-   * @param {object} options.clip Draw only inside this rectangle of this surface: { x, y, width, height } (a
+   * @param options.flip Mirror the rectangle left to right (a sprite facing the other way) (optional)
+   * @param options.clip Draw only inside this rectangle of this surface: { x, y, width, height } (a
    * sprite in a map's window) (optional)
    */
-  blit (src, options = {}) {
+  blit (src: IndexedSurface, options: BlitOptions = {}): void {
     if (options.flip) return this.blitFlipped(src, options)
     var sx = options.sx || 0
     var sy = options.sy || 0
@@ -428,13 +436,13 @@ class IndexedSurface {
    * to a larger window by repeating a plain stretch or a pattern. `phaseX` and `phaseY` say which column and row of
    * the source the first column and row show, so the repeats can run on into a picture's own pattern. Other options
    * as `blit`'s (`key`, `map`, `mask`).
-   * @param {IndexedSurface} src
-   * @param {object} options
-   * @param {integer} options.sx, options.sy, options.w, options.h The source rectangle
-   * @param {integer} options.dx, options.dy, options.width, options.height The rectangle filled
-   * @param {integer} options.phaseX, options.phaseY Where in the source rectangle it starts (default 0)
+   * @param src
+   * @param options
+   * @param options.sx, options.sy, options.w, options.h The source rectangle
+   * @param options.dx, options.dy, options.width, options.height The rectangle filled
+   * @param options.phaseX, options.phaseY Where in the source rectangle it starts (default 0)
    */
-  repeat (src, options) {
+  repeat (src: IndexedSurface, options: RepeatOptions): void {
     var w = options.w
     var h = options.h
     if (!(w > 0 && h > 0 && options.width > 0 && options.height > 0)) return
@@ -452,7 +460,7 @@ class IndexedSurface {
   }
 
   // blit with options.flip: the rectangle mirrored, its rightmost column drawn at dx
-  blitFlipped (src, options) {
+  blitFlipped (src: IndexedSurface, options: BlitOptions): void {
     var sx = options.sx || 0
     var sy = options.sy || 0
     var dx = options.dx || 0
@@ -488,22 +496,22 @@ class IndexedSurface {
    * A picture whose pixels are palette numbers written as grey levels (as a game's tools export pictures for an
    * indexed renderer: grey = number * `scale`), and transparent where its alpha is under 128. Unlike `fromImage`
    * it needs no palette, and two entries of the same colour stay apart.
-   * @param {HTMLImageElement|HTMLCanvasElement} image
-   * @param {object} options
-   * @param {integer} options.scale Grey levels a number (default 8: 32 numbers in 0-248)
-   * @param {function} options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
-   * @returns {IndexedSurface} A transparent surface
-   * @param {boolean} options.transparent Whether the surface is transparent where the alpha is under 128 (default
+   * @param image
+   * @param options
+   * @param options.scale Grey levels a number (default 8: 32 numbers in 0-248)
+   * @param options.createCanvas `createCanvas(width, height)` (default a DOM canvas)
+   * @returns A transparent surface
+   * @param options.transparent Whether the surface is transparent where the alpha is under 128 (default
    *   true); false gives an opaque surface of every pixel's number
    */
-  static fromNumbers (image, options = {}) {
+  static fromNumbers (image: HTMLImageElement | HTMLCanvasElement, options: FromNumbersOptions = {}): IndexedSurface {
     var scale = options.scale || 8
     var width = image.width
     var height = image.height
     var canvas = options.createCanvas ? options.createCanvas(width, height) : document.createElement('canvas')
     canvas.width = width
     canvas.height = height
-    var context = canvas.getContext('2d')
+    var context = canvas.getContext('2d')!
     context.drawImage(image, 0, 0)
     var d = context.getImageData(0, 0, width, height).data
     var transparent = options.transparent !== false
@@ -518,13 +526,13 @@ class IndexedSurface {
   /**
    * Write this surface's colours into RGBA pixels, such as an ImageData's `data`. Transparent pixels are
    * left as they were, so several surfaces can be written in turn.
-   * @param {Palette} palette
-   * @param {Uint8ClampedArray|Uint8Array} rgba Four values per pixel, the same size as this surface
-   * @param {integer} from First row (optional, default 0)
-   * @param {integer} to The row after the last (optional, default the height): rows outside are left as they were,
+   * @param palette
+   * @param rgba Four values per pixel, the same size as this surface
+   * @param from First row (optional, default 0)
+   * @param to The row after the last (optional, default the height): rows outside are left as they were,
    * so ranges of rows can be shown through different palettes
    */
-  toRGBA (palette, rgba, from = 0, to = this.height) {
+  toRGBA (palette: Palette, rgba: Uint8ClampedArray | Uint8Array, from = 0, to: number = this.height): void {
     var p = this.pixels
     var colors = palette.colors
     var end = Math.min(to, this.height) * this.width
@@ -542,14 +550,14 @@ class IndexedSurface {
   /**
    * Write this surface's colours into part of a larger RGBA image, clipped to it, skipping transparent
    * pixels. Used to lay a small surface, such as a cursor, over a frame being shown.
-   * @param {Palette} palette
-   * @param {Uint8ClampedArray|Uint8Array} rgba Four values per pixel
-   * @param {integer} width Width of the RGBA image
-   * @param {integer} height Height of the RGBA image
-   * @param {integer} x Where this surface's top left goes
-   * @param {integer} y
+   * @param palette
+   * @param rgba Four values per pixel
+   * @param width Width of the RGBA image
+   * @param height Height of the RGBA image
+   * @param x Where this surface's top left goes
+   * @param y
    */
-  toRGBAAt (palette, rgba, width, height, x, y) {
+  toRGBAAt (palette: Palette, rgba: Uint8ClampedArray | Uint8Array, width: number, height: number, x: number, y: number): void {
     var colors = palette.colors
     for (var row = 0; row < this.height; row++) {
       var ty = y + row
@@ -568,6 +576,97 @@ class IndexedSurface {
       }
     }
   }
+}
+
+/** A surface's pixels: palette numbers, or with -1 for transparent in a transparent surface. */
+export type Pixels = Uint8Array | Int16Array
+
+/** A colour table: a number for each number (an array, or an object of some numbers; others stay), or a function of the number. */
+export type ColourTable = Record<number, number> | ((colour: number) => number)
+
+/** A colour table as an array, for {@link IndexedSurface#blit}'s `map`. */
+export type ColourMap = number[] | Uint8Array
+
+/** Makes a canvas of a size. */
+export type CreateCanvas = (width: number, height: number) => HTMLCanvasElement
+
+/** Another palette from a row down. */
+export interface PaletteRegion {
+  from: number
+  palette: Palette
+}
+
+/** The options of an {@link IndexedSurface}. */
+export interface IndexedSurfaceOptions {
+  width: number
+  height: number
+  transparent?: boolean
+  pixels?: Pixels
+}
+
+/** The options of {@link IndexedSurface#outline}. */
+export interface OutlineOptions {
+  /** `'first'` draws the top and left last */
+  corners?: string
+}
+
+/** The options of {@link IndexedSurface#shade}. */
+export interface ShadeOptions {
+  table: ColourTable
+  dx?: number
+  dy?: number
+  key?: number
+  clip?: Rect | null
+}
+
+/** The options of {@link IndexedSurface#blit}. */
+export interface BlitOptions {
+  sx?: number
+  sy?: number
+  w?: number
+  h?: number
+  dx?: number
+  dy?: number
+  key?: number
+  mask?: Uint8Array | null
+  map?: ColourMap | null
+  flip?: boolean
+  clip?: Rect | null
+}
+
+/** The options of {@link IndexedSurface#repeat}. */
+export interface RepeatOptions extends BlitOptions {
+  w: number
+  h: number
+  dx: number
+  dy: number
+  width: number
+  height: number
+  phaseX?: number
+  phaseY?: number
+}
+
+/** The options of {@link IndexedSurface#toCanvas}. */
+export interface ToCanvasOptions {
+  regions?: PaletteRegion[]
+  createCanvas?: CreateCanvas
+}
+
+/** The options of {@link IndexedSurface.fromImage}. */
+export interface FromImageOptions {
+  x?: number
+  y?: number
+  width?: number
+  height?: number
+  missing?: number
+  createCanvas?: CreateCanvas
+}
+
+/** The options of {@link IndexedSurface.fromNumbers}. */
+export interface FromNumbersOptions {
+  scale?: number
+  createCanvas?: CreateCanvas
+  transparent?: boolean
 }
 
 export default IndexedSurface

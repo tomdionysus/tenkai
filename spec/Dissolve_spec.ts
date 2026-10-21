@@ -11,7 +11,7 @@ describe('Dissolve', () => {
     to.fill(0, 0, 6, 5, 3)
     return { from, to }
   }
-  const count = (s, colour) => Array.from(s.pixels).filter((p) => p === colour).length
+  const count = (s: IndexedSurface, colour: number) => Array.from(s.pixels).filter((p) => p === colour).length
 
   it('should copy one pixel in every column of the rectangle a step, and all of it after a step a row', () => {
     const { from, to } = surfaces()

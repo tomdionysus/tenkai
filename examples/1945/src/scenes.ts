@@ -1,10 +1,17 @@
 import { Scene } from '../../../index.ts'
+import type { SceneOptions } from '../../../lib/Scene.ts'
+import type { Game1945 } from './main.ts'
 
 /**
  * The sea: a flat colour with scrolling wave highlights, drawn underneath its entities (the islands).
  */
 class Ocean extends Scene {
-  constructor (options = {}) {
+  declare width: number
+  declare height: number
+  declare scroll: number
+  declare waves: Wave[]
+
+  constructor (options: OceanOptions) {
     super(options)
     this.width = options.width
     this.height = options.height
@@ -20,7 +27,7 @@ class Ocean extends Scene {
     }
   }
 
-  background (context) {
+  background (context: CanvasRenderingContext2D): void {
     context.save()
     context.fillStyle = '#1b4f86'
     context.fillRect(0, 0, this.width, this.height)
@@ -43,8 +50,9 @@ class Ocean extends Scene {
  * Score, high score and health bar, drawn over the title and game over entities.
  */
 class Hud extends Scene {
-  foreground (context) {
-    var game = this.game
+  foreground (context: CanvasRenderingContext2D): void {
+    // The HUD is a scene of the game only
+    var game = this.game as Game1945
     context.save()
     context.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'
     context.textBaseline = 'top'
@@ -81,6 +89,19 @@ class Hud extends Scene {
 
     context.restore()
   }
+}
+
+/** The options of an {@link Ocean}: its size in pixels. */
+export interface OceanOptions extends SceneOptions {
+  width: number
+  height: number
+}
+
+/** A wave highlight: where it starts and how long it is. */
+interface Wave {
+  x: number
+  y: number
+  length: number
 }
 
 export { Ocean, Hud }

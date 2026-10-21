@@ -1,9 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Container from '../lib/Container.ts'
+import type Scene from '../lib/Scene.ts'
+import type Entity from '../lib/Entity.ts'
 import ContextMock2D from './mocks/ContextMock2D.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('Container', () => {
-  var x1
+  let x1: Container
   beforeEach(() => {
     x1 = new Container()
   })
@@ -29,8 +32,8 @@ describe('Container', () => {
 
   describe('events', () => {
     it('should deliver an emitted event on the next turn, with its detail and target', async () => {
-      var seen = []
-      x1.addEventListener('test', (e) => seen.push([e.type, e.detail, e.target === x1]))
+      var seen: unknown[] = []
+      x1.addEventListener('test', (e) => seen.push([e.type, (e as CustomEvent).detail, e.target === x1]))
       x1.emit('test', { one: 1 })
       expect(seen).toEqual([])
       await new Promise((resolve) => setTimeout(resolve, 0))
@@ -38,9 +41,9 @@ describe('Container', () => {
     })
 
     it('should call every listener once when several are added', async () => {
-      var calls = []
-      x1.addEventListener('multi', (e) => calls.push('A' + e.detail))
-      x1.addEventListener('multi', (e) => calls.push('B' + e.detail))
+      var calls: string[] = []
+      x1.addEventListener('multi', (e) => calls.push('A' + (e as CustomEvent).detail))
+      x1.addEventListener('multi', (e) => calls.push('B' + (e as CustomEvent).detail))
       x1.emit('multi', 1)
       await new Promise((resolve) => setTimeout(resolve, 0))
       expect(calls).toEqual(['A1', 'B1'])
@@ -73,7 +76,7 @@ describe('Container', () => {
 
   describe('addScene', () => {
     it('should add scene with name to _scenes and set parent on scene', () => {
-      var ent = { scene: 'SCENE' }
+      var ent = stub<Scene>({ scene: 'SCENE' })
 
       x1.addScene('NAME', ent)
 
@@ -82,7 +85,7 @@ describe('Container', () => {
     })
 
     it('should add scene with name to _scenes', () => {
-      var ent = { scene: 'SCENE' }
+      var ent = stub<Scene>({ scene: 'SCENE' })
 
       x1.addScene('NAME', ent)
 
@@ -91,7 +94,7 @@ describe('Container', () => {
 
     it('should call removeScene on scene parent if it is already defined', () => {
       var oldcontainer = { removeScene: () => {} }
-      var ent = { scene: 'SCENE', name: 'OLDNAME', parent: oldcontainer }
+      var ent = stub<Scene>({ scene: 'SCENE', name: 'OLDNAME', parent: oldcontainer })
 
       vi.spyOn(oldcontainer, 'removeScene').mockImplementation(() => {})
 
@@ -102,7 +105,7 @@ describe('Container', () => {
     })
 
     it('should keep the scene when re-added to the same container', () => {
-      var ent = { scene: 'SCENE' }
+      var ent = stub<Scene>({ scene: 'SCENE' })
 
       x1.addScene('NAME', ent)
       x1.addScene('NAME', ent)
@@ -114,7 +117,7 @@ describe('Container', () => {
       x1._sceneOrder = []
       x1._sceneOrderMap = {}
 
-      x1.addScene('NAME', { scene: 'SCENE' })
+      x1.addScene('NAME', stub<Scene>({ scene: 'SCENE' }))
 
       expect(x1._sceneOrder).toBeNull()
       expect(x1._sceneOrderMap).toBeNull()
@@ -123,7 +126,7 @@ describe('Container', () => {
 
   describe('getScene', () => {
     it('should throw if not found in _scenes', () => {
-      var ent = { scene: 'SCENE' }
+      var ent = stub<Scene>({ scene: 'SCENE' })
 
       x1._scenes.NAME = ent
 
@@ -131,7 +134,7 @@ describe('Container', () => {
     })
 
     it('should return correct scene if found in _scenes', () => {
-      var ent = { scene: 'SCENE' }
+      var ent = stub<Scene>({ scene: 'SCENE' })
 
       x1._scenes.NAME = ent
 
@@ -141,7 +144,7 @@ describe('Container', () => {
 
   describe('removeScene', () => {
     it('should delete scene from _scenes', () => {
-      var ent = { scene: 'SCENE' }
+      var ent = stub<Scene>({ scene: 'SCENE' })
 
       x1._scenes.NAME = ent
 
@@ -152,9 +155,9 @@ describe('Container', () => {
   })
 
   describe('drawScenes', () => {
-    var context
+    let context: CanvasRenderingContext2D
     beforeEach(() => {
-      context = new ContextMock2D()
+      context = stub<CanvasRenderingContext2D>(new ContextMock2D())
     })
 
     it('should call sortScenesZ if _sceneOrder is not defined', () => {
@@ -167,8 +170,8 @@ describe('Container', () => {
 
     it('should call draw on all scenes if z is not defined', () => {
       x1._sceneOrder = [
-        { scene: 'SCENE1', draw: () => {} },
-        { scene: 'SCENE2', draw: () => {} }
+        stub<Scene>({ scene: 'SCENE1', draw: () => {} }),
+        stub<Scene>({ scene: 'SCENE2', draw: () => {} })
       ]
 
       vi.spyOn(x1._sceneOrder[0], 'draw').mockImplementation(() => {})
@@ -184,15 +187,15 @@ describe('Container', () => {
       x1._sceneOrder = []
       x1._sceneOrderMap = {
         1: [
-          { scene: 'SCENE1', draw: () => {} },
-          { scene: 'SCENE2', draw: () => {} }
+          stub<Scene>({ scene: 'SCENE1', draw: () => {} }),
+          stub<Scene>({ scene: 'SCENE2', draw: () => {} })
         ],
         2: [
-          { scene: 'SCENE3', draw: () => {} },
-          { scene: 'SCENE4', draw: () => {} }
+          stub<Scene>({ scene: 'SCENE3', draw: () => {} }),
+          stub<Scene>({ scene: 'SCENE4', draw: () => {} })
         ],
         3: [
-          { scene: 'SCENE5', draw: () => {} }
+          stub<Scene>({ scene: 'SCENE5', draw: () => {} })
         ]
       }
 
@@ -224,7 +227,7 @@ describe('Container', () => {
     it('should not call sortScenesZ if _sceneOrder is defined', () => {
       vi.spyOn(x1, 'sortScenesZ').mockImplementation(() => {})
 
-      x1._sceneOrder = {}
+      x1._sceneOrder = stub<Scene[]>({})
       x1._sceneOrderMap = {}
       x1.getScenesAtLayer(0)
 
@@ -232,8 +235,8 @@ describe('Container', () => {
     })
 
     it('should return correct map', () => {
-      x1._sceneOrder = {}
-      x1._sceneOrderMap = { 0: [1, 2, 3], 1: [4, 5, 6] }
+      x1._sceneOrder = stub<Scene[]>({})
+      x1._sceneOrderMap = { 0: stub<Scene[]>([1, 2, 3]), 1: stub<Scene[]>([4, 5, 6]) }
 
       expect(x1.getScenesAtLayer(1)).toEqual([4, 5, 6])
     })
@@ -241,11 +244,11 @@ describe('Container', () => {
 
   describe('sortScenesZ', () => {
     it('should set _sceneOrder and _sceneOrderMap to correct values, keeping the order of equal z', () => {
-      var ent1 = { scene: 'SCENE1', redraw: () => {}, z: 22 }
-      var ent2 = { scene: 'SCENE2', redraw: () => {}, z: 0 }
-      var ent3 = { scene: 'SCENE3', redraw: () => {}, z: 4 }
-      var ent4 = { scene: 'SCENE4', redraw: () => {}, z: 2 }
-      var ent5 = { scene: 'SCENE5', redraw: () => {}, z: 2 }
+      var ent1 = stub<Scene>({ scene: 'SCENE1', redraw: () => {}, z: 22 })
+      var ent2 = stub<Scene>({ scene: 'SCENE2', redraw: () => {}, z: 0 })
+      var ent3 = stub<Scene>({ scene: 'SCENE3', redraw: () => {}, z: 4 })
+      var ent4 = stub<Scene>({ scene: 'SCENE4', redraw: () => {}, z: 2 })
+      var ent5 = stub<Scene>({ scene: 'SCENE5', redraw: () => {}, z: 2 })
 
       x1._scenes.NAME1 = ent1
       x1._scenes.NAME2 = ent2
@@ -269,7 +272,7 @@ describe('Container', () => {
 
   describe('addEntity', () => {
     it('should add entity with name to _entities and set parent on entity', () => {
-      var ent = { entity: 'ENTITY' }
+      var ent = stub<Entity>({ entity: 'ENTITY' })
 
       x1.addEntity('NAME', ent)
 
@@ -278,7 +281,7 @@ describe('Container', () => {
     })
 
     it('should add entity with name to _entities', () => {
-      var ent = { entity: 'ENTITY' }
+      var ent = stub<Entity>({ entity: 'ENTITY' })
 
       x1.addEntity('NAME', ent)
 
@@ -287,7 +290,7 @@ describe('Container', () => {
 
     it('should call removeEntity on entity parent if it is already defined', () => {
       var oldcontainer = { removeEntity: () => {} }
-      var ent = { entity: 'ENTITY', name: 'OLDNAME', parent: oldcontainer }
+      var ent = stub<Entity>({ entity: 'ENTITY', name: 'OLDNAME', parent: oldcontainer })
 
       vi.spyOn(oldcontainer, 'removeEntity').mockImplementation(() => {})
 
@@ -298,7 +301,7 @@ describe('Container', () => {
     })
 
     it('should keep the entity when re-added to the same container', () => {
-      var ent = { entity: 'ENTITY' }
+      var ent = stub<Entity>({ entity: 'ENTITY' })
 
       x1.addEntity('NAME', ent)
       x1.addEntity('NAME', ent)
@@ -309,7 +312,7 @@ describe('Container', () => {
 
   describe('getEntity', () => {
     it('should throw if not found in _entities', () => {
-      var ent = { entity: 'ENTITY' }
+      var ent = stub<Entity>({ entity: 'ENTITY' })
 
       x1._entities.NAME = ent
 
@@ -317,7 +320,7 @@ describe('Container', () => {
     })
 
     it('should return correct entity if found in _entities', () => {
-      var ent = { entity: 'ENTITY' }
+      var ent = stub<Entity>({ entity: 'ENTITY' })
 
       x1._entities.NAME = ent
 
@@ -327,7 +330,7 @@ describe('Container', () => {
 
   describe('removeEntity', () => {
     it('should delete entity from _entities', () => {
-      var ent = { entity: 'ENTITY' }
+      var ent = stub<Entity>({ entity: 'ENTITY' })
 
       x1._entities.NAME = ent
 
@@ -338,18 +341,18 @@ describe('Container', () => {
   })
 
   describe('drawEntities', () => {
-    var context
+    let context: CanvasRenderingContext2D
     beforeEach(() => {
-      context = new ContextMock2D()
+      context = stub<CanvasRenderingContext2D>(new ContextMock2D())
     })
 
     it('should draw entities in z order in PERSPECTIVE_OVERHEAD mode', () => {
-      var order = []
+      var order: string[] = []
       x1.perspectiveMode = 1
       x1._entities = {
-        A: { z: 3, y: 0, hotspotY: 0, draw: () => order.push('A') },
-        B: { z: 1, y: 9, hotspotY: 0, draw: () => order.push('B') },
-        C: { z: 2, y: 5, hotspotY: 0, draw: () => order.push('C') }
+        A: stub<Entity>({ z: 3, y: 0, hotspotY: 0, draw: () => order.push('A') }),
+        B: stub<Entity>({ z: 1, y: 9, hotspotY: 0, draw: () => order.push('B') }),
+        C: stub<Entity>({ z: 2, y: 5, hotspotY: 0, draw: () => order.push('C') })
       }
 
       x1.drawEntities(context)
@@ -358,13 +361,13 @@ describe('Container', () => {
     })
 
     it('should draw entities by where they stand, then by elevation, in PERSPECTIVE_DEPTH mode', () => {
-      var order = []
+      var order: string[] = []
       x1.perspectiveMode = 2
       x1._entities = {
-        A: { z: 3, y: 10, elevation: 8, draw: () => order.push('A') },
-        B: { z: 1, y: 14, draw: () => order.push('B') },
-        C: { z: 2, y: 5, draw: () => order.push('C') },
-        D: { z: 0, y: 10, elevation: 0, draw: () => order.push('D') }
+        A: stub<Entity>({ z: 3, y: 10, elevation: 8, draw: () => order.push('A') }),
+        B: stub<Entity>({ z: 1, y: 14, draw: () => order.push('B') }),
+        C: stub<Entity>({ z: 2, y: 5, draw: () => order.push('C') }),
+        D: stub<Entity>({ z: 0, y: 10, elevation: 0, draw: () => order.push('D') })
       }
 
       x1.drawEntities(context)
@@ -373,23 +376,23 @@ describe('Container', () => {
     })
 
     it('should put an entity with a negative sortOffset behind others at its depth', () => {
-      var order = []
+      var order: string[] = []
       x1.perspectiveMode = 2
       x1._entities = {
-        rider: { y: 10, draw: () => order.push('rider') },
-        car: { y: 10, sortOffset: -0.5, draw: () => order.push('car') }
+        rider: stub<Entity>({ y: 10, draw: () => order.push('rider') }),
+        car: stub<Entity>({ y: 10, sortOffset: -0.5, draw: () => order.push('car') })
       }
       x1.drawEntities(context)
       expect(order).toEqual(['car', 'rider'])
     })
 
     it('should draw entities in z order if perspectiveMode is not set, keeping insertion order for ties', () => {
-      var order = []
+      var order: string[] = []
       x1._entities = {
-        A: { z: 1, draw: () => order.push('A') },
-        B: { z: 0, draw: () => order.push('B') },
-        C: { z: 1, draw: () => order.push('C') },
-        D: { z: 0, draw: () => order.push('D') }
+        A: stub<Entity>({ z: 1, draw: () => order.push('A') }),
+        B: stub<Entity>({ z: 0, draw: () => order.push('B') }),
+        C: stub<Entity>({ z: 1, draw: () => order.push('C') }),
+        D: stub<Entity>({ z: 0, draw: () => order.push('D') })
       }
 
       x1.drawEntities(context)
@@ -398,7 +401,7 @@ describe('Container', () => {
     })
 
     it('should pass the context to each entity', () => {
-      var ent = { z: 0, draw: () => {} }
+      var ent = stub<Entity>({ z: 0, draw: () => {} })
       vi.spyOn(ent, 'draw').mockImplementation(() => {})
       x1._entities = { A: ent }
 

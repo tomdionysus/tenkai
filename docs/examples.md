@@ -46,7 +46,7 @@ Monkey Island 2 and Myst, which run on the extracted data itself, how to extract
 
 ## Arkanoid
 
-`examples/arkanoid/main.js`, about 190 lines. This is the place to start: a whole game in one file using
+`examples/arkanoid/src/main.ts`, about 210 lines. This is the place to start: a whole game in one file using
 `GameEngine`, `Scene`, `Sheet` and `Entity`.
 
 **Set-up.** `Arkanoid` extends `GameEngine`. Its options turn off wheel scrolling and zooming and bind the

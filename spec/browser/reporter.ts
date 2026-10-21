@@ -1,18 +1,24 @@
-// A Vitest reporter that writes each event as a line of JSON on stdout, for spec/browser/server.js to pass to
+// A Vitest reporter that writes each event as a line of JSON on stdout, for spec/browser/server.ts to pass to
 // the page as it happens. The total grows as each spec file is collected.
-const out = (event, data) => process.stdout.write(JSON.stringify({ event, ...data }) + '\n')
+import type { Reporter, TestCase, TestModule, TestRunEndReason, TestSuite } from 'vitest/node'
 
-export default class LineReporter {
-  total = 0
+const out = (event: string, data: object) => process.stdout.write(JSON.stringify({ event, ...data }) + '\n')
 
-  onTestModuleCollected (module) {
+export default class LineReporter implements Reporter {
+  declare total: number
+
+  constructor () {
+    this.total = 0
+  }
+
+  onTestModuleCollected (module: TestModule): void {
     this.total += [...module.children.allTests()].length
     out('started', { total: this.total })
   }
 
-  onTestSuiteReady (suite) { out('suite', { id: suite.id, name: suite.name, full: suite.fullName }) }
+  onTestSuiteReady (suite: TestSuite): void { out('suite', { id: suite.id, name: suite.name, full: suite.fullName }) }
 
-  onTestCaseResult (test) {
+  onTestCaseResult (test: TestCase): void {
     const r = test.result()
     out('spec', {
       name: test.name,
@@ -22,5 +28,5 @@ export default class LineReporter {
     })
   }
 
-  onTestRunEnd (modules, errors, reason) { out('done', { status: reason }) }
+  onTestRunEnd (modules: ReadonlyArray<TestModule>, errors: ReadonlyArray<unknown>, reason: TestRunEndReason): void { out('done', { status: reason }) }
 }

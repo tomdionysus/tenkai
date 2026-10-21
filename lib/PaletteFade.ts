@@ -15,18 +15,31 @@ const fade = new PaletteFade({ from: black, to: titleColours, every: 5 })
 if (fade.tick()) fade.apply(palette)
 if (fade.done) start()
  */
+import type Palette from './Palette.ts'
+
 class PaletteFade {
+  declare colours: number[]
+  declare to: number[]
+  declare every: number
+  declare wait: number
+  declare steps: number
+  declare speed: number
+  declare max: number
+  declare frame: number
+  declare level: number
+  declare length: number
+
   /**
-   * @param {object} options
-   * @param {number[]} options.from The colours now: red, green, blue levels for each entry in turn (default none)
-   * @param {number[]} options.to The colours to reach, the same length (default none)
-   * @param {integer} options.every Frames between steps (default 1)
-   * @param {integer} options.wait Frames before the first step (default 1)
-   * @param {integer} options.steps How many steps (default 16)
-   * @param {integer} options.speed Frames of the fade a tick (default 1)
-   * @param {integer} options.max The highest level of a component (default 15)
+   * @param options
+   * @param options.from The colours now: red, green, blue levels for each entry in turn (default none)
+   * @param options.to The colours to reach, the same length (default none)
+   * @param options.every Frames between steps (default 1)
+   * @param options.wait Frames before the first step (default 1)
+   * @param options.steps How many steps (default 16)
+   * @param options.speed Frames of the fade a tick (default 1)
+   * @param options.max The highest level of a component (default 15)
    */
-  constructor (options = {}) {
+  constructor (options: PaletteFadeOptions = {}) {
     /** The colours as they are now, red, green, blue levels for each entry. */
     this.colours = (options.from || []).slice()
     this.to = options.to || []
@@ -44,13 +57,13 @@ class PaletteFade {
   }
 
   /** Whether the fade has run its length. */
-  get done () { return this.frame >= this.length }
+  get done (): boolean { return this.frame >= this.length }
 
   /**
    * One tick: `speed` frames of the fade.
-   * @returns {boolean} Whether a step was taken (the colours may have changed)
+   * @returns Whether a step was taken (the colours may have changed)
    */
-  tick () {
+  tick (): boolean {
     let stepped = false
     for (let i = 0; i < this.speed; i++) stepped = this.step() || stepped
     return stepped
@@ -58,9 +71,9 @@ class PaletteFade {
 
   /**
    * One frame of the fade.
-   * @returns {boolean} Whether a step was taken
+   * @returns Whether a step was taken
    */
-  step () {
+  step (): boolean {
     const f = this.frame++
     if (f < this.wait || f >= this.length || (f - this.wait) % this.every) return false
     for (let i = 0; i < this.colours.length; i++) this.colours[i] += Math.sign(this.to[i] - this.colours[i])
@@ -70,10 +83,10 @@ class PaletteFade {
 
   /**
    * Write the colours into a {@link Palette}, each level scaled to 0-255 (level x 255 / max).
-   * @param {Palette} palette
-   * @param {integer} start The first entry written (optional, default 0)
+   * @param palette
+   * @param start The first entry written (optional, default 0)
    */
-  apply (palette, start = 0) {
+  apply (palette: Palette, start = 0): void {
     palette.setLevels(this.colours, this.max, start)
   }
 
@@ -81,13 +94,13 @@ class PaletteFade {
    * A true-colour picture faded by palette steps, in place, as if each pixel were a palette entry: every red, green
    * and blue component taken to its level (of 0 to `max`) and moved `steps` levels down towards black, or with `up`
    * up from black to it (a held picture of a screen faded out or in as its palette would fade).
-   * @param {Uint8ClampedArray} rgba Four values a pixel
-   * @param {integer} steps
-   * @param {object} options
-   * @param {integer} options.max The highest level (default 15)
-   * @param {boolean} options.up From black up to the picture (default down to black)
+   * @param rgba Four values a pixel
+   * @param steps
+   * @param options
+   * @param options.max The highest level (default 15)
+   * @param options.up From black up to the picture (default down to black)
    */
-  static fadeRGBA (rgba, steps, { max = 15, up = false } = {}) {
+  static fadeRGBA (rgba: Uint8ClampedArray, steps: number, { max = 15, up = false }: FadeRGBAOptions = {}): Uint8ClampedArray {
     const k = 255 / max
     for (let i = 0; i < rgba.length; i += 4) {
       for (let j = 0; j < 3; j++) {
@@ -97,6 +110,23 @@ class PaletteFade {
     }
     return rgba
   }
+}
+
+/** The options of a {@link PaletteFade}. */
+export interface PaletteFadeOptions {
+  from?: number[]
+  to?: number[]
+  every?: number
+  wait?: number
+  steps?: number
+  speed?: number
+  max?: number
+}
+
+/** The options of {@link PaletteFade.fadeRGBA}. */
+export interface FadeRGBAOptions {
+  max?: number
+  up?: boolean
 }
 
 export default PaletteFade

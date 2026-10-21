@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Hotspots from '../lib/Hotspots.ts'
+import type { Hotspot } from '../lib/Hotspots.ts'
+import type GameEngine from '../lib/GameEngine.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('Hotspots', () => {
-  var spots
+  var spots: Hotspots
   beforeEach(() => { spots = new Hotspots() })
 
   it('should find a hotspot by rectangle, right and bottom exclusive', () => {
@@ -30,13 +33,13 @@ describe('Hotspots', () => {
 
   it('should find a hotspot by circle or custom test', () => {
     var c = spots.add({ circle: [100, 100, 10] })
-    var custom = spots.add({ contains: (x, y) => x > 500 })
+    var custom = spots.add({ contains: (x: number, y: number) => x > 500 })
     expect(spots.at(105, 105)).toBe(c)
     expect(spots.at(600, 0)).toBe(custom)
   })
 
   it('should prefer earlier hotspots and skip disabled ones', () => {
-    var first = spots.add({ rect: [0, 0, 50, 50], enabled: false })
+    var first = spots.add<Hotspot>({ rect: [0, 0, 50, 50], enabled: false })
     var second = spots.add({ rect: [0, 0, 50, 50] })
     expect(spots.at(5, 5)).toBe(second)
     first.enabled = () => true
@@ -87,8 +90,8 @@ describe('Hotspots', () => {
   })
 
   it('should bind to a game engine mouse events', () => {
-    var handlers = {}
-    var engine = { mouseX: 5, mouseY: 5, addEventListener: (event, fn) => { handlers[event] = fn } }
+    var handlers: Record<string, () => void> = {}
+    var engine = stub<GameEngine>({ mouseX: 5, mouseY: 5, addEventListener: (event: string, fn: () => void) => { handlers[event] = fn } })
     var onClick = vi.fn()
     spots.add({ rect: [0, 0, 50, 50], onClick })
     spots.bind(engine)

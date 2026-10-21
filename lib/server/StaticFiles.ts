@@ -5,8 +5,9 @@
 
 import fs from 'fs'
 import path from 'path'
+import type { IncomingMessage, ServerResponse } from 'http'
 
-const TYPES = {
+const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
@@ -19,20 +20,28 @@ const TYPES = {
   '.mp3': 'audio/mpeg'
 }
 
+/** The options of a {@link StaticFiles}. */
+export interface StaticFilesOptions {
+  allow?: string[] | null
+}
+
 export class StaticFiles {
+  declare root: string
+  declare allow: string[] | null
+
   /**
-   * @param {string} root The folder served
-   * @param {object} options
-   * @param {string[]} options.allow The paths served: a file ('/index.html') or a folder's prefix ('/data/'); '/'
+   * @param root The folder served
+   * @param options
+   * @param options.allow The paths served: a file ('/index.html') or a folder's prefix ('/data/'); '/'
    *   is the folder's index.html (default everything)
    */
-  constructor (root, { allow = null } = {}) {
+  constructor (root: string, { allow = null }: StaticFilesOptions = {}) {
     this.root = path.resolve(root)
     this.allow = allow
   }
 
   /** Whether a request's path is one served. */
-  allowed (name) {
+  allowed (name: string): boolean {
     if (!this.allow || name === '/') return true
     return this.allow.some((a) => a.endsWith('/') ? name.startsWith(a) : name === a)
   }
@@ -41,11 +50,11 @@ export class StaticFiles {
    * Answer a GET or HEAD request with a file (index.html for a folder), or 404; true if it is answered. The file is
    * streamed, so a large one does not hold up the game's clock.
    */
-  serve (req, res) {
+  serve (req: IncomingMessage, res: ServerResponse): boolean | ServerResponse {
     if (req.method !== 'GET' && req.method !== 'HEAD') return false
     let name
     try {
-      name = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+      name = decodeURIComponent(new URL(String(req.url), 'http://x').pathname)
     } catch (e) {
       return this.missing(res)
     }
@@ -56,7 +65,7 @@ export class StaticFiles {
     return true
   }
 
-  async send (req, res, file) {
+  async send (req: IncomingMessage, res: ServerResponse, file: string): Promise<ServerResponse | true | undefined> {
     try {
       let stat = await fs.promises.stat(file)
       if (stat.isDirectory()) {
@@ -79,7 +88,7 @@ export class StaticFiles {
     }
   }
 
-  missing (res) {
+  missing (res: ServerResponse): ServerResponse | true {
     if (res.headersSent) return res.destroy()
     res.writeHead(404, { 'Content-Type': 'text/plain' })
     res.end('not found\n')

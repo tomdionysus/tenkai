@@ -12,7 +12,7 @@ describe('PNG', () => {
     const g = PNG.decode(PNG.encode({ width: 3, height: 2, channels: 1, data: grey }, zlib.deflateSync), zlib.inflateSync)
     expect([g.channels, g.type, Array.from(g.data)]).toEqual([1, 0, [1, 2, 3, 250, 251, 252]])
     const p = PNG.decode(PNG.encode({ width: 2, height: 1, data: Uint8Array.from([0, 1]), palette: [10, 20, 30, 40, 50, 60], transparency: 1 }, zlib.deflateSync), zlib.inflateSync)
-    expect([p.type, Array.from(p.data), Array.from(p.palette), Array.from(p.transparency)]).toEqual([3, [0, 1], [10, 20, 30, 40, 50, 60], [255, 0]])
+    expect([p.type, Array.from(p.data), Array.from(p.palette!), Array.from(p.transparency!)]).toEqual([3, [0, 1], [10, 20, 30, 40, 50, 60], [255, 0]])
   })
 
   it('should undo every row filter', () => {

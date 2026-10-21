@@ -1,18 +1,20 @@
 import { vi } from 'vitest'
+// The calls of a 2D context that draw-order specs look at, each a stub
 export default class ContextMock2D {
   constructor () {
-    vi.spyOn(this, 'save').mockImplementation(() => {})
-    vi.spyOn(this, 'translate').mockImplementation(() => {})
-    vi.spyOn(this, 'scale').mockImplementation(() => {})
-    vi.spyOn(this, 'rotate').mockImplementation(() => {})
-    vi.spyOn(this, 'drawImage').mockImplementation(() => {})
-    vi.spyOn(this, 'restore').mockImplementation(() => {})
+    const self: ContextMock2D = this
+    vi.spyOn(self, 'save').mockImplementation(() => {})
+    vi.spyOn(self, 'translate').mockImplementation(() => {})
+    vi.spyOn(self, 'scale').mockImplementation(() => {})
+    vi.spyOn(self, 'rotate').mockImplementation(() => {})
+    vi.spyOn(self, 'drawImage').mockImplementation(() => {})
+    vi.spyOn(self, 'restore').mockImplementation(() => {})
   }
 
-  save () {}
-  translate () {}
-  scale () {}
-  rotate () {}
-  drawImage () {}
-  restore () {}
+  save (..._args: unknown[]): void {}
+  translate (..._args: unknown[]): void {}
+  scale (..._args: unknown[]): void {}
+  rotate (..._args: unknown[]): void {}
+  drawImage (..._args: unknown[]): void {}
+  restore (..._args: unknown[]): void {}
 }

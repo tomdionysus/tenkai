@@ -4,7 +4,7 @@ import MessageQueue from '../lib/MessageQueue.ts'
 describe('MessageQueue', () => {
   it('should show one message at a time, held before a click can dismiss it, the next after it', () => {
     var q = new MessageQueue({ hold: 2 })
-    var closed = []
+    var closed: string[] = []
     expect(q.show('a', () => closed.push('a'))).toBe(true)
     expect(q.show('b')).toBe(false)
     expect(q.current).toBe('a')

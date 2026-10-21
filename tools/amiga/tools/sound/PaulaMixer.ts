@@ -10,15 +10,34 @@ export const PAL_CLOCK = 3546895
 const CPU_PAL = 7093790
 const MIN_PERIOD = 124
 
+export interface PaulaMixerOptions {
+  /** chip memory (the samples) */
+  chip: Uint8Array
+  /** samples a second out (default 44100) */
+  rate?: number
+  /** the channels mixed (default all) */
+  channels?: number[]
+  /** every channel into one (default false: 0 and 3 left, 1 and 2 right) */
+  mono?: boolean
+}
+
+/** A register write: [cycle, register, value], anything after ignored. */
+export type PaulaEvent = readonly [number, number, number, ...number[]]
+
 export class PaulaMixer {
+  declare chip: Uint8Array
+  declare rate: number
+  declare channels: number[]
+  declare mono: boolean
+
   /**
-   * @param {object} options
-   * @param {Uint8Array} options.chip chip memory (the samples)
-   * @param {number} options.rate samples a second out (default 44100)
-   * @param {number[]} options.channels the channels mixed (default all)
-   * @param {boolean} options.mono every channel into one (default false: 0 and 3 left, 1 and 2 right)
+   * @param options
+   * @param options.chip chip memory (the samples)
+   * @param options.rate samples a second out (default 44100)
+   * @param options.channels the channels mixed (default all)
+   * @param options.mono every channel into one (default false: 0 and 3 left, 1 and 2 right)
    */
-  constructor ({ chip, rate = 44100, channels = [0, 1, 2, 3], mono = false }) {
+  constructor ({ chip, rate = 44100, channels = [0, 1, 2, 3], mono = false }: PaulaMixerOptions) {
     this.chip = chip
     this.rate = rate
     this.channels = channels
@@ -28,14 +47,14 @@ export class PaulaMixer {
   /**
    * Mixes events [cycle, register, value] (sorted) from `start` to `end` cycles into 16-bit samples (stereo
    * interleaved, unless mono).
-   * @returns {Int16Array}
+   * @returns the samples
    */
-  mix (events, start, end) {
+  mix (events: Iterable<PaulaEvent>, start: number, end: number): Int16Array {
     const ch = [0, 1, 2, 3].map(() => new PaulaChannel())
     const total = Math.max(0, Math.floor((end - start) * this.rate / CPU_PAL))
     const left = new Float64Array(total)
     const right = new Float64Array(total)
-    const render = (i0, i1) => {
+    const render = (i0: number, i1: number): void => {
       for (const k of this.channels) {
         const c = ch[k]
         if (!c.on || !c.data || c.vol === 0 || i1 <= i0) continue
@@ -65,7 +84,7 @@ export class PaulaMixer {
       this.apply(ch, r, v)
     }
     if (total > i) render(i, total)
-    const clamp = (v) => Math.max(-32768, Math.min(32767, v))
+    const clamp = (v: number): number => Math.max(-32768, Math.min(32767, v))
     if (this.mono) return Int16Array.from(left, clamp)
     const out = new Int16Array(total * 2)
     for (let k = 0; k < total; k++) {
@@ -76,7 +95,7 @@ export class PaulaMixer {
   }
 
   // A register written
-  apply (ch, r, v) {
+  apply (ch: PaulaChannel[], r: number, v: number): void {
     if (r === 0x96) {
       for (let k = 0; k < 4; k++) {
         if (!(v & (1 << k))) continue

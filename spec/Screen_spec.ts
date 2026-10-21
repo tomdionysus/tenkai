@@ -1,38 +1,42 @@
 import { describe, it, expect, vi } from 'vitest'
-import { spyObject } from './helpers/spies.ts'
+import { spyObject, stub } from './helpers/spies.ts'
 import GameEngine from '../lib/GameEngine.ts'
+import type Input from '../lib/Input.ts'
 import Screen from '../lib/Screen.ts'
 import Hotspots from '../lib/Hotspots.ts'
+
+type Listener = (event: object) => void
 
 describe('Screen', () => {
   // An engine whose canvas element records its listeners, so a click can be sent to it
   function engine () {
     const game = new GameEngine({ enableScroll: false, enableZoom: false })
-    const listeners = {}
-    game.element = { addEventListener: (name, fn) => { listeners[name] = fn } }
+    const listeners: Record<string, Listener> = {}
+    game.element = stub<HTMLCanvasElement>({ addEventListener: (name: string, fn: Listener) => { listeners[name] = fn } })
     game._bindMouseWheel()
-    game.click = (x, y) => listeners.mousedown({ x, y })
-    game.move = (x, y) => listeners.mousemove({ x, y, preventDefault () {}, stopPropagation () {} })
-    game.release = (x, y) => listeners.mouseup({ x, y })
-    return game
+    return Object.assign(game, {
+      click: (x: number, y: number) => listeners.mousedown({ x, y }),
+      move: (x: number, y: number) => listeners.mousemove({ x, y, preventDefault () {}, stopPropagation () {} }),
+      release: (x: number, y: number) => listeners.mouseup({ x, y })
+    })
   }
 
   it('should take options for its click and update, and do nothing by default', () => {
     const plain = new Screen()
     expect(plain.click(1, 2)).toBe(false)
-    expect(() => plain.update(0.1, null)).not.toThrow()
+    expect(() => plain.update(0.1, null as unknown as Input)).not.toThrow()
     const s = new Screen({ click: () => true, update: vi.fn() })
     expect(s.click(1, 2)).toBe(true)
-    s.update(0.1, 'input')
+    s.update(0.1, 'input' as unknown as Input)
     expect(s.update).toHaveBeenCalledWith(0.1, 'input')
   })
 
   it('should let a screen\'s click ask which button was pressed', () => {
     const game = new GameEngine({ enableScroll: false, enableZoom: false })
-    const listeners = {}
-    game.element = { addEventListener: (name, fn) => { listeners[name] = fn } }
+    const listeners: Record<string, Listener> = {}
+    game.element = stub<HTMLCanvasElement>({ addEventListener: (name: string, fn: Listener) => { listeners[name] = fn } })
     game._bindMouseWheel()
-    const pressed = []
+    const pressed: number[] = []
     game.showScreen(new Screen({ click: () => { pressed.push(game.mouseButton); return true } }))
     listeners.mousedown({ x: 1, y: 1, button: 2 })
     listeners.mousedown({ x: 1, y: 1 })
@@ -58,7 +62,7 @@ describe('Screen', () => {
 
   it('should give a click to the top visible screen first, and to the game only if the screen does not take it', () => {
     const game = engine()
-    const seen = []
+    const seen: string[] = []
     // (the engine's events are delivered later: its emit is watched instead)
     vi.spyOn(game, 'emit').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
     const below = new Screen({ click: () => { seen.push('below'); return true } })
@@ -76,7 +80,7 @@ describe('Screen', () => {
 
   it('should step the visible screens after the game, and draw them over it', () => {
     const game = engine()
-    const order = []
+    const order: string[] = []
     game.update = () => order.push('game')
     const shown = new Screen({ update: () => order.push('shown'), background: () => order.push('drawn') })
     const hidden = new Screen({ update: () => order.push('hidden'), background: () => order.push('hidden drawn') })
@@ -91,12 +95,12 @@ describe('Screen', () => {
     game.drawOver = () => order.push('over')
     game.drawTop = () => order.push('top')
     game.showScreen(new Screen({ under: true, background: () => order.push('under') }))
-    game.draw(context)
+    game.draw(stub<CanvasRenderingContext2D>(context))
     expect(order).toEqual(['game', 'shown', 'under', 'over', 'drawn', 'top'])
   })
 
   it('should give its clicks to its hotspots by default, in their groups', () => {
-    const seen = []
+    const seen: string[] = []
     const hotspots = new Hotspots()
     hotspots.add({ rect: [0, 0, 10, 10], group: 'menu', onClick: (spot, x, y) => seen.push('menu ' + x + ',' + y) })
     hotspots.add({ rect: [0, 0, 10, 10], group: 'dialogue', onClick: () => seen.push('dialogue') })
@@ -116,7 +120,7 @@ describe('Screen', () => {
   })
 
   it('should take clicks in its own coordinates, centred, and take every click when modal', () => {
-    const seen = []
+    const seen: string[] = []
     const hotspots = new Hotspots()
     hotspots.add({ rect: [0, 0, 10, 10], onClick: (spot, x, y) => seen.push(x + ',' + y) })
     const screen = new Screen({ hotspots, width: 100, height: 50 })
@@ -143,7 +147,7 @@ describe('Screen', () => {
 
   it('should press, drag and release its buttons, the engine passing it the moves and releases', () => {
     const game = engine()
-    const seen = []
+    const seen: string[] = []
     const hotspots = new Hotspots()
     hotspots.add({ rect: [0, 0, 10, 10], onDrag: (s, x, y) => seen.push('drag ' + x), onClick: () => seen.push('click') })
     const screen = new Screen({ hotspots, release: true, x: 10 })
@@ -178,7 +182,7 @@ describe('Screen', () => {
 
   it('should let a click fall through to the game where through() says', () => {
     const game = engine()
-    const seen = []
+    const seen: string[] = []
     vi.spyOn(game, 'emit').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
     const screen = new Screen({ through: (x, y) => y > 100, click: () => { seen.push('screen'); return true } })
     game.showScreen(screen)

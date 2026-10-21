@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/arkanoid.tsbuildinfo" },
+  "include": ["src"],
+  "exclude": ["build", "dist"]
+}

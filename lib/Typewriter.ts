@@ -15,25 +15,32 @@ if (typing.tick(welcome + advert)) next()
 typing.all(welcome + advert)
  */
 class Typewriter {
+  declare every: number
+  declare wait: number
+  declare letter: TypewriterLetter | null
+  /** Letters out so far. */
+  declare typed: number
+  declare steps: number
+  declare waited: number
+
   /**
-   * @param {object} options
-   * @param {integer} options.every Steps between letters (default 1: a letter a step)
-   * @param {integer} options.wait Steps before the first letter, beyond `every` (default 0)
-   * @param {function} options.letter `(ch, index)` called as each letter comes out (optional); `ch` is '' when `tick`
+   * @param options
+   * @param options.every Steps between letters (default 1: a letter a step)
+   * @param options.wait Steps before the first letter, beyond `every` (default 0)
+   * @param options.letter `(ch, index)` called as each letter comes out (optional); `ch` is '' when `tick`
    *   is given a count instead of the text
    */
-  constructor ({ every = 1, wait = 0, letter = null } = {}) {
+  constructor ({ every = 1, wait = 0, letter = null }: TypewriterOptions = {}) {
     this.every = every
     this.wait = wait
     this.letter = letter
-    /** Letters out so far. */
     this.typed = 0
     this.steps = 0
     this.waited = 0
   }
 
   /** Back to the start: nothing out. */
-  reset () {
+  reset (): void {
     this.typed = 0
     this.steps = 0
     this.waited = 0
@@ -41,9 +48,9 @@ class Typewriter {
 
   /**
    * One step: the next letter out when it is due. `text` is the whole text being typed (a string, or its length).
-   * @returns {boolean} whether all of it is out
+   * @returns whether all of it is out
    */
-  tick (text) {
+  tick (text: string | number): boolean {
     var total = typeof text === 'string' ? text.length : text
     if (this.typed >= total) return true
     if (this.waited < this.wait) {
@@ -60,20 +67,30 @@ class Typewriter {
   }
 
   /** The rest at once (a press that will not wait). */
-  all (text) {
+  all (text: string | number): void {
     this.typed = typeof text === 'string' ? text.length : text
     this.steps = 0
   }
 
   /** Whether all of a text is out. */
-  done (text) {
+  done (text: string | number): boolean {
     return this.typed >= (typeof text === 'string' ? text.length : text)
   }
 
   /** The part of a text let out, `before` being the letters typed before it (the texts typed earlier). */
-  shown (text, before = 0) {
+  shown (text: string, before: number = 0): string {
     return text.slice(0, Math.max(0, Math.min(text.length, this.typed - before)))
   }
+}
+
+/** Called as each letter comes out: the letter ('' when given a count) and its index. */
+export type TypewriterLetter = (ch: string, index: number) => void
+
+/** The options of a {@link Typewriter}. */
+export interface TypewriterOptions {
+  every?: number
+  wait?: number
+  letter?: TypewriterLetter | null
 }
 
 export default Typewriter

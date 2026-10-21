@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import Audio from '../lib/Audio.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('Audio', () => {
   it('should allow New', () => {
@@ -11,15 +12,15 @@ describe('Audio', () => {
 
   describe('load', () => {
     it('should call createElement and appendChild and set options', () => {
-      var ele = { appendChild: () => {} }
+      var ele: { appendChild: () => void, preload?: string, src?: string, type?: string } = { appendChild: () => {} }
 
-      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
       vi.spyOn(ele, 'appendChild').mockImplementation(() => {})
       var x1 = new Audio({
         src: 'SOURCE',
         type: 'TYPE',
-        startTime: 'STARTTIME',
-        endTime: 'ENDTIME',
+        startTime: 'STARTTIME' as unknown as number,
+        endTime: 'ENDTIME' as unknown as number,
         loop: true
       })
 
@@ -41,20 +42,20 @@ describe('Audio', () => {
   })
 
   describe('play', () => {
-    it('should ignore AbortError from an interrupted play() but report other errors', () => new Promise((done) => {
+    it('should ignore AbortError from an interrupted play() but report other errors', () => new Promise<void>((done) => {
       var x1 = new Audio({})
       var aborted = Promise.reject(Object.assign(new Error('interrupted'), { name: 'AbortError' }))
       var failed = Promise.reject(Object.assign(new Error('not allowed'), { name: 'NotAllowedError' }))
-      x1.element = { play: () => aborted }
+      x1.element = stub<HTMLAudioElement>({ play: () => aborted })
       vi.spyOn(console, 'error').mockImplementation(() => {})
 
       x1.play()
-      x1.element = { play: () => failed }
+      x1.element = stub<HTMLAudioElement>({ play: () => failed })
       x1.play()
 
       setTimeout(() => {
         expect(console.error).toHaveBeenCalledTimes(1)
-        expect(console.error.mock.calls[0][1].name).toEqual('NotAllowedError')
+        expect(vi.mocked(console.error).mock.calls[0][1].name).toEqual('NotAllowedError')
         done()
       }, 0)
     }))
@@ -64,7 +65,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.play()
 
       expect(ele.play).toHaveBeenCalledWith()
@@ -77,8 +78,8 @@ describe('Audio', () => {
       vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
-      x1.playRange('STARTTIME', 'ENDTIME', false)
+      x1.element = stub<HTMLAudioElement>(ele)
+      x1.playRange('STARTTIME' as unknown as number, 'ENDTIME' as unknown as number, false)
 
       expect(ele.play).toHaveBeenCalledWith()
       expect(x1.startTime).toEqual('STARTTIME')
@@ -91,7 +92,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.playRange(null, null, true)
 
       expect(ele.play).toHaveBeenCalledWith()
@@ -105,7 +106,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.playRange()
 
       expect(ele.play).toHaveBeenCalledWith()
@@ -118,7 +119,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.pause()
 
       expect(ele.pause).toHaveBeenCalledWith()
@@ -127,27 +128,27 @@ describe('Audio', () => {
 
   describe('stop', () => {
     it('should reset oncanplaythrough and currentTime and call pause on element', () => {
-      var ele = { pause: () => {} }
+      var ele: { pause: () => void, oncanplaythrough?: unknown, currentTime?: number } = { pause: () => {} }
       vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.stop()
 
       expect(ele.pause).toHaveBeenCalledWith()
       expect(ele.oncanplaythrough).toBeNull()
-      expect(ele.currentTime).toEqual('0')
+      expect(ele.currentTime).toEqual(0)
     })
   })
 
   describe('fadeIn', () => {
     it('should set volume and call play on element, then call _fade', () => {
-      var ele = { play: () => {} }
+      var ele: { play: () => void, volume?: number } = { play: () => {} }
       vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
-      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
+      x1.element = stub<HTMLAudioElement>(ele)
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c!() })
 
       x1.fadeIn()
 
@@ -160,12 +161,12 @@ describe('Audio', () => {
     it('should call supplied callback ', () => {
       var ele = { play: () => {} }
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
 
       var cb = { cb: () => {} }
       vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
-      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c!() })
 
       x1.fadeIn(200, cb.cb)
 
@@ -185,7 +186,7 @@ describe('Audio', () => {
 
     it('should call _fade and pause', () => {
       var x1 = new Audio()
-      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c!() })
       vi.spyOn(x1, 'pause').mockImplementation(() => {})
 
       x1.fadeOut()
@@ -196,7 +197,7 @@ describe('Audio', () => {
 
     it('should call _fade and pause and callback', () => {
       var x1 = new Audio()
-      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c!() })
       vi.spyOn(x1, 'pause').mockImplementation(() => {})
 
       var cb = { cb: () => {} }
@@ -211,13 +212,13 @@ describe('Audio', () => {
 
   describe('_fade', () => {
     it('should call setTimeout with fn', () => {
-      var callback = { cb: () => {} }; var fn
+      var callback = { cb: () => {} }; var fn!: () => void
       var ele = { pause: () => {}, duration: 3 }
       vi.spyOn(callback, 'cb').mockImplementation(() => {})
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation(((f: () => void) => { fn = f }) as never)
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
 
       x1._fade(1, 1000, callback.cb)
       expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 10)
@@ -226,27 +227,27 @@ describe('Audio', () => {
     })
 
     it('should call clearTimeout if _fadeTimeout is already set', () => {
-      var callback = { cb: () => {} }; var fn
+      var callback = { cb: () => {} }; var fn!: () => void
       var ele = { pause: () => {}, duration: 3 }
       vi.spyOn(callback, 'cb').mockImplementation(() => {})
       vi.spyOn(global, 'clearTimeout').mockImplementation(() => {})
 
       var x1 = new Audio(); var ftf = () => {}
-      x1._fadeTimeout = ftf
-      x1.element = ele
+      x1._fadeTimeout = stub<ReturnType<typeof setTimeout>>(ftf)
+      x1.element = stub<HTMLAudioElement>(ele)
 
       x1._fade(1, 1000, callback.cb)
       expect(global.clearTimeout).toHaveBeenCalledWith(ftf)
     })
 
     it('should call callback if value is reached by increasing', () => {
-      var callback = { cb: () => {} }; var fn
+      var callback = { cb: () => {} }; var fn!: () => void
       var ele = { pause: () => {}, duration: 3, volume: 1 }
       vi.spyOn(callback, 'cb').mockImplementation(() => {})
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation(((f: () => void) => { fn = f }) as never)
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
 
       x1._fade(2, 1000, callback.cb)
 
@@ -257,13 +258,13 @@ describe('Audio', () => {
     })
 
     it('should call callback if value is reached by deceasing', () => {
-      var callback = { cb: () => {} }; var fn
+      var callback = { cb: () => {} }; var fn!: () => void
       var ele = { pause: () => {}, duration: 3, volume: 2 }
       vi.spyOn(callback, 'cb').mockImplementation(() => {})
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation(((f: () => void) => { fn = f }) as never)
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
 
       x1._fade(1, 1000, callback.cb)
 
@@ -275,13 +276,13 @@ describe('Audio', () => {
 
     it('should not call callback if value is reached and callback is undefined', () => {
       var ele = { pause: () => {}, duration: 3, volume: 2 }
-      var fn
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      var fn!: () => void
+      vi.spyOn(global, 'setTimeout').mockImplementation(((f: () => void) => { fn = f }) as never)
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
 
-      x1._fade(1, 1000, null)
+      x1._fade(1, 1000, null as unknown as undefined)
 
       ele.volume = 1
       fn()
@@ -318,7 +319,7 @@ describe('Audio', () => {
       var ele = { pause: () => {}, duration: 3 }
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.endTime = 2000
 
       x1._onloadedmetadata()
@@ -331,7 +332,7 @@ describe('Audio', () => {
       var ele = { pause: () => {}, duration: 3 }
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
 
       x1._onloadedmetadata()
 
@@ -346,7 +347,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.endTime = 3000
 
       x1._ontimeupdate()
@@ -359,7 +360,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.startTime = 1500
       x1.endTime = 3000
       x1.loop = true
@@ -374,7 +375,7 @@ describe('Audio', () => {
       var ele = { pause: () => {}, currentTime: 3 }
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.endTime = 3000
       x1.loop = true
 
@@ -388,7 +389,7 @@ describe('Audio', () => {
       vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
-      x1.element = ele
+      x1.element = stub<HTMLAudioElement>(ele)
       x1.startTime = 1500
       x1.endTime = 3000
       x1.loop = true

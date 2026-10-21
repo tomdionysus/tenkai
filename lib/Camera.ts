@@ -13,21 +13,33 @@ world.x = -Math.round(camera.x)
 if (camera.offscreen(enemy.x, 30)) enemy.remove()
  */
 class Camera {
+  declare width: number
+  declare height: number
+  declare viewWidth: number
+  declare viewHeight: number
+  declare lead: number
+  declare leadY: number
+  declare speed: number
+  declare forwardOnly: boolean
+  declare ease: number
+  declare x: number
+  declare y: number
+
   /**
-   * @param {object} options
-   * @param {number} options.width The stage's width in pixels (the camera stops at `width - viewWidth`)
-   * @param {number} options.height The stage's height (likewise)
-   * @param {number} options.viewWidth The view's size
-   * @param {number} options.viewHeight
-   * @param {number} options.lead How far ahead of the view's left edge the target is kept (optional, default
+   * @param options
+   * @param options.width The stage's width in pixels (the camera stops at `width - viewWidth`)
+   * @param options.height The stage's height (likewise)
+   * @param options.viewWidth The view's size
+   * @param options.viewHeight
+   * @param options.lead How far ahead of the view's left edge the target is kept (optional, default
    *   half the view's width: the target centred)
-   * @param {number} options.leadY Likewise from the top (optional, default half the view's height)
-   * @param {number} options.speed How far the camera moves across in a step at most (optional, default any)
-   * @param {boolean} options.forwardOnly Never scroll back (optional, default false)
-   * @param {number} options.ease The fraction of the way to the target the camera moves down or up each step
+   * @param options.leadY Likewise from the top (optional, default half the view's height)
+   * @param options.speed How far the camera moves across in a step at most (optional, default any)
+   * @param options.forwardOnly Never scroll back (optional, default false)
+   * @param options.ease The fraction of the way to the target the camera moves down or up each step
    *   (optional, default 1: at once)
    */
-  constructor (options = {}) {
+  constructor (options: CameraOptions) {
     this.width = options.width
     this.height = options.height
     this.viewWidth = options.viewWidth
@@ -42,21 +54,21 @@ class Camera {
   }
 
   /** How far across the camera can go at most. */
-  get maxX () {
+  get maxX (): number {
     return Math.max(0, this.width - this.viewWidth)
   }
 
   /** How far down. */
-  get maxY () {
+  get maxY (): number {
     return Math.max(0, this.height - this.viewHeight)
   }
 
   /**
    * One step after the target.
-   * @param {{x: number, y: number}} target
-   * @param {number} limitX No further across than this (optional)
+   * @param target
+   * @param limitX No further across than this (optional)
    */
-  follow (target, limitX = Infinity) {
+  follow (target: { x: number, y: number }, limitX = Infinity): void {
     const maxX = Math.min(this.maxX, limitX)
     const tx = Math.max(0, Math.min(maxX, target.x - this.lead))
     const dx = tx - this.x
@@ -67,15 +79,28 @@ class Camera {
   }
 
   /** The camera put at (x, y) at once (an event begins there). */
-  snap (x, y = this.y) {
+  snap (x: number, y = this.y): void {
     this.x = x
     this.y = y
   }
 
   /** Whether x is off the view across by more than `margin` (a negative margin: inside the edges by that much). */
-  offscreen (x, margin = 0) {
+  offscreen (x: number, margin = 0): boolean {
     return x < this.x - margin || x > this.x + this.viewWidth + margin
   }
+}
+
+/** The options of a {@link Camera}. */
+export interface CameraOptions {
+  width: number
+  height: number
+  viewWidth: number
+  viewHeight: number
+  lead?: number
+  leadY?: number
+  speed?: number
+  forwardOnly?: boolean
+  ease?: number
 }
 
 export default Camera

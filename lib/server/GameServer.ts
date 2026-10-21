@@ -2,6 +2,60 @@
 // (WebSocketServer under Node, LocalSocket in the checks), both given to it from outside (server/index.mjs).
 
 import StateDiff from '../StateDiff.ts'
+import type { ClientMessage, JoinMessage, ServerMessage } from '../GameClient.ts'
+import type { Player } from '../GameState.ts'
+import type { Command, Fields, GameEvent } from '../Place.ts'
+import type { Logger } from './Logger.ts'
+
+/**
+ * The game a {@link GameServer} runs: a {@link GameState}, or anything with its surface. `View` is what a player
+ * is sent of it, and `Snapshot` its state as plain data.
+ */
+export interface ServedGame<View = unknown, Snapshot = unknown> {
+  ticks: number
+  players: Player[]
+  join (name: string, wish: unknown): Player | null
+  leave (number: number): void
+  player (number: number): Player | undefined
+  tick (commands: Command[]): GameEvent[]
+  act (player: Player, action: Fields): GameEvent[] | null | undefined
+  view (player: Player): View
+  viewOf (player: Player, snapshot: Snapshot): View
+  snapshot (): Snapshot
+  isFor (event: GameEvent, player: Player): boolean
+  /** Each input as it arrives, for a game that latches presses between ticks (optional). */
+  input? (player: Player, input: Fields): void
+}
+
+/** A command waiting for its tick. */
+export interface PendingCommand {
+  tick: number
+  command: Fields
+}
+
+/**
+ * One of a server's connections: how it sends to its client, its player once joined, the last view it was sent,
+ * what its player holds, its commands waiting, the events it missed, and its allowance of actions.
+ */
+export interface GameConnection {
+  send: (text: string) => boolean | void
+  player: Player | null
+  last: unknown
+  input: Fields
+  pending: PendingCommand[]
+  missed: GameEvent[]
+  allowance: number
+  checked: number
+}
+
+/** The options of a {@link GameServer}. */
+export interface GameServerOptions<State> {
+  state: State
+  log?: Logger | null
+  maxPending?: number
+  actsPerSecond?: number
+  now?: () => number
+}
 
 /**
  * Runs a {@link GameState} for its players: takes each player's input, commands and actions, and sends every
@@ -29,17 +83,26 @@ import StateDiff from '../StateDiff.ts'
 const server = new GameServer({ state, log })
 const clock = new TickClock({ tickTime: 0.07, tick: () => server.step() })
 clock.start()
+ *
+ * `State` is the game it runs, and `Message` the messages it takes from its clients.
  */
-export class GameServer {
+export class GameServer<State extends ServedGame = ServedGame, Message extends ClientMessage = ClientMessage> {
+  declare state: State
+  declare log: Logger | null
+  declare maxPending: number
+  declare actsPerSecond: number
+  declare now: () => number
+  declare connections: Set<GameConnection>
+
   /**
-   * @param {object} options
-   * @param {GameState} options.state The game
-   * @param {Logger} options.log Where errors and refusals are written (optional)
-   * @param {number} options.maxPending Commands a connection may have queued (default 64)
-   * @param {number} options.actsPerSecond Actions a connection may do a second, on average (default 30)
-   * @param {function} options.now Milliseconds (default Date.now), for the actions' rate
+   * @param options
+   * @param options.state The game
+   * @param options.log Where errors and refusals are written (optional)
+   * @param options.maxPending Commands a connection may have queued (default 64)
+   * @param options.actsPerSecond Actions a connection may do a second, on average (default 30)
+   * @param options.now Milliseconds (default Date.now), for the actions' rate
    */
-  constructor ({ state, log = null, maxPending = 64, actsPerSecond = 30, now = Date.now }) {
+  constructor ({ state, log = null, maxPending = 64, actsPerSecond = 30, now = Date.now }: GameServerOptions<State>) {
     this.state = state
     this.log = log
     this.maxPending = maxPending
@@ -51,18 +114,18 @@ export class GameServer {
   /**
    * A new connection: `send(text)` delivers a message to its client (false if it could not be sent now). Returns
    * the connection, to pass to `receive` and `disconnect`.
-   * @param {function} send
+   * @param send
    */
-  connect (send) {
-    const connection = { send, player: null, last: null, input: {}, pending: [], missed: [], allowance: this.actsPerSecond, checked: this.now() }
+  connect (send: (text: string) => boolean | void): GameConnection {
+    const connection: GameConnection = { send, player: null, last: null, input: {}, pending: [], missed: [], allowance: this.actsPerSecond, checked: this.now() }
     this.connections.add(connection)
     return connection
   }
 
   /** A message from a connection's client: dropped unless it is one the protocol has. */
-  receive (connection, text) {
+  receive (connection: GameConnection, text: string): void {
     if (!this.connections.has(connection)) return
-    let message
+    let message: Message
     try {
       message = JSON.parse(text)
     } catch (e) {
@@ -76,12 +139,12 @@ export class GameServer {
     }
   }
 
-  handle (connection, message) {
+  handle (connection: GameConnection, message: ClientMessage): boolean | void {
     if (message.type === 'join') return this.join(connection, message)
     if (!connection.player) return
     if (message.type === 'command') {
       if (connection.pending.length >= this.maxPending) return this.refuse('too many commands queued')
-      const command = Object.assign({}, message)
+      const command: Fields = Object.assign({}, message)
       delete command.type
       delete command.tick
       const tick = Number.isFinite(message.tick) ? message.tick : 0
@@ -101,7 +164,7 @@ export class GameServer {
   }
 
   // A token bucket of actions: actsPerSecond a second, at most that many at once
-  allow (connection) {
+  allow (connection: GameConnection): boolean {
     const now = this.now()
     connection.allowance = Math.min(this.actsPerSecond, connection.allowance + (now - connection.checked) / 1000 * this.actsPerSecond)
     connection.checked = now
@@ -110,12 +173,12 @@ export class GameServer {
     return true
   }
 
-  refuse (what) {
+  refuse (what: string): void {
     if (this.log) this.log.warn('dropped ' + what)
   }
 
   /** A connection gone: its player leaves. */
-  disconnect (connection) {
+  disconnect (connection: GameConnection): void {
     if (!this.connections.has(connection)) return
     try {
       this.leave(connection)
@@ -126,7 +189,7 @@ export class GameServer {
     connection.pending = []
   }
 
-  join (connection, message) {
+  join (connection: GameConnection, message: JoinMessage): boolean | void {
     if (connection.player) return
     const player = this.state.join(typeof message.name === 'string' ? message.name.slice(0, 32) : '', message.wish)
     if (!player) return this.send(connection, { type: 'refused', reason: 'full' })
@@ -136,7 +199,7 @@ export class GameServer {
     if (this.log) this.log.info(`player ${player.number} joined (${this.state.players.length} playing)`)
   }
 
-  leave (connection) {
+  leave (connection: GameConnection): void {
     if (!connection.player) return
     const number = connection.player.number
     connection.player = null
@@ -147,7 +210,7 @@ export class GameServer {
   }
 
   /** Sends a message; whether it was sent. */
-  send (connection, message) {
+  send (connection: GameConnection, message: ServerMessage): boolean {
     return connection.send(JSON.stringify(message)) !== false
   }
 
@@ -155,18 +218,18 @@ export class GameServer {
    * One tick: each player's input and the commands due, the state ticked, each player sent their delta and events.
    * An error in the tick is logged, and the game goes on at the next.
    */
-  step () {
+  step (): GameEvent[] {
     const tick = this.state.ticks
-    const commands = []
+    const commands: Command[] = []
     for (const c of this.connections) {
       if (!c.player) continue
-      const due = []
-      const later = []
+      const due: PendingCommand[] = []
+      const later: PendingCommand[] = []
       for (const p of c.pending) (p.tick <= tick ? due : later).push(p)
       c.pending = later
       commands.push(Object.assign({}, c.input, { player: c.player.number, actions: due.map((p) => p.command) }))
     }
-    let events
+    let events: GameEvent[]
     try {
       events = this.state.tick(commands)
     } catch (e) {
@@ -181,8 +244,8 @@ export class GameServer {
    * Each player sent what changed in their view since the last view they were sent, and the events meant for
    * them. The state's snapshot is made once and shared by every player's view.
    */
-  update (events) {
-    let snapshot = null
+  update (events: GameEvent[]): void {
+    let snapshot: unknown = null
     for (const c of this.connections) {
       if (!c.player) continue
       const player = this.state.player(c.player.number) || c.player

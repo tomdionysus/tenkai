@@ -1,26 +1,36 @@
 import { describe, it, expect } from 'vitest'
 import Ticker from '../lib/Ticker.ts'
+import type { TickerOptions } from '../lib/Ticker.ts'
+import type BitmapFont from '../lib/BitmapFont.ts'
+import { stub } from './helpers/spies.ts'
+
+/** A font that records what it draws. */
+interface RecordingFont {
+  cellWidth: number
+  drawn: unknown[]
+  draw?: (context: CanvasRenderingContext2D, text: string, x: number, y: number, options: unknown) => number
+}
 
 describe('Ticker', () => {
   // A font of 8-pixel cells that records what it draws
   function font () {
-    const f = { cellWidth: 8, drawn: [] }
+    const f: RecordingFont = { cellWidth: 8, drawn: [] }
     f.draw = (context, text, x, y, options) => f.drawn.push({ text, x, y, options })
-    return f
+    return stub<BitmapFont>(f)
   }
   const window = { x: 32, y: 145, width: 128, height: 7 }
-  const ticker = (options = {}) => new Ticker(Object.assign({ font: font(), window, colour: '#c00', gap: '.  ' }, options))
+  const ticker = (options: Partial<TickerOptions> = {}) => new Ticker(Object.assign({ font: font(), window, colour: '#c00', gap: '.  ' }, options))
 
   it('should bring a posted message in from the right edge a column a frame, then its gap, then blanks', () => {
-    const started = []
+    const started: string[] = []
     const t = ticker({ onStart: (text) => started.push(text) })
     expect(t.post('HELLO')).toBe(true)
     t.update(1 / 50)
     expect(started).toEqual(['HELLO'])
     expect(t.tape).toEqual('HELLO.  ')
     expect(t.x).toEqual(32 + 128 - 1)
-    t.draw('context')
-    expect(t.font.drawn[0]).toEqual({ text: 'HELLO.  ', x: 159, y: 145, options: { colour: '#c00', clip: window } })
+    t.draw('context' as unknown as CanvasRenderingContext2D)
+    expect((t.font as unknown as RecordingFont).drawn[0]).toEqual({ text: 'HELLO.  ', x: 159, y: 145, options: { colour: '#c00', clip: window } })
     // The message and its gap are 8 characters: 64 columns, then blank columns follow
     t.update(63 / 50)
     expect(t.tape).toEqual('HELLO.  ')
@@ -75,7 +85,7 @@ describe('Ticker', () => {
   })
 
   it('should take its step from the font and its own rate', () => {
-    const t = new Ticker({ font: { cellWidth: 4 }, window, rate: 25 })
+    const t = new Ticker({ font: stub<BitmapFont>({ cellWidth: 4 }), window, rate: 25 })
     expect(t.step).toEqual(4)
     expect(t.gap).toEqual('   ')
     t.post('X')

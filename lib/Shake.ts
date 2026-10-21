@@ -1,3 +1,11 @@
+import type { Point } from './types.ts'
+
+/** The options of a {@link Shake}. */
+export interface ShakeOptions {
+  /** [x, y] offsets, one a step (optional, default a row up and back, twice) */
+  pattern?: Point[]
+}
+
 /**
  * Shake is a screen shake as old games did it: a part of the screen jolted by a pattern of small offsets, one a step
  * (a frame), and still again when the pattern ends. `start` begins it, from the pattern's start again if it is
@@ -15,38 +23,41 @@ scene.clip = clipAt(top)                         // in the scene's own coordinat
 shake.step()
  */
 class Shake {
+  declare pattern: Point[]
+  /** The step of the pattern it is at, or -1 when still */
+  declare at: number
+
   /**
-   * @param {object} options
-   * @property {number[][]} pattern [x, y] offsets, one a step (default a row up and back, twice)
+   * @param options
+   * @property pattern [x, y] offsets, one a step (default a row up and back, twice)
    */
-  constructor (options = {}) {
+  constructor (options: ShakeOptions = {}) {
     this.pattern = options.pattern || [[0, -1], [0, 0], [0, -1], [0, 0]]
-    /** The step of the pattern it is at, or -1 when still */
     this.at = -1
   }
 
   /** Begins the shake, from the pattern's start (again, if it is shaking already). */
-  start () {
+  start (): void {
     this.at = this.pattern.length ? 0 : -1
   }
 
   /** One step on; still once the pattern is done. */
-  step () {
+  step (): void {
     if (this.at < 0) return
     this.at++
     if (this.at >= this.pattern.length) this.at = -1
   }
 
   /** Whether it is shaking. */
-  get active () {
+  get active (): boolean {
     return this.at >= 0
   }
 
-  get x () {
+  get x (): number {
     return this.active ? this.pattern[this.at][0] : 0
   }
 
-  get y () {
+  get y (): number {
     return this.active ? this.pattern[this.at][1] : 0
   }
 }

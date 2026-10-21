@@ -8,6 +8,7 @@ import type { InputOptions } from './Input.ts'
 
 import Container from './Container.ts'
 import StartScreen from './StartScreen.ts'
+import type { StartScreenOptions } from './StartScreen.ts'
 import type Screen from './Screen.ts'
 import type Assembly from './Assembly.ts'
 import type { Callback, Rect, Size } from './types.ts'
@@ -21,31 +22,31 @@ import type { Callback, Rect, Size } from './types.ts'
  * has seen it); `wheel` with the DOM `WheelEvent` when the engine neither pans nor zooms; `audiounlocked` when
  * the player has started the game.
  * @extends Container
- * @property {!string} targetId The DOM id of the element to target. This element will be replaced with a HTML5 'canvas' element.
- * @property {Assembly} assembly The game's composition root: the default `init` builds its parts and connects (optional)
- * @property {boolean} fullscreen Allow the canvas element to occupy the maximum possible space (optional, default false)
- * @property {boolean} showHUD Show the debug Heads Up Display (HUD)  (optional, default false)
- * @property {integer} x The viewport x-coordinate in pixels (optional, default 0)
- * @property {integer} y The viewport y-coordinate in pixels (optional, default 0)
- * @property {float} scale The current scale (zoom) where 1 = 100% (optional, default 1)
- * @property {integer} minX The minimum viewport x-coordinate in pixels (optional)
- * @property {integer} minY The minimum viewport y-coordinate in pixels (optional)
- * @property {integer} maxX The maximum viewport x-coordinate in pixels (optional)
- * @property {integer} maxY The maximum viewport y-coordinate in pixels (optional)
- * @property {float} globalAlpha The global alpha value (0 to 1) for drawing scenes (optional, default 1)
- * @property {boolean} enableScroll Enable mouse scrolling (optional, default true)
- * @property {boolean} enableZoom Enable mouse zooming (optional, default true)
- * @property {integer} width The width of the viewport in pixels (readonly)
- * @property {integer} height The height of the viewport in pixels (readonly)
- * @property {number} stepRate Game steps per second (optional, default 60). See [update()]{@link GameEngine#update}.
- * @property {boolean} pixelated Draw images without smoothing, for pixel art (optional, default false)
- * @property {object} keys Key bindings for [input]{@link Input#bind} (optional)
- * @property {boolean|object} startScreen Before init, show a screen asking the player to click or press a key,
+ * @property targetId The DOM id of the element to target. This element will be replaced with a HTML5 'canvas' element.
+ * @property assembly The game's composition root: the default `init` builds its parts and connects (optional)
+ * @property fullscreen Allow the canvas element to occupy the maximum possible space (optional, default false)
+ * @property showHUD Show the debug Heads Up Display (HUD)  (optional, default false)
+ * @property x The viewport x-coordinate in pixels (optional, default 0)
+ * @property y The viewport y-coordinate in pixels (optional, default 0)
+ * @property scale The current scale (zoom) where 1 = 100% (optional, default 1)
+ * @property minX The minimum viewport x-coordinate in pixels (optional)
+ * @property minY The minimum viewport y-coordinate in pixels (optional)
+ * @property maxX The maximum viewport x-coordinate in pixels (optional)
+ * @property maxY The maximum viewport y-coordinate in pixels (optional)
+ * @property globalAlpha The global alpha value (0 to 1) for drawing scenes (optional, default 1)
+ * @property enableScroll Enable mouse scrolling (optional, default true)
+ * @property enableZoom Enable mouse zooming (optional, default true)
+ * @property width The width of the viewport in pixels (readonly)
+ * @property height The height of the viewport in pixels (readonly)
+ * @property stepRate Game steps per second (optional, default 60). See [update()]{@link GameEngine#update}.
+ * @property pixelated Draw images without smoothing, for pixel art (optional, default false)
+ * @property keys Key bindings for [input]{@link Input#bind} (optional)
+ * @property startScreen Before init, show a screen asking the player to click or press a key,
  * which browsers require before a page may play sound: `true`, or `{ title, subtitle, prompt, background, color,
  * font, titleFont, subtitleFont, logo, logoColor, logoHeight }` (optional, default none). See [showStartScreen()]{@link GameEngine#showStartScreen}.
- * @property {AudioContext} audioContext The shared audio context, created and resumed by
+ * @property audioContext The shared audio context, created and resumed by
  * [unlockAudio()]{@link GameEngine#unlockAudio} (optional)
- * @property {boolean} audioUnlocked Whether the player has started the game, so sound may play (readonly)
+ * @property audioUnlocked Whether the player has started the game, so sound may play (readonly)
  */
 class GameEngine extends Container {
   declare targetId: string | undefined
@@ -104,7 +105,7 @@ class GameEngine extends Container {
 
   /**
 	* Create a new GameEngine with the specified options.
-	* @param {object} options The options for the GameEngine, composed of the properties.
+	* @param options The options for the GameEngine, composed of the properties.
 
 	* @example <caption>To create a GameEngine attached to a specified element in HTML5</caption>
 <div id='game' width="1200" height="960"></div>
@@ -179,7 +180,7 @@ class GameEngine extends Container {
   /**
 	* Start the game, loading all {@link Asset}s and {@link Audio}s defined by [addAsset()]{@link GameEngine#addAsset} and [addAudio()]{@link GameEngine#addAudio}, bind to the HTML element, call [init()]{@link GameEngine#init} and start the renderer.
 	*
-	* @param {function} callback The callback function to invoke when the game has been started (optional)
+	* @param callback The callback function to invoke when the game has been started (optional)
 	*/
   start (callback?: Callback): void {
     console.debug('starting')
@@ -220,9 +221,9 @@ class GameEngine extends Container {
   /**
    * Run `work(item, done)` for every item (an array, or an object's values) side by side, and call `callback` once:
    * with the first error, or with null when every item is done (at once when there are none).
-   * @param {Array|object} items
-   * @param {function} work `work(item, done)`, `done(err)` when the item is finished
-   * @param {function} callback (optional)
+   * @param items
+   * @param work `work(item, done)`, `done(err)` when the item is finished
+   * @param callback (optional)
    */
   static each<T> (items: T[] | Record<string, T> | null | undefined, work: (item: T, done: Callback) => void, callback?: Callback): void {
     var list = Array.isArray(items) ? items : Object.values(items || {})
@@ -245,8 +246,8 @@ class GameEngine extends Container {
   /**
    * Run steps one after another, each `step(done)`, and call `callback` once: with the first error (the steps after
    * it not run), or with null when the last is done.
-   * @param {function[]} steps
-   * @param {function} callback (optional)
+   * @param steps
+   * @param callback (optional)
    */
   static series (steps: Array<(done: Callback) => void>, callback?: Callback): void {
     var i = 0
@@ -264,7 +265,7 @@ class GameEngine extends Container {
    * Show the start screen (a {@link StartScreen} from the `startScreen` option) and wait for a click, tap or
    * key press on it, then unlock audio and continue. Called by [start()]{@link GameEngine#start} when the
    * `startScreen` option is set.
-   * @param {function} callback Called once the player has started the game
+   * @param callback Called once the player has started the game
    */
   showStartScreen (callback: () => void): void {
     this.startScreenView = new StartScreen(this.startScreen || {}).show({
@@ -282,7 +283,7 @@ class GameEngine extends Container {
    * Create or resume the shared [audioContext]{@link GameEngine#audioContext} and mark audio as unlocked.
    * It must run inside a click, tap or key handler; the start screen calls it for you. Pass the context to
    * a {@link SoundManager} with `new SoundManager({ context: game.audioContext })`.
-   * @returns {AudioContext} The context, or null where the browser has no Web Audio
+   * @returns The context, or null where the browser has no Web Audio
    */
   unlockAudio (): AudioContext | null {
     var win: (Window & typeof globalThis & { webkitAudioContext?: typeof AudioContext }) | null = this.window || (typeof window !== 'undefined' ? window : null)
@@ -296,7 +297,7 @@ class GameEngine extends Container {
 
   /**
 	* Set the global alpha for drawing.
-	* @param {float} ga The Global alpha value 0 - 1
+	* @param ga The Global alpha value 0 - 1
 	*/
   setGlobalAlpha (ga: number): void {
     this.globalAlpha = ga
@@ -306,7 +307,7 @@ class GameEngine extends Container {
 	* Init is called after asset and audio loading. Override it to create your Scenes, Entities and other game
 	* objects. It can be written three ways: taking a `callback` and calling it when done, as an `async`
 	* method, or taking no arguments and simply returning.
-	* @param {function} callback Call when done, with an error to abort the start (optional)
+	* @param callback Call when done, with an error to abort the start (optional)
 	*/
   init (callback: Callback): void | Promise<unknown> {
     if (this.assembly) {
@@ -321,7 +322,7 @@ class GameEngine extends Container {
 	* for game logic. Steps happen at a fixed rate (`stepRate`, default 60 per second), whatever the
 	* display's frame rate, so logic and animation stay in step with each other. The default runs the
 	* current mode's `update(dt)`.
-	* @param {number} dt The length of a step in seconds
+	* @param dt The length of a step in seconds
 	*/
   update (dt: number): void {
     if (this.mode && this.mode.update) this.mode.update(dt)
@@ -333,7 +334,7 @@ class GameEngine extends Container {
 	* display rather than the steps: a view turned by the mouse, a camera eased toward its target. Game logic
 	* stays in [update()]{@link GameEngine#update}, where it runs at the fixed rate. The default runs the current
 	* mode's `beforeDraw(dt)`.
-	* @param {number} dt Seconds since the last frame
+	* @param dt Seconds since the last frame
 	*/
   beforeDraw (dt: number): void {
     if (this.mode && this.mode.beforeDraw) this.mode.beforeDraw(dt)
@@ -344,7 +345,7 @@ class GameEngine extends Container {
 	* methods are `enter()` and `exit()`, called on switching, `update(dt)`, called each step by the default
 	* [update()]{@link GameEngine#update}, `beforeDraw(dt)`, called each drawn frame by the default
 	* [beforeDraw()]{@link GameEngine#beforeDraw}, and `draw(context)`, called each frame over everything else.
-	* @param {object} mode
+	* @param mode
 	*/
   setMode (mode: Mode | null): void {
     var previous = this.mode
@@ -356,9 +357,9 @@ class GameEngine extends Container {
   /**
 	* Call a function after some game time. Timers pause with the game and run in step with update and
 	* animation.
-	* @param {number} seconds Game time to wait
-	* @param {function} fn
-	* @returns {object} The timer, with `cancel()`
+	* @param seconds Game time to wait
+	* @param fn
+	* @returns The timer, with `cancel()`
 	*/
   after (seconds: number, fn: () => void): Timer {
     var timer: Timer = { at: this.time + seconds, fn, cancelled: false, cancel: () => { timer.cancelled = true } }
@@ -368,9 +369,9 @@ class GameEngine extends Container {
 
   /**
 	* Call a function repeatedly, every so much game time.
-	* @param {number} seconds Game time between calls
-	* @param {function} fn
-	* @returns {object} The timer, with `cancel()`
+	* @param seconds Game time between calls
+	* @param fn
+	* @returns The timer, with `cancel()`
 	*/
   every (seconds: number, fn: () => void): Timer {
     var timer = this.after(seconds, () => {
@@ -403,8 +404,8 @@ class GameEngine extends Container {
 
   /**
 	* Add an asset definition. Note that the {@link Asset} resource will not be created until [start()]{@link GameEngine#start} is called.
-	* @param {String} name Asset Name
-	* @param {String} src Source filename
+	* @param name Asset Name
+	* @param src Source filename
 	*/
   addAsset (name: string, src: string): void {
     this._assetDefs[name] = src
@@ -412,9 +413,9 @@ class GameEngine extends Container {
 
   /**
 	* Get the {@link Asset} with the specified name.
-	* @param {String} name Asset Name
-	* @returns {Asset} The Asset with the specified name, or null
-	* @throws {Error} 'Asset not found: <name>' if the Asset has not been loaded
+	* @param name Asset Name
+	* @returns The Asset with the specified name, or null
+	* @throws 'Asset not found: <name>' if the Asset has not been loaded
 	*/
   getAsset (name: string): Asset {
     if (!this.assets[name]) throw new Error('Asset not found: ' + name)
@@ -423,9 +424,9 @@ class GameEngine extends Container {
 
   /**
 	* Add an audio definition. Note that the {@link Audio} resource will not be created until [start()]{@link GameEngine#start} is called.
-	* @param {String} name Audio Name
-	* @param {String} src Source filename
-	* @param {String} type MIME type
+	* @param name Audio Name
+	* @param src Source filename
+	* @param type MIME type
 	*/
   addAudio (name: string, src: string, type?: string): void {
     this._audioDefs[name] = { src: src, type: type }
@@ -433,9 +434,9 @@ class GameEngine extends Container {
 
   /**
 	* Get the {@link Audio} with the specified name.
-	* @param {String} name Audio Name
-	* @returns {Audio} The Audio with the specified name, or null
-	* @throws {Error} 'Audio not found: <name>' if the Audio has not been loaded
+	* @param name Audio Name
+	* @returns The Audio with the specified name, or null
+	* @throws 'Audio not found: <name>' if the Audio has not been loaded
 	*/
   getAudio (name: string): Audio {
     if (!this.audio[name]) throw new Error('Audio not found: ' + name)
@@ -444,7 +445,7 @@ class GameEngine extends Container {
 
   /**
 	* Create and Load all defined {@link Asset}s.
-	* @param {function} callback The callback function to invoke when all assets have been loaded (optional)
+	* @param callback The callback function to invoke when all assets have been loaded (optional)
 	*/
   loadAssets (callback?: Callback): void {
     console.debug('loading assets')
@@ -458,13 +459,13 @@ class GameEngine extends Container {
 
   /**
 	* Create and Load all defined {@link Audio}s.
-	* @param {function} callback The callback function to invoke when all assets have been loaded (optional)
+	* @param callback The callback function to invoke when all assets have been loaded (optional)
 	*/
   loadAudio (callback?: Callback): void {
     console.debug('loading audio')
     this.audio = {}
     for (const [name, def] of Object.entries(this._audioDefs)) {
-      this.audio[name] = new Audio({ name, src: def.src, type: def.type })
+      this.audio[name] = new Audio({ src: def.src, type: def.type })
     }
 
     GameEngine.each(this.audio, (audio, cb) => { audio.load(cb) }, callback)
@@ -472,7 +473,7 @@ class GameEngine extends Container {
 
   /**
 	* Boot the GameEngine into an HTML 'canvas' element, and replace the DOM element specified by {@link GameEngine.targetId} with it
-	* @param {function} callback The callback function to invoke when the element has been replaced (optional)
+	* @param callback The callback function to invoke when the element has been replaced (optional)
 	*/
   bootElement (callback?: () => void): void {
     const target = document.getElementById(this.targetId || '')
@@ -512,8 +513,8 @@ class GameEngine extends Container {
    * events bound as `start` binds them. For running a game where there is no page (a check in Node, with a stand-in
    * element whose `addEventListener` keeps the listeners so the check can call them); `step` and `draw` then drive
    * it.
-   * @param {object} element A canvas, or anything with its `width`, `height`, `getContext` and `addEventListener`
-   * @returns {GameEngine} The engine
+   * @param element A canvas, or anything with its `width`, `height`, `getContext` and `addEventListener`
+   * @returns The engine
    */
   attach (element: HTMLCanvasElement): this {
     this.element = element
@@ -526,7 +527,7 @@ class GameEngine extends Container {
   /**
    * A key event given to the top screen's `key(event)`, when it has one: a screen that takes it (returns true) keeps
    * it from the keyboard's sampling and the browser. Returns whether a screen took it.
-   * @param {KeyboardEvent} event
+   * @param event
    */
   keyToScreen (event: KeyboardEvent): boolean {
     var screen = this.topScreen
@@ -601,8 +602,8 @@ class GameEngine extends Container {
 
   /**
    * Show a {@link Screen} over the game, on top of any already shown (it moves to the top if it was shown already).
-   * @param {Screen} screen
-   * @returns {Screen} The screen
+   * @param screen
+   * @returns The screen
    */
   showScreen<S extends Screen> (screen: S): S {
     this.hideScreen(screen)
@@ -615,7 +616,7 @@ class GameEngine extends Container {
 
   /**
    * Take a {@link Screen} off the stack (nothing happens if it is not on it).
-   * @param {Screen} screen
+   * @param screen
    */
   hideScreen (screen: Screen): void {
     var i = this.screenStack.indexOf(screen)
@@ -664,7 +665,7 @@ class GameEngine extends Container {
   /**
    * An error in a frame (a step or the drawing): given to the `onError` option, or written to the console, once
    * for each different message, so a fault in one part of a game does not stop the rest or fill the console.
-   * @param {Error} error
+   * @param error
    */
   reportError (error: unknown): void {
     if (!this._reported) this._reported = new Set()
@@ -678,7 +679,7 @@ class GameEngine extends Container {
   /**
    * Run one game step: sample input, call [update()]{@link GameEngine#update}, run due timers, then
    * advance animation. The frame loop calls this; call it yourself to drive the game in tests.
-   * @param {number} dt The step's length in seconds (optional, default one step)
+   * @param dt The step's length in seconds (optional, default one step)
    */
   step (dt: number = this.stepTime): void {
     this.input.beginStep()
@@ -693,7 +694,7 @@ class GameEngine extends Container {
   /**
    * Draw a frame: clear to black, then the scenes, the engine's own entities and the mode, through the
    * viewport.
-   * @param {CanvasRenderingContext2D} context
+   * @param context
    */
   draw (context: CanvasRenderingContext2D): void {
     context.imageSmoothingEnabled = !this.pixelated
@@ -720,14 +721,14 @@ class GameEngine extends Container {
   /**
    * The game's own drawing over its scenes, entities and mode and under its screens (a HUD a menu covers), in the
    * engine's coordinates (scaled and moved as the scenes are). Does nothing; override it.
-   * @param {CanvasRenderingContext2D} context
+   * @param context
    */
   drawOver (context: CanvasRenderingContext2D): void {}
 
   /**
    * The game's own drawing over everything, its screens too (a pointer of its own, as old games drew theirs), in
    * the engine's coordinates. Does nothing; override it.
-   * @param {CanvasRenderingContext2D} context
+   * @param context
    */
   drawTop (context: CanvasRenderingContext2D): void {}
 
@@ -800,8 +801,8 @@ class GameEngine extends Container {
    * Where a mouse event is in the game's coordinates: from page coordinates to canvas pixels, allowing for where the
    * canvas is on the page and any CSS scaling of it, then through `scale` and the viewport offset. The event's own
    * place, for a handler that runs after later events have moved the pointer (`mouseX` is then the latest).
-   * @param {MouseEvent} e
-   * @returns {{x: number, y: number}}
+   * @param e
+   * @returns
    */
   pointAt (e: Place): { x: number, y: number } {
     var px = e.x
@@ -842,9 +843,6 @@ class GameEngine extends Container {
 function isThenable (value: unknown): value is PromiseLike<unknown> {
   return !!value && typeof (value as { then?: unknown }).then === 'function'
 }
-
-/** The options of a {@link StartScreen}, as GameEngine's `startScreen` option takes them. */
-export type StartScreenOptions = NonNullable<ConstructorParameters<typeof StartScreen>[0]>
 
 /** Where a mouse event happened: a MouseEvent, or anything with its coordinates. */
 export interface Place {

@@ -36,7 +36,7 @@ All [Entity](Entity.md) options (position, `z`, `scale`, `rotate`, `visible`), p
 | `ready` | Whether a frame is available to draw. |
 | `currentTime` | The current time in seconds. |
 | `videoWidth`, `videoHeight` | The movie's frame size, once its metadata has loaded. |
-| `done` | The promise that `play()` returns. |
+| `finished` | The promise that `play()` returns. |
 
 ## Methods
 

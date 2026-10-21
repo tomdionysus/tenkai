@@ -11,17 +11,40 @@ const bytes = await a500.peek(0x400, 16)      // a Buffer
 await a500.stop()
  */
 import { spawn } from 'child_process'
+import type { ChildProcessWithoutNullStreams } from 'child_process'
 import readline from 'readline'
 
+export interface A500Options {
+  /** The built native/a500/a500 */
+  binary: string
+  /** The Kickstart ROM */
+  rom: string
+  /** One per drive fitted (DF0 first; '-' an empty drive) */
+  disks?: string[]
+  /** Called with each line the emulator writes to stderr (optional) */
+  log?: (line: string) => void
+}
+
+/** Called with a command's answer line and the indented lines that came before it. */
+export type A500Answer = (line: string, body: string[]) => void
+
 export class A500 {
+  declare binary: string
+  declare rom: string
+  declare disks: string[]
+  declare log: (line: string) => void
+  declare waiting: A500Answer[]
+  declare child: ChildProcessWithoutNullStreams
+  declare body: string[]
+
   /**
-   * @param {object} options
-   * @param {string} options.binary The built native/a500/a500
-   * @param {string} options.rom The Kickstart ROM
-   * @param {string[]} options.disks One per drive fitted (DF0 first; '-' an empty drive)
-   * @param {function} options.log Called with each line the emulator writes to stderr (optional)
+   * @param options
+   * @param options.binary The built native/a500/a500
+   * @param options.rom The Kickstart ROM
+   * @param options.disks One per drive fitted (DF0 first; '-' an empty drive)
+   * @param options.log Called with each line the emulator writes to stderr (optional)
    */
-  constructor ({ binary, rom, disks = [], log = () => {} }) {
+  constructor ({ binary, rom, disks = [], log = () => {} }: A500Options) {
     this.binary = binary
     this.rom = rom
     this.disks = disks
@@ -29,7 +52,7 @@ export class A500 {
     this.waiting = []
   }
 
-  start () {
+  start (): Promise<this> {
     this.child = spawn(this.binary, [this.rom, ...this.disks], { stdio: ['pipe', 'pipe', 'pipe'] })
     this.body = []
     readline.createInterface({ input: this.child.stdout }).on('line', (line) => {
@@ -45,7 +68,7 @@ export class A500 {
   }
 
   /** Sends a command; resolves with its answer line (rejects on `error`). */
-  send (command) {
+  send (command: string): Promise<string> {
     return new Promise((resolve, reject) => {
       this.waiting.push((line) => (line.startsWith('error') ? reject(new Error(command + ': ' + line)) : resolve(line)))
       this.child.stdin.write(command + '\n')
@@ -53,7 +76,7 @@ export class A500 {
   }
 
   /** Sends a command that answers with lines (history, accesses); resolves with those lines. */
-  lines (command) {
+  lines (command: string): Promise<string[]> {
     return new Promise((resolve, reject) => {
       this.waiting.push((line, body) => (line.startsWith('error') ? reject(new Error(command + ': ' + line)) : resolve(body)))
       this.child.stdin.write(command + '\n')
@@ -61,15 +84,15 @@ export class A500 {
   }
 
   /** Sends many commands (lines of text), resolving when the last is answered. */
-  async script (text) {
-    let last = null
+  async script (text: string): Promise<string | null> {
+    let last: string | null = null
     for (const line of text.split('\n')) if (line.trim()) last = await this.send(line)
     return last
   }
 
   /** Bytes of memory, read 4096 at a time. */
-  async peek (address, length) {
-    const parts = []
+  async peek (address: number, length: number): Promise<Buffer> {
+    const parts: Buffer[] = []
     for (let at = 0; at < length; at += 4096) {
       const n = Math.min(4096, length - at)
       const line = await this.send('peek ' + (address + at).toString(16) + ' ' + n.toString(16))
@@ -79,19 +102,19 @@ export class A500 {
   }
 
   /** Writes bytes (a Buffer or an array of numbers) to memory, 256 a command. */
-  async poke (address, bytes) {
+  async poke (address: number, bytes: Buffer | number[]): Promise<void> {
     for (let at = 0; at < bytes.length; at += 256) {
       const part = Array.from(bytes.slice(at, at + 256), (b) => (b & 0xff).toString(16))
       await this.send('poke ' + (address + at).toString(16) + ' ' + part.join(' '))
     }
   }
 
-  async long (address) {
+  async long (address: number): Promise<number> {
     return (await this.peek(address, 4)).readUInt32BE(0)
   }
 
   /** Ends the emulator (quit is not answered). */
-  stop () {
+  stop (): Promise<void> {
     return new Promise((resolve) => {
       this.child.on('exit', () => resolve())
       this.child.stdin.end('quit\n')

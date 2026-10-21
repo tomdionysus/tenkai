@@ -8,32 +8,54 @@
 const listing = new EmcListing({ code, entries: { 'Trike': 1545 }, functions: ['GetInfo', 'SetAction'] })
 console.log(listing.text())
  */
+export interface EmcListingOptions {
+  /** The instruction words (the DATA chunk) */
+  code: number[]
+  /** Entry points by name: { name: word index } */
+  entries?: Record<string, number>
+  /** Script function names by number (optional) */
+  functions?: string[]
+}
+
+/** One decoded instruction. */
+export interface EmcInstruction {
+  ip: number
+  size: number
+  op: number
+  arg: number
+  text: string
+}
+
 export class EmcListing {
+  declare code: number[]
+  declare entries: Record<string, number>
+  declare functions: string[]
+
   /**
-   * @param {object} options
-   * @param {number[]} options.code The instruction words (the DATA chunk)
-   * @param {object} options.entries Entry points by name: { name: word index }
-   * @param {string[]} options.functions Script function names by number (optional)
+   * @param options
+   * @param options.code The instruction words (the DATA chunk)
+   * @param options.entries Entry points by name: { name: word index }
+   * @param options.functions Script function names by number (optional)
    */
-  constructor ({ code, entries = {}, functions = [] }) {
+  constructor ({ code, entries = {}, functions = [] }: EmcListingOptions) {
     this.code = code
     this.entries = entries
     this.functions = functions
   }
 
-  static get OPERATIONS () {
+  static get OPERATIONS (): string[] {
     return ['jump', 'setReturn', 'pushReturnOrFrame', 'push', 'push', 'pushVariable', 'pushLocal', 'pushParameter',
       'popReturnOrFrame', 'popVariable', 'popLocal', 'popParameter', 'rewind', 'forward', 'call', 'jumpIfZero',
       'unary', 'binary', 'return']
   }
 
-  static get BINARY () {
+  static get BINARY (): string[] {
     return ['and', 'or', 'eq', 'ne', 'lt', 'le', 'gt', 'ge', 'add', 'sub', 'mul', 'div', 'shr', 'shl', 'band', 'bor',
       'mod', 'xor']
   }
 
   /** One instruction at word index ip: { ip, size, op, arg, text }. */
-  decode (ip) {
+  decode (ip: number): EmcInstruction {
     const w = this.code[ip]
     let size = 1
     let op = (w >> 8) & 0x1f
@@ -59,16 +81,16 @@ export class EmcListing {
   }
 
   /** The whole script as lines: labels where jumps land, entry names, each instruction with its index. */
-  text () {
-    const targets = new Set()
+  text (): string {
+    const targets = new Set<number>()
     for (let ip = 0; ip < this.code.length;) {
       const d = this.decode(ip)
       if (d.op === 0 || d.op === 15) targets.add(d.arg & 0x7fff)
       ip += d.size
     }
-    const names = {}
+    const names: Record<number, string[]> = {}
     for (const [name, at] of Object.entries(this.entries)) (names[at] = names[at] || []).push(name)
-    const out = []
+    const out: string[] = []
     for (let ip = 0; ip < this.code.length;) {
       const d = this.decode(ip)
       if (names[ip]) out.push('', '; ---- ' + names[ip].join(', '))

@@ -12,17 +12,32 @@ map.scrollTo(20, 30)
 map.draw(frame, ground, { visible: (x, y) => seen[y][x] === '1' })
 const cell = map.cellAt(game.mouseX, game.mouseY)
  */
+import type IndexedSheet from './IndexedSheet.ts'
+import type IndexedSurface from './IndexedSurface.ts'
+import type { ColourMap } from './IndexedSurface.ts'
+import type { Rect } from './types.ts'
+
 class IndexedTileMap {
+  declare sheet: IndexedSheet
+  declare columns: number
+  declare rows: number
+  declare tileWidth: number
+  declare tileHeight: number
+  declare window: Rect
+  declare x: number
+  declare y: number
+  declare limits: Rect
+
   /**
-   * @param {object} options
-   * @param {IndexedSheet} options.sheet The tiles
-   * @param {integer} options.columns The map's width in tiles
-   * @param {integer} options.rows The map's height in tiles
-   * @param {integer} options.tileWidth
-   * @param {integer} options.tileHeight
-   * @param {object} options.window Where it draws on the surface: { x, y, width, height }
+   * @param options
+   * @param options.sheet The tiles
+   * @param options.columns The map's width in tiles
+   * @param options.rows The map's height in tiles
+   * @param options.tileWidth
+   * @param options.tileHeight
+   * @param options.window Where it draws on the surface: { x, y, width, height }
    */
-  constructor ({ sheet, columns, rows, tileWidth, tileHeight, window = { x: 0, y: 0, width: 0, height: 0 } }) {
+  constructor ({ sheet, columns, rows, tileWidth, tileHeight, window = { x: 0, y: 0, width: 0, height: 0 } }: IndexedTileMapOptions) {
     this.sheet = sheet
     this.columns = columns
     this.rows = rows
@@ -37,29 +52,29 @@ class IndexedTileMap {
   }
 
   /** Tiles the window shows across and down (a part tile counts). */
-  get across () {
+  get across (): number {
     return Math.ceil(this.window.width / this.tileWidth)
   }
 
-  get down () {
+  get down (): number {
     return Math.ceil(this.window.height / this.tileHeight)
   }
 
   /** Keeps the view to a part of the map. */
-  limit (rect) {
+  limit (rect: Rect): void {
     this.limits = rect
     this.scrollBy(0, 0)
   }
 
   /** Puts a tile at the window's top left, kept inside the limits. */
-  scrollTo (x, y) {
+  scrollTo (x: number, y: number): void {
     this.x = x
     this.y = y
     this.scrollBy(0, 0)
   }
 
   /** Moves the view by whole tiles, kept inside the limits; whether it moved. */
-  scrollBy (dx, dy) {
+  scrollBy (dx: number, dy: number): boolean {
     var l = this.limits
     var across = Math.min(Math.floor(this.window.width / this.tileWidth), l.width)
     var down = Math.min(Math.floor(this.window.height / this.tileHeight), l.height)
@@ -72,12 +87,12 @@ class IndexedTileMap {
   }
 
   /** Centres the view on a tile, as near as the limits allow. */
-  centreOn (x, y) {
+  centreOn (x: number, y: number): void {
     this.scrollTo(Math.round(x - this.window.width / this.tileWidth / 2), Math.round(y - this.window.height / this.tileHeight / 2))
   }
 
   /** The map cell under a point of the surface, as { x, y }, or null outside the window or the map. */
-  cellAt (px, py) {
+  cellAt (px: number, py: number): { x: number, y: number } | null {
     var w = this.window
     if (px < w.x || py < w.y || px >= w.x + w.width || py >= w.y + w.height) return null
     var x = this.x + Math.floor((px - w.x) / this.tileWidth)
@@ -86,20 +101,20 @@ class IndexedTileMap {
   }
 
   /** Where a map cell's top left is on the surface (it may be outside the window). */
-  pointOf (x, y) {
+  pointOf (x: number, y: number): { x: number, y: number } {
     return { x: this.window.x + (x - this.x) * this.tileWidth, y: this.window.y + (y - this.y) * this.tileHeight }
   }
 
   /**
    * Draws the tiles under the view into the window, clipped to it.
-   * @param {IndexedSurface} surface
-   * @param {integer[]} tiles The map's tile numbers, row by row (columns x rows)
-   * @param {object} options
-   * @param {function} options.visible visible(x, y): whether a cell shows (default all)
-   * @param {integer} options.hidden The colour of a cell that does not show (default 0)
-   * @param {function} options.map map(x, y): a colour table for a cell's tile, or undefined (optional)
+   * @param surface
+   * @param tiles The map's tile numbers, row by row (columns x rows)
+   * @param options
+   * @param options.visible visible(x, y): whether a cell shows (default all)
+   * @param options.hidden The colour of a cell that does not show (default 0)
+   * @param options.map map(x, y): a colour table for a cell's tile, or undefined (optional)
    */
-  draw (surface, tiles, options = {}) {
+  draw (surface: IndexedSurface, tiles: ArrayLike<number>, options: TileMapDrawOptions = {}): void {
     var w = this.window
     var visible = options.visible
     var hidden = options.hidden || 0
@@ -123,6 +138,23 @@ class IndexedTileMap {
       }
     }
   }
+}
+
+/** The options of an {@link IndexedTileMap}. */
+export interface IndexedTileMapOptions {
+  sheet: IndexedSheet
+  columns: number
+  rows: number
+  tileWidth: number
+  tileHeight: number
+  window?: Rect
+}
+
+/** The options of {@link IndexedTileMap#draw}. */
+export interface TileMapDrawOptions {
+  visible?: (x: number, y: number) => boolean
+  hidden?: number
+  map?: (x: number, y: number) => ColourMap | undefined
 }
 
 export default IndexedTileMap

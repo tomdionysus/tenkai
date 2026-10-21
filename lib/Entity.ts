@@ -40,20 +40,20 @@ class Entity extends Container {
 
   /**
 	* Create a new Entity.
-	* @param {Object} options
-	* @property {Sheet} sheet The sheet whose tiles the entity shows (optional)
-	* @property {Asset|HTMLImageElement|HTMLCanvasElement} image A single image to show whole, instead of a sheet (optional)
-	* @property {integer[]} tile The tile to show, [column, row] (optional, default [0, 0] with a sheet or image)
-	* @property {number[]} anchor [x, y] within the tile that the position refers to (optional, default the sheet's anchor)
-	* @property {number} x The anchor's x-coordinate relative to the parent (optional, default 0)
-	* @property {number} y The anchor's y-coordinate relative to the parent (optional, default 0)
-	* @property {number} z Drawing order among the parent's entities (optional, default 0)
-	* @property {number} elevation Pixels above the ground: drawn this much higher, and sorted above things at
+	* @param options
+	* @property sheet The sheet whose tiles the entity shows (optional)
+	* @property image A single image to show whole, instead of a sheet (optional)
+	* @property tile The tile to show, [column, row] (optional, default [0, 0] with a sheet or image)
+	* @property anchor [x, y] within the tile that the position refers to (optional, default the sheet's anchor)
+	* @property x The anchor's x-coordinate relative to the parent (optional, default 0)
+	* @property y The anchor's y-coordinate relative to the parent (optional, default 0)
+	* @property z Drawing order among the parent's entities (optional, default 0)
+	* @property elevation Pixels above the ground: drawn this much higher, and sorted above things at
 	* the same depth that are lower (optional, default 0)
-	* @property {number} scale Scale about the anchor (optional, default 1)
-	* @property {number} rotate Rotation in radians about the anchor (optional, default 0)
-	* @property {boolean} flipX Mirror horizontally about the anchor (optional, default false)
-	* @property {boolean} visible Whether it and its children are drawn (optional, default true)
+	* @property scale Scale about the anchor (optional, default 1)
+	* @property rotate Rotation in radians about the anchor (optional, default 0)
+	* @property flipX Mirror horizontally about the anchor (optional, default false)
+	* @property visible Whether it and its children are drawn (optional, default true)
 	*/
   constructor (options: EntityOptions = {}) {
     // Entities can have child entities
@@ -101,13 +101,13 @@ class Entity extends Container {
    * Play a clip from the sheet. If that clip is already animating, only its options change, unless
    * `restart` is set, so this can be called every step without restarting the animation. A clip that was
    * stopped or has finished starts again from its first frame.
-   * @param {string|object} clip The clip's name in the sheet, or a clip
-   * @param {object} options
-   * @param {boolean} options.restart Start from the first frame even if this clip is already playing
-   * @param {number} options.speed Scales the frame delays: 2 is twice as fast, 0 holds the current frame
+   * @param clip The clip's name in the sheet, or a clip
+   * @param options
+   * @param options.restart Start from the first frame even if this clip is already playing
+   * @param options.speed Scales the frame delays: 2 is twice as fast, 0 holds the current frame
    * (optional, default 1)
-   * @param {boolean} options.loop Loop or not, overriding the clip (optional, default the clip's own)
-   * @param {function} options.onComplete Called with the entity when a clip that does not loop has shown
+   * @param options.loop Loop or not, overriding the clip (optional, default the clip's own)
+   * @param options.onComplete Called with the entity when a clip that does not loop has shown
    * its last frame for its delay (optional)
    */
   play (name: string | Clip, options: PlayOptions<this> = {}): void {
@@ -127,7 +127,7 @@ class Entity extends Container {
   /**
    * Show a frame of the current clip and start its delay afresh. With a speed of 0 the frame is held, so
    * game logic can choose frames itself.
-   * @param {integer} frame The frame's index in the clip
+   * @param frame The frame's index in the clip
    */
   setFrame (frame: number): void {
     if (!this.clip) return
@@ -150,7 +150,7 @@ class Entity extends Container {
   /**
    * Advance the animation, and those of child entities, by the given game time. The {@link GameEngine}
    * does this every step; call it yourself only for entities outside the engine's scenes.
-   * @param {number} ms Milliseconds of game time
+   * @param ms Milliseconds of game time
    */
   animate (ms: number): void {
     if (this.animating && this.speed > 0) {
@@ -204,7 +204,7 @@ class Entity extends Container {
 
   /**
 	* Draw the entity and its children.
-	* @param {CanvasRenderingContext2D} context The context in which to draw
+	* @param context The context in which to draw
 	*/
   draw (context: CanvasRenderingContext2D): void {
     if (!this.visible || this.alpha <= 0) return

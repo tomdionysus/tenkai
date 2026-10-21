@@ -19,13 +19,118 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+// The DevTools protocol, as far as this driver uses it
+interface CdpTarget {
+  webSocketDebuggerUrl: string
+}
+
+interface CdpError {
+  code: number
+  message: string
+}
+
+interface CdpRemoteObject {
+  type?: string
+  value?: unknown
+  description?: string
+}
+
+interface CdpExceptionDetails {
+  text: string
+  exception?: CdpRemoteObject
+}
+
+interface CdpResult {
+  result?: CdpRemoteObject
+  exceptionDetails?: CdpExceptionDetails
+  error?: CdpError
+}
+
+interface CdpResponse {
+  id: number
+  result: CdpResult
+  error?: CdpError
+  method?: undefined
+}
+
+interface CdpBindingCalled {
+  id?: undefined
+  method: 'Runtime.bindingCalled'
+  params: { name: string, payload: string }
+}
+
+interface CdpExceptionThrown {
+  id?: undefined
+  method: 'Runtime.exceptionThrown'
+  params: { exceptionDetails: CdpExceptionDetails }
+}
+
+interface CdpConsoleAPICalled {
+  id?: undefined
+  method: 'Runtime.consoleAPICalled'
+  params: { type: string, args: CdpRemoteObject[] }
+}
+
+interface CdpPageEvent {
+  id?: undefined
+  method: 'Page.frameStartedLoading' | 'Page.loadEventFired'
+  params: object
+}
+
+type CdpMessage = CdpResponse | CdpBindingCalled | CdpExceptionThrown | CdpConsoleAPICalled | CdpPageEvent
+
+// A frames script, and what the page sends back
+interface FramesScript {
+  url: string
+  seed?: number
+  canvas?: string | null
+  steps?: unknown[]
+  frames?: number
+  baseline?: string
+}
+
+/** A sound started or stopped in a frame: ['start', buffer, loop, rate], ['stop', buffer] or ['play', src] */
+type FrameSound = Array<string | number>
+
+/** A frame's hash, and the sounds it started when there were any */
+type FrameEntry = [hash: string, sounds?: FrameSound[]]
+
+/** Where a run is: the step, the frames done in it, the frames in all */
+interface FramePosition {
+  i: number
+  n: number
+  frame: number
+}
+
+/** A line the script printed */
+interface LogMessage {
+  log: string
+}
+
+/** A frame run: its entry, where the run is, and its PNG when one was taken */
+interface FrameMessage {
+  log?: undefined
+  entry: FrameEntry
+  pos: FramePosition
+  png?: string
+}
+
+type FramesMessage = LogMessage | FrameMessage
+
+interface RunResult {
+  done?: boolean
+  stopped?: boolean
+  leaving?: boolean
+  position?: FramePosition | null
+}
+
+const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => fs.existsSync(p)) || 'chromium'
 const PAGE = fs.readFileSync(new URL('./page.js', import.meta.url), 'utf8')
 const RUNNER = fs.readFileSync(new URL('./runner.js', import.meta.url), 'utf8')
 
 const args = process.argv.slice(2)
 const mode = args.shift()
-const option = (name) => {
+const option = (name: string): string | null => {
   const i = args.indexOf(name)
   if (i < 0) return null
   const v = args[i + 1]
@@ -34,7 +139,7 @@ const option = (name) => {
 }
 const shots = option('--shots')
 const every = Number(option('--every') || 0)
-if (!['save', 'check'].includes(mode) || !args.length) {
+if (!['save', 'check'].includes(mode ?? '') || !args.length) {
   console.log('usage: npx tsx tools/frames/frames.ts save|check <script.json>... [--shots <dir> [--every N]]')
   process.exit(2)
 }
@@ -84,42 +189,43 @@ async function openChrome () {
   return { chrome, port, profile }
 }
 
-async function connect (port) {
-  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+async function connect (port: number) {
+  const target: CdpTarget = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
   const ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((resolve) => { ws.onopen = resolve })
   let id = 0
-  const waiting = {}
-  const errors = []
-  let onEmit = null
+  const waiting: Record<number, (result: CdpResult) => void> = {}
+  const errors: string[] = []
+  let onEmit: ((m: FramesMessage) => void) | null = null
   ws.onmessage = (m) => {
-    const d = JSON.parse(m.data)
+    const d: CdpMessage = JSON.parse(m.data)
     if (d.id && waiting[d.id]) {
       waiting[d.id](d.error ? { error: d.error } : d.result)
       delete waiting[d.id]
     }
     if (d.method === 'Runtime.bindingCalled' && d.params.name === '__framesEmit' && onEmit) onEmit(JSON.parse(d.params.payload))
     if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text)
-    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'warning' && /\[frames\]/.test(d.params.args[0]?.value)) errors.push(d.params.args[0].value)
+    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'warning' && /\[frames\]/.test(String(d.params.args[0]?.value))) errors.push(String(d.params.args[0].value))
   }
-  const send = (method, params = {}) => new Promise((resolve) => {
+  const send = (method: string, params: object = {}): Promise<CdpResult> => new Promise((resolve) => {
     const n = ++id
     waiting[n] = resolve
     ws.send(JSON.stringify({ id: n, method, params }))
   })
-  const evaluate = async (expression) => {
+  // The value the expression gives, of the type the caller expects of the page
+  const evaluate = async <T = unknown>(expression: string): Promise<T> => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text)
-    return r.result?.value
+    return r.result?.value as T
   }
-  return { ws, send, evaluate, errors, listen: (f) => { onEmit = f } }
+  return { ws, send, evaluate, errors, listen: (f: (m: FramesMessage) => void) => { onEmit = f } }
 }
 
 // ---- one script ----
 // Runs the script in the page; with a baseline, the page compares as it goes and stops at the first frame that
 // differs, with a PNG of it
-async function run (file, port, base) {
-  const script = JSON.parse(fs.readFileSync(file, 'utf8'))
+async function run (file: string, port: number, base: FrameEntry[] | null) {
+  const script: FramesScript = JSON.parse(fs.readFileSync(file, 'utf8'))
   const { ws, send, evaluate, errors, listen } = await connect(port)
   await send('Page.enable')
   await send('Runtime.enable')
@@ -130,18 +236,20 @@ async function run (file, port, base) {
   // The page may navigate (a game that reloads itself for a new game): the run goes on once it has loaded again
   let loading = true
   let loads = 0
-  let onLoad = []
-  const loaded = () => loading ? new Promise((resolve) => onLoad.push(resolve)) : Promise.resolve()
+  let onLoad: Array<() => void> = []
+  const loaded = () => loading ? new Promise<void>((resolve) => onLoad.push(resolve)) : Promise.resolve()
   // Until a page loaded after the one counted as `after` has finished
-  const loadAfter = (after) => new Promise((resolve) => {
-    const wait = () => loads > after ? resolve() : onLoad.push(wait)
+  const loadAfter = (after: number) => new Promise<void>((resolve) => {
+    const wait: () => void = () => loads > after ? resolve() : onLoad.push(wait)
     wait()
   })
   {
-    const prior = ws.onmessage
+    // The handler connect set, which does not use `this`
+    const prior = ws.onmessage as (m: MessageEvent) => void
     ws.onmessage = (m) => {
       prior(m)
-      const method = JSON.parse(m.data).method
+      const message: CdpMessage = JSON.parse(m.data)
+      const method = message.method
       if (method === 'Page.frameStartedLoading') loading = true
       if (method === 'Page.loadEventFired') {
         loading = false
@@ -159,14 +267,16 @@ async function run (file, port, base) {
 
   const name = path.basename(file, '.json')
   const total = script.steps ? null : script.frames
-  const out = []
+  const out: FrameEntry[] = []
   let first = -1
-  let position = null
+  let position: FramePosition | null = null
   const started = Date.now()
   let told = started
-  process.stderr.write(`  ${name}: running ${total ? total + ' frames' : script.steps.length + ' steps'}\n`)
-  listen((m) => {
-    if (m.log) return console.log('  ' + m.log)
+  process.stderr.write(`  ${name}: running ${total ? total + ' frames' : script.steps!.length + ' steps'}\n`)
+  listen((message) => {
+    if (message.log) return console.log('  ' + message.log)
+    // Not a printed line, so a frame
+    const m = message as FrameMessage
     out[m.pos.frame - 1] = m.entry
     position = m.pos
     if (m.png) {
@@ -183,7 +293,7 @@ async function run (file, port, base) {
       process.stderr.write(`  ${name}: frame ${m.pos.frame}${total ? ' of ' + total : ''} (${rate.toFixed(0)} a second${left})\n`)
     }
   })
-  const call = (from) => `(function () {
+  const call = (from: FramePosition | null) => `(function () {
     var base = ${JSON.stringify(base)}
     var every = ${shots && every ? every : 0}
     var differs = false
@@ -205,15 +315,15 @@ async function run (file, port, base) {
     function pos0 () { return window.__framesRunner.status.frame }
   })()`
   // A page that goes mid-run: the run starts again on the new one from where it was
-  for (let from = null; ;) {
-    let r
+  for (let from: FramePosition | null = null; ;) {
+    let r: RunResult | null
     const page = loads
     try {
-      r = await evaluate(call(from))
+      r = await evaluate<RunResult | null>(call(from))
       // A call cut short by the page going can come back empty rather than failing: the run is not over
       if (!r) r = { leaving: true, position }
     } catch (e) {
-      if (!/context|destroyed|navigat|__frames/i.test(e.message)) throw e
+      if (!/context|destroyed|navigat|__frames/i.test((e as Error).message)) throw e
       r = { leaving: true, position }
     }
     if (!r.leaving) break
@@ -224,8 +334,8 @@ async function run (file, port, base) {
   return { script, out, errors, first }
 }
 
-function baselineOf (file) {
-  const script = JSON.parse(fs.readFileSync(file, 'utf8'))
+function baselineOf (file: string): string {
+  const script: FramesScript = JSON.parse(fs.readFileSync(file, 'utf8'))
   return script.baseline ? path.resolve(path.dirname(file), script.baseline) : file.replace(/\.json$/, '.baseline.json')
 }
 
@@ -253,7 +363,7 @@ try {
   for (const file of args) {
     const started = Date.now()
     const target = baselineOf(file)
-    let base = null
+    let base: FrameEntry[] | null = null
     if (mode === 'check') {
       if (!fs.existsSync(target)) {
         console.log(`${file}: no baseline at ${target}`)
@@ -270,16 +380,17 @@ try {
       console.log(`${file}: ${out.length} frames saved to ${target} (${seconds} s)`)
       continue
     }
-    if (first < 0 && out.length === base.length) {
+    // A check: base is the baseline's frames
+    if (first < 0 && out.length === base!.length) {
       console.log(`${file}: ${out.length} frames identical (${seconds} s)`)
       continue
     }
     failed++
     if (first < 0) {
-      console.log(`${file}: ${out.length} frames run, the baseline has ${base.length}`)
+      console.log(`${file}: ${out.length} frames run, the baseline has ${base!.length}`)
       continue
     }
-    const a = base[first] || []
+    const a = base![first] || []
     const b = out[first] || []
     const what = []
     if (a[0] !== b[0]) what.push(`picture ${a[0]} -> ${b[0]}`)

@@ -15,13 +15,23 @@ line.step()
 for (const { text, y } of line.rows()) font.draw(strip, text, 9, top + y)
  */
 class MessageLine {
+  declare hold: number
+  declare scroll: number
+  declare gap: number
+  declare lines: [string, string, string]
+  declare importance: [number, number, number]
+  declare timer: number
+  declare offset: number
+  declare scrolling: boolean
+  declare now: number
+
   /**
-   * @param {object} options
-   * @property {integer} hold Steps a line shows before a message of no more importance replaces it (default 900)
-   * @property {integer} scroll Steps a change takes to scroll (default 10)
-   * @property {integer} gap Pixels from the new line to the old as they scroll (default `scroll + 1`)
+   * @param options
+   * @property hold Steps a line shows before a message of no more importance replaces it (default 900)
+   * @property scroll Steps a change takes to scroll (default 10)
+   * @property gap Pixels from the new line to the old as they scroll (default `scroll + 1`)
    */
-  constructor (options = {}) {
+  constructor (options: MessageLineOptions = {}) {
     this.hold = options.hold === undefined ? 900 : options.hold
     this.scroll = options.scroll === undefined ? 10 : options.scroll
     this.gap = options.gap === undefined ? this.scroll + 1 : options.gap
@@ -35,17 +45,17 @@ class MessageLine {
   }
 
   /** The line showing (while scrolling, the one going). */
-  get text () {
+  get text (): string {
     return this.lines[0]
   }
 
   /** A message, with its importance (higher shows sooner). */
-  say (text, importance = 0) {
+  say (text: string, importance: number = 0): void {
     this._update(text, importance)
   }
 
   /** One step. */
-  step () {
+  step (): void {
     this.now++
     this._update('', 0)
   }
@@ -53,10 +63,10 @@ class MessageLine {
   /**
    * What to draw: each line and its y from where the line rests (the new line above it while scrolling, the old
    * below), to be clipped to the strip.
-   * @returns {Array} `{ text, y }` each
+   * @returns `{ text, y }` each
    */
-  rows () {
-    var out = []
+  rows (): MessageRow[] {
+    var out: MessageRow[] = []
     if (this.scrolling) {
       if (this.lines[1]) out.push({ text: this.lines[1], y: -this.offset })
       if (this.lines[0]) out.push({ text: this.lines[0], y: this.gap - this.offset })
@@ -64,8 +74,8 @@ class MessageLine {
     return out
   }
 
-  _update (text, importance) {
-    var same = (a, b) => a.toLowerCase() === b.toLowerCase()
+  _update (text: string, importance: number): void {
+    var same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
     if (this.scrolling) {
       if (text && !same(text, this.lines[1]) && importance >= this.importance[2]) {
         this.lines[2] = text
@@ -105,6 +115,19 @@ class MessageLine {
     this.offset = this.scroll
     this.timer = 0
   }
+}
+
+/** The options of a {@link MessageLine}. */
+export interface MessageLineOptions {
+  hold?: number
+  scroll?: number
+  gap?: number
+}
+
+/** A line to draw, and its y from where the line rests. */
+export interface MessageRow {
+  text: string
+  y: number
 }
 
 export default MessageLine

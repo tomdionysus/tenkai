@@ -1,3 +1,5 @@
+import type Palette from './Palette.ts'
+
 /**
  * Marks draws what a strategy or tile game marks over its map on a canvas, one pixel wide, in a palette's colours:
  * a selected thing's outline, the corners round a selected unit, and a box crossed by both diagonals (a place a
@@ -12,17 +14,20 @@ things.foreground = (context) => {
 }
  */
 class Marks {
+  declare palette: Palette
+  declare _styles: Record<number, string>
+
   /**
-   * @param {object} options
-   * @property {Palette} palette The colours marks are given in by number
+   * @param options
+   * @property palette The colours marks are given in by number
    */
-  constructor (options) {
+  constructor (options: MarksOptions) {
     this.palette = options.palette
     this._styles = {}
   }
 
   /** A palette number as a canvas colour. */
-  colour (n) {
+  colour (n: number): string {
     if (!this._styles[n]) {
       var [r, g, b] = this.palette.get(n)
       this._styles[n] = 'rgb(' + r + ',' + g + ',' + b + ')'
@@ -31,7 +36,7 @@ class Marks {
   }
 
   /** A rectangle's edges. */
-  outline (context, x, y, w, h, n) {
+  outline (context: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, n: number): void {
     context.fillStyle = this.colour(n)
     context.fillRect(x, y, w, 1)
     context.fillRect(x, y + h - 1, w, 1)
@@ -40,7 +45,7 @@ class Marks {
   }
 
   /** The four corners of a rectangle, each `length` pixels along both edges. */
-  corners (context, x, y, w, h, length, n) {
+  corners (context: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, length: number, n: number): void {
     context.fillStyle = this.colour(n)
     var r = x + w - 1
     var b = y + h - 1
@@ -51,7 +56,7 @@ class Marks {
   }
 
   /** A rectangle's edges and both its diagonals. */
-  crossed (context, x, y, w, h, n) {
+  crossed (context: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, n: number): void {
     this.outline(context, x, y, w, h, n)
     var W = w - 1
     var H = h - 1
@@ -61,6 +66,11 @@ class Marks {
       context.fillRect(x + i, y + H - j, 1, 1)
     }
   }
+}
+
+/** The options of {@link Marks}. */
+export interface MarksOptions {
+  palette: Palette
 }
 
 export default Marks

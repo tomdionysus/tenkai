@@ -3,11 +3,11 @@
 
 export class WavWriter {
   /**
-   * @param {Int8Array} samples Signed 8-bit samples
-   * @param {number} rate Samples a second
-   * @returns {Buffer}
+   * @param samples Signed 8-bit samples
+   * @param rate Samples a second
+   * @returns the file
    */
-  static pcm8 (samples, rate) {
+  static pcm8 (samples: Int8Array, rate: number): Buffer {
     const header = Buffer.alloc(44)
     header.write('RIFF', 0)
     header.writeUInt32LE(36 + samples.length, 4)

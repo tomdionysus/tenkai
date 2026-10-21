@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import MessageLine from '../lib/MessageLine.ts'
 
 describe('MessageLine', () => {
-  var steps = (line, n) => { for (var i = 0; i < n; i++) line.step() }
+  var steps = (line: MessageLine, n: number) => { for (var i = 0; i < n; i++) line.step() }
 
   it('should scroll a message in, the old line going down as the new one comes down', () => {
     var line = new MessageLine({ hold: 100, scroll: 4, gap: 5 })

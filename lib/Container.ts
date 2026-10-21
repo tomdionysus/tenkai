@@ -43,14 +43,14 @@ class Container extends EventTarget {
   declare _listeners: Record<string, Set<EventListenerOrEventListenerObject>>
 
   /**
-   * @param {object} options
-   * @param {number} options.x The x-coordinate relative to the parent (optional, default 0)
-   * @param {number} options.y The y-coordinate relative to the parent (optional, default 0)
-   * @param {number} options.z Drawing order among the parent's children (optional, default 0)
-   * @param {number} options.scale Scale for it and everything in it (optional, default 1)
-   * @param {number} options.rotate Rotation in radians for it and everything in it (optional, default 0)
-   * @param {boolean} options.visible Whether it and its children are drawn (optional, default true)
-   * @param {Container} options.parent The container it is in (optional, default none)
+   * @param options
+   * @param options.x The x-coordinate relative to the parent (optional, default 0)
+   * @param options.y The y-coordinate relative to the parent (optional, default 0)
+   * @param options.z Drawing order among the parent's children (optional, default 0)
+   * @param options.scale Scale for it and everything in it (optional, default 1)
+   * @param options.rotate Rotation in radians for it and everything in it (optional, default 0)
+   * @param options.visible Whether it and its children are drawn (optional, default true)
+   * @param options.parent The container it is in (optional, default none)
    */
   constructor (options: ContainerOptions = {}) {
     super()
@@ -72,9 +72,9 @@ class Container extends EventTarget {
   /**
    * Listen for an event, as `EventTarget`'s; the container also counts its listeners
    * (see [hasListeners()]{@link Container#hasListeners}).
-   * @param {string} type The event's name
-   * @param {function|object} listener Called with the `CustomEvent`
-   * @param {object|boolean} options As `EventTarget`'s (optional)
+   * @param type The event's name
+   * @param listener Called with the `CustomEvent`
+   * @param options As `EventTarget`'s (optional)
    */
   addEventListener (type: string, listener: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void {
     super.addEventListener(type, listener, options)
@@ -83,9 +83,9 @@ class Container extends EventTarget {
 
   /**
    * Stop listening for an event, as `EventTarget`'s.
-   * @param {string} type The event's name
-   * @param {function|object} listener The listener given to addEventListener
-   * @param {object|boolean} options As `EventTarget`'s (optional)
+   * @param type The event's name
+   * @param listener The listener given to addEventListener
+   * @param options As `EventTarget`'s (optional)
    */
   removeEventListener (type: string, listener: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void {
     super.removeEventListener(type, listener, options)
@@ -94,8 +94,8 @@ class Container extends EventTarget {
 
   /**
    * Whether anything listens for the event.
-   * @param {string} type The event's name
-   * @returns {boolean}
+   * @param type The event's name
+   * @returns
    */
   hasListeners (type: string): boolean {
     return !!(this._listeners[type] && this._listeners[type].size)
@@ -103,8 +103,8 @@ class Container extends EventTarget {
 
   /**
    * Send an event: a `CustomEvent` of the type with `detail`, dispatched on the next turn of the event loop.
-   * @param {string} type The event's name
-   * @param {*} detail What the event carries (optional)
+   * @param type The event's name
+   * @param detail What the event carries (optional)
    */
   emit (type: string, detail?: unknown): void {
     setTimeout(() => this.dispatchEvent(new CustomEvent(type, { detail })), 0)
@@ -112,9 +112,9 @@ class Container extends EventTarget {
 
   /**
    * Add a scene with the given name, taking it from the container it was in.
-   * @param {string} name The name to give the scene
-   * @param {Scene} scene The scene
-   * @returns {Scene} The scene
+   * @param name The name to give the scene
+   * @param scene The scene
+   * @returns The scene
    */
   addScene<S extends Scene> (name: string, scene: S): S {
     if (scene.parent && scene.name !== undefined) scene.parent.removeScene(scene.name)
@@ -127,7 +127,7 @@ class Container extends EventTarget {
 
   /**
    * Remove the scene with the given name.
-   * @param {string} name The scene's name
+   * @param name The scene's name
    */
   removeScene (name: string): void {
     delete this._scenes[name]
@@ -136,9 +136,9 @@ class Container extends EventTarget {
 
   /**
    * The scene with the given name.
-   * @param {string} name The scene's name
-   * @returns {Scene}
-   * @throws {Error} 'Scene not found: <name>' if there is none
+   * @param name The scene's name
+   * @returns
+   * @throws 'Scene not found: <name>' if there is none
    */
   getScene (name: string): Scene {
     if (!this._scenes[name]) throw new Error('Scene not found: ' + name)
@@ -147,8 +147,8 @@ class Container extends EventTarget {
 
   /**
    * Draw the scenes in `z` order.
-   * @param {CanvasRenderingContext2D} context The context in which to draw
-   * @param {number} z If given, only the scenes at this `z` (optional)
+   * @param context The context in which to draw
+   * @param z If given, only the scenes at this `z` (optional)
    */
   drawScenes (context: CanvasRenderingContext2D, z: number | null = null): void {
     if (!this._sceneOrder) this.sortScenesZ()
@@ -161,8 +161,8 @@ class Container extends EventTarget {
 
   /**
    * The scenes at a `z`.
-   * @param {number} z The layer
-   * @returns {Scene[]}
+   * @param z The layer
+   * @returns
    */
   getScenesAtLayer (z: number): Scene[] {
     if (!this._sceneOrder) this.sortScenesZ()
@@ -187,7 +187,7 @@ class Container extends EventTarget {
 
   /**
    * Advance the animations of every scene by the given game time, by calling its `animate`.
-   * @param {number} ms Milliseconds of game time
+   * @param ms Milliseconds of game time
    */
   animateScenes (ms: number): void {
     for (const scene of Object.values(this._scenes)) {
@@ -197,9 +197,9 @@ class Container extends EventTarget {
 
   /**
    * Add an entity with the given name, taking it from the container it was in.
-   * @param {string} name The name to give the entity
-   * @param {Entity} entity The entity
-   * @returns {Entity} The entity
+   * @param name The name to give the entity
+   * @param entity The entity
+   * @returns The entity
    */
   addEntity<E extends Entity> (name: string, entity: E): E {
     if (entity.parent && entity.name !== undefined) entity.parent.removeEntity(entity.name)
@@ -211,7 +211,7 @@ class Container extends EventTarget {
 
   /**
    * Remove the entity with the given name.
-   * @param {string} name The entity's name
+   * @param name The entity's name
    */
   removeEntity (name: string): void {
     delete this._entities[name]
@@ -219,9 +219,9 @@ class Container extends EventTarget {
 
   /**
    * The entity with the given name.
-   * @param {string} name The entity's name
-   * @returns {Entity}
-   * @throws {Error} 'Entity not found: <name>' if there is none
+   * @param name The entity's name
+   * @returns
+   * @throws 'Entity not found: <name>' if there is none
    */
   getEntity (name: string): Entity {
     if (!this._entities[name]) throw new Error('Entity not found: ' + name)
@@ -233,7 +233,7 @@ class Container extends EventTarget {
    * `y`, which is where an entity stands, plus its `sortOffset` if it has one, then by `elevation`). Entities that
    * tie keep the order they were added in; a small negative `sortOffset` puts an entity behind others at its
    * depth, as a lift car behind its rider.
-   * @returns {Entity[]}
+   * @returns
    */
   sortedEntities (): Entity[] {
     const entities = Object.values(this._entities)
@@ -245,7 +245,7 @@ class Container extends EventTarget {
 
   /**
    * Draw the entities in order (see [sortedEntities()]{@link Container#sortedEntities}).
-   * @param {CanvasRenderingContext2D} context The context in which to draw
+   * @param context The context in which to draw
    */
   drawEntities (context: CanvasRenderingContext2D): void {
     for (const entity of this.sortedEntities()) entity.draw(context)
@@ -253,7 +253,7 @@ class Container extends EventTarget {
 
   /**
    * Advance the animations of every entity by the given game time, by calling its `animate`.
-   * @param {number} ms Milliseconds of game time
+   * @param ms Milliseconds of game time
    */
   animateEntities (ms: number): void {
     for (const entity of Object.values(this._entities)) {

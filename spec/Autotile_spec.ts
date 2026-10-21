@@ -4,7 +4,7 @@ import Autotile from '../lib/Autotile.ts'
 describe('Autotile', () => {
   // A 3 x 3 map: rock (1) in a column down the middle, sand (0) either side
   var kinds = [0, 1, 0, 0, 1, 0, 0, 1, 0]
-  var at = (x, y) => (x < 0 || y < 0 || x > 2 || y > 2) ? undefined : kinds[y * 3 + x]
+  var at = (x: number, y: number) => (x < 0 || y < 0 || x > 2 || y > 2) ? undefined : kinds[y * 3 + x]
 
   it('should set a bit for each of the four neighbours that is the same kind, north, east, south, west', () => {
     var tiles = new Autotile()
@@ -18,7 +18,7 @@ describe('Autotile', () => {
 
   it('should take what joins, a table and a base, the base by the centre', () => {
     var table = Array.from({ length: 16 }, (v, i) => 100 - i)
-    var tiles = new Autotile({ joins: (c, n) => n === c || n === c + 1, table, base: (c) => c * 1000 })
+    var tiles = new Autotile<number>({ joins: (c, n) => n === c || n === c + 1, table, base: (c) => c * 1000 })
     // 1 joins 1 and 2: the centre of a map of 1 under a 2
     expect(tiles.pieceOf(1, [2, 0, 1, 0])).toEqual(1000 + 100 - 5)
     expect(new Autotile({ table, base: 7 }).pieceOf(1, [1, 1, 0, 0])).toEqual(7 + 100 - 3)

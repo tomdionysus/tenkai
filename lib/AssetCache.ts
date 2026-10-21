@@ -9,26 +9,28 @@ const view = cache.image('dock.jpg')
 view.ready.then((img) => { if (img) context.drawImage(img, 0, 0) })
  */
 class AssetCache {
+  declare base: string
+  declare _images: Record<string, CachedImage>
+
   /**
-   * @param {object} options
-   * @param {string} options.base Prefix for every path (optional)
+   * @param options
+   * @param options.base Prefix for every path (optional)
    */
-  constructor (options = {}) {
+  constructor (options: AssetCacheOptions = {}) {
     this.base = options.base || ''
     this._images = {}
   }
 
   /**
    * Get an image, starting to load it if needed.
-   * @param {string} src Path relative to the base
-   * @returns {{element: HTMLImageElement, ready: Promise<HTMLImageElement|null>}} The element, and a promise
-   * that resolves with it once loaded, or with null if it failed to load.
+   * @param src Path relative to the base
+   * @returns The element, and a promise that resolves with it once loaded, or with null if it failed to load.
    */
-  image (src) {
+  image (src: string): CachedImage {
     if (!this._images[src]) {
       var element = document.createElement('img')
       // onload rather than decode(): browsers may defer decode() while a tab is in the background
-      var ready = new Promise((resolve) => {
+      var ready = new Promise<HTMLImageElement | null>((resolve) => {
         element.onload = () => resolve(element)
         element.onerror = () => resolve(null)
       })
@@ -40,21 +42,32 @@ class AssetCache {
 
   /**
    * Load several images.
-   * @param {string[]} srcs Paths relative to the base
-   * @returns {Promise<Array>} Resolves when all have loaded or failed
+   * @param srcs Paths relative to the base
+   * @returns Resolves when all have loaded or failed
    */
-  preload (srcs) {
+  preload (srcs: string[]): Promise<Array<HTMLImageElement | null>> {
     return Promise.all(srcs.map((src) => this.image(src).ready))
   }
 
   /**
    * Whether an image has finished loading successfully.
-   * @param {string} src Path relative to the base
+   * @param src Path relative to the base
    */
-  loaded (src) {
+  loaded (src: string): boolean {
     var entry = this._images[src]
     return !!(entry && entry.element.complete && entry.element.naturalWidth)
   }
+}
+
+/** The options of an {@link AssetCache}. */
+export interface AssetCacheOptions {
+  base?: string
+}
+
+/** An image in an {@link AssetCache}: the element, and a promise of it once loaded (null if it failed). */
+export interface CachedImage {
+  element: HTMLImageElement
+  ready: Promise<HTMLImageElement | null>
 }
 
 export default AssetCache

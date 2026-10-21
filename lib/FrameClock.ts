@@ -11,27 +11,30 @@ update (dt) {
 const seconds = new FrameClock(1)   // whole seconds
  */
 class FrameClock {
+  declare rate: number
+  /** The time carried over, less than a frame (seconds) */
+  declare time: number
+
   /**
-   * @param {number} rate Frames a second (default 50)
+   * @param rate Frames a second (default 50)
    */
-  constructor (rate = 50) {
+  constructor (rate: number = 50) {
     this.rate = rate
-    /** The time carried over, less than a frame (seconds) */
     this.time = 0
   }
 
   /** One frame's length in seconds. */
-  get period () {
+  get period (): number {
     return 1 / this.rate
   }
 
   /**
    * How many whole frames `dt` more seconds make, with a millionth of a frame's tolerance (a sum of steps that
    * should make a frame exactly can fall a hair short in floating point); the rest is kept.
-   * @param {number} dt Seconds since the last call
-   * @returns {number} Whole frames to run
+   * @param dt Seconds since the last call
+   * @returns Whole frames to run
    */
-  frames (dt) {
+  frames (dt: number): number {
     this.time += dt
     const n = Math.floor(this.time * this.rate + 1e-6)
     this.time -= n * this.period
@@ -40,7 +43,7 @@ class FrameClock {
   }
 
   /** Starts again from nothing carried over. */
-  reset () {
+  reset (): void {
     this.time = 0
   }
 }

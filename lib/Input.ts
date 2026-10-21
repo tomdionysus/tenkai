@@ -33,9 +33,9 @@ class Input {
   declare doubleTapSteps: number
 
   /**
-   * @param {object} options
-   * @param {EventTarget} options.target Where to listen for keys (optional, default window)
-   * @param {object} options.bindings Initial bindings (optional, see [bind()]{@link Input#bind})
+   * @param options
+   * @param options.target Where to listen for keys (optional, default window)
+   * @param options.bindings Initial bindings (optional, see [bind()]{@link Input#bind})
    */
   constructor (options: InputOptions = {}) {
     this.bindings = {}
@@ -63,7 +63,7 @@ class Input {
 
   /**
    * Bind keys to actions. Adds to any existing bindings.
-   * @param {object} bindings `{ action: ['KeyCode', ...] }`, using `KeyboardEvent.code` values
+   * @param bindings `{ action: ['KeyCode', ...] }`, using `KeyboardEvent.code` values
    */
   bind (bindings: Bindings): this {
     for (const [action, codes] of Object.entries(bindings)) {

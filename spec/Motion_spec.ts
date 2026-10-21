@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import Motion from '../lib/Motion.ts'
+import type { MotionBody, MotionScript, MotionWorld } from '../lib/Motion.ts'
 
 describe('Motion', () => {
   // A world with one wall at x >= 3
-  var world = () => ({
-    move: (body, dx, dy, dz) => {
+  var world = (): MotionWorld => ({
+    move: (body: MotionBody, dx: number, dy: number, dz: number) => {
       if (body.x + dx >= 3) return { moved: false, blocker: 'wall' }
       body.x += dx
       body.y += dy
@@ -12,7 +13,7 @@ describe('Motion', () => {
       return { moved: true }
     }
   })
-  var scripts = [
+  var scripts: MotionScript[] = [
     { steps: [[0, 0, 0, 0]], next: 0 },
     { steps: [[1, 0, 0, 1], [1, 0, 0, 2]], next: 1 },
     { steps: [[0, 0, 4, 5]], next: 0 }
@@ -92,11 +93,11 @@ describe('Motion', () => {
     expect(m.freeSteps).toEqual(0)
     var rising = new Motion({ scripts, table: [[2]], world: world(), body: { x: 5, y: 0, z: 0 }, free: (b, s) => !s[0] && !s[1] })
     rising.tick()
-    expect(rising.body.z).toEqual(4)
+    expect(rising.body?.z).toEqual(4)
   })
 
   it('should choose again when the command changes or is forced, and take a lookup instead of a table', () => {
-    var calls = []
+    var calls: unknown[][] = []
     var m = new Motion({ scripts, lookup: (anim, command) => { calls.push([anim, command]); return { script: command } }, world: world(), body: { x: 0, y: 0, z: 0 } })
     m.tick()
     m.tick()

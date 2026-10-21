@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import CommandList from '../lib/CommandList.ts'
+import type { CommandHandler } from '../lib/CommandList.ts'
 
 describe('CommandList', () => {
-  var shown
-  var handlers = {
+  var shown: number[]
+  var handlers: Record<string, CommandHandler> = {
     SHOW: (c, n) => shown.push(n),
     WAIT: (c, n, now) => c.wait(n, now),
     WAIT_RANDOM: (c, n, now) => c.wait(c.random(n + 1), now),
@@ -36,7 +37,7 @@ describe('CommandList', () => {
   })
 
   it('should run at most perTick commands a tick when given', () => {
-    var shown = []
+    var shown: number[] = []
     var list = new CommandList({
       commands: [['SHOW', 1], ['SHOW', 2], ['WAIT', 3], ['SHOW', 3]],
       handlers: { SHOW: (c, n) => shown.push(n), WAIT: (c, n, now) => c.wait(n, now) },

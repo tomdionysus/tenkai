@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { spyObject } from './helpers/spies.ts'
+import { spyObject, stub } from './helpers/spies.ts'
 import BitmapFont from '../lib/BitmapFont.ts'
+import type { BitmapFontOptions } from '../lib/BitmapFont.ts'
 
 describe('BitmapFont', () => {
-  var image = { width: 32, height: 16 }
-  var font = (options = {}) => new BitmapFont(Object.assign({ image, cellWidth: 8, cellHeight: 8, characters: '0123ABCD' }, options))
+  var image = stub<HTMLCanvasElement>({ width: 32, height: 16 })
+  var font = (options: Partial<BitmapFontOptions> = {}) => new BitmapFont(Object.assign({ image, cellWidth: 8, cellHeight: 8, characters: '0123ABCD' }, options))
   var context = () => spyObject('context', ['drawImage', 'save', 'restore', 'beginPath', 'rect', 'clip'])
 
   it('should map characters to cells, four to a row of this sheet', () => {
@@ -18,7 +19,7 @@ describe('BitmapFont', () => {
 
   it('should draw each glyph from its cell, skipping characters it has no glyph for', () => {
     var c = context()
-    font().draw(c, '1 B', 10, 20)
+    font().draw(stub<CanvasRenderingContext2D>(c), '1 B', 10, 20)
     expect(c.drawImage.mock.calls.length).toEqual(2)
     expect(c.drawImage.mock.calls[0]).toEqual([image, 8, 0, 8, 8, 10, 20, 8, 8])
     expect(c.drawImage.mock.calls[1]).toEqual([image, 8, 8, 8, 8, 26, 20, 8, 8])
@@ -28,7 +29,7 @@ describe('BitmapFont', () => {
     var f = font({ lineBreak: '#', lineHeight: 10 })
     expect(f.measure('AB#C\nD')).toEqual({ width: 16, height: 28, lines: 3 })
     var c = context()
-    f.draw(c, 'A#B', 0, 0)
+    f.draw(stub<CanvasRenderingContext2D>(c), 'A#B', 0, 0)
     expect(c.drawImage.mock.calls[1][6]).toEqual(10)
   })
 
@@ -46,7 +47,7 @@ describe('BitmapFont', () => {
 
   it('should align and clip', () => {
     var c = context()
-    font().draw(c, 'AB', 100, 0, { align: 'right', clip: { x: 0, y: 0, width: 50, height: 8 } })
+    font().draw(stub<CanvasRenderingContext2D>(c), 'AB', 100, 0, { align: 'right', clip: { x: 0, y: 0, width: 50, height: 8 } })
     expect(c.rect).toHaveBeenCalledWith(0, 0, 50, 8)
     expect(c.clip).toHaveBeenCalled()
     expect(c.restore).toHaveBeenCalled()
@@ -54,12 +55,12 @@ describe('BitmapFont', () => {
   })
 
   it('should draw a font that is a region of a sheet, its cells on a wider pitch than its glyphs', () => {
-    var sheet = { width: 288, height: 300 }
+    var sheet = stub<HTMLCanvasElement>({ width: 288, height: 300 })
     var f = new BitmapFont({ image: sheet, cellWidth: 16, cellHeight: 16, pitchX: 18, pitchY: 18, originX: 0, originY: 72, characters: ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ', upperCase: true })
     expect(f.columns).toEqual(16)
     expect(f.advance('A')).toEqual(16)
     var c = context()
-    f.draw(c, 'a1', 10, 20)
+    f.draw(stub<CanvasRenderingContext2D>(c), 'a1', 10, 20)
     // 'A' is cell 33: column 1 of row 2; '1' cell 17: column 1 of row 1
     expect(c.drawImage.mock.calls[0]).toEqual([sheet, 18, 72 + 36, 16, 16, 10, 20, 16, 16])
     expect(c.drawImage.mock.calls[1]).toEqual([sheet, 18, 72 + 18, 16, 16, 26, 20, 16, 16])

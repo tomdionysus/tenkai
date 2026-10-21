@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/tim-the-enchanter.tsbuildinfo" },
+  "include": ["src"],
+  "exclude": ["build", "dist", "node_modules"]
+}

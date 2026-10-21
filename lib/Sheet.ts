@@ -24,7 +24,7 @@ const cat = new Sheet({
 })
  */
 import { pictureOf } from './types.ts'
-import type { Picture, PictureSource, Tile } from './types.ts'
+import type { Picture, PictureSource } from './types.ts'
 
 class Sheet {
   declare image: PictureSource | null | undefined
@@ -40,18 +40,18 @@ class Sheet {
   declare clips: Record<string, Clip>
 
   /**
-   * @param {object} options
-   * @param {Asset|HTMLImageElement|HTMLCanvasElement} options.image The image, or an Asset holding it
-   * @param {integer} options.tileWidth Width of a tile (optional, default the whole image)
-   * @param {integer} options.tileHeight Height of a tile (optional, default the whole image)
-   * @param {integer} options.offsetX Pixel position of the first tile (optional, default 0)
-   * @param {integer} options.offsetY (optional, default 0)
-   * @param {integer} options.spacing Pixels between neighbouring tiles (optional, default 0)
-   * @param {number[]} options.anchor [x, y] within a tile that positions refer to (optional, default [0, 0])
-   * @param {object} options.clips Named animation clips (optional, see {@link Sheet#clip})
-   * @param {object} options.tiles Tile descriptions keyed "column,row" (optional, see {@link Sheet#info})
-   * @param {object} options.objects Named groups of tiles (optional)
-   * @param {number[][]} options.frames Packed frames instead of a grid: each `[x, y, width, height, offsetX, offsetY]`,
+   * @param options
+   * @param options.image The image, or an Asset holding it
+   * @param options.tileWidth Width of a tile (optional, default the whole image)
+   * @param options.tileHeight Height of a tile (optional, default the whole image)
+   * @param options.offsetX Pixel position of the first tile (optional, default 0)
+   * @param options.offsetY (optional, default 0)
+   * @param options.spacing Pixels between neighbouring tiles (optional, default 0)
+   * @param options.anchor [x, y] within a tile that positions refer to (optional, default [0, 0])
+   * @param options.clips Named animation clips (optional, see {@link Sheet#clip})
+   * @param options.tiles Tile descriptions keyed "column,row" (optional, see {@link Sheet#info})
+   * @param options.objects Named groups of tiles (optional)
+   * @param options.frames Packed frames instead of a grid: each `[x, y, width, height, offsetX, offsetY]`,
    *   the rectangle in the image and where its top left goes from the tile's origin (optional)
    */
   constructor (options: SheetOptions = {}) {
@@ -85,7 +85,7 @@ class Sheet {
    * - `{ row: 1, count: 6 }`: the first `count` columns of one row
    *
    * with `delay` (milliseconds per frame, default 100) and `loop` (default false).
-   * @returns {object} The clip
+   * @returns The clip
    */
   addClip (name: string, def: ClipDef): Clip {
     var frames = def.frames
@@ -105,9 +105,9 @@ class Sheet {
 
   /**
    * The source rectangle of a tile in the image.
-   * @returns {number[]} [x, y, width, height]
+   * @returns [x, y, width, height]
    */
-  source (tile: Tile | ClipFrame): [number, number, number, number] {
+  source (tile: TileRef): [number, number, number, number] {
     if (this.frames) {
       const f = this.frames[tile[0]]
       return [f[0], f[1], f[2], f[3]]
@@ -124,7 +124,7 @@ class Sheet {
   /**
    * Draw a tile with its top-left at (x, y) (a packed frame at its offset from there).
    */
-  draw (context: CanvasRenderingContext2D, tile: Tile | ClipFrame, x: number, y: number): void {
+  draw (context: CanvasRenderingContext2D, tile: TileRef, x: number, y: number): void {
     const element = this.element
     if (!element) return
     if (this.frames) {
@@ -147,15 +147,18 @@ class Sheet {
    *
    * A description that gives `stand` or `elevation` but not `flat` is upright. Any other properties in a
    * description, such as `surface: 24` for something to stand on, are passed through for the game to use.
-   * @param {number[]} tile [column, row]
-   * @param {object} overrides Values that replace the sheet's for one placement (optional)
+   * @param tile [column, row]
+   * @param overrides Values that replace the sheet's for one placement (optional)
    */
-  info (tile: Tile, overrides?: TileInfo): TileInfo & { flat: boolean, elevation: number, stand: number, solid: boolean } {
+  info (tile: TileRef, overrides?: TileInfo): TileInfo & { flat: boolean, elevation: number, stand: number, solid: boolean } {
     var d: TileInfo = Object.assign({}, this.tiles[tile[0] + ',' + tile[1]], overrides)
     var flat = d.flat != null ? !!d.flat : (d.stand == null && d.elevation == null)
     return Object.assign(d, { flat, elevation: d.elevation || 0, stand: d.stand || 0, solid: !!d.solid })
   }
 }
+
+/** A tile as `[column, row]`, with anything after (a clip frame's delay, a placement's overrides) ignored. */
+export type TileRef = readonly [number, number, ...unknown[]]
 
 /** A frame of a clip: the tile `[column, row]`, with its own delay in milliseconds as a third number. */
 export type ClipFrame = [number, number] | [number, number, number | null | undefined]

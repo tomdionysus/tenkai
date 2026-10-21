@@ -16,23 +16,29 @@ credits.digits(6).forEach((d, i) => {
 })
  */
 class RollingCounter {
+  declare divisor: number
+  declare most: number
+  declare fraction: number
+  /** The number shown, or null before the first step */
+  declare shown: number | null
+  declare offset: number
+
   /**
-   * @param {object} options
-   * @property {number} divisor The share of the difference taken a step (default 4)
-   * @property {number} most The most a step takes, in parts (default 128)
-   * @property {integer} fraction Parts to a unit (default 8)
+   * @param options
+   * @property divisor The share of the difference taken a step (default 4)
+   * @property most The most a step takes, in parts (default 128)
+   * @property fraction Parts to a unit (default 8)
    */
-  constructor (options = {}) {
+  constructor (options: RollingCounterOptions = {}) {
     this.divisor = options.divisor || 4
     this.most = options.most || 128
     this.fraction = options.fraction || 8
-    /** The number shown, or null before the first step */
     this.shown = null
     this.offset = 0
   }
 
   /** One step toward the target (the first shows it at once). */
-  step (target) {
+  step (target: number): void {
     if (this.shown === null) {
       this.shown = target
       return
@@ -54,7 +60,7 @@ class RollingCounter {
    * The number's last `count` digits (spaces before it), each `{ from, to, rolling }`: from the number shown to the
    * next as it rolls up, or from the one below to it as it rolls down.
    */
-  digits (count) {
+  digits (count: number): RollingDigit[] {
     var older = this.shown || 0
     var newer = older
     if (this.offset < 0 && older > 0) older--
@@ -62,10 +68,24 @@ class RollingCounter {
     var top = Math.pow(10, count) - 1
     var a = String(Math.max(0, Math.min(top, older))).padStart(count, ' ')
     var b = String(Math.max(0, Math.min(top, newer))).padStart(count, ' ')
-    var out = []
+    var out: RollingDigit[] = []
     for (var i = 0; i < count; i++) out.push({ from: a[i], to: b[i], rolling: a[i] !== b[i] })
     return out
   }
+}
+
+/** The options of a {@link RollingCounter}. */
+export interface RollingCounterOptions {
+  divisor?: number
+  most?: number
+  fraction?: number
+}
+
+/** A digit of a {@link RollingCounter}: what it rolls from and to (a space before the number), and whether it rolls. */
+export interface RollingDigit {
+  from: string
+  to: string
+  rolling: boolean
 }
 
 export default RollingCounter

@@ -14,15 +14,23 @@ buttons.show([
 // in the screen's paint:
 buttons.draw(frame)
  */
-class Buttons {
+import type Hotspots from './Hotspots.ts'
+import type { Rect } from './types.ts'
+
+class Buttons<B extends Button = Button, F = unknown> {
+  declare hotspots: Hotspots
+  declare paint: ButtonPainter<B, F> | null
+  declare release: boolean
+  declare buttons: B[]
+
   /**
-   * @param {object} options
-   * @param {Hotspots} options.hotspots The screen's, in its own coordinates
-   * @param {function} options.paint `(frame, button)`: draws one button (optional)
-   * @param {boolean} options.release Act at the release over the pressed button, not at the press (default
+   * @param options
+   * @param options.hotspots The screen's, in its own coordinates
+   * @param options.paint `(frame, button)`: draws one button (optional)
+   * @param options.release Act at the release over the pressed button, not at the press (default
    *   false)
    */
-  constructor ({ hotspots, paint = null, release = false }) {
+  constructor ({ hotspots, paint = null, release = false }: ButtonsOptions<B, F>) {
     this.hotspots = hotspots
     this.paint = paint
     this.release = release
@@ -32,9 +40,9 @@ class Buttons {
   /**
    * The buttons shown now, in place of any before (the hotspots cleared): each `{ x, y, width, height, act }`
    * and the game's own fields; `act` null for a button that does nothing.
-   * @param {object[]} buttons
+   * @param buttons
    */
-  show (buttons) {
+  show (buttons: B[]): void {
     this.buttons = buttons
     this.hotspots.clear()
     for (const b of buttons) {
@@ -44,10 +52,25 @@ class Buttons {
   }
 
   /** Every button drawn by the painter, in order. */
-  draw (frame) {
+  draw (frame: F): void {
     if (!this.paint) return
     for (const b of this.buttons) this.paint(frame, b)
   }
+}
+
+/** A button: its box, what a press does (null for nothing), and the game's own fields. */
+export interface Button extends Rect {
+  act: (() => void) | null
+}
+
+/** Draws one button on a frame. */
+export type ButtonPainter<B extends Button = Button, F = unknown> = (frame: F, button: B) => void
+
+/** The options of {@link Buttons}. */
+export interface ButtonsOptions<B extends Button = Button, F = unknown> {
+  hotspots: Hotspots
+  paint?: ButtonPainter<B, F> | null
+  release?: boolean
 }
 
 export default Buttons

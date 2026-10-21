@@ -1,4 +1,21 @@
 import FrameClock from './FrameClock.ts'
+import type BitmapFont from './BitmapFont.ts'
+import type { Rect } from './types.ts'
+
+/** The options of a {@link Ticker}. */
+export interface TickerOptions {
+  font?: BitmapFont
+  window: Rect
+  colour?: string
+  step?: number
+  rate?: number
+  limit?: number
+  gap?: string
+  onStart?: (text: string) => void
+}
+
+/** The tape a {@link Ticker} keeps while it holds a text, to restore. */
+export type TickerTape = Pick<Ticker, 'tape' | 'start' | 'columns'>
 
 /**
  * A Ticker is a status strip run as a ticker tape: messages enter at the right edge of a window a pixel column a
@@ -12,22 +29,38 @@ import FrameClock from './FrameClock.ts'
  * @example
 const ticker = new Ticker({ font, window: { x: 32, y: 145, width: 128, height: 7 }, colour: '#cc0000', onStart: (text) => log.add(text) })
 ticker.post('WARNING PLASMODIAN WAVE')
-update (dt) { ticker.update(dt) }
+update (dt: number): void { ticker.update(dt) }
 draw (context) { ticker.draw(context) }
  */
 class Ticker {
+  declare font: BitmapFont | undefined
+  declare window: Rect
+  declare colour: string | undefined
+  declare step: number
+  declare limit: number
+  declare gap: string
+  declare onStart: (text: string) => void
+  declare clock: FrameClock
+  /** The messages waiting their turn */
+  declare queue: string[]
+  declare last: string | null
+  declare tape: string
+  declare start: number
+  declare columns: number
+  declare held: TickerTape | null
+
   /**
-   * @param {object} options
-   * @param {BitmapFont} options.font Draws the text (`draw(context, text, x, y, { colour, clip })`)
-   * @param {object} options.window `{ x, y, width, height }`: the strip, in the context's coordinates
-   * @param {string} options.colour The text's colour (optional: the font's own)
-   * @param {number} options.step Pixel columns a character (optional, default the font's `cellWidth`)
-   * @param {number} options.rate Columns a second (optional, default 50)
-   * @param {number} options.limit How many messages wait at most (optional, default 16)
-   * @param {string} options.gap What follows each message (optional, default three spaces)
-   * @param {function} options.onStart `onStart(text)` as a message starts across (optional)
+   * @param options
+   * @param options.font Draws the text (`draw(context, text, x, y, { colour, clip })`)
+   * @param options.window `{ x, y, width, height }`: the strip, in the context's coordinates
+   * @param options.colour The text's colour (optional: the font's own)
+   * @param options.step Pixel columns a character (optional, default the font's `cellWidth`)
+   * @param options.rate Columns a second (optional, default 50)
+   * @param options.limit How many messages wait at most (optional, default 16)
+   * @param options.gap What follows each message (optional, default three spaces)
+   * @param options.onStart `onStart(text)` as a message starts across (optional)
    */
-  constructor (options = {}) {
+  constructor (options: TickerOptions = {} as TickerOptions) {
     this.font = options.font
     this.window = options.window
     this.colour = options.colour
@@ -36,7 +69,6 @@ class Ticker {
     this.gap = options.gap === undefined ? '   ' : options.gap
     this.onStart = options.onStart || (() => {})
     this.clock = new FrameClock(options.rate === undefined ? 50 : options.rate)
-    /** The messages waiting their turn */
     this.queue = []
     this.last = null
     // The tape: the characters that have entered the window or are entering it, how many of the tape's characters
@@ -49,10 +81,10 @@ class Ticker {
 
   /**
    * Post a message: it waits its turn, unless the queue is full or it is the same as the last accepted.
-   * @param {string} text
-   * @returns {boolean} Whether it was accepted
+   * @param text
+   * @returns Whether it was accepted
    */
-  post (text) {
+  post (text: string): boolean {
     if (text === this.last || this.queue.length >= this.limit) return false
     this.last = text
     this.queue.push(text)
@@ -60,7 +92,7 @@ class Ticker {
   }
 
   /** Show only this text until `resume`: it scrolls in once and stays; the tape is kept to restore. */
-  hold (text) {
+  hold (text: string): void {
     if (!this.held) this.held = { tape: this.tape, start: this.start, columns: this.columns }
     this.tape = text
     this.start = 0
@@ -68,12 +100,12 @@ class Ticker {
   }
 
   /** Whether a held text shows. */
-  get holding () {
+  get holding (): boolean {
     return this.held !== null
   }
 
   /** The tape back as it was before `hold`. */
-  resume () {
+  resume (): void {
     if (!this.held) return
     Object.assign(this, this.held)
     this.held = null
@@ -81,14 +113,14 @@ class Ticker {
 
   /**
    * The columns that `dt` more seconds bring in.
-   * @param {number} dt Seconds
+   * @param dt Seconds
    */
-  update (dt) {
+  update (dt: number): void {
     for (let n = this.clock.frames(dt); n > 0; n--) this.column()
   }
 
   // One more pixel column into the window
-  column () {
+  column (): void {
     const step = this.step
     if (this.held) {
       if (this.columns < Math.min(this.window.width, this.tape.length * step + step)) this.columns++
@@ -111,13 +143,13 @@ class Ticker {
   }
 
   /** Where the tape's first kept character is drawn, in the context's coordinates. */
-  get x () {
+  get x (): number {
     return this.window.x + this.window.width - this.columns + this.start * this.step
   }
 
   /** The tape through the font, clipped to the window. */
-  draw (context) {
-    this.font.draw(context, this.tape, this.x, this.window.y, { colour: this.colour, clip: this.window })
+  draw (context: CanvasRenderingContext2D): void {
+    this.font!.draw(context, this.tape, this.x, this.window.y, { colour: this.colour, clip: this.window })
   }
 }
 

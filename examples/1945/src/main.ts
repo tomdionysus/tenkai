@@ -1,7 +1,12 @@
 import { GameEngine, Entity, Scene, Page } from '../../../index.ts'
-import sheets from './sprites.js'
-import Actor from './actor.js'
-import { Ocean, Hud } from './scenes.js'
+import type { GameEngineOptions, Mode } from '../../../lib/GameEngine.ts'
+import type Sheet from '../../../lib/Sheet.ts'
+import sheets from './sprites.ts'
+import type { Sprites } from './sprites.ts'
+import Actor from './actor.ts'
+import type { ActorOptions } from './actor.ts'
+import { Ocean, Hud } from './scenes.ts'
+import type { PickupType } from './types.ts'
 
 // Pixels per second
 const OCEAN_SPEED = 50
@@ -9,17 +14,56 @@ const PLAYER_SPEED = 320
 const PLAYER_SHOT_SPEED = 720
 const ENEMY_SHOT_SPEED = 230
 
-const rand = (min, max) => min + Math.random() * (max - min)
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+const rand = (min: number, max: number): number => min + Math.random() * (max - min)
+const clamp = (v: number, min: number, max: number): number => Math.max(min, Math.min(max, v))
 // Where the browser keeps the high score
 const HIGH_SCORE = 'tenkai-1945-high-score'
+
+// The lists of actors, each moved in turn every step
+const ACTOR_LISTS = ['scenery', 'enemies', 'playerShots', 'enemyShots', 'pickups', 'effects'] as const
+type Actors = Record<typeof ACTOR_LISTS[number], Actor[]>
+
+/** Spawns a kind of enemy: first once playTime passes `after`, then roughly every `every` seconds. */
+interface Spawner {
+  after: number
+  every: number
+  spawn: () => void
+  /** Seconds to the next spawn */
+  next: number
+}
 
 /**
  * 1945: a vertically scrolling shoot-em-up. Fly a P-38 over the Pacific, shoot down fighters and bombers, sink
  * battleships and submarines, and collect power-ups.
  */
 class Game1945 extends GameEngine {
-  constructor (options = {}) {
+  declare page: Page
+  declare nextId: number
+  declare score: number
+  declare highScore: number
+  declare health: number
+  declare weaponLevel: number
+  declare sprites: Sprites
+  declare title: Title
+  declare playing: Playing
+  declare gameOverMode: GameOver
+  declare ocean: Ocean
+  declare sea: Scene
+  declare air: Scene
+  declare hud: Hud
+  declare actors: Actors
+  declare logo: Entity
+  declare pressSpace: Entity
+  declare gameOver: Entity
+  declare nextIsland: number
+  declare fireCooldown: number
+  declare invulnerable: number
+  declare playTime: number
+  declare spawners: Spawner[]
+  declare player: Actor
+  declare playerFlash: Entity
+
+  constructor (options: Game1945Options) {
     super(Object.assign({
       enableScroll: false,
       enableZoom: false,
@@ -44,7 +88,7 @@ class Game1945 extends GameEngine {
     this.weaponLevel = 0
   }
 
-  init () {
+  init (): void {
     this.sprites = sheets(this.getAsset('sprites'))
     this.title = new Title(this)
     this.playing = new Playing(this)
@@ -70,8 +114,8 @@ class Game1945 extends GameEngine {
     this.setMode(this.title)
   }
 
-  startGame () {
-    for (var list of ['enemies', 'playerShots', 'enemyShots', 'pickups', 'effects']) {
+  startGame (): void {
+    for (var list of ['enemies', 'playerShots', 'enemyShots', 'pickups', 'effects'] as const) {
       this.actors[list].forEach((a) => a.remove())
       this.actors[list] = []
     }
@@ -86,14 +130,14 @@ class Game1945 extends GameEngine {
     this.playTime = 0
 
     // Each spawner first fires once playTime passes 'after', then roughly every 'every' seconds, getting faster
-    this.spawners = [
+    var spawners: Omit<Spawner, 'next'>[] = [
       { after: 1, every: 3.2, spawn: () => this.spawnSquadron() },
       { after: 8, every: 4.5, spawn: () => this.spawnZero() },
       { after: 16, every: 13, spawn: () => this.spawnSubmarine() },
       { after: 24, every: 22, spawn: () => this.spawnBomber() },
       { after: 38, every: 34, spawn: () => this.spawnBattleship() }
     ]
-    this.spawners.forEach((s) => { s.next = s.after })
+    this.spawners = spawners.map((s) => Object.assign(s, { next: s.after }))
 
     this.player = new Actor(this, this.air, this.sprites.p38, {
       x: this.width / 2, y: this.height - 110, z: 2, hitWidth: 28, hitHeight: 30
@@ -104,7 +148,7 @@ class Game1945 extends GameEngine {
     this.playerFlash = this.player.entity.addEntity('flash', new Entity({ sheet: this.sprites.flash, visible: false }))
   }
 
-  endGame () {
+  endGame (): void {
     if (this.score > this.highScore) {
       this.highScore = this.score
       this.page.store(HIGH_SCORE, this.score)
@@ -114,7 +158,7 @@ class Game1945 extends GameEngine {
 
   // Each game step: the scenery, the current mode (title, playing or game over), then every actor
 
-  update (dt) {
+  update (dt: number): void {
     this.ocean.scroll += OCEAN_SPEED * dt
     this.nextIsland -= dt
     if (this.nextIsland <= 0) {
@@ -124,7 +168,7 @@ class Game1945 extends GameEngine {
 
     super.update(dt)
 
-    for (var list in this.actors) {
+    for (var list of ACTOR_LISTS) {
       for (var a of this.actors[list]) {
         if (a.dead) continue
         a.age += dt
@@ -137,17 +181,17 @@ class Game1945 extends GameEngine {
 
     if (this.mode === this.playing) this.collide()
 
-    for (list in this.actors) this.actors[list] = this.actors[list].filter((a) => !a.dead)
+    for (list of ACTOR_LISTS) this.actors[list] = this.actors[list].filter((a) => !a.dead)
   }
 
-  isOffscreen (a) {
+  isOffscreen (a: Actor): boolean {
     return a.y - a.height / 2 > this.height + 40 ||
       a.y + a.height / 2 < -a.cullTop ||
       a.x + a.width / 2 < -160 ||
       a.x - a.width / 2 > this.width + 160
   }
 
-  updateSpawners (dt) {
+  updateSpawners (dt: number): void {
     this.playTime += dt
     var difficulty = 1 + this.playTime / 90
     for (var s of this.spawners) {
@@ -161,7 +205,7 @@ class Game1945 extends GameEngine {
 
   // Player
 
-  updatePlayer (dt) {
+  updatePlayer (dt: number): void {
     var p = this.player
     if (p.dead) return
 
@@ -181,7 +225,7 @@ class Game1945 extends GameEngine {
     this.playerFlash.visible = this.invulnerable > 0 && Math.floor(this.invulnerable * 16) % 2 === 0
   }
 
-  firePlayer () {
+  firePlayer (): void {
     var p = this.player
     this.spawnPlayerShot(p.x, p.y - 34, 0, 0)
     if (this.weaponLevel >= 1) {
@@ -194,7 +238,7 @@ class Game1945 extends GameEngine {
     }
   }
 
-  spawnPlayerShot (x, y, angle, tile) {
+  spawnPlayerShot (x: number, y: number, angle: number, tile: number): void {
     this.actors.playerShots.push(new Actor(this, this.air, this.sprites.shot, {
       x,
       y,
@@ -209,7 +253,7 @@ class Game1945 extends GameEngine {
     }))
   }
 
-  hurtPlayer (damage) {
+  hurtPlayer (damage: number): void {
     if (this.invulnerable > 0 || this.player.dead) return
     this.health -= damage
     this.invulnerable = 0.8
@@ -217,12 +261,12 @@ class Game1945 extends GameEngine {
     if (this.health <= 0) this.killPlayer()
   }
 
-  killPlayer () {
+  killPlayer (): void {
     var p = this.player
     for (var i = 0; i < 6; i++) {
       var x = p.x + rand(-30, 30)
       var y = p.y + rand(-30, 30)
-      this.after(i * 0.12, ((x, y) => () => this.explode(x, y, 'large'))(x, y))
+      this.after(i * 0.12, ((x: number, y: number) => () => this.explode(x, y, 'large'))(x, y))
     }
     p.remove()
     this.endGame()
@@ -230,14 +274,14 @@ class Game1945 extends GameEngine {
 
   // Enemies
 
-  addEnemy (layer, sheet, options) {
+  addEnemy (layer: Scene, sheet: Sheet, options: ActorOptions): Actor {
     var enemy = new Actor(this, layer, sheet, options)
     this.actors.enemies.push(enemy)
     return enemy
   }
 
   // Fire a round at the player from (x, y), optionally offset from a direct line by angle radians
-  enemyFire (x, y, angle = 0) {
+  enemyFire (x: number, y: number, angle = 0): void {
     var p = this.player
     if (this.mode !== this.playing || p.dead || y < 0 || y > this.height * 0.8) return
     var a = Math.atan2(p.y - y, p.x - x) + angle
@@ -255,15 +299,15 @@ class Game1945 extends GameEngine {
   }
 
   // A line of five small fighters following a curved path
-  spawnSquadron () {
+  spawnSquadron (): void {
     var livery = this.page.random(0, 3)
-    var pattern = ['column', 'fromLeft', 'fromRight'][this.page.random(0, 2)]
+    var pattern = (['column', 'fromLeft', 'fromRight'] as const)[this.page.random(0, 2)]
     var x0 = rand(90, this.width - 90)
     var y0 = rand(90, 260)
     var path = {
-      column: (t) => [x0 + Math.sin(t * 2.6) * 70, -30 + t * 210],
-      fromLeft: (t) => [-30 + t * 250, y0 + t * 40 + Math.sin(t * 2.2) * 70],
-      fromRight: (t) => [this.width + 30 - t * 250, y0 + t * 40 + Math.sin(t * 2.2) * 70]
+      column: (t: number): [number, number] => [x0 + Math.sin(t * 2.6) * 70, -30 + t * 210],
+      fromLeft: (t: number): [number, number] => [-30 + t * 250, y0 + t * 40 + Math.sin(t * 2.2) * 70],
+      fromRight: (t: number): [number, number] => [this.width + 30 - t * 250, y0 + t * 40 + Math.sin(t * 2.2) * 70]
     }[pattern]
 
     for (var i = 0; i < 5; i++) {
@@ -289,7 +333,7 @@ class Game1945 extends GameEngine {
   }
 
   // A Zero dives in, then banks towards the player and fires
-  spawnZero () {
+  spawnZero (): void {
     var turnAt = rand(140, 320)
     var zero = this.addEnemy(this.air, this.sprites.zero, {
       x: rand(60, this.width - 60),
@@ -318,7 +362,7 @@ class Game1945 extends GameEngine {
   }
 
   // A slow bomber that soaks up damage and fires spreads
-  spawnBomber () {
+  spawnBomber (): void {
     var bomber = this.addEnemy(this.air, this.sprites.bomber, {
       x: rand(100, this.width - 100),
       y: -60,
@@ -340,7 +384,7 @@ class Game1945 extends GameEngine {
   }
 
   // A battleship steaming down the screen with fore and aft turrets
-  spawnBattleship () {
+  spawnBattleship (): void {
     var ship = this.addEnemy(this.sea, this.sprites.battleship, {
       x: rand(70, this.width - 70),
       y: -170,
@@ -365,7 +409,7 @@ class Game1945 extends GameEngine {
   }
 
   // A submarine surfaces, fires twice, then dives. It can only be hit while surfaced.
-  spawnSubmarine () {
+  spawnSubmarine (): void {
     var sub = this.addEnemy(this.sea, this.sprites.submarine, {
       x: rand(60, this.width - 60),
       y: rand(90, 300),
@@ -391,18 +435,19 @@ class Game1945 extends GameEngine {
     })
   }
 
-  damageEnemy (enemy, x, y) {
+  damageEnemy (enemy: Actor, x: number, y: number): void {
     enemy.hp -= 1
     this.explode(x, y, 'small', enemy.layer === this.sea ? OCEAN_SPEED : 0)
     if (enemy.hp <= 0) return this.killEnemy(enemy)
 
-    if (enemy.flash) {
-      enemy.flash.visible = true
-      this.after(0.05, () => { enemy.flash.visible = false })
+    const flash = enemy.flash
+    if (flash) {
+      flash.visible = true
+      this.after(0.05, () => { flash.visible = false })
     }
   }
 
-  killEnemy (enemy) {
+  killEnemy (enemy: Actor): void {
     this.score += enemy.points
     var drift = enemy.layer === this.sea ? OCEAN_SPEED : 0
     if (enemy.height > 90) {
@@ -410,27 +455,27 @@ class Game1945 extends GameEngine {
       for (var i = 0; i < 6; i++) {
         var dx = rand(-enemy.hw, enemy.hw)
         var dy = rand(-enemy.hh, enemy.hh)
-        this.after(i * 0.1, ((dx, dy) => () => this.explode(enemy.x + dx, enemy.y + dy, 'large', drift))(dx, dy))
+        this.after(i * 0.1, ((dx: number, dy: number) => () => this.explode(enemy.x + dx, enemy.y + dy, 'large', drift))(dx, dy))
       }
     } else {
       this.explode(enemy.x, enemy.y, 'large', drift)
     }
 
-    var drop = enemy.drop || (Math.random() < 0.06 ? (Math.random() < 0.5 ? 'weapon' : 'health') : null)
+    var drop: PickupType | null = enemy.drop || (Math.random() < 0.06 ? (Math.random() < 0.5 ? 'weapon' : 'health') : null)
     if (drop) this.spawnPickup(enemy.x, enemy.y, drop)
     enemy.remove()
   }
 
   // Effects and pick-ups
 
-  explode (x, y, size, vy = 0) {
+  explode (x: number, y: number, size: 'small' | 'large', vy = 0): void {
     var large = size === 'large'
     var boom = new Actor(this, this.air, large ? this.sprites.explosionLarge : this.sprites.explosionSmall, { x, y, vy, z: 4 })
     boom.play('explode', () => boom.remove())
     this.actors.effects.push(boom)
   }
 
-  spawnPickup (x, y, type) {
+  spawnPickup (x: number, y: number, type: PickupType): void {
     var x0 = x
     var pickup = new Actor(this, this.air, this.sprites.powerup, {
       x,
@@ -439,13 +484,13 @@ class Game1945 extends GameEngine {
       scale: 1.25,
       tile: [type === 'weapon' ? 0 : 4, 0],
       z: 1,
-      think: (a) => { a.x = x0 + Math.sin(a.age * 3) * 30 }
+      think: (a: Actor) => { a.x = x0 + Math.sin(a.age * 3) * 30 }
     })
     pickup.type = type
     this.actors.pickups.push(pickup)
   }
 
-  collect (pickup) {
+  collect (pickup: Actor): void {
     if (pickup.type === 'weapon') {
       if (this.weaponLevel < 3) this.weaponLevel++
       else this.score += 1000
@@ -456,7 +501,7 @@ class Game1945 extends GameEngine {
     pickup.remove()
   }
 
-  spawnIsland (y) {
+  spawnIsland (y: number): void {
     this.actors.scenery.push(new Actor(this, this.ocean, this.sprites.island, {
       x: rand(0, this.width),
       y,
@@ -469,7 +514,7 @@ class Game1945 extends GameEngine {
 
   // Collisions
 
-  collide () {
+  collide (): void {
     var { enemies, playerShots, enemyShots, pickups } = this.actors
 
     for (var shot of playerShots) {
@@ -508,46 +553,59 @@ class Game1945 extends GameEngine {
 // Modes
 
 /** The title screen: the logo and a blinking prompt until fire is pressed. */
-class Title {
-  constructor (game) { this.game = game }
+class Title implements Mode {
+  declare game: Game1945
 
-  enter () {
+  constructor (game: Game1945) { this.game = game }
+
+  enter (): void {
     this.game.logo.visible = true
     this.game.gameOver.visible = false
   }
 
-  update () {
+  update (): void {
     var game = this.game
     game.pressSpace.visible = Math.floor(game.time * 2) % 2 === 0
     if (game.input.pressed('fire')) game.startGame()
   }
 
-  exit () {
+  exit (): void {
     this.game.logo.visible = false
     this.game.pressSpace.visible = false
   }
 }
 
 /** Flying: the player and the waves of enemies. */
-class Playing {
-  constructor (game) { this.game = game }
+class Playing implements Mode {
+  declare game: Game1945
 
-  update (dt) {
+  constructor (game: Game1945) { this.game = game }
+
+  update (dt: number): void {
     this.game.updatePlayer(dt)
     this.game.updateSpawners(dt)
   }
 }
 
 /** Game over: the message for a few seconds, then back to the title. */
-class GameOver {
-  constructor (game) { this.game = game }
+class GameOver implements Mode {
+  declare game: Game1945
 
-  enter () {
+  constructor (game: Game1945) { this.game = game }
+
+  enter (): void {
     this.game.gameOver.visible = true
     this.game.after(4, () => this.game.setMode(this.game.title))
   }
 }
 
+/** The options of the game: the engine's, and the page it keeps the high score in. */
+interface Game1945Options extends GameEngineOptions {
+  page: Page
+}
+
 var game = new Game1945({ targetId: 'game', page: new Page({ window }) })
 game.start()
-window.game = game
+Object.assign(window, { game })
+
+export type { Game1945 }

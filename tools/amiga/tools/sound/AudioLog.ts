@@ -4,9 +4,14 @@
 const LINE_CYCLES = 454
 const FRAME_LINES = 313
 
+/** A register write: [cycle, register, value, pc]. */
+export type AudioEvent = [number, number, number, number]
+
 export class AudioLog {
-  /** @param {string} text the log */
-  constructor (text) {
+  declare events: AudioEvent[]
+
+  /** @param text the log */
+  constructor (text: string) {
     this.events = []
     for (const line of text.split('\n')) {
       const p = line.trim().split(' ')
@@ -16,8 +21,8 @@ export class AudioLog {
     }
   }
 
-  static get FRAME () { return LINE_CYCLES * FRAME_LINES }
+  static get FRAME (): number { return LINE_CYCLES * FRAME_LINES }
 
   /** The cycle a frame starts at. */
-  static frame (n) { return n * LINE_CYCLES * FRAME_LINES }
+  static frame (n: number): number { return n * LINE_CYCLES * FRAME_LINES }
 }

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import IsometricWorld from '../lib/IsometricWorld.ts'
 
 describe('IsometricWorld', () => {
-  var world
+  let world: IsometricWorld
   beforeEach(() => {
     world = new IsometricWorld()
     world.addRegion({ name: 'upper', x0: 0, x1: 100, y0: 0, y1: 100, z0: 500, z1: 1000 })
@@ -10,9 +10,9 @@ describe('IsometricWorld', () => {
   })
 
   it('should find regions by point, with or without height', () => {
-    expect(world.regionAt(10, 10, 600).name).toEqual('upper')
-    expect(world.regionAt(10, 10, 0).name).toEqual('lower')
-    expect(world.regionAt(10, 10).name).toEqual('upper')
+    expect(world.regionAt(10, 10, 600)?.name).toEqual('upper')
+    expect(world.regionAt(10, 10, 0)?.name).toEqual('lower')
+    expect(world.regionAt(10, 10)?.name).toEqual('upper')
     expect(world.regionAt(100, 10, 0)).toBeNull()
   })
 
@@ -38,18 +38,18 @@ describe('IsometricWorld', () => {
   it('should block moves into colliders without a handler, and ask handlers otherwise', () => {
     world.addCollider({ region: 'lower', x0: 0, x1: 100, y0: 0, y1: 5, type: 'wall' })
     var door = world.addCollider({ region: 'lower', x0: 40, x1: 60, y0: 90, y1: 100, type: 'door', open: false })
-    world.on('door', (body, d) => d.open)
+    world.on('door', (body, d) => d.open as boolean)
     var b = world.addBody({ x: 50, y: 10, z: 0 })
     var r = world.move(b, 0, -6)
     expect(r.moved).toBe(false)
-    expect(r.collider.type).toEqual('wall')
+    expect(r.collider?.type).toEqual('wall')
     expect([b.x, b.y]).toEqual([50, 10])
     b.y = 85
     expect(world.move(b, 0, 6).moved).toBe(false)
     door.open = true
     r = world.move(b, 0, 6)
     expect(r.moved).toBe(true)
-    expect(r.region.name).toEqual('lower')
+    expect(r.region?.name).toEqual('lower')
     expect(b.y).toEqual(91)
   })
 
@@ -89,7 +89,7 @@ describe('IsometricWorld', () => {
   })
 
   it('should let only the first collider at a point decide, when asked', () => {
-    var setup = (w) => {
+    var setup = (w: IsometricWorld) => {
       w.addCollider({ x0: 0, x1: 10, y0: 0, y1: 10, type: 'hatch' })
       w.addCollider({ x0: 0, x1: 20, y0: 0, y1: 20, type: 'wall' })
       w.on('hatch', (body, c, world, to) => { to.x = 5; return true })

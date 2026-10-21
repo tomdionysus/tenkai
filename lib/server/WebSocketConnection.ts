@@ -6,6 +6,7 @@
 // (no context kept between them): a game's JSON shrinks to a tenth.
 
 import zlib from 'zlib'
+import type { Socket } from 'net'
 
 const TEXT = 0x1
 const CLOSE = 0x8
@@ -16,19 +17,71 @@ const TAIL = Buffer.from([0x00, 0x00, 0xff, 0xff])
 // Messages shorter than this are sent as they are
 const SMALL = 256
 
+/** A whole frame read from the client. */
+export interface Frame {
+  error?: undefined
+  fin: boolean
+  /** RSV1 to RSV3, as bits 4, 2 and 1. */
+  rsv: number
+  opcode: number
+  masked: boolean
+  /** The payload, unmasked. */
+  payload: Buffer
+  /** The frame's length in bytes, its head with it. */
+  size: number
+}
+
+/** A frame that cannot be taken. */
+export interface FrameError {
+  error: 'too large' | 'malformed'
+}
+
+/** The options of a {@link WebSocketConnection}. */
+export interface WebSocketConnectionOptions {
+  socket: Socket
+  onMessage: (text: string) => void
+  onClose: () => void
+  maxMessage?: number
+  highWater?: number
+  stuckFor?: number
+  now?: () => number
+  deflate?: boolean
+}
+
 export class WebSocketConnection {
+  declare deflate: boolean
+  /** Whether the message being read is compressed. */
+  declare compressed: boolean
+  declare socket: Socket
+  declare onMessage: (text: string) => void
+  declare onClose: () => void
+  declare maxMessage: number
+  declare highWater: number
+  declare stuckFor: number
+  declare now: () => number
+  /** Bytes read that are not yet a whole frame. */
+  declare buffer: Buffer
+  /** The payloads of the message being read, and their size. */
+  declare parts: Buffer[]
+  declare partsSize: number
+  declare closed: boolean
+  /** When the client was last heard from (by `now`). */
+  declare heard: number
+  /** When the client's buffer went over `highWater`, or null. */
+  declare stuckSince: number | null
+
   /**
-   * @param {object} options
-   * @param {object} options.socket The upgraded `net.Socket`
-   * @param {function} options.onMessage `onMessage(text)`, a whole text message
-   * @param {function} options.onClose `onClose()`, once, however it ends
-   * @param {number} options.maxMessage The largest message taken, in bytes (default 64 KiB)
-   * @param {number} options.highWater Bytes buffered for the client over which nothing more is sent (default 1 MiB)
-   * @param {number} options.stuckFor Milliseconds a client may stay over `highWater` before it is closed (default 10000)
-   * @param {function} options.now Milliseconds (default Date.now)
-   * @param {boolean} options.deflate Whether permessage-deflate was agreed (default false)
+   * @param options
+   * @param options.socket The upgraded `net.Socket`
+   * @param options.onMessage `onMessage(text)`, a whole text message
+   * @param options.onClose `onClose()`, once, however it ends
+   * @param options.maxMessage The largest message taken, in bytes (default 64 KiB)
+   * @param options.highWater Bytes buffered for the client over which nothing more is sent (default 1 MiB)
+   * @param options.stuckFor Milliseconds a client may stay over `highWater` before it is closed (default 10000)
+   * @param options.now Milliseconds (default Date.now)
+   * @param options.deflate Whether permessage-deflate was agreed (default false)
    */
-  constructor ({ socket, onMessage, onClose, maxMessage = 65536, highWater = 1048576, stuckFor = 10000, now = Date.now, deflate = false }) {
+  constructor ({ socket, onMessage, onClose, maxMessage = 65536, highWater = 1048576, stuckFor = 10000, now = Date.now, deflate = false }: WebSocketConnectionOptions) {
     this.deflate = deflate
     this.compressed = false
     this.socket = socket
@@ -51,7 +104,7 @@ export class WebSocketConnection {
   }
 
   // Bytes from the client: every whole frame in them
-  data (chunk) {
+  data (chunk: Buffer): void {
     if (this.closed) return
     this.heard = this.now()
     this.buffer = this.buffer.length ? Buffer.concat([this.buffer, chunk]) : chunk
@@ -81,7 +134,7 @@ export class WebSocketConnection {
             try {
               body = zlib.inflateRawSync(Buffer.concat([body, TAIL]), { maxOutputLength: this.maxMessage, finishFlush: zlib.constants.Z_SYNC_FLUSH })
             } catch (e) {
-              return this.close(e.code === 'ERR_BUFFER_TOO_LARGE' || e instanceof RangeError ? 1009 : 1007)
+              return this.close((e as { code?: unknown }).code === 'ERR_BUFFER_TOO_LARGE' || e instanceof RangeError ? 1009 : 1007)
             }
           }
           this.onMessage(body.toString('utf8'))
@@ -97,7 +150,7 @@ export class WebSocketConnection {
    * Sends a text message, unless the client is not reading what it is sent: false then (and the connection closed
    * if it has been stuck for `stuckFor`).
    */
-  send (text) {
+  send (text: string): boolean {
     if (this.closed) return false
     if (this.socket.writableLength > this.highWater) {
       if (this.stuckSince === null) this.stuckSince = this.now()
@@ -114,7 +167,7 @@ export class WebSocketConnection {
   }
 
   /** The heartbeat: a ping, and whether the client has been heard from within `silence` milliseconds. */
-  alive (silence) {
+  alive (silence: number): boolean {
     if (this.closed) return false
     if (this.now() - this.heard > silence) {
       this.close(1001)
@@ -125,7 +178,7 @@ export class WebSocketConnection {
   }
 
   /** Closes it with a code (1000 normal, 1001 going away, 1002 protocol, 1009 too large, 1013 try again later). */
-  close (code = 1000) {
+  close (code = 1000): void {
     if (this.closed) return
     const payload = Buffer.alloc(2)
     payload.writeUInt16BE(code, 0)
@@ -137,7 +190,7 @@ export class WebSocketConnection {
   }
 
   // However it ends: once, and nothing kept
-  end () {
+  end (): void {
     if (this.closed) return
     this.closed = true
     this.buffer = Buffer.alloc(0)
@@ -146,7 +199,7 @@ export class WebSocketConnection {
   }
 
   /** Writes one unmasked frame (a server's frames are not masked); `compressed` sets RSV1. */
-  write (opcode, payload, compressed = false) {
+  write (opcode: number, payload: Buffer, compressed = false): void {
     if (this.socket.destroyed || !this.socket.writable) return
     const n = payload.length
     const first = 0x80 | (compressed ? 0x40 : 0) | opcode
@@ -167,7 +220,7 @@ export class WebSocketConnection {
    * One frame from the start of `buffer`: `{ fin, rsv, opcode, masked, payload, size }`, null until it has all
    * arrived, or `{ error }` for one longer than `max` or malformed.
    */
-  static frame (buffer, max = Infinity) {
+  static frame (buffer: Buffer, max = Infinity): Frame | FrameError | null {
     if (buffer.length < 2) return null
     const fin = (buffer[0] & 0x80) !== 0
     const rsv = (buffer[0] >> 4) & 7

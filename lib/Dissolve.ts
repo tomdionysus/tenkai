@@ -11,23 +11,34 @@ const dissolve = new Dissolve({ x: 8, y: 24, width: 304, height: 120 })
 dissolve.step(back, screen, 8)
 if (dissolve.done) next()
  */
+import type IndexedSurface from './IndexedSurface.ts'
+
 class Dissolve {
+  declare x: number
+  declare y: number
+  declare width: number
+  declare height: number
+  declare skipZero: boolean
+  declare columns: number[]
+  declare rows: number[]
+  declare taken: number
+
   /**
-   * @param {object} options
-   * @param {integer} options.x The rectangle's left
-   * @param {integer} options.y The rectangle's top
-   * @param {integer} options.width
-   * @param {integer} options.height
-   * @param {function} options.random `(n) => an integer from 0 to n - 1` (default Math.random's)
-   * @param {boolean} options.skipZero Whether pixels of colour 0 in the source are left alone (default false)
+   * @param options
+   * @param options.x The rectangle's left
+   * @param options.y The rectangle's top
+   * @param options.width
+   * @param options.height
+   * @param options.random `(n) => an integer from 0 to n - 1` (default Math.random's)
+   * @param options.skipZero Whether pixels of colour 0 in the source are left alone (default false)
    */
-  constructor (options) {
+  constructor (options: DissolveOptions) {
     this.x = options.x
     this.y = options.y
     this.width = options.width
     this.height = options.height
     this.skipZero = !!options.skipZero
-    const random = options.random || ((n) => Math.floor(Math.random() * n))
+    const random = options.random || ((n: number) => Math.floor(Math.random() * n))
     this.columns = Dissolve.shuffled(this.width, random)
     this.rows = Dissolve.shuffled(this.height, random)
     /** Steps taken. */
@@ -35,8 +46,8 @@ class Dissolve {
   }
 
   /** 0 to n - 1, each swapped with a random place in turn. */
-  static shuffled (n, random) {
-    const out = []
+  static shuffled (n: number, random: (n: number) => number): number[] {
+    const out: number[] = []
     for (let i = 0; i < n; i++) out.push(i)
     for (let i = 0; i < n; i++) {
       const j = random(n)
@@ -48,18 +59,18 @@ class Dissolve {
   }
 
   /** Whether every pixel has been copied. */
-  get done () {
+  get done (): boolean {
     return this.taken >= this.height
   }
 
   /**
    * Copies the next steps' pixels from one surface to the other, at the same places.
-   * @param {IndexedSurface} from
-   * @param {IndexedSurface} to
-   * @param {integer} steps How many steps (default 1)
-   * @returns {boolean} Whether it is done
+   * @param from
+   * @param to
+   * @param steps How many steps (default 1)
+   * @returns Whether it is done
    */
-  step (from, to, steps = 1) {
+  step (from: IndexedSurface, to: IndexedSurface, steps = 1): boolean {
     for (let s = 0; s < steps && !this.done; s++) {
       let row = this.taken
       for (let i = 0; i < this.width; i++) {
@@ -76,9 +87,19 @@ class Dissolve {
   }
 
   /** Copies what is left at once. */
-  finish (from, to) {
+  finish (from: IndexedSurface, to: IndexedSurface): boolean {
     return this.step(from, to, this.height - this.taken)
   }
+}
+
+/** The options of a {@link Dissolve}. */
+export interface DissolveOptions {
+  x: number
+  y: number
+  width: number
+  height: number
+  random?: (n: number) => number
+  skipZero?: boolean
 }
 
 export default Dissolve

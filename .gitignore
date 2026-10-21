@@ -1,10 +1,12 @@
 node_modules
 coverage
-.nyc_output
 start.sh
 
-# Generated API docs (npm run gendocs)
+# The compiler's incremental state and other build output
 build/
+
+# The package, built by npm run build
+/dist/
 
 # Example bundles
 examples/*/dist/

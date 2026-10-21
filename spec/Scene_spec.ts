@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { spyObject } from './helpers/spies.ts'
+import { spyObject, stub } from './helpers/spies.ts'
 import Scene from '../lib/Scene.ts'
+import type { SceneOptions } from '../lib/Scene.ts'
+import type Entity from '../lib/Entity.ts'
+import type { PictureSource } from '../lib/types.ts'
 import ContextMock2D from './mocks/ContextMock2D.ts'
 
 describe('Scene', () => {
@@ -24,7 +27,7 @@ describe('Scene', () => {
   })
 
   it('should load options', () => {
-    var x1 = new Scene({
+    var x1 = new Scene(stub<SceneOptions>({
       asset: 'ASSET',
       x: 'X',
       y: 'Y',
@@ -33,7 +36,7 @@ describe('Scene', () => {
       visible: false,
       scale: 'SCALE',
       rotate: 'ROTATE'
-    })
+    }))
 
     expect(x1.asset).toEqual('ASSET')
     expect(x1.x).toEqual('X')
@@ -51,7 +54,7 @@ describe('Scene', () => {
       var child = new Scene()
       var entity = { animate: vi.fn() }
       x1.addScene('child', child)
-      x1.addEntity('entity', entity)
+      x1.addEntity('entity', stub<Entity>(entity))
       vi.spyOn(child, 'animate').mockImplementation(() => {})
 
       x1.animate(16)
@@ -64,8 +67,8 @@ describe('Scene', () => {
   describe('draw', () => {
     it('should draw subscenes and then entities', () => {
       var x1 = new Scene()
-      var context = new ContextMock2D()
-      var order = []
+      var context = stub<CanvasRenderingContext2D>(new ContextMock2D())
+      var order: string[] = []
       vi.spyOn(x1, 'drawScenes').mockImplementation(() => order.push('scenes'))
       vi.spyOn(x1, 'drawEntities').mockImplementation(() => order.push('entities'))
 
@@ -76,29 +79,30 @@ describe('Scene', () => {
       expect(order).toEqual(['scenes', 'entities'])
     })
 
-    var x1, context
+    let x1: Scene
+    let context: ContextMock2D
     beforeEach(() => {
-      x1 = new Scene({ asset: { element: { width: 'WIDTH', height: 'HEIGHT' } } })
+      x1 = new Scene({ asset: stub<PictureSource>({ element: { width: 'WIDTH', height: 'HEIGHT' } }) })
       context = new ContextMock2D()
     })
 
     it('should return immediately if visible is false', () => {
       x1.visible = false
-      x1._doredraw = true
-      x1.draw(context)
+      stub<{ _doredraw: boolean }>(x1)._doredraw = true
+      x1.draw(stub<CanvasRenderingContext2D>(context))
       expect(context.save).not.toHaveBeenCalled()
     })
 
     it('should call context save, tranlate, scale, rotate with correct values', () => {
       x1.visible = true
-      x1._doredraw = true
+      stub<{ _doredraw: boolean }>(x1)._doredraw = true
 
       x1.x = 4
       x1.y = 5
       x1.scale = 6
       x1.rotate = 7
 
-      x1.draw(context)
+      x1.draw(stub<CanvasRenderingContext2D>(context))
 
       expect(context.save).toHaveBeenCalledWith()
       expect(context.translate).toHaveBeenCalledWith(4, 5)
@@ -113,7 +117,7 @@ describe('Scene clipping and visible bounds', () => {
   it('should clip to a polygon when given one', () => {
     var scene = new Scene({ clip: [[0, 0], [10, 0], [5, 8]] })
     var context = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'clip'])
-    scene.draw(context)
+    scene.draw(stub<CanvasRenderingContext2D>(context))
     expect(context.moveTo).toHaveBeenCalledWith(0, 0)
     expect(context.lineTo).toHaveBeenCalledWith(5, 8)
     expect(context.clip).toHaveBeenCalled()
@@ -123,7 +127,7 @@ describe('Scene clipping and visible bounds', () => {
     var scene = new Scene()
     // Scaled by 2, translated by (10, 20): the canvas's 200 by 100 shows scene x -5 to 95, y -10 to 40
     var context = { canvas: { width: 200, height: 100 }, getTransform: () => ({ a: 2, b: 0, c: 0, d: 2, e: 10, f: 20 }) }
-    expect(scene.visibleBounds(context)).toEqual([-5, -10, 95, 40])
-    expect(scene.visibleBounds({})).toBeNull()
+    expect(scene.visibleBounds(stub<CanvasRenderingContext2D>(context))).toEqual([-5, -10, 95, 40])
+    expect(scene.visibleBounds(stub<CanvasRenderingContext2D>({}))).toBeNull()
   })
 })

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import IndexedSurface from '../lib/IndexedSurface.ts'
 import IndexedPictures from '../lib/IndexedPictures.ts'
 import HeadlessCanvas from '../lib/HeadlessCanvas.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('IndexedPictures', () => {
   const sheet = new IndexedSurface({ width: 4, height: 2, transparent: true })
@@ -14,7 +15,7 @@ describe('IndexedPictures', () => {
 
   it('should cut each picture once and draw it by its top left or its anchor, through a colour table', () => {
     expect(pictures.has('dot')).toBe(true)
-    expect(pictures.get('foot').anchor).toEqual([1, 1])
+    expect(pictures.get('foot')?.anchor).toEqual([1, 1])
     const s = new IndexedSurface({ width: 6, height: 4 })
     pictures.draw(s, 'dot', 2, 1)
     expect(s.get(3, 1)).toEqual(7)
@@ -27,13 +28,13 @@ describe('IndexedPictures', () => {
 describe('HeadlessCanvas', () => {
   it('should take every drawing call, answer blank images, and keep its listeners', () => {
     const canvas = new HeadlessCanvas(320, 200)
-    const context = canvas.getContext('2d')
+    const context = stub<CanvasRenderingContext2D>(canvas.getContext('2d'))
     expect(() => { context.fillRect(0, 0, 1, 1); context.save(); context.restore() }).not.toThrow()
     context.fillStyle = 'black'
     expect(context.fillStyle).toEqual('black')
     expect(context.createImageData(2, 3).data.length).toEqual(24)
     expect(context.canvas).toBe(canvas)
-    const seen = []
+    const seen: Array<number | undefined> = []
     canvas.addEventListener('mousedown', (e) => seen.push(e.x))
     canvas.listeners.mousedown({ x: 5 })
     expect(seen).toEqual([5])

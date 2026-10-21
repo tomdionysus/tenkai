@@ -16,7 +16,16 @@ hotspots.bind(game)
 hotspots.add({ rect: [100, 150, 140, 166], group: 'dialogue', onClick: closeDialogue })
 hotspots.setGroup('dialogue', false)
  */
+import type GameEngine from './GameEngine.ts'
+import type { CursorId } from './Cursor.ts'
+import type { Rect, Rectangle } from './types.ts'
+
 class Hotspots {
+  declare list: Hotspot[]
+  /** The hotspot pressed and not yet released, or null. */
+  declare pressed: Hotspot | null
+  declare groupsOff: Set<string>
+
   constructor () {
     this.list = []
     this.pressed = null
@@ -25,76 +34,74 @@ class Hotspots {
 
   /**
    * Add a hotspot. Earlier hotspots win where they overlap.
-   * @param {object} spot
-   * @param {number[]} spot.rect [left, top, right, bottom], right and bottom exclusive
-   * @param {object|function} spot.box { x, y, width, height }, or a function returning one (a button whose place
+   * @param spot
+   * @param spot.rect [left, top, right, bottom], right and bottom exclusive
+   * @param spot.box { x, y, width, height }, or a function returning one (a button whose place
    *   follows the window's layout), instead of rect
-   * @param {number[]} spot.circle [x, y, radius], instead of rect
-   * @param {function} spot.contains (x, y) => boolean, instead of rect, box or circle
-   * @param {*} spot.cursor A cursor id, or a function returning one (optional)
-   * @param {boolean|function} spot.enabled (optional, default true)
-   * @param {string} spot.group A group switched on and off with others (optional)
-   * @param {function} spot.onClick Called with the spot on release over a pressed spot (optional)
-   * @param {function} spot.onDown Called on press (optional)
-   * @param {function} spot.onDrag Called on mouse movement while pressed (optional)
-   * @param {function} spot.onUp Called on release, wherever the mouse is (optional)
-   * @returns {object} The hotspot
+   * @param spot.circle [x, y, radius], instead of rect
+   * @param spot.contains (x, y) => boolean, instead of rect, box or circle
+   * @param spot.cursor A cursor id, or a function returning one (optional)
+   * @param spot.enabled (optional, default true)
+   * @param spot.group A group switched on and off with others (optional)
+   * @param spot.onClick Called with the spot on release over a pressed spot (optional)
+   * @param spot.onDown Called on press (optional)
+   * @param spot.onDrag Called on mouse movement while pressed (optional)
+   * @param spot.onUp Called on release, wherever the mouse is (optional)
+   * @returns The hotspot
    */
-  add (spot) {
+  add<S extends Hotspot> (spot: S): S {
     this.list.push(spot)
     return spot
   }
 
   /** Remove every hotspot. */
-  clear () {
+  clear (): void {
     this.list = []
     this.pressed = null
   }
 
   /**
    * Switch a group of hotspots on or off (every group is on until switched off).
-   * @param {string} group
-   * @param {boolean} on
+   * @param group
+   * @param on
    */
-  setGroup (group, on) {
+  setGroup (group: string, on: boolean): void {
     if (on) this.groupsOff.delete(group)
     else this.groupsOff.add(group)
   }
 
   /** Whether a group is on. */
-  groupOn (group) {
+  groupOn (group: string): boolean {
     return !this.groupsOff.has(group)
   }
 
-  isEnabled (spot) {
+  isEnabled (spot: Hotspot): boolean {
     if (spot.group !== undefined && this.groupsOff.has(spot.group)) return false
     return typeof spot.enabled === 'function' ? !!spot.enabled() : spot.enabled !== false
   }
 
-  contains (spot, x, y) {
+  contains (spot: Hotspot, x: number, y: number): boolean {
     if (spot.contains) return spot.contains(x, y)
     if (spot.circle) return Math.hypot(x - spot.circle[0], y - spot.circle[1]) <= spot.circle[2]
     if (spot.box) return Hotspots.inside(typeof spot.box === 'function' ? spot.box() : spot.box, x, y)
-    var [l, t, r, b] = spot.rect
+    var [l, t, r, b] = spot.rect!
     return x >= l && x < r && y >= t && y < b
   }
 
   /**
    * Whether a point is in a box ({ x, y, width, height }; its right and bottom edges exclusive).
-   * @param {object} box
-   * @param {number} x
-   * @param {number} y
-   * @returns {boolean}
+   * @param box
+   * @param x
+   * @param y
    */
-  static inside (box, x, y) {
+  static inside (box: Rect, x: number, y: number): boolean {
     return x >= box.x && y >= box.y && x < box.x + box.width && y < box.y + box.height
   }
 
   /**
-   * The first enabled hotspot at a point.
-   * @returns {object|null}
+   * The first enabled hotspot at a point, or null.
    */
-  at (x, y) {
+  at (x: number, y: number): Hotspot | null {
     for (var spot of this.list) {
       if (this.isEnabled(spot) && this.contains(spot, x, y)) return spot
     }
@@ -104,7 +111,7 @@ class Hotspots {
   /**
    * The cursor for a point: the hotspot's while one is pressed or under the mouse, otherwise the default.
    */
-  cursorAt (x, y, defaultCursor) {
+  cursorAt<D> (x: number, y: number, defaultCursor: D): CursorId | D {
     var spot = this.pressed || this.at(x, y)
     if (!spot || spot.cursor == null) return defaultCursor
     var cursor = typeof spot.cursor === 'function' ? spot.cursor() : spot.cursor
@@ -112,25 +119,25 @@ class Hotspots {
   }
 
   /** Whether a hotspot is the one pressed and the point is still over it: a button drawn pushed in. */
-  held (spot, x, y) {
+  held (spot: Hotspot, x: number, y: number): boolean {
     return this.pressed === spot && this.at(x, y) === spot
   }
 
   /** The pressed hotspot let go without a release: a screen closing over it. */
-  letGo () {
+  letGo (): void {
     this.pressed = null
   }
 
-  mouseDown (x, y) {
+  mouseDown (x: number, y: number): unknown {
     this.pressed = this.at(x, y)
     if (this.pressed && this.pressed.onDown) return this.pressed.onDown(this.pressed, x, y)
   }
 
-  mouseMove (x, y) {
+  mouseMove (x: number, y: number): unknown {
     if (this.pressed && this.pressed.onDrag) return this.pressed.onDrag(this.pressed, x, y)
   }
 
-  mouseUp (x, y) {
+  mouseUp (x: number, y: number): unknown {
     var spot = this.pressed
     this.pressed = null
     if (!spot) return
@@ -140,9 +147,9 @@ class Hotspots {
 
   /**
    * A single click, answered at once: the first enabled hotspot at (x, y) has its `onClick` called.
-   * @returns {boolean} Whether a hotspot was there (so the click was taken)
+   * @returns Whether a hotspot was there (so the click was taken)
    */
-  click (x, y) {
+  click (x: number, y: number): boolean {
     var spot = this.at(x, y)
     if (!spot) return false
     if (spot.onClick) spot.onClick(spot, x, y)
@@ -151,13 +158,34 @@ class Hotspots {
 
   /**
    * Receive mouse events from a {@link GameEngine}.
-   * @param {GameEngine} engine
+   * @param engine
    */
-  bind (engine) {
+  bind (engine: GameEngine): void {
     engine.addEventListener('mousedown', () => this.mouseDown(engine.mouseX, engine.mouseY))
     engine.addEventListener('mousemove', () => this.mouseMove(engine.mouseX, engine.mouseY))
     engine.addEventListener('mouseup', () => this.mouseUp(engine.mouseX, engine.mouseY))
   }
+}
+
+/** What a hotspot calls with itself and the point: on press, drag, release or click. */
+export type HotspotHandler = (spot: Hotspot, x: number, y: number) => unknown
+
+/** A hotspot, as given to {@link Hotspots#add}: its place is `rect`, `box`, `circle` or `contains`. */
+export interface Hotspot {
+  /** [left, top, right, bottom], right and bottom exclusive */
+  rect?: Rectangle
+  /** { x, y, width, height }, or a function returning one */
+  box?: Rect | (() => Rect)
+  /** [x, y, radius] */
+  circle?: [number, number, number]
+  contains?: (x: number, y: number) => boolean
+  cursor?: CursorId | (() => CursorId | null | undefined) | null
+  enabled?: boolean | (() => unknown)
+  group?: string
+  onClick?: HotspotHandler
+  onDown?: HotspotHandler
+  onDrag?: HotspotHandler
+  onUp?: HotspotHandler
 }
 
 export default Hotspots

@@ -1,7 +1,7 @@
 # Arkanoid
 
 A minimal brick breaker, and the smallest complete game in the Tenkai examples. Everything is in
-`main.js`. Read it first; [1945](../1945) builds on the same ideas.
+`main.ts`. Read it first; [1945](../1945) builds on the same ideas.
 
 ## Run
 
@@ -31,7 +31,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
 - `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
 - `frames/`: recorded frames the checks compare
 - `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)

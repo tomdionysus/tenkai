@@ -3,6 +3,7 @@ import PaletteFade from '../lib/PaletteFade.ts'
 import Palette from '../lib/Palette.ts'
 import IndexedSurface from '../lib/IndexedSurface.ts'
 import IndexedScene from '../lib/IndexedScene.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('PaletteFade', () => {
   it('should move every component one level towards its target each step, after the wait', () => {
@@ -84,7 +85,7 @@ describe('IndexedScene regions', () => {
     const a = Palette.fromCSS(['#000', '#100000'])
     const b = Palette.fromCSS(['#000', '#200000'])
     const c = Palette.fromCSS(['#000', '#300000'])
-    const fake = () => ({ width: 1, height: 3, getContext: () => ({ createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }) })
+    const fake = () => stub<HTMLCanvasElement>({ width: 1, height: 3, getContext: () => ({ createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }) }) })
     const scene = new IndexedScene({ surface, palette: a, regions: [{ from: 1, palette: b }, { from: 2, palette: c }], createCanvas: fake })
     const d = scene.render().data
     expect([d[0], d[4], d[8]]).toEqual([0x10, 0x20, 0x30])
@@ -93,7 +94,7 @@ describe('IndexedScene regions', () => {
 
 describe('IndexedSurface.fromImage and solid bits', () => {
   // A canvas stand-in holding RGBA pixels
-  const canvasOf = (width, height, rgba) => ({
+  const canvasOf = (width: number, height: number, rgba: Uint8ClampedArray) => stub<HTMLCanvasElement>({
     width,
     height,
     getContext: () => ({ drawImage () {}, getImageData: () => ({ data: rgba }) })
@@ -102,7 +103,7 @@ describe('IndexedSurface.fromImage and solid bits', () => {
   it('should read a picture as palette numbers, the first entry of a colour, transparent where it is', () => {
     const palette = Palette.fromCSS(['#000', '#f00', '#f00', '#0f0'])
     const rgba = new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255, 9, 9, 9, 255, 255, 0, 0, 0])
-    const s = IndexedSurface.fromImage({ width: 4, height: 1 }, palette, { createCanvas: () => canvasOf(4, 1, rgba), missing: 7 })
+    const s = IndexedSurface.fromImage(stub<HTMLImageElement>({ width: 4, height: 1 }), palette, { createCanvas: () => canvasOf(4, 1, rgba), missing: 7 })
     expect(s.transparent).toBe(true)
     expect(Array.from(s.pixels)).toEqual([1, 3, 7, -1])
   })
@@ -126,13 +127,13 @@ describe('IndexedSurface remap and toCanvas, Palette clone', () => {
   })
 
   it('should make a canvas through a palette, rows below a region through its own, transparent stays clear', () => {
-    let image = null
-    const canvas = {
+    let image!: { data: Uint8ClampedArray }
+    const canvas = stub<HTMLCanvasElement>({
       getContext: () => ({
-        createImageData: (w, h) => { image = { data: new Uint8ClampedArray(w * h * 4) }; return image },
+        createImageData: (w: number, h: number) => { image = { data: new Uint8ClampedArray(w * h * 4) }; return image },
         putImageData () {}
       })
-    }
+    })
     const s = new IndexedSurface({ width: 1, height: 3, transparent: true })
     s.pixels.set([1, 1, -1])
     const a = Palette.fromCSS(['#000', '#100000'])

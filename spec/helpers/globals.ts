@@ -1,4 +1,5 @@
-global.document = {
+// A fake DOM for the specs: a document, a window and XMLHttpRequest, enough for the classes that reach for them
+Object.assign(globalThis, { document: {
   addEventListener: () => {},
   createElement: () => {
     return {
@@ -21,9 +22,9 @@ global.document = {
       }
     }
   }
-}
-global.window = {
+} })
+Object.assign(globalThis, { window: {
   addEventListener: () => {},
   requestAnimationFrame: () => {}
-}
-global.XMLHttpRequest = {}
+} })
+Object.assign(globalThis, { XMLHttpRequest: {} })

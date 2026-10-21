@@ -1,15 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Input from '../lib/Input.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('Input', () => {
-  var input, listeners
+  var input: Input, listeners: Record<string, (e?: unknown) => void>
   beforeEach(() => {
     listeners = {}
-    var target = { addEventListener: (name, fn) => { listeners[name] = fn } }
+    var target = stub<EventTarget>({ addEventListener: (name: string, fn: (e?: unknown) => void) => { listeners[name] = fn } })
     input = new Input({ target, bindings: { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight'], fire: ['Space'] } })
   })
 
-  var key = (type, code, extra = {}) => {
+  var key = (type: string, code: string, extra = {}) => {
     var e = Object.assign({ code, preventDefault: vi.fn() }, extra)
     listeners[type](e)
     return e

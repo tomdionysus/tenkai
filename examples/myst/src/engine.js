@@ -854,7 +854,7 @@ class Engine {
 
   // Wait for every playing movie whose name contains one of these
   async waitMovies (names) {
-    await Promise.all(this.videos.filter((v) => names.some((n) => v.element.src.includes(n))).map((v) => v.done))
+    await Promise.all(this.videos.filter((v) => names.some((n) => v.element.src.includes(n))).map((v) => v.finished))
   }
 
   async clockWheelsExecute (sound) {

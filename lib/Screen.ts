@@ -45,22 +45,22 @@ class Screen extends Scene {
   declare key?: (event: KeyboardEvent) => boolean
 
   /**
-   * @param {object} options As a {@link Scene}'s, and:
-   * @property {function} click `click(x, y)`: a click in the game's coordinates; true when the screen took it, so the
+   * @param options As a {@link Scene}'s, and:
+   * @property click `click(x, y)`: a click in the game's coordinates; true when the screen took it, so the
    * game does not see it (optional)
-   * @property {function} update `update(dt, input)`: one step while the screen shows (optional)
-   * @property {boolean} under Drawn under the game's `drawOver` (its HUD stays on top), before the other screens;
+   * @property update `update(dt, input)`: one step while the screen shows (optional)
+   * @property under Drawn under the game's `drawOver` (its HUD stays on top), before the other screens;
    * it still takes clicks in its place on the stack (optional, default false)
-   * @property {Hotspots} hotspots The screen's buttons, in its own coordinates: the default `click` gives each
+   * @property hotspots The screen's buttons, in its own coordinates: the default `click` gives each
    * click to them (optional)
-   * @property {boolean} release Its buttons are pressed, dragged and released (Hotspots' mouseDown, mouseMove and
+   * @property release Its buttons are pressed, dragged and released (Hotspots' mouseDown, mouseMove and
    * mouseUp), not answered at the press (optional, default false)
-   * @property {boolean} modal It takes every click while it shows (optional, default false)
-   * @property {function} shown `shown()`: whether the screen shows now, asked each time (a screen that shows while
+   * @property modal It takes every click while it shows (optional, default false)
+   * @property shown `shown()`: whether the screen shows now, asked each time (a screen that shows while
    * the game's state says so: `visible` then follows it and cannot be set) (optional)
-   * @property {function} through `through(x, y)`: whether a click there, in the game's coordinates, is not the
+   * @property through `through(x, y)`: whether a click there, in the game's coordinates, is not the
    * screen's: it falls through to the game (a HUD that stays live over every screen) (optional)
-   * @property {number} width, height Its size, for `centre` (optional)
+   * @property width, height Its size, for `centre` (optional)
    */
   constructor (options: ScreenOptions = {}) {
     super(options)
@@ -111,7 +111,7 @@ class Screen extends Scene {
    * A click at (x, y), in the game's coordinates (the engine's `mouseX`, `mouseY`): by default the screen's
    * hotspots', in its own coordinates (see {@link Hotspots#click}, or with `release` {@link Hotspots#mouseDown}).
    * Override it.
-   * @returns {boolean} Whether the screen took the click (the game then does not see it)
+   * @returns Whether the screen took the click (the game then does not see it)
    */
   click (x: number, y: number): boolean {
     var taken = false
@@ -146,8 +146,8 @@ class Screen extends Scene {
 
   /**
    * One step while the screen shows, after the game's own update. Override it.
-   * @param {number} dt The step's length in seconds
-   * @param {Input} input The engine's input, sampled for this step
+   * @param dt The step's length in seconds
+   * @param input The engine's input, sampled for this step
    */
   update (dt: number, input: Input): void {}
 }

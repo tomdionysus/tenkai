@@ -13,18 +13,23 @@ const piece = ground.piece(x, y, (x, y) => kinds[y * 64 + x] ?? kinds[cy * 64 + 
 // Walls, with a second set of bits for rubble, through the original's 256-entry table
 const walls = new Autotile({ joins: (c, n) => n === RUBBLE ? 3 : n === WALL ? 1 : 0, table: TABLE, base: 1 })
  */
-class Autotile {
+class Autotile<K = unknown> {
+  declare around: number[][]
+  declare joins: (centre: K, neighbour: K) => boolean | number
+  declare table: number[] | null
+  declare base: number | ((centre: K) => number)
+
   /**
-   * @param {object} options
-   * @param {number[][]} options.around The neighbours as [dx, dy] in the bits' order (default the four, north,
+   * @param options
+   * @param options.around The neighbours as [dx, dy] in the bits' order (default the four, north,
    *   east, south, west)
-   * @param {function} options.joins `(centre, neighbour) => boolean|number`: whether the neighbour joins the
+   * @param options.joins `(centre, neighbour) => boolean|number`: whether the neighbour joins the
    *   centre, or a number whose bit n means it joins the n-th way (default: the same kind)
-   * @param {number[]} options.table The piece for each value of the bits (default: the bits themselves)
-   * @param {number|function} options.base Added to the piece: a number, or `(centre) => number` for a run a kind
+   * @param options.table The piece for each value of the bits (default: the bits themselves)
+   * @param options.base Added to the piece: a number, or `(centre) => number` for a run a kind
    *   (default 0)
    */
-  constructor ({ around = Autotile.FOUR, joins = (a, b) => a === b, table = null, base = 0 } = {}) {
+  constructor ({ around = Autotile.FOUR, joins = (a, b) => a === b, table = null, base = 0 }: AutotileOptions<K> = {}) {
     this.around = around
     this.joins = joins
     this.table = table
@@ -32,21 +37,19 @@ class Autotile {
   }
 
   /** The four neighbours in the usual order: north, east, south, west. */
-  static get FOUR () { return [[0, -1], [1, 0], [0, 1], [-1, 0]] }
+  static get FOUR (): number[][] { return [[0, -1], [1, 0], [0, 1], [-1, 0]] }
 
   /**
    * The neighbour bits of a centre among its neighbours' kinds (in `around`'s order): bit i set where the i-th
    * neighbour joins; where `joins` answers a number, its bit n sets bit i + n * (the neighbours' count).
-   * @param {*} centre
-   * @param {Array} neighbours
-   * @returns {number}
+   * @param centre
+   * @param neighbours
    */
-  bitsOf (centre, neighbours) {
+  bitsOf (centre: K, neighbours: K[]): number {
     const count = this.around.length
     let bits = 0
     neighbours.forEach((n, i) => {
-      let ways = this.joins(centre, n)
-      if (ways === true) ways = 1
+      let ways = Number(this.joins(centre, n))
       for (let w = 0; ways; w++, ways = Math.floor(ways / 2)) if (ways & 1) bits |= 1 << (i + w * count)
     })
     return bits
@@ -55,11 +58,10 @@ class Autotile {
   /**
    * The piece of a centre among its neighbours' kinds: the table's entry for the bits (the bits themselves without
    * a table), plus the base.
-   * @param {*} centre
-   * @param {Array} neighbours
-   * @returns {number}
+   * @param centre
+   * @param neighbours
    */
-  pieceOf (centre, neighbours) {
+  pieceOf (centre: K, neighbours: K[]): number {
     const bits = this.bitsOf(centre, neighbours)
     const base = typeof this.base === 'function' ? this.base(centre) : this.base
     return (this.table ? this.table[bits] : bits) + base
@@ -68,14 +70,21 @@ class Autotile {
   /**
    * The piece of the cell at (x, y) of a map read through `at(x, y)`, which gives a cell's kind (and whatever should
    * stand for a cell off the map: undefined joins nothing with the default `joins`).
-   * @param {number} x
-   * @param {number} y
-   * @param {function} at
-   * @returns {number}
+   * @param x
+   * @param y
+   * @param at
    */
-  piece (x, y, at) {
+  piece (x: number, y: number, at: (x: number, y: number) => K): number {
     return this.pieceOf(at(x, y), this.around.map(([dx, dy]) => at(x + dx, y + dy)))
   }
+}
+
+/** The options of an {@link Autotile}, for kinds of cell `K`. */
+export interface AutotileOptions<K = unknown> {
+  around?: number[][]
+  joins?: (centre: K, neighbour: K) => boolean | number
+  table?: number[] | null
+  base?: number | ((centre: K) => number)
 }
 
 export default Autotile

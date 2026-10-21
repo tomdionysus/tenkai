@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import IndexedSurface from '../lib/IndexedSurface.ts'
 import Palette from '../lib/Palette.ts'
+import { stub } from './helpers/spies.ts'
 
 describe('IndexedSurface', () => {
-  var numbered = (w, h) => new IndexedSurface({ width: w, height: h, pixels: Uint8Array.from({ length: w * h }, (v, i) => i + 1) })
+  var numbered = (w: number, h: number) => new IndexedSurface({ width: w, height: h, pixels: Uint8Array.from({ length: w * h }, (v, i) => i + 1) })
 
   it('should start opaque at 0, or transparent at -1', () => {
     expect(Array.from(new IndexedSurface({ width: 2, height: 1 }).pixels)).toEqual([0, 0])
@@ -101,7 +102,7 @@ describe('IndexedSurface', () => {
   it('should read palette numbers written as grey, clear where alpha is low', () => {
     var data = Uint8ClampedArray.of(16, 16, 16, 255, 248, 248, 248, 255, 0, 0, 0, 0)
     var canvas = { width: 0, height: 0, getContext: () => ({ drawImage: () => {}, getImageData: () => ({ data }) }) }
-    var s = IndexedSurface.fromNumbers({ width: 3, height: 1 }, { createCanvas: () => canvas })
+    var s = IndexedSurface.fromNumbers(stub<HTMLCanvasElement>({ width: 3, height: 1 }), { createCanvas: () => stub<HTMLCanvasElement>(canvas) })
     expect(Array.from(s.pixels)).toEqual([2, 31, -1])
   })
 
@@ -182,8 +183,8 @@ describe('IndexedSurface corners, remap in a rectangle, opaque numbers', () => {
   })
 
   it('should read every pixel as a number for an opaque surface', () => {
-    const image = { width: 2, height: 1 }
-    const createCanvas = () => ({ getContext: () => ({ drawImage () {}, getImageData: () => ({ data: new Uint8ClampedArray([34, 0, 0, 0, 68, 0, 0, 255]) }) }) })
+    const image = stub<HTMLImageElement>({ width: 2, height: 1 })
+    const createCanvas = () => stub<HTMLCanvasElement>({ getContext: () => ({ drawImage () {}, getImageData: () => ({ data: new Uint8ClampedArray([34, 0, 0, 0, 68, 0, 0, 255]) }) }) })
     const t = IndexedSurface.fromNumbers(image, { scale: 17, createCanvas })
     expect(Array.from(t.pixels)).toEqual([-1, 4])
     const o = IndexedSurface.fromNumbers(image, { scale: 17, createCanvas, transparent: false })

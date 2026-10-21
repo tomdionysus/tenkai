@@ -10,21 +10,31 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+/** A line naming an address. */
+export interface AddressFinding {
+  file: string
+  line: number
+  text: string
+}
+
 export class AddressLint {
-  static PATTERN = /F_[0-9A-F]{4,5}|L_[0-9A-F]{4,5}|\$[0-9A-F]{3,5}\b/
+  static readonly PATTERN = /F_[0-9A-F]{4,5}|L_[0-9A-F]{4,5}|\$[0-9A-F]{3,5}\b/
+
+  declare folder: string
+  declare pattern: RegExp
 
   /**
-   * @param {string} folder the source folder (its .js, .mjs and .ts files, not recursive)
-   * @param {RegExp} pattern what counts as an address
+   * @param folder the source folder (its .js, .mjs and .ts files, not recursive)
+   * @param pattern what counts as an address
    */
-  constructor (folder, pattern = AddressLint.PATTERN) {
+  constructor (folder: string, pattern: RegExp = AddressLint.PATTERN) {
     this.folder = folder
     this.pattern = pattern
   }
 
-  /** @returns {{file: string, line: number, text: string}[]} every line naming an address */
-  findings () {
-    const out = []
+  /** @returns every line naming an address */
+  findings (): AddressFinding[] {
+    const out: AddressFinding[] = []
     for (const f of fs.readdirSync(this.folder).filter((n) => /\.(m?js|ts)$/.test(n)).sort()) {
       const file = path.join(this.folder, f)
       fs.readFileSync(file, 'utf8').split('\n').forEach((text, i) => {

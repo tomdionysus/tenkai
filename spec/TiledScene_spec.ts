@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { spyObject } from './helpers/spies.ts'
+import { spyObject, stub } from './helpers/spies.ts'
 import TiledScene from '../lib/TiledScene.ts'
+import type { TileLayer, TilePlacement } from '../lib/TiledScene.ts'
+import type Scene from '../lib/Scene.ts'
 import Sheet from '../lib/Sheet.ts'
 import Entity from '../lib/Entity.ts'
 import ContextMock2D from './mocks/ContextMock2D.ts'
@@ -22,10 +24,10 @@ describe('TiledScene', () => {
   })
 
   describe('draw', () => {
-    var x1, context
+    var x1: TiledScene, context: CanvasRenderingContext2D
     beforeEach(() => {
-      x1 = new TiledScene({ asset: { element: { width: 'WIDTH', height: 'HEIGHT' } } })
-      context = new ContextMock2D()
+      x1 = new TiledScene({ asset: { element: stub<HTMLImageElement>({ width: 'WIDTH', height: 'HEIGHT' }) } })
+      context = stub<CanvasRenderingContext2D>(new ContextMock2D())
     })
 
     it('should return immediately if visible is false', () => {
@@ -41,7 +43,7 @@ describe('TiledScene', () => {
       x1.y = 5
       x1.scale = 6
       x1.rotate = 7
-      x1.layers = { 1: {} }
+      x1.layers = { 1: stub<TileLayer>({}) }
       vi.spyOn(x1, '_drawLayer').mockImplementation(() => {})
 
       x1.draw(context)
@@ -58,8 +60,8 @@ describe('TiledScene', () => {
     it('should interleave layers and child scenes by z, including scenes with no layer', () => {
       x1.visible = true
       x1.layers = { 0: [], 2: [] }
-      var order = []
-      var scene = (z) => ({ z, redraw: () => {}, draw: () => order.push('scene' + z) })
+      var order: string[] = []
+      var scene = (z: number) => stub<Scene>({ z, redraw: () => {}, draw: () => order.push('scene' + z) })
       x1.addScene('a', scene(1))
       x1.addScene('b', scene(2))
       x1.addScene('c', scene(-1))
@@ -74,11 +76,11 @@ describe('TiledScene', () => {
   })
 
   describe('_drawLayer', () => {
-    var x1, context, ele
+    var x1: TiledScene, context: CanvasRenderingContext2D, ele: HTMLImageElement
     beforeEach(() => {
-      ele = { width: 'WIDTH', height: 'HEIGHT' }
+      ele = stub<HTMLImageElement>({ width: 'WIDTH', height: 'HEIGHT' })
       x1 = new TiledScene({ asset: { element: ele } })
-      context = new ContextMock2D()
+      context = stub<CanvasRenderingContext2D>(new ContextMock2D())
     })
 
     it('should not call drawImage if layer does not exist', () => {
@@ -127,10 +129,10 @@ describe('TiledScene', () => {
 
   describe('depth', () => {
     // A chair: its back drawn in row 3 but standing in row 4 with its seat; tiles 64 px
-    var sheet, room, context, drawn
+    var sheet: Sheet, room: TiledScene, context: CanvasRenderingContext2D, drawn: string[]
     beforeEach(() => {
       sheet = new Sheet({
-        image: { width: 640, height: 640 },
+        image: stub<HTMLImageElement>({ width: 640, height: 640 }),
         tileWidth: 64,
         tileHeight: 64,
         tiles: {
@@ -148,13 +150,13 @@ describe('TiledScene', () => {
           [[], [], [[1, 0]], [[2, 0]], [[2, 1]]]
         ]
       })
-      context = new ContextMock2D()
+      context = stub<CanvasRenderingContext2D>(new ContextMock2D())
       drawn = []
-      context.drawImage.mockImplementation((img, sx, sy, sw, sh, dx, dy) => drawn.push(sx + ',' + sy + '@' + dx + ',' + dy))
+      vi.mocked(context.drawImage).mockImplementation((img, sx, sy, sw, sh, dx, dy) => drawn.push(sx + ',' + sy + '@' + dx + ',' + dy))
     })
 
-    function catAt (y, elevation = 0) {
-      var cat = new Entity({ sheet: new Sheet({ image: { width: 64, height: 64 }, anchor: [32, 60] }), x: 32, y, elevation })
+    function catAt (y: number, elevation = 0) {
+      var cat = new Entity({ sheet: new Sheet({ image: stub<HTMLImageElement>({ width: 64, height: 64 }), anchor: [32, 60] }), x: 32, y, elevation })
       cat.draw = () => drawn.push('cat')
       room.addEntity('cat', cat)
       room.draw(context)
@@ -183,7 +185,7 @@ describe('TiledScene', () => {
     it('should stand a tile with a negative stand on a row above, so a character in its row is in front', () => {
       sheet.tiles['3,0'] = { elevation: 48, stand: -1 }
       room.setTile(1, 1, 4, [3, 0])
-      var cat = new Entity({ sheet: new Sheet({ image: { width: 64, height: 64 }, anchor: [32, 64] }), x: 96, y: 320 })
+      var cat = new Entity({ sheet: new Sheet({ image: stub<HTMLImageElement>({ width: 64, height: 64 }), anchor: [32, 64] }), x: 96, y: 320 })
       cat.draw = () => drawn.push('cat')
       room.addEntity('cat', cat)
       room.draw(context)
@@ -200,9 +202,9 @@ describe('TiledScene', () => {
   })
 
   describe('map', () => {
-    var room
+    var room: TiledScene
     beforeEach(() => {
-      var sheet = new Sheet({ image: { width: 128, height: 64 }, tileWidth: 64, tileHeight: 64, tiles: { '1,0': { solid: true } } })
+      var sheet = new Sheet({ image: stub<HTMLImageElement>({ width: 128, height: 64 }), tileWidth: 64, tileHeight: 64, tiles: { '1,0': { solid: true } } })
       room = new TiledScene({ sheet, layers: { 0: [[[0, 0], [0, 0]]], 2: [[null, [1, 0, { elevation: 10 }]]] } })
     })
 
@@ -238,14 +240,14 @@ describe('TiledScene', () => {
 describe('TiledScene culling', () => {
   it('should draw only the cells that can be seen', () => {
     var sheet = { tileWidth: 10, tileHeight: 10, draw: vi.fn(), info: () => ({}) }
-    var row = []
+    var row: TilePlacement[] = []
     for (var i = 0; i < 100; i++) row.push([0, 0])
     var layers = [[row, row, row, row, row]]
-    var scene = new TiledScene({ sheet, layers })
-    var context = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
+    var scene = new TiledScene({ sheet: stub<Sheet>(sheet), layers })
+    var context: Record<string, unknown> = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
     context.canvas = { width: 30, height: 20 }
     context.getTransform = () => ({ a: 1, b: 0, c: 0, d: 1, e: -500, f: 0 })
-    scene.draw(context)
+    scene.draw(stub<CanvasRenderingContext2D>(context))
     // Columns 50 to 52, rows 0 and 1
     expect(sheet.draw.mock.calls.length).toEqual(6)
     expect(sheet.draw).toHaveBeenCalledWith(context, [0, 0], 500, 0)

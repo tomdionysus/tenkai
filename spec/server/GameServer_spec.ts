@@ -1,31 +1,37 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { GameClient, GameState, Place } from '../../index.ts'
 import { GameServer, LocalSocket } from '../../server.ts'
+import type { Command, Fields, GameSnapshot, Player } from '../../server.ts'
+
+// A counter agent's state: each player's count by their number
+interface Counts {
+  n: Record<number, number>
+}
 
 describe('GameServer, GameClient and LocalSocket', () => {
   // Messages wait in a queue until flushed, so the specs see exactly when each arrives
-  const queue = []
-  const schedule = (fn) => queue.push(fn)
-  const flush = () => { while (queue.length) queue.shift()() }
+  const queue: Array<() => void> = []
+  const schedule = (fn: () => void) => queue.push(fn)
+  const flush = () => { while (queue.length) queue.shift()?.() }
 
   // Each player's counter goes up by their commands' `add` and, every tick, by what they hold (`hold`); a 'big'
   // event goes to a player passing 10
   const counters = () => ({
-    n: {},
-    tick (place, commands) {
+    n: {} as Counts['n'],
+    tick (place: Place, commands: Command[]) {
       for (const c of commands) {
-        const add = (c.actions || []).reduce((sum, a) => sum + (a.add || 0), 0) + (c.hold || 0)
+        const add = ((c.actions as Array<{ add?: number }> | undefined) || []).reduce((sum, a) => sum + (a.add || 0), 0) + ((c.hold as number | undefined) || 0)
         if (!add) continue
         this.n[c.player] = (this.n[c.player] || 0) + add
         if (this.n[c.player] > 10) place.emit({ name: 'big', to: { player: c.player } })
       }
     },
     snapshot () { return { n: Object.assign({}, this.n) } },
-    restore (s) { this.n = s.n }
+    restore (s: Counts) { this.n = s.n }
   })
   // A place whose actions reset a player's counter at once
-  const place = (agent) => Object.assign(new Place({ agents: [agent] }), {
-    act (action, player) {
+  const place = (agent: ReturnType<typeof counters>) => Object.assign(new Place({ agents: [agent] }), {
+    act (action: Fields, player: Player) {
       if (action.reset) agent.n[player.number] = 0
       return [{ name: 'reset' }]
     }
@@ -52,10 +58,10 @@ describe('GameServer, GameClient and LocalSocket', () => {
 
   it('should welcome a client with its player and the state, then send a delta each tick', () => {
     const { server, agent } = game()
-    const client = new GameClient({ socket: new LocalSocket(server, { schedule }), name: 'Ann' })
+    const client = new GameClient<GameSnapshot>({ socket: new LocalSocket(server, { schedule }), name: 'Ann' })
     flush()
     expect(client.player).toEqual({ number: 1, name: 'Ann', place: 0 })
-    expect(client.state.places[0].agents[0]).toEqual({ n: {} })
+    expect(client.state?.places[0].agents[0]).toEqual({ n: {} })
     client.command({ add: 4 })
     flush()
     server.step()
@@ -63,8 +69,8 @@ describe('GameServer, GameClient and LocalSocket', () => {
     expect(agent.n).toEqual({ 1: 4 })
     flush()
     expect(client.tick).toEqual(2)
-    expect(client.state.places[0].agents[0]).toEqual({ n: { 1: 4 } })
-    expect(client.previous.places[0].agents[0]).toEqual({ n: { 1: 4 } })
+    expect(client.state?.places[0].agents[0]).toEqual({ n: { 1: 4 } })
+    expect(client.previous?.places[0].agents[0]).toEqual({ n: { 1: 4 } })
     expect(client.state).toEqual(JSON.parse(JSON.stringify(server.state.snapshot())))
   })
 
@@ -73,7 +79,7 @@ describe('GameServer, GameClient and LocalSocket', () => {
     const a = new GameClient({ socket: new LocalSocket(server, { schedule }), name: 'a' })
     const b = new GameClient({ socket: new LocalSocket(server, { schedule }), name: 'b' })
     const c = new GameClient({ socket: new LocalSocket(server, { schedule }), name: 'c' })
-    const got = { a: [], b: [] }
+    const got: { a: string[], b: string[] } = { a: [], b: [] }
     a.onEvent = (e) => got.a.push(e.name)
     b.onEvent = (e) => got.b.push(e.name)
     flush()
@@ -102,15 +108,15 @@ describe('GameServer, GameClient and LocalSocket', () => {
 
   it('should do an action at once, and send the new state and its events straight after', () => {
     const { server, agent } = game()
-    const client = new GameClient({ socket: new LocalSocket(server, { schedule: (fn) => fn() }), name: 'a' })
-    const got = []
+    const client = new GameClient<GameSnapshot>({ socket: new LocalSocket(server, { schedule: (fn) => fn() }), name: 'a' })
+    const got: string[] = []
     client.onEvent = (e) => got.push(e.name)
     client.input({ hold: 3 })
     server.step()
-    expect(client.state.places[0].agents[0]).toEqual({ n: { 1: 3 } })
+    expect(client.state?.places[0].agents[0]).toEqual({ n: { 1: 3 } })
     client.act({ reset: true })
     expect(agent.n).toEqual({ 1: 0 })
-    expect(client.state.places[0].agents[0]).toEqual({ n: { 1: 0 } })
+    expect(client.state?.places[0].agents[0]).toEqual({ n: { 1: 0 } })
     expect(client.tick).toEqual(1)
     expect(got).toEqual(['reset'])
   })
@@ -119,7 +125,7 @@ describe('GameServer, GameClient and LocalSocket', () => {
     const { server, state } = game()
     const socket = new LocalSocket(server, { schedule })
     const client = new GameClient({ socket, name: 'a' })
-    let closed = null
+    let closed: number | null = null
     client.onClose = (e) => { closed = e.code }
     flush()
     expect(state.players.length).toEqual(1)
@@ -130,13 +136,13 @@ describe('GameServer, GameClient and LocalSocket', () => {
     expect(socket.readyState).toEqual(LocalSocket.CLOSED)
   })
 
-  it('should deliver on a new task by default', () => new Promise((done) => {
+  it('should deliver on a new task by default', () => new Promise<void>((done) => {
     const { server } = game()
     const socket = new LocalSocket(server)
     const client = new GameClient({ socket, name: 'a' })
     expect(client.player).toBeNull()
     client.onWelcome = () => {
-      expect(client.player.number).toEqual(1)
+      expect(client.player?.number).toEqual(1)
       done()
     }
   }))

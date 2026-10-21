@@ -3,13 +3,14 @@ import IndexedFont from '../lib/IndexedFont.ts'
 import IndexedSurface from '../lib/IndexedSurface.ts'
 import IndexedText from '../lib/IndexedText.ts'
 import TextBlocks from '../lib/TextBlocks.ts'
+import type { TextBlock } from '../lib/TextBlocks.ts'
 
 // A font whose every glyph is one pixel of ink at its top left, 2 wide (a space 1 wide, ink-less)
 function font () {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'
-  const characters = { ' ': 0 }
+  const characters: Record<string, number> = { ' ': 0 }
   const widths = [1]
-  const ink = [[]]
+  const ink: number[][] = [[]]
   for (const ch of chars) {
     characters[ch] = widths.length
     widths.push(2)
@@ -19,8 +20,8 @@ function font () {
 }
 
 // Where ink lies: 'x,y' for each pixel of colour c
-function inked (surface, c = 1) {
-  const out = []
+function inked (surface: IndexedSurface, c = 1): string[] {
+  const out: string[] = []
   for (let y = 0; y < surface.height; y++) for (let x = 0; x < surface.width; x++) if (surface.get(x, y) === c) out.push(x + ',' + y)
   return out
 }
@@ -56,8 +57,8 @@ describe('IndexedText', () => {
 
 describe('TextBlocks', () => {
   const text = new IndexedText({ font: font(), lineHeight: 4 })
-  const words = (n) => ({ 1: 'AB', 2: 'C' })[n] || ''
-  const blocks = {
+  const words = (n: number): string => ({ 1: 'AB', 2: 'C' } as Record<number, string>)[n] || ''
+  const blocks: Record<string, TextBlock> = {
     plain: { x: 0, y: 0, width: 10, items: [{ op: 'text', text: 1, x: 0, y: 0 }, { op: 'colour', colour: 2 }, { op: 'string', of: 'name', x: 0, y: 4 }, { op: 'number', of: 'n', x: 0, y: 8, digits: 3 }] },
     flags: { x: 0, y: 0, width: 10, items: [{ op: 'text', text: 2, x: 0, y: 0 }, { op: 'skipIfFlag' }, { op: 'text', text: 2, x: 2, y: 0 }, { op: 'stopIfFlag' }, { op: 'text', text: 2, x: 4, y: 0 }] },
     rows: { x: 0, y: 0, width: 10, items: [{ op: 'skipIfFlag', items: 2 }, { op: 'text', text: 2, x: 0, y: 0 }, { op: 'text', text: 2, x: 2, y: 0 }, { op: 'skipIfFlag', items: 2 }, { op: 'text', text: 2, x: 4, y: 0 }, { op: 'text', text: 2, x: 6, y: 0 }] },

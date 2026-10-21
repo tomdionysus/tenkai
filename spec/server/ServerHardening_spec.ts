@@ -1,25 +1,38 @@
 import { describe, it, expect } from 'vitest'
 import { GameState, Place } from '../../index.ts'
 import { GameServer, TickClock, WebSocketConnection, Logger } from '../../server.ts'
+import type { Command, Fields, Frame, GameEvent, GameServerOptions, Player, ServedGame, Timers, WebSocketConnectionOptions } from '../../server.ts'
+import type { Socket } from 'net'
 import { EventEmitter } from 'events'
 import zlib from 'zlib'
+import { stub } from '../helpers/spies.ts'
+
+// What a client is sent, as far as these specs look into it: a tick's patch, walked key by key, and its events
+interface PatchWalk {
+  __patch: Record<string, PatchWalk>
+  __value: unknown
+}
+interface SentTick {
+  delta: PatchWalk
+  events: GameEvent[]
+}
 
 // A log that keeps its lines
 const memoryLog = () => {
-  const lines = []
-  return { lines, log: new Logger({ out: { write: (t) => lines.push(t.trim()) }, level: 'debug', quiet: 0 }) }
+  const lines: string[] = []
+  return { lines, log: new Logger({ out: { write: (t: string) => lines.push(t.trim()) }, level: 'debug', quiet: 0 }) }
 }
 
 describe('server TickClock', () => {
   // A clock with a hand-moved time and timers that run when told
   const harness = () => {
     let time = 0
-    const due = []
-    const timers = {
-      setTimeout: (fn, ms) => { due.push({ fn, at: time + ms }); return due.length },
+    const due: Array<{ fn: () => void, at: number }> = []
+    const timers = stub<Timers>({
+      setTimeout: (fn: () => void, ms: number) => { due.push({ fn, at: time + ms }); return due.length },
       clearTimeout: () => { due.length = 0 }
-    }
-    const run = (ms) => {
+    })
+    const run = (ms: number) => {
       time += ms
       for (;;) {
         const i = due.findIndex((d) => d.at <= time)
@@ -27,7 +40,7 @@ describe('server TickClock', () => {
         due.splice(i, 1)[0].fn()
       }
     }
-    return { timers, run, now: () => time, spend: (ms) => { time += ms } }
+    return { timers, run, now: () => time, spend: (ms: number) => { time += ms } }
   }
 
   it('should tick on time, without drift', () => {
@@ -71,24 +84,24 @@ describe('GameServer hardening', () => {
   const counter = () => ({
     n: 0,
     fail: false,
-    tick (place, commands) {
+    tick (place: Place, commands: Command[]) {
       if (this.fail) throw new Error('broken')
-      for (const c of commands) this.n += c.add || 0
+      for (const c of commands) this.n += (c.add as number | undefined) || 0
       if (this.n > 0) place.emit({ name: 'counted' })
     },
     snapshot () { return { n: this.n } },
-    restore (s) { this.n = s.n }
+    restore (s: { n: number }) { this.n = s.n }
   })
-  const setUp = (options = {}) => {
+  const setUp = (options: Partial<GameServerOptions<GameState>> = {}) => {
     const agent = counter()
     const place = Object.assign(new Place({ agents: [agent] }), { act: () => [{ name: 'acted' }] })
     const { log, lines } = memoryLog()
     const server = new GameServer(Object.assign({ state: new GameState({ places: [place], maxPlayers: 3 }), log }, options))
-    const sent = []
+    const sent: SentTick[] = []
     let accept = true
     const c = server.connect((text) => { if (!accept) return false; sent.push(JSON.parse(text)); return true })
     server.receive(c, JSON.stringify({ type: 'join', name: 'a' }))
-    return { agent, server, c, sent, lines, block: (v) => { accept = !v } }
+    return { agent, server, c, sent, lines, block: (v: boolean) => { accept = !v } }
   }
 
   it('should drop messages that are not the protocol\'s, and go on', () => {
@@ -107,7 +120,7 @@ describe('GameServer hardening', () => {
     const { server, c } = setUp({ maxPending: 3, actsPerSecond: 2, now: () => time })
     for (let i = 0; i < 10; i++) server.receive(c, JSON.stringify({ type: 'command', tick: 1000, add: 1 }))
     expect(c.pending.length).toBe(3)
-    const acts = []
+    const acts: Fields[] = []
     server.state.act = (p, a) => { acts.push(a); return [] }
     for (let i = 0; i < 5; i++) server.receive(c, JSON.stringify({ type: 'act', action: { i } }))
     expect(acts.length).toBe(2)
@@ -165,16 +178,16 @@ describe('GameServer hardening', () => {
 describe('WebSocketConnection limits', () => {
   // A socket that records what is written
   const fakeSocket = () => Object.assign(new EventEmitter(), {
-    written: [],
+    written: [] as Buffer[],
     writableLength: 0,
     writable: true,
     destroyed: false,
     setNoDelay () {},
-    write (b) { this.written.push(b) },
+    write (b: Buffer) { this.written.push(b) },
     end () { this.writable = false },
     destroy () { this.destroyed = true }
   })
-  const frame = (payload, { masked = true, opcode = 1 } = {}) => {
+  const frame = (payload: Buffer, { masked = true, opcode = 1 }: { masked?: boolean, opcode?: number } = {}) => {
     const n = payload.length
     const head = n < 126 ? Buffer.from([0x80 | opcode, (masked ? 0x80 : 0) | n]) : Buffer.from([0x80 | opcode, (masked ? 0x80 : 0) | 126, n >> 8, n & 255])
     if (!masked) return Buffer.concat([head, payload])
@@ -183,15 +196,15 @@ describe('WebSocketConnection limits', () => {
     for (let i = 0; i < body.length; i++) body[i] ^= mask[i & 3]
     return Buffer.concat([head, mask, body])
   }
-  const closeCode = (socket) => {
-    const f = socket.written.map((b) => WebSocketConnection.frame(b)).find((f) => f && f.opcode === 8)
+  const closeCode = (socket: ReturnType<typeof fakeSocket>) => {
+    const f = socket.written.map((b) => WebSocketConnection.frame(b)).find((f): f is Frame => !!f && !f.error && f.opcode === 8)
     return f ? f.payload.readUInt16BE(0) : null
   }
-  const open = (options = {}) => {
+  const open = (options: Partial<WebSocketConnectionOptions> = {}) => {
     const socket = fakeSocket()
-    const got = []
+    const got: string[] = []
     let closed = 0
-    const c = new WebSocketConnection(Object.assign({ socket, onMessage: (t) => got.push(t), onClose: () => closed++ }, options))
+    const c = new WebSocketConnection(Object.assign({ socket: stub<Socket>(socket), onMessage: (t: string) => got.push(t), onClose: () => closed++ }, options))
     return { socket, c, got, closed: () => closed }
   }
 
@@ -229,7 +242,7 @@ describe('WebSocketConnection limits', () => {
   })
 
   // A client's compressed message: deflated, its sync tail left off, RSV1 set
-  const packed = (text) => {
+  const packed = (text: string) => {
     const z = zlib.deflateRawSync(Buffer.from(text), { finishFlush: zlib.constants.Z_SYNC_FLUSH })
     const f = frame(z.subarray(0, z.length - 4))
     f[0] |= 0x40
@@ -242,13 +255,13 @@ describe('WebSocketConnection limits', () => {
     expect(got).toEqual(['{"type":"input","input":{"up":true}}'])
     const text = JSON.stringify({ type: 'tick', delta: 'x'.repeat(5000) })
     c.send(text)
-    const f = WebSocketConnection.frame(socket.written[socket.written.length - 1])
+    const f = WebSocketConnection.frame(socket.written[socket.written.length - 1]) as Frame
     expect(f.rsv & 4).toBe(4)
     expect(f.payload.length).toBeLessThan(200)
     expect(zlib.inflateRawSync(Buffer.concat([f.payload, Buffer.from([0, 0, 0xff, 0xff])]), { finishFlush: zlib.constants.Z_SYNC_FLUSH }).toString()).toBe(text)
     // Short messages go as they are
     c.send('{"a":1}')
-    expect(WebSocketConnection.frame(socket.written[socket.written.length - 1]).rsv).toBe(0)
+    expect((WebSocketConnection.frame(socket.written[socket.written.length - 1]) as Frame).rsv).toBe(0)
   })
 
   it('should refuse a compressed message without deflate, and one that inflates too large', () => {
@@ -278,8 +291,8 @@ describe('WebSocketConnection limits', () => {
 describe('server Logger', () => {
   it('should count repeats rather than write each', () => {
     let time = 0
-    const lines = []
-    const log = new Logger({ out: { write: (t) => lines.push(t.trim()) }, now: () => new Date(time), quiet: 1000 })
+    const lines: string[] = []
+    const log = new Logger({ out: { write: (t: string) => lines.push(t.trim()) }, now: () => new Date(time), quiet: 1000 })
     log.warn('same')
     log.warn('same')
     log.warn('same')
@@ -293,8 +306,8 @@ describe('server Logger', () => {
 
 describe('GameServer input hook', () => {
   it('should give a state with input each message as it arrives, and keep it for the ticks', () => {
-    const seen = []
-    const state = { ticks: 0, players: [], join: () => ({ number: 1, name: 'a' }), view: () => ({}), input: (player, fields) => seen.push([player.number, fields]) }
+    const seen: unknown[] = []
+    const state = stub<ServedGame>({ ticks: 0, players: [], join: () => ({ number: 1, name: 'a' }), view: () => ({}), input: (player: Player, fields: Fields) => seen.push([player.number, fields]) })
     const server = new GameServer({ state })
     const c = server.connect(() => true)
     server.receive(c, JSON.stringify({ type: 'join', name: 'a' }))

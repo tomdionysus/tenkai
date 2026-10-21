@@ -1,14 +1,20 @@
 import { describe, it, expect, vi } from 'vitest'
 import GameClient from '../lib/GameClient.ts'
+import type { ClientSocket, SocketEventMap } from '../lib/GameClient.ts'
 
-function socket () {
-  const listeners = {}
+interface FakeSocket extends ClientSocket {
+  sent: Array<Record<string, unknown>>
+  deliver (message: unknown): void
+}
+
+function socket (): FakeSocket {
+  const listeners: { [K in keyof SocketEventMap]?: (event: SocketEventMap[K]) => void } = {}
   return {
     readyState: 1,
     sent: [],
-    addEventListener: (name, fn) => { listeners[name] = fn },
-    send (text) { this.sent.push(JSON.parse(text)) },
-    deliver: (message) => listeners.message({ data: JSON.stringify(message) })
+    addEventListener: <K extends keyof SocketEventMap>(name: K, fn: (event: SocketEventMap[K]) => void) => { listeners[name] = fn as typeof listeners[K] },
+    send (text: string) { this.sent.push(JSON.parse(text)) },
+    deliver: (message: unknown) => listeners.message?.({ data: JSON.stringify(message) })
   }
 }
 

@@ -12,14 +12,20 @@ hints.step()
 // a click on the box:
 if (hints.dismiss() && !hints.current) game.hideScreen(hintBox)
  */
-class MessageQueue {
+class MessageQueue<M = unknown> {
+  declare hold: number
+  /** The message showing, or null */
+  declare current: M | null
+  declare waiting: [M, MessageClosed | null][]
+  declare holding: number
+  declare _closed: MessageClosed | null
+
   /**
-   * @param {object} options
-   * @property {integer} hold Steps a message shows before it can be dismissed (default 0)
+   * @param options
+   * @property hold Steps a message shows before it can be dismissed (default 0)
    */
-  constructor (options = {}) {
+  constructor (options: MessageQueueOptions = {}) {
     this.hold = options.hold || 0
-    /** The message showing, or null */
     this.current = null
     this.waiting = []
     this.holding = 0
@@ -27,22 +33,22 @@ class MessageQueue {
   }
 
   /** Whether a message shows. */
-  get open () {
+  get open (): boolean {
     return this.current !== null
   }
 
   /** Whether the message showing can be dismissed yet. */
-  get ready () {
+  get ready (): boolean {
     return this.open && this.holding <= 0
   }
 
   /**
    * A message to show: at once if none shows, else after those before it.
-   * @param {*} message
-   * @param {function} closed Called when it is dismissed (optional)
-   * @returns {boolean} Whether it shows now (the box was closed)
+   * @param message
+   * @param closed Called when it is dismissed (optional)
+   * @returns Whether it shows now (the box was closed)
    */
-  show (message, closed = null) {
+  show (message: M, closed: MessageClosed | null = null): boolean {
     if (this.open) {
       this.waiting.push([message, closed])
       return false
@@ -52,36 +58,44 @@ class MessageQueue {
   }
 
   /** One step: the message showing is held a step less. */
-  step () {
+  step (): void {
     if (this.holding > 0) this.holding--
   }
 
   /**
    * A click on the box: the message showing goes if it has been held long enough, and the next shows.
-   * @returns {boolean} Whether a message went
+   * @returns Whether a message went
    */
-  dismiss () {
+  dismiss (): boolean {
     if (!this.ready) return false
     var closed = this._closed
     this.current = null
     this._closed = null
     if (closed) closed()
-    if (this.waiting.length) this._present(...this.waiting.shift())
+    if (this.waiting.length) this._present(...this.waiting.shift()!)
     return true
   }
 
   /** Forget every message, without calling their `closed`. */
-  clear () {
+  clear (): void {
     this.current = null
     this._closed = null
     this.waiting = []
   }
 
-  _present (message, closed) {
+  _present (message: M, closed: MessageClosed | null): void {
     this.current = message
     this._closed = closed
     this.holding = this.hold
   }
+}
+
+/** Called when a message is dismissed. */
+export type MessageClosed = () => void
+
+/** The options of a {@link MessageQueue}. */
+export interface MessageQueueOptions {
+  hold?: number
 }
 
 export default MessageQueue

@@ -45,8 +45,8 @@ save it with Z and paste the JSON from the console into `data/map.json`.
 
 ## Files
 
-- `src/main.js`: the game, Gallagher and walking.
-- `src/editor.js`: the map editor, a mode.
+- `src/main.ts`: the game, Gallagher and walking.
+- `src/editor.ts`: the map editor, a mode.
 - `data/map.json`: the room.
 - `assets/tileset_dungeon.json`: what each tile of the dungeon tileset is.
 
@@ -56,7 +56,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
 - `frames/`: recorded frames the checks compare

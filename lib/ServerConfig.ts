@@ -15,13 +15,19 @@ const address = await config.ask({ message: 'Could not connect.', address: 'ws:/
 config.hide()
  */
 class ServerConfig {
+  declare document: Document | null
+  declare title: string
+  declare example: string
+  /** The screen while it shows. */
+  declare root: HTMLDivElement | null
+
   /**
-   * @param {object} options
-   * @param {Document} options.document The page's document
-   * @param {string} options.title The screen's heading (default `Game server`)
-   * @param {string} options.example An address shown as an example under the field (optional)
+   * @param options
+   * @param options.document The page's document
+   * @param options.title The screen's heading (default `Game server`)
+   * @param options.example An address shown as an example under the field (optional)
    */
-  constructor ({ document, title = 'Game server', example = 'ws://192.168.1.10:8053/game' }) {
+  constructor ({ document, title = 'Game server', example = 'ws://192.168.1.10:8053/game' }: ServerConfigOptions) {
     this.document = document
     this.title = title
     this.example = example
@@ -32,9 +38,10 @@ class ServerConfig {
    * Show the screen: `message` says why (the connection failed, it was lost), `address` fills the field. Resolves
    * with the address entered (trimmed, with ws:// added when no scheme is given), when the player connects.
    */
-  ask ({ message, address }) {
+  ask ({ message, address }: AddressRequest): Promise<string> {
     this.hide()
-    const d = this.document
+    // A config screen is shown only on a page, which has a document
+    const d = this.document!
     const root = d.createElement('div')
     root.setAttribute('style', STYLE)
     root.innerHTML = `
@@ -47,10 +54,10 @@ class ServerConfig {
         <p class="example" style="margin: 8px 0 16px; font-size: 13px; color: #888;"></p>
         <button type="submit" style="padding: 8px 18px; font: inherit; background: #333; color: #eee; border: 1px solid #777; cursor: pointer;">Connect</button>
       </form>`
-    root.querySelector('h1').textContent = this.title
-    root.querySelector('.why').textContent = message
-    root.querySelector('.example').textContent = this.example ? 'For example ' + this.example : ''
-    const input = root.querySelector('input')
+    root.querySelector('h1')!.textContent = this.title
+    root.querySelector('.why')!.textContent = message
+    root.querySelector('.example')!.textContent = this.example ? 'For example ' + this.example : ''
+    const input = root.querySelector('input')!
     input.value = address || ''
     root.addEventListener('keydown', (e) => e.stopPropagation())
     root.addEventListener('keyup', (e) => e.stopPropagation())
@@ -58,8 +65,8 @@ class ServerConfig {
     this.root = root
     input.focus()
     input.select()
-    return new Promise((resolve) => {
-      root.querySelector('form').addEventListener('submit', (e) => {
+    return new Promise<string>((resolve) => {
+      root.querySelector('form')!.addEventListener('submit', (e) => {
         e.preventDefault()
         const address = ServerConfig.address(input.value)
         if (address) resolve(address)
@@ -68,22 +75,35 @@ class ServerConfig {
   }
 
   /** What the player typed as an address: trimmed, with ws:// added when no scheme is given; null if empty. */
-  static address (typed) {
+  static address (typed: string): string | null {
     const raw = typed.trim()
     if (!raw) return null
     return /^wss?:\/\//.test(raw) ? raw : 'ws://' + raw
   }
 
   /** Say something new on the screen while it shows (connecting, failed again). */
-  say (message) {
-    if (this.root) this.root.querySelector('.why').textContent = message
+  say (message: string): void {
+    if (this.root) this.root.querySelector('.why')!.textContent = message
   }
 
   /** Take the screen away. */
-  hide () {
+  hide (): void {
     if (this.root) this.root.remove()
     this.root = null
   }
+}
+
+/** The options of a {@link ServerConfig}. */
+export interface ServerConfigOptions {
+  document: Document | null
+  title?: string
+  example?: string
+}
+
+/** What the screen asks with: why it shows, and the address to offer (none for an empty field). */
+export interface AddressRequest {
+  message: string
+  address?: string | null
 }
 
 export default ServerConfig

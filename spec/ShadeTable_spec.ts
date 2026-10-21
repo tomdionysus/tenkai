@@ -1,19 +1,33 @@
 import { describe, it, expect, vi } from 'vitest'
 import ShadeTable from '../lib/ShadeTable.ts'
 import Palette from '../lib/Palette.ts'
+import { stub } from './helpers/spies.ts'
+
+// An image that carries its pixels, and a canvas that hands them back
+interface FakeImage {
+  width: number
+  height: number
+  rgba: Uint8Array
+}
+interface FakeCanvas {
+  width: number
+  height: number
+  data?: Uint8Array
+  getContext?: () => { drawImage: (img: FakeImage) => void, getImageData: () => { data: Uint8Array | undefined } }
+}
 
 describe('ShadeTable', () => {
   // A canvas that gives back an image's pixels as the image holds them
-  function image (width, height, rgba) {
-    return { width, height, rgba }
+  function image (width: number, height: number, rgba: Uint8Array): HTMLImageElement {
+    return stub<HTMLImageElement>({ width, height, rgba })
   }
   const createCanvas = () => {
-    const canvas = { width: 0, height: 0 }
+    const canvas: FakeCanvas = { width: 0, height: 0 }
     canvas.getContext = () => ({
       drawImage: (img) => { canvas.data = img.rgba },
       getImageData: () => ({ data: canvas.data })
     })
-    return canvas
+    return stub<HTMLCanvasElement>(canvas)
   }
 
   it('should turn its cells into colours through a palette, a row a level of light', () => {
@@ -24,7 +38,7 @@ describe('ShadeTable', () => {
   })
 
   it('should read a table from an image, and palettes from an image with one a row', () => {
-    vi.spyOn(ShadeTable, 'pixels').mockImplementation((img) => ({ width: img.width, height: img.height, data: img.rgba }))
+    vi.spyOn(ShadeTable, 'pixels').mockImplementation((img) => ({ width: img.width, height: img.height, data: stub<Uint8ClampedArray>(stub<FakeImage>(img).rgba) }))
     const table = ShadeTable.fromImage(image(2, 2, new Uint8Array([5, 0, 0, 255, 6, 0, 0, 255, 7, 0, 0, 255, 8, 0, 0, 255])))
     expect(table.rows).toEqual(2)
     expect(table.entries).toEqual(2)

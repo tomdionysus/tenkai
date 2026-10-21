@@ -9,8 +9,15 @@ import fs from 'fs'
 import path from 'path'
 import * as Tenkai from '../index.ts'
 
-const members = (cls) => {
-  const out = new Map()
+type Kind = 'accessor' | 'method' | 'value'
+// A class from Tenkai's exports, by its name
+const tenkai = (name: string): Function | null => {
+  const value = (Tenkai as Record<string, unknown>)[name]
+  return typeof value === 'function' ? value : null
+}
+
+const members = (cls: Function) => {
+  const out = new Map<string, Kind>()
   for (let p = cls.prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
     for (const [k, d] of Object.entries(Object.getOwnPropertyDescriptors(p))) {
       if (k !== 'constructor' && !out.has(k)) out.set(k, d.get || d.set ? 'accessor' : typeof d.value === 'function' ? 'method' : 'value')
@@ -19,25 +26,26 @@ const members = (cls) => {
   return out
 }
 
-const files = []
+const files: string[] = []
 for (const d of process.argv.slice(2)) {
-  for (const f of fs.readdirSync(d, { recursive: true })) if (/\.m?[jt]s$/.test(f) && !/node_modules|\bdist\b/.test(f)) files.push(path.join(d, f))
+  for (const f of fs.readdirSync(d, { recursive: true, encoding: 'utf8' })) if (/\.m?[jt]s$/.test(f) && !/node_modules|\bdist\b/.test(f)) files.push(path.join(d, f))
 }
 // Each class with its base and the fields its own body assigns (the body: from its head to the next class or the end)
-const classes = new Map()
+const classes = new Map<string, { file: string, base: string | null, fields: Set<string> }>()
 for (const f of files) {
   const s = fs.readFileSync(f, 'utf8')
   const heads = [...s.matchAll(/class\s+(\w+)(?:\s+extends\s+([\w.]+))?\s*\{/g)]
   heads.forEach((m, i) => {
     const body = s.slice(m.index, i + 1 < heads.length ? heads[i + 1].index : s.length)
-    const fields = new Set()
+    const fields = new Set<string>()
     for (const a of body.matchAll(/\bthis\.(\w+)\s*=[^=]/g)) fields.add(a[1])
     classes.set(m[1], { file: f, base: m[2] || null, fields })
   })
 }
-const resolve = (name, seen = new Set()) => {
+const resolve = (name: string | null, seen = new Set<string>()): Function | null => {
   if (!name) return null
-  if (Tenkai[name]) return Tenkai[name]
+  const own = tenkai(name)
+  if (own) return own
   const c = classes.get(name)
   if (!c || seen.has(name)) return null
   seen.add(name)

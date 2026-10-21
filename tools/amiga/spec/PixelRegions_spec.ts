@@ -3,12 +3,12 @@ import PixelRegions from '../js/PixelRegions.ts'
 
 describe('PixelRegions', () => {
   // A picture from rows of characters: '#' solid, '.' not
-  const picture = (rows) => {
+  const picture = (rows: string[]): { regions: PixelRegions, solid: (i: number) => boolean } => {
     const cells = rows.join('')
-    return { regions: new PixelRegions(rows[0].length, rows.length), solid: (i) => cells[i] === '#' }
+    return { regions: new PixelRegions(rows[0].length, rows.length), solid: (i: number) => cells[i] === '#' }
   }
-  const show = (mask, width) => {
-    const rows = []
+  const show = (mask: Uint8Array, width: number): string[] => {
+    const rows: string[] = []
     for (let i = 0; i < mask.length; i += width) rows.push(Array.from(mask.slice(i, i + width)).map((v) => (v ? 'x' : '.')).join(''))
     return rows
   }

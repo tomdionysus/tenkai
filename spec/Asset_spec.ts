@@ -1,5 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import Asset from '../lib/Asset.ts'
+import { stub } from './helpers/spies.ts'
+
+// The image element the spec hands the asset: a plain object the asset sets the handlers and source of
+interface FakeImage {
+  src?: string
+  onload: (event: unknown) => void
+  onerror: () => void
+}
 
 describe('Asset', () => {
   it('should allow New', () => {
@@ -11,9 +19,9 @@ describe('Asset', () => {
 
   describe('load', () => {
     it('should call createElement', () => {
-      var ele = { }
+      var ele = stub<FakeImage>({ })
 
-      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
       var x1 = new Asset({ src: 'SOURCE' })
 
       x1.load()
@@ -24,9 +32,9 @@ describe('Asset', () => {
     })
 
     it('should call callback', () => {
-      var ele = { }
-      var cb = { cb: () => {} }
-      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      var ele = stub<FakeImage>({ })
+      var cb = { cb: (_err: Error | null, _asset: Asset) => {} }
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
       vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
       var x1 = new Asset({ src: 'SOURCE' })
@@ -38,9 +46,9 @@ describe('Asset', () => {
     })
 
     it('should call callback with error', () => {
-      var ele = { }
-      var cb = { cb: () => {} }
-      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      var ele = stub<FakeImage>({ })
+      var cb = { cb: (_err: Error | null, _asset: Asset) => {} }
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
       vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
       var x1 = new Asset({ src: 'SOURCE' })
