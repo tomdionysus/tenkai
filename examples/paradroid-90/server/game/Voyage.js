@@ -5,7 +5,7 @@
 // first player could see is its witness (the play checks compare it with the original's). Each player is sent its
 // own scene.
 
-import { GameState } from '../../common/GameState.js'
+import { GameState } from '../../../../index.js'
 import { Random } from '../../common/Random.js'
 import { DeckListings } from '../../common/DeckListings.js'
 import { Dice } from './Dice.js'

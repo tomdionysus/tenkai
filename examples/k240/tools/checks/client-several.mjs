@@ -6,11 +6,10 @@
 // time never held) and reports every error thrown; exits 1 if there was one or a check failed.
 //
 //   node tools/checks/client-several.mjs [seed 1234] [race 1] [days 30]
+import { GameServer, LocalSocket } from '../../../../server.js'
 import fs from 'fs'
 import { GameData } from '../../common/GameData.js'
 import { K240Game } from '../../server/game/K240Game.js'
-import { GameServer } from '../../server/GameServer.js'
-import { LocalSocket } from '../../server/LocalSocket.js'
 import { ClientAssembly } from '../../src/ClientAssembly.js'
 import { K240Client } from '../../src/K240Client.js'
 import { ClientSmoke } from './client-smoke.mjs'

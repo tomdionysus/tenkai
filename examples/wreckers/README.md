@@ -164,12 +164,9 @@ Differences from the original, on purpose:
 
 ## How it is put together
 
-- `server/index.mjs`: the composition root under Node; `server/`: `GameServer` (the game state and its
-  clock, connections, input, actions, ticks; the protocol Tenkai's `GameClient` speaks), `TickClock` (drift-free,
-  catching up at most 4 ticks), `WebSocketServer` and `WebSocketConnection` (real WebSockets with no dependencies,
-  permessage-deflate, backpressure, a heartbeat), `StaticFiles` (`index.html`, `out/` and `data/` only),
-  `StatusReport` (`/status`), `Logger`, `LocalSocket` (several clients in one process, for the Node checks); a README
-  of how they fit and the server's limits.
+- `server/index.mjs`: the composition root under Node, on Tenkai's server kit (`tenkai/server`: `GameServer`,
+  `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`, `LocalSocket` for the Node checks);
+  `server/README.md` says how they fit and the server's limits.
 - `src/`: the game's classes the server runs (`Sector`, the game: its stations, players and clock; `Station`,
   one place with its agents ticked in the original's phase order: `Officer`s, `Droids`, `Aliens`, `AlienWaves`,
   `StationSystems`, `Lifts`, `DroidLift`, `Doors`, `Bulbs`, `Factory`, `Shots`, `Outside`, `Battlepod`, `Speech`, each

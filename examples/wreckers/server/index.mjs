@@ -7,14 +7,9 @@
 //   http://<host>:<port>/status    how the game and the server stand
 //
 // This file only puts the parts together (server/README.md); each is a class given what it needs.
+import { GameServer, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
 import fs from 'fs'
 import http from 'http'
-import { GameServer } from './GameServer.js'
-import { TickClock } from './TickClock.js'
-import { WebSocketServer } from './WebSocketServer.js'
-import { StaticFiles } from './StaticFiles.js'
-import { StatusReport } from './StatusReport.js'
-import { Logger } from './Logger.js'
 import { Sector } from './Sector.js'
 import { Geometry } from '../common/Geometry.js'
 
@@ -41,7 +36,7 @@ web.headersTimeout = 10000
 web.requestTimeout = 30000
 web.keepAliveTimeout = 5000
 const sockets = new WebSocketServer({ http: web, server: game, path: '/game', log })
-const status = new StatusReport({ state: game.state, clock, sockets })
+const status = new StatusReport({ state: game.state, clock, sockets, title: 'Wreckers' })
 
 web.on('error', (e) => {
   log.error('the HTTP server failed', e)

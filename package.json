@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./index.js",
+    "./server": "./server.js",
     "./lib/*": "./lib/*"
   },
   "scripts": {

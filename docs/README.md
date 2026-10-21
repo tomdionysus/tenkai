@@ -163,6 +163,10 @@ Tenkai is client side: a game whose logic runs on a server (its own code) is a c
   the player for its address.
 - [Assembly](api/Assembly.md): the one place a game is put together: its parts built with what they are given,
   the client made, the server found and joined, the callbacks wired.
+- [The server kit](api/server.md) (`tenkai/server`): the server's side under Node: `GameState` and `Place` (the
+  game's state, ticked by commands, also in the main entry), `GameServer` (the protocol `GameClient` speaks),
+  `TickClock`, `WebSocketServer` with no dependencies, `LocalSocket` for checks in one process, `StaticFiles`,
+  `StatusReport`, `Logger`, `GameSaves` and `SaveSlots`.
 
 ### Building blocks
 

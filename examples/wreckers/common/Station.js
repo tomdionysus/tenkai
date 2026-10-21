@@ -20,7 +20,7 @@
 import { SeatKeys } from './SeatKeys.js'
 import { TerminalStatus } from './TerminalStatus.js'
 import { IsometricWorld } from '../../../index.js'
-import { Place } from './Place.js'
+import { Place } from '../../../index.js'
 import { Geometry } from './Geometry.js'
 import { Stick } from './Stick.js'
 import { StationRules } from './StationRules.js'

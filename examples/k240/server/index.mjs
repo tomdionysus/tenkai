@@ -11,16 +11,9 @@
 // restart with newer code keeps the game.
 //
 // This file only puts the parts together; each is a class given what it needs.
+import { GameServer, GameSaves, SaveSlots, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
 import fs from 'fs'
 import http from 'http'
-import { GameServer } from './GameServer.js'
-import { GameSaves } from './GameSaves.js'
-import { SaveSlots } from './SaveSlots.js'
-import { TickClock } from './TickClock.js'
-import { WebSocketServer } from './WebSocketServer.js'
-import { StaticFiles } from './StaticFiles.js'
-import { StatusReport } from './StatusReport.js'
-import { Logger } from './Logger.js'
 import { GameData } from '../common/GameData.js'
 import { K240Game } from './game/K240Game.js'
 
@@ -36,7 +29,7 @@ const host = args[1] || '127.0.0.1'
 const log = new Logger({ level: process.env.K240_LOG || 'info' })
 
 const data = GameData.read((file) => fs.readFileSync(new URL('../data/' + file, import.meta.url), 'utf8'))
-const slots = new SaveSlots({ folder: new URL('../build/saves/slots-' + port, import.meta.url).pathname, log })
+const slots = new SaveSlots({ folder: new URL('../build/saves/slots-' + port, import.meta.url).pathname, log, slots: 4, nameLength: 15 })
 const k240 = new K240Game({ data, slots, seed: Date.now(), players })
 if (resumeFrom) {
   k240.resume(GameSaves.read(resumeFrom))

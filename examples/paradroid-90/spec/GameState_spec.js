@@ -1,4 +1,4 @@
-import { GameState } from '../common/GameState.js'
+import { GameState } from '../../../index.js'
 
 // A place that keeps the commands it was given and raises an event for each
 class FakePlace {

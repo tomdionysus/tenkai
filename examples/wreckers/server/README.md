@@ -1,9 +1,8 @@
 # Wreckers' game server
 
 The game runs only here, under Node (`server/index.mjs`); every page is a client of it through Tenkai's
-`GameClient` (Tenkai is a client-side framework). These classes came from Tenkai's `lib/` on 2026-10-12. Their
-specs are in `examples/wreckers/spec/` (run from the repository root:
-`npx jasmine --config=examples/wreckers/spec/support/jasmine.json`).
+`GameClient` (Tenkai is a client-side framework). The classes it is built from are Tenkai's server kit
+(`tenkai/server`, `docs/api/server.md`; its specs in the repository's `spec/server/`).
 
 ## How it is put together
 
@@ -11,7 +10,7 @@ specs are in `examples/wreckers/spec/` (run from the repository root:
 
 ```
 Logger ──────────────┬──────────────┬──────────────┐
-Sector (GameState) → GameServer ← TickClock        │
+Sector (GameState) → GameServer ← TickClock        │   (the kit: tenkai/server)
                          ↑                         │
 http.Server → WebSocketServer → WebSocketConnection (one per client)
             → StaticFiles (index.html, out/, data/ only)
@@ -39,77 +38,8 @@ Built to run for days (2026-10-12, after the lag the user found a few minutes in
   time and prints the tick cost, what is sent and the heap every 500 ticks: the heap stays flat (about 9 MB over
   20 minutes); what is sent grows with the aliens.
 
-## Place (`src/Place.js`)
+## The classes
 
-One place of the game, its agents ticked in order. An **agent** is any object with `tick(place, commands)` and,
-to be saved and sent, `snapshot()` and `restore(snapshot)`; it reports what happened with
-`place.emit({ name, data, to })`. `Station` extends it. It lives in `src` because the page restores the
-state it is sent into the same classes.
-
-| Member | |
-|---|---|
-| `new Place({ name, agents })` | |
-| `add(agent)`, `remove(agent)` | |
-| `emit(event)` | `to` omitted (everyone in this place) or `{ player }` |
-| `tick(commands)` | ticks every agent; returns the tick's events |
-| `act(action, player)` | an action done at once |
-| `snapshot()`, `restore(snapshot)` | |
-
-## GameState (`src/GameState.js`)
-
-The whole game: places, players and the tick count. `Sector` extends it.
-
-| Member | |
-|---|---|
-| `new GameState({ places, maxPlayers })` | |
-| `join(name, wish)` | a player `{ number, name, place }` numbered from 1, or null if full or refused |
-| `leave(number)`, `player(number)` | |
-| `tick(commands)` | commands `{ player, ... }` to each player's place, in player order; returns the events |
-| `act(player, action)` | an action done at once in the player's place; returns its events |
-| `isFor(event, player)`, `view(player)`, `viewOf(player, snapshot)` | which events and what state a player is sent (`viewOf` from a snapshot shared by every player) |
-| `snapshot()`, `restore(snapshot)` | |
-| `rules(events)`, `joined(player, wish)`, `left(player)` | the game's hooks |
-
-## GameServer (`server/GameServer.js`)
-
-Runs a `GameState` and talks to its clients in the protocol Tenkai's `GameClient` speaks (`docs/api/GameClient.md`):
-`join`, `input`, `command`, `act` and `leave` in; `welcome`, `tick` (a `StateDiff` patch and the player's events)
-and `refused` out. Each tick the state gets one command per player: `{ player, ...input, actions }`.
-
-| Member | |
-|---|---|
-| `new GameServer({ state, log, maxPending, actsPerSecond, now })` | |
-| `step()` | one tick now (a `TickClock` calls it, or a check) |
-| `connect(send)`, `receive(connection, text)`, `disconnect(connection)` | for a transport; `send(text)` returns false when its client is not keeping up |
-
-## TickClock (`server/TickClock.js`)
-
-`new TickClock({ tickTime, tick, catchUp, slow, now, timers, log })`, `start()`, `stop()`, `stats` (ticks, slow,
-dropped, lastMs, averageMs, worstMs).
-
-## WebSocketServer (`server/WebSocketServer.js`)
-
-Real WebSockets for a `GameServer`, with no dependencies: `new WebSocketServer({ http, server, path, maxClients,
-heartbeat, silence, connection, compress, log })` takes the HTTP server's upgrade requests on `path`, each client a
-`WebSocketConnection` and one of the game server's connections. `start()` starts the heartbeat; `close()` tells
-every client the server is going away and settles once they have been told.
-
-## WebSocketConnection (`server/WebSocketConnection.js`)
-
-One client's socket: frames read and written, permessage-deflate, the message limit, backpressure (`send` returns
-false) and liveness (`alive(silence)`).
-
-## Logger, StatusReport
-
-`new Logger({ out, now, level, quiet })` writes timed lines and counts repeats (`WRECKERS_LOG=debug` for more);
-`new StatusReport({ state, clock, sockets })` answers `/status`.
-
-## LocalSocket (`server/LocalSocket.js`)
-
-A connection to a `GameServer` in the same process, with the `WebSocket` surface: the Node checks
-(`tools/checks/players.mjs`) use it to be several clients at once. `new LocalSocket(server, { schedule })`.
-
-## StaticFiles (`server/StaticFiles.js`)
-
-The page's files from ``, so one port gives the client and the game: only the paths allowed
-(`new StaticFiles(root, { allow })`), streamed.
+`Place`, `GameState`, `GameServer`, `TickClock`, `WebSocketServer`, `WebSocketConnection`, `Logger`, `StatusReport`,
+`LocalSocket` and `StaticFiles` are Tenkai's server kit (`tenkai/server`), documented in `docs/api/server.md`;
+`Sector` extends `GameState` and `Station` extends `Place`.

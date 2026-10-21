@@ -5,14 +5,9 @@
 //   node server/index.mjs [port 8070] [host 127.0.0.1]
 //
 // This file only puts the parts together; each is a class given what it needs.
+import { GameServer, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
 import fs from 'fs'
 import http from 'http'
-import { GameServer } from './GameServer.js'
-import { TickClock } from './TickClock.js'
-import { WebSocketServer } from './WebSocketServer.js'
-import { StaticFiles } from './StaticFiles.js'
-import { StatusReport } from './StatusReport.js'
-import { Logger } from './Logger.js'
 import { Names } from '../common/Names.js'
 import { Voyage } from './game/Voyage.js'
 import { GameData } from '../common/GameData.js'

@@ -106,7 +106,7 @@ still enters transfer mode (lifts, consoles, the probe). P pauses (the original'
   `IndexedTileMap`, `Palette`, `GameClient`, `ServerFinder`, `ServerConfig`, `Page`, `SoundManager` and
   `SoundVoices`: `ClientAssembly` the one composition root, `PictureSheets`, `CellPainter`, `DeckPicture`,
   `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PanelLayout`, `PlayScreen`, `PlayInput`, `SoundPlayer`.
-- `server/`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`.
+- `server/index.mjs`: the composition root on Tenkai's server kit (`tenkai/server`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`).
 - `notes/`: the reverse engineering (the program, the decks, the graphics). `TODO/`: the plan (`ACTIVE.md`) and
   the record of what was found (`COMPLETED.md`).
 

@@ -14,16 +14,9 @@
 // The page says the connection was lost; Connect reloads it into the game resumed, at its house.
 //
 // This file only puts the parts together; each is a class given what it needs.
+import { GameServer, GameSaves, SaveSlots, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
 import fs from 'fs'
 import http from 'http'
-import { GameServer } from './GameServer.js'
-import { GameSaves } from './GameSaves.js'
-import { SaveSlots } from './SaveSlots.js'
-import { TickClock } from './TickClock.js'
-import { WebSocketServer } from './WebSocketServer.js'
-import { StaticFiles } from './StaticFiles.js'
-import { StatusReport } from './StatusReport.js'
-import { Logger } from './Logger.js'
 import { BattleBuilder } from '../common/BattleBuilder.js'
 import { Campaign } from '../common/Campaign.js'
 import { ComputerPlayer } from '../common/ComputerPlayer.js'

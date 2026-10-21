@@ -1,6 +1,6 @@
 // From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
-import { GameState } from '../common/GameState.js'
-import { Place } from '../common/Place.js'
+import { GameState } from '../../../index.js'
+import { Place } from '../../../index.js'
 
 describe('GameState', () => {
   // An agent that moves each player's dot by their commands and reports a bump at x 3

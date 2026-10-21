@@ -2,8 +2,8 @@
 
 `lib/GameClient.js`, `lib/StateDiff.js`
 
-Tenkai is a client-side framework. A game whose logic runs on a server (its own code, in Node or elsewhere) is,
-in the browser, a client: it sends its player's commands and draws the state it is sent. `GameClient` is that
+A game whose logic runs on a server ([the server kit](server.md) under Node, or any server speaking the
+protocol) is, in the browser, a client: it sends its player's commands and draws the state it is sent. `GameClient` is that
 client, written against the browser `WebSocket`'s surface only. Several clients on one server make a multiplayer
 game. [ServerFinder](ServerFinder.md) finds the server for the page.
 
@@ -25,8 +25,8 @@ JSON strings both ways. From the client: `join` (a name and a wish), `input` (wh
 server and given to every tick until it changes), `command` (once, at the next tick), `act` (an action done at
 once, between ticks) and `leave`. To the client: `welcome` (the player `{ number, name, place }` and the whole
 state), `tick` (a `StateDiff` patch to the last state and the player's events, after each tick and each action)
-and `refused` (with the reason). A server that speaks this, such as Wreckers' (`local/wreckers/remake/server/`),
-serves any `GameClient`.
+and `refused` (with the reason). `GameServer` in [the server kit](server.md) speaks it; so does any
+server written to it (Blood's is its own).
 
 ## GameClient
 

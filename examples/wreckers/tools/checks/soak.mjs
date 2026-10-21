@@ -5,10 +5,9 @@
 // that slows) shows as a trend.
 //
 //   node --expose-gc tools/checks/soak.mjs [minutes]       (default 5)
+import { GameServer, LocalSocket } from '../../../../server.js'
 import fs from 'fs'
 import { GameClient } from '../../../../index.js'
-import { GameServer } from '../../server/GameServer.js'
-import { LocalSocket } from '../../server/LocalSocket.js'
 import { Sector } from '../../server/Sector.js'
 import { Geometry } from '../../common/Geometry.js'
 

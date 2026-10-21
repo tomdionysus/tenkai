@@ -1,12 +1,7 @@
-// From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
+import { GameState, Place } from '../../index.js'
+import { GameServer, TickClock, WebSocketConnection, Logger } from '../../server.js'
 import { EventEmitter } from 'events'
 import zlib from 'zlib'
-import { GameServer } from '../server/GameServer.js'
-import { TickClock } from '../server/TickClock.js'
-import { WebSocketConnection } from '../server/WebSocketConnection.js'
-import { Logger } from '../server/Logger.js'
-import { GameState } from '../common/GameState.js'
-import { Place } from '../common/Place.js'
 
 // A log that keeps its lines
 const memoryLog = () => {
@@ -14,7 +9,7 @@ const memoryLog = () => {
   return { lines, log: new Logger({ out: { write: (t) => lines.push(t.trim()) }, level: 'debug', quiet: 0 }) }
 }
 
-describe('TickClock', () => {
+describe('server TickClock', () => {
   // A clock with a hand-moved time and timers that run when told
   const harness = () => {
     let time = 0
@@ -279,7 +274,7 @@ describe('WebSocketConnection limits', () => {
   })
 })
 
-describe('Logger', () => {
+describe('server Logger', () => {
   it('should count repeats rather than write each', () => {
     let time = 0
     const lines = []

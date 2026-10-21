@@ -43,6 +43,8 @@ export { default as GameClient } from './lib/GameClient.js'
 export { default as ServerFinder } from './lib/ServerFinder.js'
 export { default as ServerConfig } from './lib/ServerConfig.js'
 export { default as Assembly } from './lib/Assembly.js'
+export { GameState } from './lib/GameState.js'
+export { Place } from './lib/Place.js'
 
 // Point-and-click
 export { default as Hotspots } from './lib/Hotspots.js'

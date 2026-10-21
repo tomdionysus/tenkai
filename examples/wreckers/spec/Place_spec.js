@@ -1,4 +1,4 @@
-import { Place } from '../common/Place.js'
+import { Place } from '../../../index.js'
 
 describe('Place', () => {
   // An agent that counts its ticks, remembers its commands and reports every second tick

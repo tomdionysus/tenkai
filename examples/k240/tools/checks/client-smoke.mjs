@@ -6,11 +6,10 @@
 // exits 1 if there was one.
 //
 //   node tools/checks/client-smoke.mjs [seed 1234] [race 1] [days 60]
+import { GameServer, LocalSocket } from '../../../../server.js'
 import fs from 'fs'
 import { GameData } from '../../common/GameData.js'
 import { K240Game } from '../../server/game/K240Game.js'
-import { GameServer } from '../../server/GameServer.js'
-import { LocalSocket } from '../../server/LocalSocket.js'
 import { ClientAssembly } from '../../src/ClientAssembly.js'
 import { K240Client } from '../../src/K240Client.js'
 import { WINDOWS } from '../../src/windows/index.js'

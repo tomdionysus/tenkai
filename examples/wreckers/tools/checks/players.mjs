@@ -4,10 +4,9 @@
 // player's screen holds it; a player who leaves frees his officer for another to take over where he stands.
 //
 //   node tools/checks/players.mjs
+import { GameServer, LocalSocket } from '../../../../server.js'
 import fs from 'fs'
 import { GameClient } from '../../../../index.js'
-import { GameServer } from '../../server/GameServer.js'
-import { LocalSocket } from '../../server/LocalSocket.js'
 import { Sector } from '../../server/Sector.js'
 import { Geometry } from '../../common/Geometry.js'
 import { StreamArea } from '../../common/StreamArea.js'

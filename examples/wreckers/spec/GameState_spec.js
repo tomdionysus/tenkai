@@ -1,5 +1,5 @@
-import { GameState } from '../server/GameState.js'
-import { Place } from '../common/Place.js'
+import { GameState } from '../../../index.js'
+import { Place } from '../../../index.js'
 
 describe('GameState', () => {
   // An agent that moves each player's dot by their commands and reports a bump at x 3

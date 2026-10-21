@@ -1,12 +1,7 @@
-// From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
 /* global WebSocket */
+import { GameClient, GameState, Place } from '../../index.js'
+import { GameServer, WebSocketServer, WebSocketConnection } from '../../server.js'
 import http from 'http'
-import { GameServer } from '../server/GameServer.js'
-import { GameClient } from '../../../index.js'
-import { GameState } from '../common/GameState.js'
-import { Place } from '../common/Place.js'
-import { WebSocketServer } from '../server/WebSocketServer.js'
-import { WebSocketConnection } from '../server/WebSocketConnection.js'
 
 describe('WebSocketServer (Node)', () => {
   const until = (test) => new Promise((resolve) => {

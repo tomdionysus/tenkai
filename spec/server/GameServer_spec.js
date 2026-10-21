@@ -1,8 +1,5 @@
-import { GameServer } from '../server/GameServer.js'
-import { GameClient } from '../../../index.js'
-import { GameState } from '../server/GameState.js'
-import { LocalSocket } from '../server/LocalSocket.js'
-import { Place } from '../common/Place.js'
+import { GameClient, GameState, Place } from '../../index.js'
+import { GameServer, LocalSocket } from '../../server.js'
 
 describe('GameServer, GameClient and LocalSocket', () => {
   // Messages wait in a queue until flushed, so the specs see exactly when each arrives
