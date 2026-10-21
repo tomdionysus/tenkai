@@ -6,6 +6,7 @@
 //   node tools/sheet.mjs
 import fs from 'fs'
 import zlib from 'zlib'
+import { PNG } from '../../../index.js'
 
 const FROM = new URL('../assets/sprite.png', import.meta.url)
 const TO = new URL('../data/sprites.png', import.meta.url)
@@ -31,76 +32,19 @@ const GRIDS = [
 ]
 
 function readPNG (file) {
-  const bytes = fs.readFileSync(file)
-  let at = 8
-  let width, height, type
-  const idat = []
-  while (at < bytes.length) {
-    const length = bytes.readUInt32BE(at)
-    const kind = bytes.toString('ascii', at + 4, at + 8)
-    const data = bytes.subarray(at + 8, at + 8 + length)
-    if (kind === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); type = data[9]; if (data[8] !== 8 || data[12]) throw new Error('only 8-bit non-interlaced PNGs') }
-    if (kind === 'IDAT') idat.push(data)
-    at += 12 + length
+  const p = PNG.decode(fs.readFileSync(file), zlib.inflateSync)
+  if (p.channels === 4) return { width: p.width, height: p.height, data: Buffer.from(p.data.buffer, p.data.byteOffset, p.data.length) }
+  // Other kinds as RGBA
+  const out = Buffer.alloc(p.width * p.height * 4)
+  for (let i = 0; i < p.width * p.height; i++) {
+    const o = i * p.channels
+    if (p.channels >= 3) { out[i * 4] = p.data[o]; out[i * 4 + 1] = p.data[o + 1]; out[i * 4 + 2] = p.data[o + 2]; out[i * 4 + 3] = p.channels === 4 ? p.data[o + 3] : 255 } else { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = p.data[o]; out[i * 4 + 3] = p.channels === 2 ? p.data[o + 1] : 255 }
   }
-  const channels = { 0: 1, 2: 3, 4: 2, 6: 4 }[type]
-  const raw = zlib.inflateSync(Buffer.concat(idat))
-  const stride = width * channels
-  const out = Buffer.alloc(width * height * 4)
-  let prior = Buffer.alloc(stride)
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)]
-    const line = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)))
-    for (let i = 0; i < stride; i++) {
-      const a = i >= channels ? line[i - channels] : 0
-      const b = prior[i]
-      const c = i >= channels ? prior[i - channels] : 0
-      let add = 0
-      if (filter === 1) add = a
-      else if (filter === 2) add = b
-      else if (filter === 3) add = (a + b) >> 1
-      else if (filter === 4) { const p = a + b - c; const pa = Math.abs(p - a); const pb = Math.abs(p - b); const pc = Math.abs(p - c); add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c }
-      line[i] = (line[i] + add) & 255
-    }
-    for (let x = 0; x < width; x++) {
-      const i = x * channels
-      const o = (y * width + x) * 4
-      if (channels >= 3) { out[o] = line[i]; out[o + 1] = line[i + 1]; out[o + 2] = line[i + 2]; out[o + 3] = channels === 4 ? line[i + 3] : 255 } else { out[o] = out[o + 1] = out[o + 2] = line[i]; out[o + 3] = channels === 2 ? line[i + 1] : 255 }
-    }
-    prior = line
-  }
-  return { width, height, data: out }
-}
-
-function crc32 (buf) {
-  let crc = 0xFFFFFFFF
-  for (let n = 0; n < buf.length; n++) {
-    let c = (crc ^ buf[n]) & 0xFF
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1
-    crc = (crc >>> 8) ^ c
-  }
-  return (crc ^ 0xFFFFFFFF) >>> 0
-}
-
-function chunk (type, data) {
-  const length = Buffer.alloc(4)
-  length.writeUInt32BE(data.length)
-  const body = Buffer.concat([Buffer.from(type), data])
-  const crc = Buffer.alloc(4)
-  crc.writeUInt32BE(crc32(body))
-  return Buffer.concat([length, body, crc])
+  return { width: p.width, height: p.height, data: out }
 }
 
 function writePNG (file, { width, height, data }) {
-  const stride = width * 4
-  const raw = Buffer.alloc((stride + 1) * height)
-  for (let y = 0; y < height; y++) data.copy(raw, y * (stride + 1) + 1, y * stride, (y + 1) * stride)
-  const header = Buffer.alloc(13)
-  header.writeUInt32BE(width, 0)
-  header.writeUInt32BE(height, 4)
-  header[8] = 8
-  header[9] = 6
-  fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]))
+  fs.writeFileSync(file, PNG.encode({ width, height, channels: 4, data }, zlib.deflateSync))
 }
 
 const image = readPNG(FROM)

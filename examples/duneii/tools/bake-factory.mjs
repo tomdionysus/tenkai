@@ -11,6 +11,7 @@ import fs from 'fs'
 import path from 'path'
 import zlib from 'zlib'
 import { fileURLToPath } from 'url'
+import { PNG } from '../../../index.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ref = path.join(root, 'reference/factory')
@@ -18,70 +19,21 @@ const out = path.join(root, 'data/factory')
 fs.mkdirSync(out, { recursive: true })
 
 class Png {
+  /** An 8-bit picture: { w, h, bpp (bytes a pixel), p (the rows one after another) }, on Tenkai's PNG. */
   static read (file) {
-    const b = fs.readFileSync(file)
-    let o = 8
-    let w, h, ct
-    const idat = []
-    while (o < b.length) {
-      const n = b.readUInt32BE(o)
-      const t = b.toString('ascii', o + 4, o + 8)
-      const d = b.subarray(o + 8, o + 8 + n)
-      if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9] }
-      if (t === 'IDAT') idat.push(d)
-      o += 12 + n
-    }
-    const r = zlib.inflateSync(Buffer.concat(idat))
-    const bpp = ct === 6 ? 4 : 3
-    const s = w * bpp
-    const p = Buffer.alloc(w * h * bpp)
-    for (let y = 0; y < h; y++) {
-      const f = r[y * (s + 1)]
-      for (let x = 0; x < s; x++) {
-        const a = x >= bpp ? p[y * s + x - bpp] : 0
-        const u = y ? p[(y - 1) * s + x] : 0
-        const c = x >= bpp && y ? p[(y - 1) * s + x - bpp] : 0
-        let v = r[y * (s + 1) + 1 + x]
-        if (f === 1) v += a
-        else if (f === 2) v += u
-        else if (f === 3) v += (a + u) >> 1
-        else if (f === 4) {
-          const q = a + u - c
-          const pa = Math.abs(q - a)
-          const pb = Math.abs(q - u)
-          const pc = Math.abs(q - c)
-          v += pa <= pb && pa <= pc ? a : pb <= pc ? u : c
-        }
-        p[y * s + x] = v & 255
-      }
-    }
-    return { w, h, bpp, p }
+    const png = PNG.decode(fs.readFileSync(file), zlib.inflateSync)
+    return { w: png.width, h: png.height, bpp: png.channels, p: png.data }
   }
 
   /** Palette numbers as grey (number * 8), clear where -1, as the exporter's .index.png files. */
   static writeNumbers (file, w, h, numbers) {
-    const raw = Buffer.alloc(h * (w * 4 + 1))
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const v = numbers[y * w + x]
-        const d = y * (w * 4 + 1) + 1 + x * 4
-        raw[d] = raw[d + 1] = raw[d + 2] = v < 0 ? 0 : v * 8
-        raw[d + 3] = v < 0 ? 0 : 255
-      }
+    const data = new Uint8Array(w * h * 4)
+    for (let i = 0; i < w * h; i++) {
+      const v = numbers[i]
+      data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = v < 0 ? 0 : v * 8
+      data[i * 4 + 3] = v < 0 ? 0 : 255
     }
-    const crc = (buf) => {
-      let c = ~0
-      for (const x of buf) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1 }
-      return ~c >>> 0
-    }
-    const chunk = (t, d) => {
-      const l = Buffer.alloc(4); l.writeUInt32BE(d.length)
-      const td = Buffer.concat([Buffer.from(t), d])
-      const c = Buffer.alloc(4); c.writeUInt32BE(crc(td))
-      return Buffer.concat([l, td, c])
-    }
-    const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 6
-    fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]))
+    fs.writeFileSync(file, PNG.encode({ width: w, height: h, channels: 4, data }, zlib.deflateSync))
   }
 }
 

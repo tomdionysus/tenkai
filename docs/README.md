@@ -137,6 +137,8 @@ Everything below is exported from the package (`import { ... } from 'tenkai'`) u
 ### Images and sound
 
 - [Asset](api/Asset.md): an image, loaded by the engine at start-up.
+- [PNG](api/PNG.md): PNG files read and written exactly, without a library, in a page or under Node: a game's
+  tools' exported pictures, numbers kept as stored.
 - [AssetCache](api/AssetCache.md): images loaded by path when first needed.
 - [Audio](api/Audio.md): a sound or music track in an HTML audio element, loaded at start-up.
 - [SoundManager](api/SoundManager.md): Web Audio background loops and sound effects.

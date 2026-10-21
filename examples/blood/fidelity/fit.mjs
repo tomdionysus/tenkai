@@ -5,28 +5,11 @@
 import fs from 'fs'
 import zlib from 'zlib'
 import Page from '../tools/page.mjs'
+import { PNG } from '../../../index.js'
 
 export function readPNG (file) {
-  const d = fs.readFileSync(file)
-  let i = 8, w, h, ct, idat = []
-  while (i < d.length) {
-    const n = d.readUInt32BE(i), t = d.toString('latin1', i + 4, i + 8), c = d.subarray(i + 8, i + 8 + n)
-    if (t === 'IHDR') { w = c.readUInt32BE(0); h = c.readUInt32BE(4); ct = c[9] }
-    if (t === 'IDAT') idat.push(c)
-    i += 12 + n
-  }
-  const raw = zlib.inflateSync(Buffer.concat(idat)), bpp = { 0: 1, 2: 3, 6: 4 }[ct], stride = w * bpp
-  const out = Buffer.alloc(stride * h)
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1))
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0
-      let v = line[x]
-      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1
-      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c }
-      out[y * stride + x] = v & 255
-    }
-  }
+  const p = PNG.decode(fs.readFileSync(file), zlib.inflateSync)
+  const { width: w, height: h, channels: bpp, data: out } = p
   const grey = new Float32Array(w * h)
   for (let k = 0; k < w * h; k++) grey[k] = bpp === 1 ? out[k] : (out[k * bpp] + out[k * bpp + 1] + out[k * bpp + 2]) / 3
   return { width: w, height: h, grey, rgb: out, bpp }

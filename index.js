@@ -45,6 +45,7 @@ export { default as ServerConfig } from './lib/ServerConfig.js'
 export { default as Assembly } from './lib/Assembly.js'
 export { GameState } from './lib/GameState.js'
 export { Place } from './lib/Place.js'
+export { default as PNG } from './lib/PNG.js'
 
 // Point-and-click
 export { default as Hotspots } from './lib/Hotspots.js'

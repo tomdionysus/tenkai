@@ -3,7 +3,7 @@
  * which is SCUMM's jiffy, scales the 320 by 200 screen up to the canvas, and turns the mouse into game
  * coordinates; the engine does the rest.
  */
-import { GameEngine, IndexedScene, IndexedSurface, Page, SoundManager } from '../../../index.js'
+import { GameEngine, IndexedScene, IndexedSurface, Page, PNG, SoundManager } from '../../../index.js'
 import { OriginalData } from './data.js'
 import { ExportedData } from './data-exported.js'
 import { decodePNG } from './png.js'
@@ -189,15 +189,10 @@ function browserRead (page, base) {
     if (!path.endsWith('.png')) return page.json(base + path)
     var response = await page.window.fetch(base + path)
     if (!response.ok) throw new Error('Could not load ' + path)
-    return decodePNG(new Uint8Array(await response.arrayBuffer()), inflate)
+    return decodePNG(new Uint8Array(await response.arrayBuffer()), PNG.inflate)
   }
 }
 
-/** Decompress zlib data with the browser's own decompressor. */
-async function inflate (bytes) {
-  var stream = new window.Blob([bytes]).stream().pipeThrough(new window.DecompressionStream('deflate'))
-  return new Uint8Array(await new window.Response(stream).arrayBuffer())
-}
 
 /** SCUMM's key codes: ASCII, with F1 to F10 as 315 to 324. */
 function scummKey (e) {
