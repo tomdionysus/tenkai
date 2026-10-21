@@ -16,9 +16,9 @@ Rules that hold for all of it:
 - One class a file named after it, no free functions, no god classes; a class is given its collaborators and never
   reaches into the engine for them; data in `data/`, not code. Nothing reaches for `window` or `Math.random`: the
   page's globals come through Tenkai's `Page`.
-- Gates after each change: the bundle built; `standard` from inside the folder (clean but for `GoldenAxe.js`, whose
-  JSON imports with attributes the bundled eslint cannot parse); the specs; the smoke test (`node tools/smoke.mjs`
-  from the Tenkai root); `frames/play.json` played headless by `tools/frames/live.mjs` against a static server
+- Gates after each change: the bundle built; the types checked (`node_modules/.bin/tsc -p examples/golden-axe` from
+  the Tenkai root); the specs; the smoke test (`npx tsx tools/smoke.ts` from the Tenkai root); `frames/play.json`
+  played headless by `tools/frames/live.ts` against a static server
   (`python3 -m http.server 8057` in the folder: esbuild's server exits in the background) with the whole output
   read for `page error`; then the game in a visible tab. `frames/play.baseline.json` is neither compared against
   nor re-saved (the user's rule).
@@ -28,15 +28,16 @@ Finished work is recorded in `COMPLETED.md`.
 
 ## Layout
 
-- `src/`: the game, one class a file: `main.js` the entry point, `GoldenAxe.js` the GameEngine subclass (keys,
-  assets, the `?round` jump), `GameAssembly.js` the one composition root, `Flow.js` and the seven screens
+- `src/`: the game in TypeScript, one class a file: `main.ts` the entry point, `GoldenAxe.ts` the GameEngine
+  subclass (keys, assets, the `?round` jump), `GameAssembly.ts` the one composition root, `Flow.ts` and the seven screens
   (`TitleScreen`, `SelectScreen`, `PlayMode`, `MapScreen`, `GameOverScreen`, `EndingScreen`, `SoundTest`), a round
   as `StageFactory` making `Stage` from `Floor`, Tenkai's `Camera`, `Waves`, `Arena`, `Spawner` and `StageHud`, the
   characters (`Fighter`, `Player`, `Enemy`, `Thief`, `Pot`, `Alex`, `Villager`) on `Sprite` made by
-  `CharacterSheets`, `Fonts.js` (four BitmapFonts on one sheet) and `Sound.js` (effects and music on SoundManager).
+  `CharacterSheets`, `Fonts.ts` (four BitmapFonts on one sheet) and `Sound.ts` (effects and music on SoundManager),
+  and `types.ts` (the interfaces of `data/*.json` and the game's other shapes).
 - `data/`: `stages.json` (the two rounds' floor bands, events and waves), `enemies.json` (the enemy types, variants
   and attacks), `heroes.json` (the three heroes' numbers and attacks).
-- `spec/`: seven Vitest spec files (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves), with `vitest.config.ts` in the folder.
+- `spec/`: seven Vitest spec files in TypeScript (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves), with `vitest.config.ts` in the folder.
 - `tools/`: `build_atlases.py`, which cuts the ripped sheets in `assets/` into regular-grid atlases in `build/`.
 - `assets/`: the rips (sprite sheets, `music/`, `sfx/`), each folder with a `SOURCES.txt` naming where each file
   came from. Copyrighted; see the rules.
@@ -56,7 +57,7 @@ Finished work is recorded in `COMPLETED.md`.
 - 2026-10-15: the state was written up. Nothing has been done to the game since.
 - 2026-10-21: the folder moved from `local/golden-axe` into `examples/golden-axe` of the Tenkai repository, where
   it is untracked. Left over from the move, to be fixed before anything is run from here:
-  `assets/sfx/SOURCES.txt` points at `../../sounds.js` for the sound mapping, which is `src/Sound.js`.
+  `assets/sfx/SOURCES.txt` points at `../../sounds.js` for the sound mapping, which is `src/Sound.ts`.
 - Spec counts disagree between the old notes (23 in the state, 26 in the plan); the seven spec files hold 33 `it`
   blocks today.
 - The game as it plays: rounds 1 and 2 (`?round=2` starts at Turtle Village) as any of the three heroes, with the
@@ -113,7 +114,7 @@ Whatever the engine lacks for these goes in a gaps file, as the Monkey Island 2 
       is a guess by measurement: one line in `tools/build_atlases.py` to change if a walk still looks off.
 - [ ] H2 The three test pages of the other remakes have no counterpart here.
 - [ ] H3 The 37 Genesis sound effects are mapped to events from their spectrograms, not by ear: check them in the
-      sound test (T on the title) and change the numbers in `src/Sound.js`.
+      sound test (T on the title) and change the numbers in `src/Sound.ts`.
 - [ ] H4 The leftovers of the move from `local/golden-axe` (see "Where it stands"): the sfx SOURCES
       note. (`assets/` stays tracked: the remake's converted
       assets are kept in the repository; only originals are not.)

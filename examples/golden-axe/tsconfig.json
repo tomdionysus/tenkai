@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/golden-axe.tsbuildinfo" },
+  "include": ["src", "spec", "vitest.config.ts"],
+  "exclude": ["build", "dist", "node_modules"]
+}

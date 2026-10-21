@@ -38,7 +38,7 @@ Every frame of the ripped character sheets is a PNG of its own in `assets/frames
 `tools/build_atlases.py` packs every frame they use, and the screen pieces, into one picture, `data/sprites.png`;
 `data/atlases.json` gives each frame's rectangle and its offset from the character's feet (or, standing and moving,
 from under the shoulders), and each animation as a list of frame indexes. The characters' sheets are Tenkai `Sheet`s of packed
-frames (`src/CharacterSheets.js`). To change an animation, edit its
+frames (`src/CharacterSheets.ts`). To change an animation, edit its
 numbers and run the builder (a second; it needs Pillow and numpy):
 
 ```
@@ -49,9 +49,10 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy
 
 It writes `data/sprites.png` and `data/atlases.json`, whose `version` the page fetches the sheet by.
 
-Checks, from the repository root: `node tools/smoke.mjs` (every game loaded in headless Chrome) and
-`node tools/frames/frames.mjs check examples/golden-axe/frames/play.json` (a scripted play compared frame for
-frame with `frames/play.baseline.json`, against the page served on 127.0.0.1:8047), both with `CHROME` set.
+Checks, from the repository root: `node_modules/.bin/tsc -p examples/golden-axe` (the types),
+`npx tsx tools/smoke.ts` (every game loaded in headless Chrome) and
+`npx tsx tools/frames/frames.ts check examples/golden-axe/frames/play.json` (a scripted play compared frame for
+frame with `frames/play.baseline.json`, against the page served on 127.0.0.1:8047), the last two with `CHROME` set.
 
 ## Controls
 
@@ -80,7 +81,7 @@ frame with `frames/play.baseline.json`, against the page served on 127.0.0.1:804
 
 ## Where it differs from the arcade
 
-- Sound effects come from the Genesis version; no arcade rip exists. They are 37 numbered files; `src/Sound.js`
+- Sound effects come from the Genesis version; no arcade rip exists. They are 37 numbered files; `src/Sound.ts`
   says which plays for which event, and the sound test plays them by number.
 - All three heroes play with the same moves and their own sheets; their speeds, blows and magic differ as the
   arcade's do, by numbers in `data/heroes.json` rather than the arcade's own.
@@ -95,19 +96,19 @@ frame with `frames/play.baseline.json`, against the page served on 127.0.0.1:804
 
 One class a file, each given what it uses:
 
-- `src/main.js`: the entry point; `src/GoldenAxe.js`: the GameEngine subclass, its key bindings and assets;
-  `src/GameAssembly.js`: the one composition root.
-- `src/Flow.js` and the screens, each a Tenkai mode: `TitleScreen`, `SelectScreen`, `PlayMode`, `MapScreen`,
+- `src/main.ts`: the entry point; `src/GoldenAxe.ts`: the GameEngine subclass, its key bindings and assets;
+  `src/GameAssembly.ts`: the one composition root.
+- `src/Flow.ts` and the screens, each a Tenkai mode: `TitleScreen`, `SelectScreen`, `PlayMode`, `MapScreen`,
   `GameOverScreen`, `EndingScreen`, `SoundTest`.
-- A round: `src/StageFactory.js` makes `Stage` (the order of a step) from `Floor`, Tenkai's `Camera`, `Waves`,
+- A round: `src/StageFactory.ts` makes `Stage` (the order of a step) from `Floor`, Tenkai's `Camera`, `Waves`,
   `Arena` (the battlefield as its fighters see it), `Spawner` and `StageHud`.
 - The characters: `Fighter`, `Player`, `Enemy`, `Thief`, `Pot`, `Alex`, `Villager`; `Sprite` is a character on
   screen, a Tenkai Entity whose sheet is anchored at the feet, made by `CharacterSheets`.
-- `src/Fonts.js` (four Tenkai BitmapFonts on one sheet), `src/Sound.js` (effects and music on Tenkai's
+- `src/Fonts.ts` (four Tenkai BitmapFonts on one sheet), `src/Sound.ts` (effects and music on Tenkai's
   SoundManager, on the engine's audio context); the UI sheet's pieces and the HUD's pot are Tenkai PictureAtlases
   and the camera a Tenkai Camera.
 - `data/stages.json`, `data/enemies.json`, `data/heroes.json`: the round layouts, the enemy types and variants, the
-  three heroes' numbers and attacks.
+  three heroes' numbers and attacks; `src/types.ts`: their interfaces and the game's other shapes.
 - `spec/`: the Vitest specs (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves).
 - `tools/build_atlases.py`: the atlas builder; `frames/play.json`: a scripted play for the headless check.
 - `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done).
@@ -125,7 +126,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `src/`: the client on Tenkai, in TypeScript; `src/main.ts` is its entry
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
 - `tools/`: the extraction, data and check tools

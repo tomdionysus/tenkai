@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Golden Axe (Sega, arcade, 1989), rounds 1 and 2, rebuilt on Tenkai",
   "scripts": {
-    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
-    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8047",
+    "build": "../../node_modules/.bin/esbuild src/main.ts --bundle --minify --outfile=dist/main.js",
+    "start": "../../node_modules/.bin/esbuild src/main.ts --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8047",
     "test": "../../node_modules/.bin/vitest run"
   }
 }
