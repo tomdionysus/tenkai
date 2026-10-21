@@ -152,7 +152,7 @@ export class PlayInput {
       else this.commands.run(held.button.icon)
       return
     }
-    this.gui.line.frames = 0
+    this.gui.line.clear()
     if (held.building) {
       if (this.view.click === 'demolish') this.open.demolish(held.building)
       else this.open.building(held.building)

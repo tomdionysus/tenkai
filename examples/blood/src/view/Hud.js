@@ -2,7 +2,7 @@
 // ammo box with their numbers, the armour gauges, the keys, the pack, the messages; and the weapon's QAV animation,
 // as the server says which plays and from when. All in Blood's 320x200 screen, scaled to the window as the original
 // was to a 4:3 monitor, gathered each frame for the 3D view to draw in WebGL over the world (view/Overlay.js).
-import { ScreenFit } from '../../../../index.js'
+import { ScreenFit, MessageLog } from '../../../../index.js'
 import Overlay from './Overlay.js'
 
 // The pack's icons: the doctor's bag, the diving suit, the crystal ball, beast vision, the jumping boots (gPackIcons)
@@ -12,16 +12,15 @@ const pad = (n) => String(Math.max(0, Math.min(999, n | 0))).padStart(3, ' ')
 export default class Hud {
   constructor (game) {
     this.game = game
-    this.messages = []
+    // The messages at the top left: four at most, each four seconds (240 steps)
+    this.messages = new MessageLog({ lines: 4, hold: 240 })
     this.overlay = new Overlay(game.indexes.tiles)
     this.qavs = null
     game.page.json('data/qavs.json').then((q) => { this.qavs = q })
   }
 
   say (text) {
-    if (!text) return
-    this.messages.push({ text, until: this.game.page.now() + 4000 })
-    if (this.messages.length > 4) this.messages.shift()
+    this.messages.say(text)
   }
 
   /** Blood's 320x200 screen inside the window, its pixels 1.2 times as tall as wide (a 4:3 monitor), at the bottom */
@@ -141,8 +140,6 @@ export default class Hud {
 
   /** The messages, newest last, in Blood's small font */
   text () {
-    const now = this.game.page.now()
-    this.messages = this.messages.filter((m) => m.until > now)
-    this.messages.forEach((m, i) => this.overlay.text(m.text, 2, 2 + i * 8, 0))
+    this.messages.texts.forEach((text, i) => this.overlay.text(text, 2, 2 + i * 8, 0))
   }
 }

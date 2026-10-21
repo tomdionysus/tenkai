@@ -1,4 +1,4 @@
-import { GameEngine, TiledScene, Entity, Sheet, Page } from '../../../index.js'
+import { GameEngine, TiledScene, Entity, Sheet, MessageLog, Page } from '../../../index.js'
 import ORIGINAL_MAP from '../data/map.json' with { type: 'json' }
 import TILESET from '../assets/tileset_dungeon.json' with { type: 'json' }
 import Editor from './editor.js'
@@ -34,7 +34,8 @@ class TimTheEnchanter extends GameEngine {
     this.addAsset('dungeon', 'assets/tileset_dungeon.png')
     this.addAsset('gallagher', 'assets/gallagher.png')
     this.page = options.page
-    this.message = null
+    // A message under the room for three seconds
+    this.messages = new MessageLog({ hold: 180 })
   }
 
   init () {
@@ -81,14 +82,13 @@ class TimTheEnchanter extends GameEngine {
   }
 
   update (dt) {
+    this.messages.step()
     if (this.input.pressed('mode')) this.setMode(this.mode === this.play ? this.editor : this.play)
     super.update(dt)
   }
 
   say (text) {
-    this.message = text
-    if (this.messageTimer) this.messageTimer.cancel()
-    this.messageTimer = this.after(3, () => { this.message = null })
+    this.messages.say(text)
   }
 
   saveMap () {
@@ -112,14 +112,14 @@ class TimTheEnchanter extends GameEngine {
     context.font = '16px Georgia, "Times New Roman", serif'
     context.fillStyle = '#b8a888'
     this.mode.help.forEach((line, i) => context.fillText(line, 24, 500 + i * 22))
-    if (this.message) {
+    if (this.messages.text) {
       context.font = 'italic 20px Georgia, "Times New Roman", serif'
       context.textAlign = 'center'
-      var w = context.measureText(this.message).width + 40
+      var w = context.measureText(this.messages.text).width + 40
       context.fillStyle = 'rgba(0, 0, 0, 0.75)'
       context.fillRect(this.width / 2 - w / 2, 300, w, 40)
       context.fillStyle = '#f0e0b8'
-      context.fillText(this.message, this.width / 2, 310)
+      context.fillText(this.messages.text, this.width / 2, 310)
     }
     context.restore()
   }

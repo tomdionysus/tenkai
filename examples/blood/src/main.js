@@ -68,6 +68,7 @@ export default class BloodClient extends GameEngine {
   }
 
   update (dt) {
+    if (this.hud) this.hud.messages.step()
     if (!this.client || !this.client.player || !this.world) return
     const i = this.input
     if (i.pressed('lookCenter')) this.look.horiz = 100

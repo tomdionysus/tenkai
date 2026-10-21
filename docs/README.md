@@ -43,6 +43,8 @@ Everything below is exported from the package (`import { ... } from 'tenkai'`) u
 - [MessageQueue](api/MessageQueue.md): a modal message box's messages, shown in turn, each held before a click can
   dismiss it.
 - [MessageLine](api/MessageLine.md): a status line whose messages wait by importance, are held, and scroll in.
+- [MessageLog](api/MessageLog.md): the last few messages, each shown for so many steps, the oldest dropped: a
+  status line that clears itself, a shooter's corner messages.
 - [Ticker](api/Ticker.md): a status strip run as a ticker tape, messages crossing it a pixel column a frame,
   with a text held alone for a pause.
 - [RollingCounter](api/RollingCounter.md): money or a score running toward its value, its digits rolling.

@@ -1,4 +1,4 @@
-import { Palette } from '../../../index.js'
+import { Palette, MessageLog } from '../../../index.js'
 
 // What every screen and window of the page shares: the engine, the session with the server, the pictures, frames
 // and fonts, the screens' layouts and the texts, the sounds; the holding of the belt's time while anything is open
@@ -33,8 +33,8 @@ export class Gui {
     this.frame = null
     /** A window's colours: the game's 32, then the window's darkened 16. */
     this.windowPalette = Gui.windowPalette(assets.palettes)
-    /** The message line's text and how many frames it still shows. */
-    this.line = { text: '', frames: 0 }
+    /** The message line: a text shown for so many frames (Tenkai's MessageLog) */
+    this.line = new MessageLog({ hold: 50 })
     /** Set by the page: the belt map, for picking an asteroid. */
     this.picker = null
     /** Set by the page: opens a window by name, or by a building's kind. */
@@ -66,14 +66,15 @@ export class Gui {
 
   /** A text on the message line for 50 frames (a refusal, a building's name). */
   say (text, frames = 50) {
-    this.line = { text: typeof text === 'number' ? this.text.text(text) : text, frames }
+    this.line.clear()
+    this.line.say(typeof text === 'number' ? this.text.text(text) : text, frames)
     if (this.sounds) this.sounds.effect(17)
   }
 
   /** The message line's text now, a frame on. */
   step () {
-    if (this.line.frames > 0) this.line.frames--
-    return this.line.frames > 0 ? this.line.text : ''
+    this.line.step()
+    return this.line.text
   }
 
   /** The belt map opened for the player to click an asteroid, then `then(slot)`. */
