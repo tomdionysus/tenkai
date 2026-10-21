@@ -1,0 +1,10 @@
+{
+  "name": "tenkai-example-arkanoid",
+  "private": true,
+  "type": "module",
+  "description": "Arkanoid: a minimal brick breaker, the smallest complete Tenkai game",
+  "scripts": {
+    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
+    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8046"
+  }
+}

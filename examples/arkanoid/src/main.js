@@ -1,4 +1,4 @@
-import { GameEngine, Scene, Entity, Sheet } from '../../index.js'
+import { GameEngine, Scene, Entity, Sheet } from '../../../index.js'
 
 const COLUMNS = 10
 const BRICK_WIDTH = 64
