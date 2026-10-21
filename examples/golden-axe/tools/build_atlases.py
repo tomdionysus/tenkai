@@ -20,6 +20,7 @@ Frame references:
     (x, y, w, h)    a rectangle on the sheet; only sprite pixels inside it are kept
     (N, 'left') / (N, 'right')
                     one half of a segmented frame that holds two touching sprites
+    (N, 'mirror')   frame N drawn facing the other way on the sheet, mirrored to face as the rest
 """
 import json
 import os
@@ -72,8 +73,9 @@ GILIUS = {
     'attack1': [7, 10],
     'attack2': [8, 11],
     'attack3': [9, 12],
-    # The run attack is a forward roll, axe out, over and round, up on one knee with the axe swung
-    'runAttack': [53, 52, 51, 50, 49, 48],
+    # The run attack is a forward roll, axe out, over and round, up on one knee with the axe swung (the last two
+    # frames face the other way on the sheet)
+    'runAttack': [48, 49, 50, 51, (52, 'mirror'), (53, 'mirror')],
     'backAttack': [14],
     'jump': [43, 44],
     'jumpAttack': [46],
@@ -276,8 +278,12 @@ def build(name, spec):
     for anim, refs in spec['anims'].items():
         frames = []
         for ref in refs:
+            mirror = False
             if isinstance(ref, int):
                 rect = segs[ref]
+            elif len(ref) == 2 and ref[1] == 'mirror':
+                rect = segs[ref[0]]
+                mirror = True
             elif len(ref) == 2:
                 rect = split_half(mask, segs[ref[0]], ref[1])
             else:
@@ -285,6 +291,8 @@ def build(name, spec):
             # Hand-placed rectangles skip the label filter, which would drop small sprites
             hand_placed = not isinstance(ref, int) and len(ref) == 4
             frame = cut(sheet, raw if hand_placed else mask, rect)
+            if mirror:
+                frame = frame[:, ::-1]
             frames.append((frame, anchor(frame, anim in TORSO_ANCHORED)))
         anims[anim] = frames
 
