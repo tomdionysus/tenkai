@@ -14,10 +14,10 @@ Bash: use the Read tool with offset/limit, and Python scripts for edits and sear
   (`exe/hunks.json`: hunk addresses), `look/` scratch pictures.
 - `listings/game/`: the program disassembled by the kit's rd.py (parts of ~150 KB, named by address range).
 - `tools/`: this game's Python tools (exporters, emulator profiles, traces). General Amiga or Westwood tools go in
-  `../amiga-tools` instead.
-- `remake/data/`: exported data the remake loads (PNG in the game palette, JSON).
-- `remake/src/`: the game logic (no DOM, no drawing, no timers), shared by server and checks.
-- `remake/server/`: the Node server. `remake/client/`: the Tenkai page.
+  `../../tools/amiga` instead.
+- `data/`: exported data the remake loads (PNG in the game palette, JSON).
+- `common/`: the game logic (no DOM, no drawing, no timers), shared by server and checks.
+- `server/`: the Node server. `src/`: the Tenkai page.
 
 ## Code rules
 

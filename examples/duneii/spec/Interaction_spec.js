@@ -1,4 +1,4 @@
-import { Interaction } from '../remake/client/Interaction.js'
+import { Interaction } from '../src/Interaction.js'
 
 describe('Interaction', () => {
   it('should start idle and know when it is', () => {

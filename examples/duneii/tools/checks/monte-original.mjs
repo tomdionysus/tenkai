@@ -4,13 +4,13 @@
 // differ as the original's randomness would; monte-compare.mjs sets them against the remake's (monte-remake.mjs).
 // Each run is <out-dir>/original-<k>.jsonl: a header line { seed }, then { timer, units } lines.
 //
-//   node local/duneii/tools/checks/monte-original.mjs <out-dir> [runs 8] [seconds 120] [every-frames 10] [first 0]
+//   node examples/duneii/tools/checks/monte-original.mjs <out-dir> [runs 8] [seconds 120] [every-frames 10] [first 0]
 
 import fs from 'fs'
 import path from 'path'
 import { execFileSync } from 'child_process'
 import { fileURLToPath } from 'url'
-import { A500 } from '../../../amiga-tools/js/A500.mjs'
+import { A500 } from '../../../../tools/amiga/js/A500.mjs'
 import { DuneRecords } from './DuneRecords.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -27,7 +27,7 @@ const commands = execFileSync('sh', [path.join(here, 'original-commands.sh')], {
 for (let k = Number(first); k < Number(first) + Number(runs); k++) {
   const started = Date.now()
   const a500 = new A500({
-    binary: path.resolve(root, '../amiga-tools/native/a500/a500'),
+    binary: path.resolve(root, '../../tools/amiga/native/a500/a500'),
     rom: path.join(process.env.HOME, 'Amiga/Kickstart 1.3.rom'),
     disks: [path.join(root, 'original/DUNE2-1.ADF'), path.join(root, 'original/DUNE2-2.ADF')]
   })

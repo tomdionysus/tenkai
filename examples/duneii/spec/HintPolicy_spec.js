@@ -1,4 +1,4 @@
-import { HintPolicy } from '../remake/client/HintPolicy.js'
+import { HintPolicy } from '../src/HintPolicy.js'
 
 describe('HintPolicy', () => {
   const make = (shown = []) => {

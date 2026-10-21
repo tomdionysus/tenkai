@@ -5,7 +5,7 @@ every scenario's seed (or the seeds given).
 
 The original routine is called on its own: the program image loaded at its address, buffer 9 laid out as the
 game lays it out (the 64x64 map of 6-byte tiles at +$180, the unit pool after it, cleared), ICON.MAP loaded, and
-the scratch buffer 8 given. Each map's 4096 ground tiles are compared with remake/src/MapGenerator.js (run in
+the scratch buffer 8 given. Each map's 4096 ground tiles are compared with common/MapGenerator.js (run in
 Node) and the first difference reported.
 """
 import glob, json, os, struct, subprocess, sys

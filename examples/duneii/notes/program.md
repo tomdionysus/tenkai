@@ -23,11 +23,11 @@ Seed: a long at $45508; bytes 1-3 are the register (byte 0 unused). Each call:
     b3 = b3 >> 1 | x << 7
     return b3 ^ b2
 
-The map generator seeds it with the scenario's Seed (`move.l d7, $45508`). Remake: `remake/src/Random.js`.
+The map generator seeds it with the scenario's Seed (`move.l d7, $45508`). Remake: `common/Random.js`.
 
 ## Landscape generator ($c6bc)
 
-One argument, the seed (long). Remake: `remake/src/MapGenerator.js`, which documents the steps. In short:
+One argument, the seed (long). Remake: `common/MapGenerator.js`, which documents the steps. In short:
 272 heights (rnd & 15, at most 10) in a grid area at buffer 9 (+0, before the map); (rnd & 15) + 1 bumps of 21
 cells around random cells (`$3d00c`, clamped to 0-272: index 272 is one past the 272, read uncleared in the
 original but zero in practice); (rnd & 3) + 1 pits; grid heights on every fourth tile; averaging pairs from the
@@ -46,7 +46,7 @@ compares the 4096 ground tiles with MapGenerator: 66 of 66 identical. Assumption
 the unit pool is clear when the map is generated (it is reset before a scenario loads), so reads past the map are
 zeros.
 
-## Tables (exported by `tools/export_tables.py` to `remake/data/*.json`)
+## Tables (exported by `tools/export_tables.py` to `data/*.json`)
 
 | Table | Address | Entries | Notes |
 |---|---|---|---|

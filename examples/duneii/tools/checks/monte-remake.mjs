@@ -3,14 +3,14 @@
 // itself (no orders) for a while, every unit sampled every few game ticks in the same form as the original's.
 // Each run is <out-dir>/remake-<k>.jsonl: a header line { seed }, then { timer, units } lines.
 //
-//   node local/duneii/tools/checks/monte-remake.mjs <out-dir> [runs 8] [seconds 120] [every-ticks 10] [scenario SCENA001]
+//   node examples/duneii/tools/checks/monte-remake.mjs <out-dir> [runs 8] [seconds 120] [every-ticks 10] [scenario SCENA001]
 
 import fs from 'fs'
 import path from 'path'
-import { BattleBuilder } from '../../remake/src/BattleBuilder.js'
-import { DuneGame } from '../../remake/src/DuneGame.js'
-import { ComputerPlayer } from '../../remake/src/ComputerPlayer.js'
-import { Campaign } from '../../remake/src/Campaign.js'
+import { BattleBuilder } from '../../common/BattleBuilder.js'
+import { DuneGame } from '../../common/DuneGame.js'
+import { ComputerPlayer } from '../../common/ComputerPlayer.js'
+import { Campaign } from '../../common/Campaign.js'
 
 const [out, runs = '8', seconds = '120', every = '10', scenario = 'SCENA001'] = process.argv.slice(2)
 if (!out) {
@@ -18,7 +18,7 @@ if (!out) {
   process.exit(2)
 }
 fs.mkdirSync(out, { recursive: true })
-const read = (p) => JSON.parse(fs.readFileSync(new URL('../../remake/data/' + p, import.meta.url), 'utf8'))
+const read = (p) => JSON.parse(fs.readFileSync(new URL('../../data/' + p, import.meta.url), 'utf8'))
 const tables = {}
 for (const k of ['units', 'structures', 'landscape', 'houses', 'actions', 'iconmap', 'explosions']) tables[k] = read(k + '.json')
 tables.build = read('scripts/BUILD_EMC.json')

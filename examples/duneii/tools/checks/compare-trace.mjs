@@ -2,9 +2,9 @@
 // creation order, compared on the game timer (the original's 50 a second against the remake's ticks); prints, for
 // each sample, the units that differ in position (tiles) or facing.
 //
-//   node local/duneii/tools/checks/compare-trace.mjs <trace.jsonl> [ticks-a-second 20]
+//   node examples/duneii/tools/checks/compare-trace.mjs <trace.jsonl> [ticks-a-second 20]
 import fs from 'fs'
-const R = new URL('../../remake/', import.meta.url).pathname
+const R = new URL('../../', import.meta.url).pathname
 const { BattleBuilder } = await import(R + 'src/BattleBuilder.js')
 const { DuneGame } = await import(R + 'src/DuneGame.js')
 const { ComputerPlayer } = await import(R + 'src/ComputerPlayer.js')

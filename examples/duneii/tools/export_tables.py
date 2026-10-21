@@ -1,4 +1,4 @@
-"""Exports the program's data tables to remake/data as JSON: units, structures, houses, actions, landscape.
+"""Exports the program's data tables to data as JSON: units, structures, houses, actions, landscape.
 
     export_tables.py
 

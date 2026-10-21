@@ -1,4 +1,4 @@
-import { Deaths } from '../remake/client/Deaths.js'
+import { Deaths } from '../src/Deaths.js'
 
 describe('Deaths', () => {
   const make = (seen = true) => {

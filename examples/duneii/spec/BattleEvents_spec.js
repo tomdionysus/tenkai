@@ -1,6 +1,6 @@
-import { BattleEvents } from '../remake/client/BattleEvents.js'
-import { Interaction } from '../remake/client/Interaction.js'
-import { Selection } from '../remake/client/Selection.js'
+import { BattleEvents } from '../src/BattleEvents.js'
+import { Interaction } from '../src/Interaction.js'
+import { Selection } from '../src/Selection.js'
 
 describe('BattleEvents', () => {
   const spy = (...names) => Object.fromEntries(names.map((n) => [n, jasmine.createSpy(n)]))

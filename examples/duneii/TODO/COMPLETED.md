@@ -15,7 +15,7 @@
   FORM MENT), fonts (NEW6P and NEW8P in colours 1 and 31, INTRO in 1 and 2), the tokenised scenarios
   (`tools/scenario.py`: big-endian words, a u16 key of section and key, ending in $ffff), EMC scripts (IFF FORM
   EMC2), MXTX music and sound (every sample in an `MXTX` file; nothing in the program's data hunks).
-- Exporters into `remake/data`: `export.py` (palette, tiles, shapes, pictures, animations, fonts, strings),
+- Exporters into `data`: `export.py` (palette, tiles, shapes, pictures, animations, fonts, strings),
   `export_tables.py` (the program's tables, each JSON file carrying a `fields` note of where each field comes
   from), `export_widgets.py` (the play screen's widget table at $40668, 24 bytes an entry), `export-sound.mjs`
   (every instrument of DUNEGAME.ENG as WAV; the effect table at $3b200 and the spoken phrases at $3b364),
@@ -29,13 +29,13 @@
   shot headless by `tools/checks/screenshot.mjs` and compared with `reference/`; `build-check.mjs` compares
   building with the original's log (for every countDown logged, the same credits and remainder, steps 7 game ticks
   apart); `battle.mjs` runs a battle headless.
-- Server (`remake/src`), ported from the program and OpenDUNE: the game timer (50 ticks a second) and game speed;
+- Server (`common`), ported from the program and OpenDUNE: the game timer (50 ticks a second) and game speed;
   the structure, house and production loops (building checked against the original: 0 differing); BUILD.EMC on
   the script machine (states, delivery, refining); structure animations (`StructureAnimator` stays the server's:
   its pauses draw on the battle's shared random numbers); power and storage; unit speed and movement ticks; the
   harvesting rate and spice; the refinery calling, docking and unloading a harvester; friendly fire; win and lose
   (WinFlags, LoseFlags, the 7200-tick minimum).
-- Client (`remake/client`): the battlefield a TiledScene (ground and shroud) with structures, units, shots and
+- Client (`src`): the battlefield a TiledScene (ground and shroud) with structures, units, shots and
   explosions as Entities; the panels an IndexedScene; the factory window and hints Screens; 50 steps a second;
   sound effects and speech from DUNEGAME.ENG (`notes/sound.md`). Pixel for pixel with the original: the play
   screen, the factory window, the placing panel and cursor, the hints. The system's pointer, not a drawn Cursor

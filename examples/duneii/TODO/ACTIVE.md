@@ -1,9 +1,9 @@
 # Dune II on Tenkai: active plan
 
 Dune II: The Building of a Dynasty (Westwood Studios / Virgin Games, Amiga, 1993) remade on Tenkai from the
-original's own code and data. The game runs in a Node server (`remake/src`, plain classes with no drawing, no DOM
-and no timers of their own, ticked at the original's 50 a second by `remake/server.mjs`); the browser page
-(`remake/client`, on Tenkai) draws the state and sends orders. It must play exactly like the original, checked
+original's own code and data. The game runs in a Node server (`common`, plain classes with no drawing, no DOM
+and no timers of their own, ticked at the original's 50 a second by `server/index.mjs`); the browser page
+(`src`, on Tenkai) draws the state and sends orders. It must play exactly like the original, checked
 against the original running in the Amiga kit's emulator; resizable screens are the one difference allowed from
 the start, and the whole is laid out so allied, PvP or mixed multiplayer can follow. Started 2026-10-13.
 
@@ -17,7 +17,7 @@ Rules that hold for all of it:
 - Every mechanism is found in the original before it is written: the program unpacked and disassembled (the kit's
   rd.py, routines named after OpenDUNE's, the same Westwood C code base), the original run in the kit's A500
   emulator and traced. No 68k addresses or constants in the remake's code: provenance in `notes/`, tables in the
-  class that uses them or in `remake/data` JSON.
+  class that uses them or in `data` JSON.
 - Code rules (the user, 2026-10-11): one class per file named after it; no free functions; collaborators injected
   at construction (never a shared `game` object, module singletons or fields patched afterwards); no god classes;
   a switch or a table over an if chain. No emoji anywhere.
@@ -47,19 +47,19 @@ Finished work is recorded in `COMPLETED.md`; the findings about the original are
   game's records in memory), `scripts.md` and `script-functions.md` (the EMC machine and its function tables),
   `logic.md` (matching the battle tick for tick), `sound.md` (MXTX music and effects).
 - `tools/`: this game's exporters and checks. `unpack.py` (the program unpacked by running its own decruncher),
-  `export.py` (palette, tiles, shapes, pictures, animations, fonts, strings into `remake/data`), `export_tables.py`
+  `export.py` (palette, tiles, shapes, pictures, animations, fonts, strings into `data`), `export_tables.py`
   (the program's unit, structure, house, action and landscape tables), `export_widgets.py` (the play screen's
   widget table at $40668), `scenario.py` (the tokenised scenarios), `export-sound.mjs`, `export-explosions.mjs`,
   `bake-factory.mjs`, `emc-list.mjs`, `emurun.py` (the original under the kit's AmigaOS shim); `checks/` the gates
   (`build-check.mjs`, `battle.mjs`, `screenshot.mjs`, `fog-compare.mjs`, `original-play.sh`, `original-trace.mjs`,
   `original-refinery.mjs`, `original-mentat.sh`, `original-campaign.mjs`, `compare-trace.mjs`, `mapcheck.py`,
   `mapgen.mjs`, the `monte-*.mjs` scripts).
-- `remake/data/`: the exported data the remake loads (PNG in the game palette, JSON tables, strings, scripts,
+- `data/`: the exported data the remake loads (PNG in the game palette, JSON tables, strings, scripts,
   scenarios, sounds).
-- `remake/src/`: the game logic, shared by the server and the checks. `remake/server/`: the Node server's parts
+- `common/`: the game logic, shared by the server and the checks. `server/`: the Node server's parts
   (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`, `GameSaves`,
-  `SaveSlots`). `remake/server.mjs` puts them together. `remake/client/`: the Tenkai page (built into
-  `remake/out/main.js`, git-ignored); `remake/index.html` the page.
+  `SaveSlots`). `server/index.mjs` puts them together. `src/`: the Tenkai page (built into
+  `dist/main.js`, git-ignored); `index.html` the page.
 - `spec/`: the client's Jasmine specs (43 files) and `support/jasmine.json`.
 - `TODO/`: this plan and `COMPLETED.md`.
 
@@ -82,25 +82,25 @@ As of 2026-10-14 (the last date in the old plans):
   Dune by OpenDUNE where no capture exists.
 - Screen: in a battle the play screen fills the window at the zoom (the map the whole width, the sidebar laid
   over it); between battles the original's 320 x 200 centred. Game controls holds Full screen and Zoom.
-- The old plans refer to a separate repository `local/duneii-unit`, where the original's UNIT.EMC was run by
+- The old plans refer to a separate repository `examples/duneii-unit`, where the original's UNIT.EMC was run by
   translation, as the reference to compare the hand-written unit behaviours against. `local/` no longer exists in
   this checkout, so that reference is not at hand; the decision it records (the user: never merge it) stands.
-- The tools find the Amiga kit at `../amiga-tools` (and the shell scripts at `local/amiga-tools/native/a500`),
+- The tools find the Amiga kit at `../../tools/amiga` (and the shell scripts at `tools/amiga/native/a500`),
   which no longer exists; the kit is now `tools/amiga` at the repository root (`../../tools/amiga` from here).
   Every script that imports the kit (`unpack.py`, `export.py`, `emurun.py`, `emc-list.mjs`, `export-sound.mjs`,
   `checks/mapcheck.py`, `fog-compare.mjs`, `original-refinery.mjs`, `original-play.sh`, `original-mentat.sh`,
   `original-commands.sh`) needs its path changed before it runs again. The usage comments still say
-  `node local/duneii/...`.
+  `node examples/duneii/...`.
 - The fog at 40 s: 50 tiles uncovered in both, 5 only in the original (the diagonal neighbours of infantry, whose
   sight is 1), which neither the Amiga's fog routine ($10b7e, the rounded distance $2182a) nor OpenDUNE's would
   uncover as read: unexplained.
 
 ### Running it
 
-- Build the client: `npx esbuild remake/client/main.js --bundle --format=esm --outfile=remake/out/main.js` from
+- Build the client: `npx esbuild src/main.js --bundle --format=esm --outfile=dist/main.js` from
   `examples/duneii`.
-- The user's game is on 8060 (`node remake/server.mjs 8060 127.0.0.1 --resume <save>`; restart it only for a
-  client build); test servers on private ports (8061, 8064, 8065). A scenario: `node remake/server.mjs 8064
+- The user's game is on 8060 (`node server/index.mjs 8060 127.0.0.1 --resume <save>`; restart it only for a
+  client build); test servers on private ports (8061, 8064, 8065). A scenario: `node server/index.mjs 8064
   127.0.0.1 SCENA004`.
 - Gates after every change: `npx jasmine --config=spec/support/jasmine.json` (never `npm test`);
   `node tools/checks/build-check.mjs` ("compared 23 differing 0"); `tools/checks/battle.mjs`; the round trip on

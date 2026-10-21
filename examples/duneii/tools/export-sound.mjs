@@ -1,19 +1,19 @@
 // The Amiga Dune II's in-game sounds for the remake (notes/sound.md): every instrument of DUNEGAME.ENG (effects and
 // speech) as a WAV at the rate its note 60 plays at, and the program's effect table ($3b200: note, program,
-// duration, velocity per id) with its spoken phrases ($3b364) as remake/data/sound/effects.json, each effect's rate
+// duration, velocity per id) with its spoken phrases ($3b364) as data/sound/effects.json, each effect's rate
 // relative to its WAV. Also the in-game ambient track (19): its looped instrument's notes and loop.
 //
-//   node local/duneii/tools/export-sound.mjs
+//   node examples/duneii/tools/export-sound.mjs
 
 import fs from 'fs'
 import path from 'path'
-import { MxtxFile } from '../../amiga-tools/tools/westwood/MxtxFile.mjs'
-import { WavWriter } from '../../amiga-tools/tools/westwood/WavWriter.mjs'
+import { MxtxFile } from '../../../tools/amiga/tools/westwood/MxtxFile.mjs'
+import { WavWriter } from '../../../tools/amiga/tools/westwood/WavWriter.mjs'
 
 class SoundExport {
   constructor ({ root }) {
     this.root = root
-    this.out = path.join(root, 'remake/data/sound')
+    this.out = path.join(root, 'data/sound')
   }
 
   static get BASE () { return 0x1088 }

@@ -2,17 +2,17 @@
 // near full, and shoot the trip home, the docking, the unloading and the leaving, with records logged
 // (reference/refinery). Uses the a500 poke command for the cheats.
 //
-//   node local/duneii/tools/checks/original-refinery.mjs <out-dir>
+//   node examples/duneii/tools/checks/original-refinery.mjs <out-dir>
 import fs from 'fs'
 import { execFileSync } from 'child_process'
 const root = new URL('../..', import.meta.url).pathname.replace(/\/$/, '')
 const S = process.argv[2]
 if (!S) { console.log('usage: original-refinery.mjs <out-dir>'); process.exit(2) }
 fs.mkdirSync(S, { recursive: true })
-const { A500 } = await import(root + '/../amiga-tools/js/A500.mjs')
+const { A500 } = await import(root + '/../../tools/amiga/js/A500.mjs')
 const { Png } = await import('./Png.mjs')
 const { DuneRecords } = await import(root + '/tools/checks/DuneRecords.mjs')
-const a500 = new A500({ binary: root + '/../amiga-tools/native/a500/a500', rom: process.env.HOME + '/Amiga/Kickstart 1.3.rom', disks: [root + '/original/DUNE2-1.ADF', root + '/original/DUNE2-2.ADF'] })
+const a500 = new A500({ binary: root + '/../../tools/amiga/native/a500/a500', rom: process.env.HOME + '/Amiga/Kickstart 1.3.rom', disks: [root + '/original/DUNE2-1.ADF', root + '/original/DUNE2-2.ADF'] })
 await a500.start()
 try {
   await a500.script(execFileSync('sh', [root + '/tools/checks/original-commands.sh'], { encoding: 'utf8' }))

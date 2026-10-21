@@ -3,7 +3,7 @@
 # plays them), shot every few frames: the house choice (choice-*.png), the chosen house's introduction by its Mentat
 # (intro-*.png) and the mission's briefing (brief-*.png), with each shot's per-line palettes (*.json).
 #
-#   sh local/duneii/tools/checks/original-mentat.sh <out-dir> [every]    (default a shot every 25 frames)
+#   sh examples/duneii/tools/checks/original-mentat.sh <out-dir> [every]    (default a shot every 25 frames)
 #
 # About three minutes. Needs ~/Amiga/Kickstart 1.3.rom and original/DUNE2-1..5.ADF, and build/a500/DuneII_Save.adf
 # (original-play.sh makes it).
@@ -12,7 +12,7 @@ set -e
 OUT=${1:?usage: original-mentat.sh <out-dir> [every]}
 EVERY=${2:-25}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-KIT=$HERE/../amiga-tools/native/a500
+KIT=$HERE/../../tools/amiga/native/a500
 ROM="$HOME/Amiga/Kickstart 1.3.rom"
 O=$HERE/original
 mkdir -p "$OUT"

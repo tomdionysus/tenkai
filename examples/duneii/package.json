@@ -1,0 +1,11 @@
+{
+  "name": "tenkai-example-duneii",
+  "private": true,
+  "type": "module",
+  "description": "Dune II (Westwood, Amiga, 1993) remade on Tenkai: a Node server and the page as its client",
+  "scripts": {
+    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --format=esm --outfile=dist/main.js",
+    "start": "node server/index.mjs",
+    "test": "../../node_modules/.bin/jasmine --config=spec/support/jasmine.json"
+  }
+}

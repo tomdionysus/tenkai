@@ -1,5 +1,5 @@
-import { WindowButtons } from '../remake/client/WindowButtons.js'
-import { HoldPolicy } from '../remake/client/HoldPolicy.js'
+import { WindowButtons } from '../src/WindowButtons.js'
+import { HoldPolicy } from '../src/HoldPolicy.js'
 import Hotspots from '../../../lib/Hotspots.js'
 
 describe('WindowButtons', () => {

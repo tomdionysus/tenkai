@@ -1,15 +1,15 @@
 // A battle run headless: a scenario built, a player joined, orders given, minutes of ticks run, and what happened
 // printed (units, structures, credits, outcome). Catches crashes and stuck logic before a browser is involved.
 //
-//   node local/duneii/tools/checks/battle.mjs [scenario] [seconds]      (default SCENA001, 120)
+//   node examples/duneii/tools/checks/battle.mjs [scenario] [seconds]      (default SCENA001, 120)
 import fs from 'fs'
-import { BattleBuilder } from '../../remake/src/BattleBuilder.js'
-import { DuneGame } from '../../remake/src/DuneGame.js'
-import { ComputerPlayer } from '../../remake/src/ComputerPlayer.js'
+import { BattleBuilder } from '../../common/BattleBuilder.js'
+import { DuneGame } from '../../common/DuneGame.js'
+import { ComputerPlayer } from '../../common/ComputerPlayer.js'
 
 const name = (process.argv[2] || 'SCENA001').toUpperCase()
 const seconds = Number(process.argv[3] || 120)
-const read = (p) => JSON.parse(fs.readFileSync(new URL('../../remake/data/' + p, import.meta.url), 'utf8'))
+const read = (p) => JSON.parse(fs.readFileSync(new URL('../../data/' + p, import.meta.url), 'utf8'))
 const tables = {}
 for (const k of ['units', 'structures', 'landscape', 'houses', 'actions', 'iconmap', 'explosions']) tables[k] = read(k + '.json')
 tables.build = read('scripts/BUILD_EMC.json')

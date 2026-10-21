@@ -4,7 +4,7 @@
 // the times of the first damage and each house's first loss. A measure differs when Welch's t passes 3: the
 // remake's runs and the original's are then unlikely to come from the same game.
 //
-//   node local/duneii/tools/checks/monte-compare.mjs <dir> [bucket-seconds 10]
+//   node examples/duneii/tools/checks/monte-compare.mjs <dir> [bucket-seconds 10]
 
 import fs from 'fs'
 import path from 'path'

@@ -1,5 +1,5 @@
-import { Widgets } from '../remake/client/Widgets.js'
-import { Layout } from '../remake/client/Layout.js'
+import { Widgets } from '../src/Widgets.js'
+import { Layout } from '../src/Layout.js'
 
 describe('Widgets', () => {
   const table = {

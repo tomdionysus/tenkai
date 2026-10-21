@@ -22,7 +22,7 @@ Westwood's PC containers (little-endian headers, Format80/LCW and Format40 compr
 ## Scenarios (SCEN?nnn.INI)
 
 The PC's INI scenarios tokenised into big-endian words: each record a u16 key (high byte section, low byte key),
-the file ending in $ffff. Decoder: `tools/scenario.py`; JSON in `remake/data/scenarios/`.
+the file ending in $ffff. Decoder: `tools/scenario.py`; JSON in `data/scenarios/`.
 
 | Section | Keys | Values |
 |---|---|---|
@@ -43,7 +43,7 @@ whose strings 1-12 are Attack ... Hunt); the program's own tables are the author
 
 ## Exported data
 
-`tools/export.py` writes `remake/data/`: `palette.json` (the in-game palette `game`, every CPS and .PAL palette),
+`tools/export.py` writes `data/`: `palette.json` (the in-game palette `game`, every CPS and .PAL palette),
 `tiles.png`/`tiles.index.png`/`tiles.json`, `shapes/` (atlas PNG in colour and as palette numbers, frames JSON),
 `pictures/` (every CPS), `animations/` (WSA strips as palette numbers, grey = number * 8), `fonts/` (JSON for
 Tenkai's `BitmapFont.fromBits`, one bit layer per colour), `strings/`, `scenarios/`. The `.index.png` files hold

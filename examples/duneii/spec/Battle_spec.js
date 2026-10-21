@@ -1,4 +1,4 @@
-import { Battle } from '../remake/client/Battle.js'
+import { Battle } from '../src/Battle.js'
 import { GameClient } from '../../../index.js'
 
 describe('Battle', () => {

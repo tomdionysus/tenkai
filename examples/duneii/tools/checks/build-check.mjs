@@ -3,15 +3,15 @@
 // the battle run on; for every countDown the original logged, the remake's credits and remainder at that countDown
 // must be the same, and the steps 7 game ticks apart.
 //
-//   node local/duneii/tools/checks/build-check.mjs [log.json]
+//   node examples/duneii/tools/checks/build-check.mjs [log.json]
 
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const read = (p) => JSON.parse(fs.readFileSync(path.join(root, 'remake/data', p), 'utf8'))
-const { BattleBuilder } = await import(path.join(root, 'remake/src/BattleBuilder.js'))
+const read = (p) => JSON.parse(fs.readFileSync(path.join(root, 'data', p), 'utf8'))
+const { BattleBuilder } = await import(path.join(root, 'common/BattleBuilder.js'))
 const tables = {}
 for (const k of ['units', 'structures', 'landscape', 'houses', 'actions', 'iconmap', 'explosions']) tables[k] = read(k + '.json')
 tables.build = read('scripts/BUILD_EMC.json')

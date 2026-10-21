@@ -130,17 +130,17 @@ rather than a tune (to confirm by ear). PC-style in-game music does not exist in
 
 ## Extraction plan
 
-A Node tool, reusable for any Westwood Amiga MXTX file, in `local/amiga-tools/tools/westwood/mxtx.mjs` (Westwood
+A Node tool, reusable for any Westwood Amiga MXTX file, in `tools/amiga/tools/westwood/mxtx.mjs` (Westwood
 readers already live in `tools/westwood/`; Node per the kit's direction), with a thin Dune II exporter in
-`local/duneii/tools/` (or a step in `export.py`'s Node successor):
+`examples/duneii/tools/` (or a step in `export.py`'s Node successor):
 
 1. `MxtxFile` (class): parse the header, tracks (events) and instruments as above. Prototype tested: exact
    file-end match on 4 files.
 2. `WavWriter` (class): 8-bit (or 16-bit) mono PCM WAV. Write each instrument's chunk 0 at its note-60 rate
    (`clock / period(60, tune)`), with `smpl` loop points when loopLength > 0. Output
-   `remake/data/sound/<file>/prog<NN>.wav`.
+   `data/sound/<file>/prog<NN>.wav`.
 3. Dune II side: read the table at $3b200 and the phrase rows at $3b364 from `hunks.bin` and write
-   `remake/data/sound/effects.json`: per id {program, note, playbackRate = 2^((note-60)/12), duration, phrase}.
+   `data/sound/effects.json`: per id {program, note, playbackRate = 2^((note-60)/12), duration, phrase}.
    The client plays the WAV with Web Audio `playbackRate` (all effects are note 60 except ids 1-5).
 4. Music (intro, finale, in-game track 19): either a small JS MX sequencer in the client (notes ->
    playbackRate, controller 7 volume, pitch bend, loop markers, 4 voices) or an offline Node renderer that mixes

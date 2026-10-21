@@ -3,7 +3,7 @@
 # changer told every volume, the cracker menu answered, the intro let play, Play a Game, Atreides, Yes, Proceed),
 # ending with the battle just begun and the pointer at (182, 179). Used by original-play.sh and original-trace.mjs.
 #
-#   sh local/duneii/tools/checks/original-commands.sh | local/amiga-tools/native/a500/a500 <rom> DUNE2-1.ADF DUNE2-2.ADF
+#   sh examples/duneii/tools/checks/original-commands.sh | tools/amiga/native/a500/a500 <rom> DUNE2-1.ADF DUNE2-2.ADF
 #
 # The pointer moves in small steps (the game reads the mouse counters each frame, a pixel per 4 counts); the timings
 # were found by shooting. Needs build/a500/DuneII_Save.adf (original-play.sh makes it).

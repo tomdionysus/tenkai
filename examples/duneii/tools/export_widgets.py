@@ -1,5 +1,5 @@
 """Exports the play screen's widgets (the program's table at $40668: buttons, the map window, the radar, the scroll
-strips) to remake/data/widgets.json, so the page lays out and answers clicks exactly as the original.
+strips) to data/widgets.json, so the page lays out and answers clicks exactly as the original.
 
 Each entry is 24 bytes: u16 index, u32 click routine, u16 string id, u16 flags, u16 key, u16 x, u16 y, u16 width,
 u16 height, u16 two more; the table ends with index $ffff.

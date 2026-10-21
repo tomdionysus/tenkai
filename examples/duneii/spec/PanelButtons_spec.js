@@ -1,6 +1,6 @@
-import { PanelButtons } from '../remake/client/PanelButtons.js'
-import { Interaction } from '../remake/client/Interaction.js'
-import { Selection } from '../remake/client/Selection.js'
+import { PanelButtons } from '../src/PanelButtons.js'
+import { Interaction } from '../src/Interaction.js'
+import { Selection } from '../src/Selection.js'
 
 describe('PanelButtons', () => {
   const units = { 1: { actionsPlayer: [0, 1, 2, 3], stringIdAbbrev: 300, buildTime: 64 }, 2: { actionsPlayer: [0, 1, 4], stringIdAbbrev: 301 } }

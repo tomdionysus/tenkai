@@ -19,17 +19,17 @@ Put the five disk images in `examples/duneii/original/` as `DUNE2-1.ADF` to `DUN
 `examples/duneii`:
 
 ```
-for i in 1 2 3 4 5; do ../amiga-tools/.venv/bin/python -I ../amiga-tools/tools/adf.py original/DUNE2-$i.ADF --extract=build/disks/$i; done
-../amiga-tools/.venv/bin/python -I tools/unpack.py build/disks/1/DuneII build/exe     # the program, unpacked
-../amiga-tools/.venv/bin/python -I tools/export.py                                   # remake/data: palette, tiles, shapes, pictures, animations, fonts, strings
-../amiga-tools/.venv/bin/python -I tools/export_tables.py                            # the program's unit, structure, house, action and landscape tables
-../amiga-tools/.venv/bin/python -I tools/export_widgets.py                           # the play screen's widget table
-node tools/export-sound.mjs                                                          # remake/data/sound: DUNEGAME.ENG's effects and speech as WAV
-node tools/export-explosions.mjs                                                     # remake/data/explosions.json
-node tools/bake-factory.mjs                                                          # remake/data/factory from reference/factory
+for i in 1 2 3 4 5; do ../../tools/amiga/.venv/bin/python -I ../../tools/amiga/tools/adf.py original/DUNE2-$i.ADF --extract=build/disks/$i; done
+../../tools/amiga/.venv/bin/python -I tools/unpack.py build/disks/1/DuneII build/exe     # the program, unpacked
+../../tools/amiga/.venv/bin/python -I tools/export.py                                   # data: palette, tiles, shapes, pictures, animations, fonts, strings
+../../tools/amiga/.venv/bin/python -I tools/export_tables.py                            # the program's unit, structure, house, action and landscape tables
+../../tools/amiga/.venv/bin/python -I tools/export_widgets.py                           # the play screen's widget table
+node tools/export-sound.mjs                                                          # data/sound: DUNEGAME.ENG's effects and speech as WAV
+node tools/export-explosions.mjs                                                     # data/explosions.json
+node tools/bake-factory.mjs                                                          # data/factory from reference/factory
 ```
 
-These paths are as the tools were written, when the Amiga kit lived beside this folder as `../amiga-tools`. That
+These paths are as the tools were written, when the Amiga kit lived beside this folder as `../../tools/amiga`. That
 folder no longer exists: the kit is now `tools/amiga` at the repository root (`../../tools/amiga` from here, with
 its own `.venv` made by its README's setup), and the scripts that import it (`tools/unpack.py`, `export.py`,
 `emurun.py`, `emc-list.mjs`, `export-sound.mjs`, and `checks/mapcheck.py`, `fog-compare.mjs`,
@@ -44,8 +44,8 @@ What each format is and how it was decoded is in `notes/formats.md`; the program
 
 ```
 cd examples/duneii
-npx esbuild remake/client/main.js --bundle --format=esm --outfile=remake/out/main.js
-node remake/server.mjs 8060 127.0.0.1                 # http://127.0.0.1:8060/
+npm run build                                     # dist/main.js
+node server/index.mjs 8060 127.0.0.1                 # http://127.0.0.1:8060/
 ```
 
 The server takes a port, a host and a start: a scenario such as `SCENA001` starts in its battle, `MAPA2W` (house
@@ -54,7 +54,7 @@ letter, mission, W or L) opens on the map of Dune after a win, and nothing opens
 (SIGINT, SIGTERM) and on SIGUSR2, so a restart with newer code keeps the game. The page connects to the server on
 port 8060 at its own host; the same port serves the page and a `/status` page.
 
-Checks: `npx jasmine --config=spec/support/jasmine.json` runs the client's specs; `node tools/checks/build-check.mjs`
+Checks: `npm test` runs the client's specs; `node tools/checks/build-check.mjs`
 compares building with the original's log ("compared 23 differing 0"); `node tools/checks/battle.mjs [scenario]
 [seconds]` runs a battle headless; `node tools/checks/screenshot.mjs <out.png> --url http://127.0.0.1:8064/`
 shots the page at `?original` (320 x 200, scale 1) to set beside the emulator's captures in `reference/`.
@@ -72,16 +72,16 @@ is used, not a drawn one, and there is no edge scrolling.
 
 ## What is in the remake
 
-- `remake/src/`: the game. Ported from the program and OpenDUNE: the game timer and speed, the structure, house
+- `common/`: the game. Ported from the program and OpenDUNE: the game timer and speed, the structure, house
   and production loops, BUILD.EMC on the script machine, structure animations, power and storage, unit movement,
   harvesting and spice, the refinery, friendly fire, win and lose, impacts and craters, remains and tracks, the
   campaign, computer players seated at every house no person plays, houses on teams, saves in named slots.
-- `remake/server/`: the Node server's parts; `remake/server.mjs` puts them together.
-- `remake/client/`: the Tenkai page, objects with injected collaborators built by `ClientAssembly`; the map a
+- `server/`: the Node server's parts; `server/index.mjs` puts them together.
+- `src/`: the Tenkai page, objects with injected collaborators built by `ClientAssembly`; the map a
   `TiledScene` with `Shroud`, units, structures and explosions as entities in `Roster`s, the panels an
   `IndexedScene`, the windows `Screen`s with `Buttons`, the Mentats, the herald, the Bene Gesserit, the map of
   Dune. Pixel for pixel with the original where a capture exists; the map of Dune follows OpenDUNE where none does.
-- `remake/data/`: the exported data; `notes/`: what was found about the original; `tools/`: the exporters and
+- `data/`: the exported data; `notes/`: what was found about the original; `tools/`: the exporters and
   checks; `spec/`: the client's specs; `TODO/`: the plan (`ACTIVE.md`) and the record (`COMPLETED.md`).
 
 ## Where it differs from the original
@@ -92,6 +92,26 @@ is used, not a drawn one, and there is no edge scrolling.
 - Still the remake's own, not yet the original's: the route finder (A*), unit behaviour (`UnitBrain` in place of
   UNIT.EMC), turrets, the team AI, and shots that land at once where the original flies a bullet. The intro and
   finale, the score, the Hall of Fame and the music are not there yet. `TODO/ACTIVE.md` has the list.
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.mjs` is its entry, the game's rules beneath it
+- `common/`: what the client and the server both import (no Tenkai, no browser)
+- `data/`: the converted assets the game loads, made by the tools from the original: tracked
+- `tools/`: the extraction, data and check tools
+- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `notes/`: findings about the original
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `original/`: the original's own files (git-ignored: your own copy goes here)
+- `build/`: what is unpacked or captured from the original on the way (git-ignored)
+- `listings/`: disassembly listings of the original's program (git-ignored)
+- `reference/`: third-party sources and scans kept for reference (git-ignored)
+- `dist/`: the built page (git-ignored)
 
 ## Credits
 

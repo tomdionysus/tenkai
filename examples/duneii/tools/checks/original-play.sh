@@ -1,10 +1,10 @@
 #!/bin/sh
-# The original's play screen from the kit's A500 emulator (local/amiga-tools/native/a500, built), with DF0/DF1 only
+# The original's play screen from the kit's A500 emulator (tools/amiga/native/a500, built), with DF0/DF1 only
 # and the disk changer handing it each disk it asks for: boots to Atreides mission 1 (original-commands.sh) and
 # saves the play screen as a PNG and its per-line palettes as JSON, a few seconds into the battle.
 #
-#   sh local/duneii/tools/checks/original-play.sh <out-dir> [extra-frames]
-#   MORE=commands.txt sh local/duneii/tools/checks/original-play.sh <out-dir>    (a500 commands played before the
+#   sh examples/duneii/tools/checks/original-play.sh <out-dir> [extra-frames]
+#   MORE=commands.txt sh examples/duneii/tools/checks/original-play.sh <out-dir>    (a500 commands played before the
 #                                                                                 last shot: clicks, more shots)
 #
 # Writes <out-dir>/play.png (320 x 256) and <out-dir>/play.json. About two minutes. Needs ~/Amiga/Kickstart 1.3.rom
@@ -14,7 +14,7 @@ set -e
 OUT=${1:?usage: original-play.sh <out-dir> [extra-frames]}
 EXTRA=${2:-3000}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-KIT=$HERE/../amiga-tools/native/a500
+KIT=$HERE/../../tools/amiga/native/a500
 ROM="$HOME/Amiga/Kickstart 1.3.rom"
 O=$HERE/original
 SAVE=$HERE/build/a500/DuneII_Save.adf

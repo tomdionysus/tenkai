@@ -1,10 +1,10 @@
-// The explosions' command lists (remake/data/explosions.json), from the Amiga program's own table: twenty pointers at
+// The explosions' command lists (data/explosions.json), from the Amiga program's own table: twenty pointers at
 // $3de70, one per explosion type (the unit table's explosionType), each to a list of words, the command in the top
 // four bits and its parameter in the low twelve, ending at 0. In type order the lists are OpenDUNE's step for step
 // (checked: all twenty), but the sounds are the Amiga's own ids (7, the explosion, for nearly all; 0 none). Each
 // command [name, parameter]; timeouts in GUI ticks; MOVE_Y_POSITION's parameter signed.
 //
-//   node local/duneii/tools/export-explosions.mjs
+//   node examples/duneii/tools/export-explosions.mjs
 
 import fs from 'fs'
 import path from 'path'
@@ -47,7 +47,7 @@ class ExplosionExport {
     const lists = []
     for (let t = 0; t < ExplosionExport.TYPES; t++) lists.push(this.list(image, image.readUInt32BE(ExplosionExport.TABLE - ExplosionExport.BASE + 4 * t)))
     const out = { note: 'From tools/export-explosions.mjs: the explosion types\' command lists, the Amiga program\'s own (its table at $3de70; OpenDUNE\'s lists with the Amiga\'s sound ids). Timeouts in GUI ticks.', types: lists }
-    fs.writeFileSync(path.join(this.root, 'remake/data/explosions.json'), JSON.stringify(out, null, 1))
+    fs.writeFileSync(path.join(this.root, 'data/explosions.json'), JSON.stringify(out, null, 1))
     console.log(lists.length + ' explosion types')
   }
 }

@@ -2,10 +2,10 @@
 // a few seconds and optional clicks, and its frame saved as a PNG of exactly 320 x 200, to set beside (and diff
 // against) the emulator's pictures of the original (tools/compare.py).
 //
-//   node local/duneii/tools/checks/screenshot.mjs <out.png> [--url http://127.0.0.1:8061/] [--wait 3]
+//   node examples/duneii/tools/checks/screenshot.mjs <out.png> [--url http://127.0.0.1:8061/] [--wait 3]
 //        [--run "<javascript run in the page before the shot>"] [--limit 120]
 //
-// Use a private server port for this (never the user's 8053/8060 game): node local/duneii/remake/server.mjs 8061
+// Use a private server port for this (never the user's 8053/8060 game): node examples/duneii/server/index.mjs 8061
 import { spawn } from 'child_process'
 import fs from 'fs'
 import os from 'os'

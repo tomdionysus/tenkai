@@ -1,6 +1,6 @@
-import { UnitLooks } from '../remake/client/UnitLooks.js'
-import { UnitFacings } from '../remake/client/UnitFacings.js'
-import { VehicleLook } from '../remake/client/VehicleLook.js'
+import { UnitLooks } from '../src/UnitLooks.js'
+import { UnitFacings } from '../src/UnitFacings.js'
+import { VehicleLook } from '../src/VehicleLook.js'
 import { Entity } from '../../../index.js'
 
 describe('UnitLooks', () => {

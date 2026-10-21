@@ -1,4 +1,4 @@
-import { Keyboard } from '../remake/client/Keyboard.js'
+import { Keyboard } from '../src/Keyboard.js'
 
 describe('Keyboard', () => {
   it('should scroll the map every fifth tick an arrow is held, and press the letters order buttons', () => {

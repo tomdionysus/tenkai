@@ -1,15 +1,15 @@
 // The three EMC scripts (UNIT, BUILD, TEAM) as listings in listings/scripts/, entry points named by unit or
 // structure type and script functions by their OpenDUNE names (from notes/script-functions.md's tables).
 //
-//   node local/duneii/tools/emc-list.mjs
+//   node examples/duneii/tools/emc-list.mjs
 
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { EmcListing } from '../../amiga-tools/js/EmcListing.mjs'
+import { EmcListing } from '../../../tools/amiga/js/EmcListing.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const data = (p) => JSON.parse(fs.readFileSync(path.join(root, 'remake/data', p), 'utf8'))
+const data = (p) => JSON.parse(fs.readFileSync(path.join(root, 'data', p), 'utf8'))
 const notes = fs.readFileSync(path.join(root, 'notes/script-functions.md'), 'utf8')
 
 // Each table of notes/script-functions.md: rows '| $nn | $addr | Script_Name: ...'

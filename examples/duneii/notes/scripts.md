@@ -1,7 +1,7 @@
 # The script machine (EMC)
 
 Every unit, structure and team runs a script from UNIT.EMC, BUILD.EMC or TEAM.EMC (IFF FORM EMC2: ORDR, each type's
-entry in words; DATA, the code; no TEXT in these three). Exported to `remake/data/scripts/*.json` by
+entry in words; DATA, the code; no TEXT in these three). Exported to `data/scripts/*.json` by
 `tools/export.py --only=scripts` (reader: `amiga-tools/tools/westwood/emc.py`). UNIT has 27 entries (unit types),
 BUILD 19 (structure types), TEAM 6 (team AI kinds).
 
@@ -48,7 +48,7 @@ sign-extended low byte (bit 14), the next word (bit 13), or 0. Opcodes, by the j
 | 17 | $27b8c | binary: right = pop, left = pop, push left op right: && || == != < <= > >= + - * / >> << & | % ^ (table $27bbc) |
 | 18 | $27cbc | return: if sp = 15 stop, else return value = pop, ip = pop, subroutine flag clear |
 
-Word arithmetic (68000 `.w` operations). The remake: `remake/src/ScriptMachine.js`, `ScriptEngine.js`.
+Word arithmetic (68000 `.w` operations). The remake: `common/ScriptMachine.js`, `ScriptEngine.js`.
 
 ## Script functions
 

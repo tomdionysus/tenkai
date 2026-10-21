@@ -1,4 +1,4 @@
-import { FactoryOffer } from '../remake/client/FactoryOffer.js'
+import { FactoryOffer } from '../src/FactoryOffer.js'
 
 describe('FactoryOffer', () => {
   const structures = { 0: { buildCredits: 2, sortPriority: 1, hitpoints: 100 }, 1: { buildCredits: 50, sortPriority: 2 }, 4: { buildCredits: 300, sortPriority: 90 }, 8: { buildCredits: 400, hitpoints: 400 } }

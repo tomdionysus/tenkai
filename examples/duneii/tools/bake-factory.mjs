@@ -5,7 +5,7 @@
 // over the background. The window is the original's mix of CHOAM.CPS and drawing; matching its look, not its
 // making (notes: match visuals).
 //
-//   node local/duneii/tools/bake-factory.mjs      (writes remake/data/factory/)
+//   node examples/duneii/tools/bake-factory.mjs      (writes data/factory/)
 
 import fs from 'fs'
 import path from 'path'
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ref = path.join(root, 'reference/factory')
-const out = path.join(root, 'remake/data/factory')
+const out = path.join(root, 'data/factory')
 fs.mkdirSync(out, { recursive: true })
 
 class Png {

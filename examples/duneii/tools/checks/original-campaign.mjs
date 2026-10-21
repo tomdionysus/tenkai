@@ -3,7 +3,7 @@
 // the win message, the Mentat's congratulations, the score, and the territory map with its region choice. The clicks
 // are given as `x,y@frame` (frames counted from the win), so the script can be steered by looking at the shots.
 //
-//   node local/duneii/tools/checks/original-campaign.mjs <out-dir> [every] [frames] [x,y@frame | k<keycode>@frame ...]
+//   node examples/duneii/tools/checks/original-campaign.mjs <out-dir> [every] [frames] [x,y@frame | k<keycode>@frame ...]
 import fs from 'fs'
 import { execFileSync } from 'child_process'
 const root = new URL('../..', import.meta.url).pathname.replace(/\/$/, '')
@@ -18,9 +18,9 @@ const clicks = clickArgs.map((c) => {
   return { x, y, frame: Number(f) }
 })
 fs.mkdirSync(S, { recursive: true })
-const { A500 } = await import(root + '/../amiga-tools/js/A500.mjs')
+const { A500 } = await import(root + '/../../tools/amiga/js/A500.mjs')
 const { DuneRecords } = await import(root + '/tools/checks/DuneRecords.mjs')
-const a500 = new A500({ binary: root + '/../amiga-tools/native/a500/a500', rom: process.env.HOME + '/Amiga/Kickstart 1.3.rom', disks: [root + '/original/DUNE2-1.ADF', root + '/original/DUNE2-2.ADF'], log: (line) => { if (process.env.LOG) console.log('a500:', line) } })
+const a500 = new A500({ binary: root + '/../../tools/amiga/native/a500/a500', rom: process.env.HOME + '/Amiga/Kickstart 1.3.rom', disks: [root + '/original/DUNE2-1.ADF', root + '/original/DUNE2-2.ADF'], log: (line) => { if (process.env.LOG) console.log('a500:', line) } })
 await a500.start()
 try {
   await a500.script(execFileSync('sh', [root + '/tools/checks/original-commands.sh'], { encoding: 'utf8' }))

@@ -1,6 +1,6 @@
-import { PlayInput } from '../remake/client/PlayInput.js'
-import { Interaction } from '../remake/client/Interaction.js'
-import { Selection } from '../remake/client/Selection.js'
+import { PlayInput } from '../src/PlayInput.js'
+import { Interaction } from '../src/Interaction.js'
+import { Selection } from '../src/Selection.js'
 
 describe('PlayInput', () => {
   const state = {

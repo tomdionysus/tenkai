@@ -1,4 +1,4 @@
-import { Announcer } from '../remake/client/Announcer.js'
+import { Announcer } from '../src/Announcer.js'
 
 describe('Announcer', () => {
   const make = () => {

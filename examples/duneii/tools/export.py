@@ -1,5 +1,5 @@
 """Exports Dune II's data from the extracted disks (build/disks/1..5) and the unpacked program (build/exe) into
-remake/data, for the remake to load.
+data, for the remake to load.
 
     export.py [--only=palette,tiles,shapes,pictures,animations,fonts,strings,scenarios]
 

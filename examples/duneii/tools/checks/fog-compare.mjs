@@ -4,7 +4,7 @@
 // to the same game time. Prints both counts and a map of the playable area: '#' both uncovered, 'o' only the
 // original, 'r' only the remake, '.' neither.
 //
-//   node local/duneii/tools/checks/fog-compare.mjs [seconds 40] [scenario SCENA001]     (UNITS=1: also both sides'
+//   node examples/duneii/tools/checks/fog-compare.mjs [seconds 40] [scenario SCENA001]     (UNITS=1: also both sides'
 //                                                                                    units, the tiles only the
 //                                                                                    original has, the radii)
 
@@ -12,12 +12,12 @@ import fs from 'fs'
 import path from 'path'
 import { execFileSync } from 'child_process'
 import { fileURLToPath } from 'url'
-import { A500 } from '../../../amiga-tools/js/A500.mjs'
+import { A500 } from '../../../../tools/amiga/js/A500.mjs'
 import { DuneRecords } from './DuneRecords.mjs'
-import { BattleBuilder } from '../../remake/src/BattleBuilder.js'
-import { DuneGame } from '../../remake/src/DuneGame.js'
-import { ComputerPlayer } from '../../remake/src/ComputerPlayer.js'
-import { Campaign } from '../../remake/src/Campaign.js'
+import { BattleBuilder } from '../../common/BattleBuilder.js'
+import { DuneGame } from '../../common/DuneGame.js'
+import { ComputerPlayer } from '../../common/ComputerPlayer.js'
+import { Campaign } from '../../common/Campaign.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -29,7 +29,7 @@ const timer = Math.round(Number(seconds) * 50)
 
 // The original's uncovered tiles
 const a500 = new A500({
-  binary: path.resolve(root, '../amiga-tools/native/a500/a500'),
+  binary: path.resolve(root, '../../tools/amiga/native/a500/a500'),
   rom: path.join(process.env.HOME, 'Amiga/Kickstart 1.3.rom'),
   disks: [path.join(root, 'original/DUNE2-1.ADF'), path.join(root, 'original/DUNE2-2.ADF')]
 })
@@ -50,7 +50,7 @@ try {
 }
 
 // The remake's, at the same game time
-const read = (p) => JSON.parse(fs.readFileSync(path.join(root, 'remake/data', p), 'utf8'))
+const read = (p) => JSON.parse(fs.readFileSync(path.join(root, 'data', p), 'utf8'))
 const tables = {}
 for (const k of ['units', 'structures', 'landscape', 'houses', 'actions', 'iconmap', 'explosions']) tables[k] = read(k + '.json')
 tables.build = read('scripts/BUILD_EMC.json')
