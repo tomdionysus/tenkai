@@ -1,0 +1,320 @@
+{
+ "fields": "Landscape table at $3fef0 (15 entries of 28 bytes), keyed by landscape type: 0 sand, 1 partial rock, 2 dunes, 3 partial dunes, 4 rock, 5 mostly rock, 6 mountain, 7 partial mountain, 8 spice, 9 thick spice, 10 concrete, 11 wall, 12 structure, 13 destroyed wall, 14 bloom (the PC's order; 10 and 11 have the Concrete and Wall string ids). movementSpeed: a byte per movement type. word1 and word13 unknown; the rest named as the PC's landscape info.",
+ "types": {
+  "0": {
+   "stringId": 168,
+   "word1": 107,
+   "movementSpeed": [
+    112,
+    112,
+    112,
+    160,
+    255,
+    192
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 1,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 65535,
+   "craterType": 1,
+   "radarColour": 25,
+   "spriteId": 37,
+   "word13": 21
+  },
+  "1": {
+   "stringId": 169,
+   "word1": 109,
+   "movementSpeed": [
+    160,
+    112,
+    112,
+    64,
+    255,
+    0
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 0,
+   "isSand": 0,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 0,
+   "craterType": 1,
+   "radarColour": 25,
+   "spriteId": 39,
+   "word13": 23
+  },
+  "2": {
+   "stringId": 170,
+   "word1": 108,
+   "movementSpeed": [
+    112,
+    160,
+    160,
+    160,
+    255,
+    192
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 1,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 65535,
+   "craterType": 1,
+   "radarColour": 27,
+   "spriteId": 41,
+   "word13": 22
+  },
+  "3": {
+   "stringId": 170,
+   "word1": 108,
+   "movementSpeed": [
+    112,
+    160,
+    160,
+    160,
+    255,
+    192
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 1,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 65535,
+   "craterType": 1,
+   "radarColour": 26,
+   "spriteId": 43,
+   "word13": 22
+  },
+  "4": {
+   "stringId": 169,
+   "word1": 109,
+   "movementSpeed": [
+    112,
+    160,
+    160,
+    112,
+    255,
+    0
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 1,
+   "isSand": 0,
+   "isValidForStructure2": 1,
+   "canBecomeSpice": 0,
+   "craterType": 2,
+   "radarColour": 8,
+   "spriteId": 45,
+   "word13": 23
+  },
+  "5": {
+   "stringId": 169,
+   "word1": 109,
+   "movementSpeed": [
+    160,
+    160,
+    160,
+    160,
+    255,
+    0
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 1,
+   "isSand": 0,
+   "isValidForStructure2": 1,
+   "canBecomeSpice": 0,
+   "craterType": 2,
+   "radarColour": 8,
+   "spriteId": 47,
+   "word13": 23
+  },
+  "6": {
+   "stringId": 171,
+   "word1": 110,
+   "movementSpeed": [
+    64,
+    0,
+    0,
+    0,
+    255,
+    0
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 0,
+   "isSand": 0,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 0,
+   "craterType": 0,
+   "radarColour": 29,
+   "spriteId": 49,
+   "word13": 24
+  },
+  "7": {
+   "stringId": 171,
+   "word1": 110,
+   "movementSpeed": [
+    64,
+    0,
+    0,
+    0,
+    255,
+    0
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 0,
+   "isSand": 0,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 0,
+   "craterType": 0,
+   "radarColour": 29,
+   "spriteId": 51,
+   "word13": 24
+  },
+  "8": {
+   "stringId": 172,
+   "word1": 106,
+   "movementSpeed": [
+    112,
+    160,
+    160,
+    160,
+    255,
+    192
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 1,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 25,
+   "craterType": 1,
+   "radarColour": 13,
+   "spriteId": 53,
+   "word13": 25
+  },
+  "9": {
+   "stringId": 173,
+   "word1": 106,
+   "movementSpeed": [
+    112,
+    160,
+    160,
+    160,
+    255,
+    192
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 0,
+   "isSand": 1,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 100,
+   "craterType": 1,
+   "radarColour": 18,
+   "spriteId": 53,
+   "word13": 25
+  },
+  "10": {
+   "stringId": 232,
+   "word1": 65,
+   "movementSpeed": [
+    255,
+    255,
+    255,
+    255,
+    255,
+    0
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 1,
+   "isSand": 0,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 0,
+   "craterType": 2,
+   "radarColour": 29,
+   "spriteId": 51,
+   "word13": 2
+  },
+  "11": {
+   "stringId": 260,
+   "word1": 78,
+   "movementSpeed": [
+    0,
+    0,
+    0,
+    0,
+    255,
+    0
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 0,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 0,
+   "craterType": 0,
+   "radarColour": 65535,
+   "spriteId": 31,
+   "word13": 15
+  },
+  "12": {
+   "stringId": 174,
+   "word1": 65535,
+   "movementSpeed": [
+    0,
+    0,
+    0,
+    0,
+    255,
+    0
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 0,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 0,
+   "craterType": 0,
+   "radarColour": 65535,
+   "spriteId": 31,
+   "word13": 0
+  },
+  "13": {
+   "stringId": 169,
+   "word1": 109,
+   "movementSpeed": [
+    160,
+    160,
+    160,
+    160,
+    255,
+    0
+   ],
+   "letUnitWobble": 1,
+   "isValidForStructure": 1,
+   "isSand": 0,
+   "isValidForStructure2": 1,
+   "canBecomeSpice": 0,
+   "craterType": 2,
+   "radarColour": 8,
+   "spriteId": 47,
+   "word13": 23
+  },
+  "14": {
+   "stringId": 45,
+   "word1": 107,
+   "movementSpeed": [
+    112,
+    112,
+    112,
+    160,
+    255,
+    192
+   ],
+   "letUnitWobble": 0,
+   "isValidForStructure": 0,
+   "isSand": 1,
+   "isValidForStructure2": 0,
+   "canBecomeSpice": 65535,
+   "craterType": 1,
+   "radarColour": 18,
+   "spriteId": 57,
+   "word13": 21
+  }
+ }
+}

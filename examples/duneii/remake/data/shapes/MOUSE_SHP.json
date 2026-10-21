@@ -1,0 +1,70 @@
+{
+ "file": "MOUSE.SHP",
+ "palette": "SCREENA.ENG",
+ "frames": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 10,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 12,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  }
+ ],
+ "transparency": "masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear (assumed from how the pictures look; not yet checked in the program)"
+}

@@ -1,0 +1,338 @@
+{
+ "info": [
+  47,
+  382,
+  238
+ ],
+ "topics": [
+  {
+   "title": "Briefing",
+   "digits": "00",
+   "offset": 888,
+   "campaign": 0,
+   "text": "No file?NO Desc "
+  },
+  {
+   "title": "Advice",
+   "digits": "01",
+   "offset": 958,
+   "campaign": 1,
+   "text": "3*No desc "
+  },
+  {
+   "title": "Orders",
+   "digits": "01",
+   "offset": 966,
+   "campaign": 1,
+   "text": "0*No desc "
+  },
+  {
+   "title": "Houses",
+   "digits": "10",
+   "offset": 902,
+   "campaign": 0,
+   "text": "No file?NO Desc "
+  },
+  {
+   "title": "House Atreides",
+   "digits": "11",
+   "offset": 974,
+   "campaign": 1,
+   "text": "FARTR.WSA*House Atreides \fThe Atreides come from Caladan, a planet whose warm climate and over-productive agriculture undoubtedly make the citizens kind and non-violent. This is their weakness. "
+  },
+  {
+   "title": "House Harkonnen",
+   "digits": "11",
+   "offset": 1101,
+   "campaign": 1,
+   "text": "FHARK.WSA*House Harkonnen \fGiedi Prime is the home to the Harkonnen. Do not be fooled by their blind hatred and bloodlust. They are devious, shrewd, and must be watched carefully! "
+  },
+  {
+   "title": "House Ordos",
+   "digits": "11",
+   "offset": 1218,
+   "campaign": 1,
+   "text": "FORDOS.WSA*House Ordos \fThe Ordos come from many different homes. Because of this diversity, we are strong and highly organized. We know when it is necessary to utilize resources and when to appropriate the required materials. Our organization is highly efficient and effective. "
+  },
+  {
+   "title": "Structures",
+   "digits": "20",
+   "offset": 916,
+   "campaign": 0,
+   "text": "No file?NO Desc "
+  },
+  {
+   "title": "Barracks",
+   "digits": "21",
+   "offset": 1398,
+   "campaign": 2,
+   "text": "barrac.wsa*Infantry Barracks\rPower Needs: 20 \fThese buildings produce the light infantry, which are some of the most important fighting units in our military system. "
+  },
+  {
+   "title": "Concrete Slab",
+   "digits": "21",
+   "offset": 2437,
+   "campaign": 1,
+   "text": "slab.wsa*Concrete Slab \fConcrete slabs are an effective and inexpensive foundation material. Structures without foundations will require frequent repair, and waste valuable time and money. "
+  },
+  {
+   "title": "Construction Yard",
+   "digits": "21",
+   "offset": 1505,
+   "campaign": 1,
+   "text": "Construc.wsa*Construction Yard\r(Harsh climate model)\rSelf-Powered \fThe construction yard will allow you to erect other buildings. "
+  },
+  {
+   "title": "Heavy Factory",
+   "digits": "21",
+   "offset": 1729,
+   "campaign": 4,
+   "text": "hvyftry.wsa*Heavy Vehicle Factory\rPower Needs: 35 \fThe heavy factory produces all large tracked vehicles, like tanks and Harvesters. "
+  },
+  {
+   "title": "High-Tech Factory",
+   "digits": "21",
+   "offset": 3341,
+   "campaign": 5,
+   "text": "hitcftry.wsa*High-Tech Factory\rPower Needs: 35 \fThe High-Tech Factory utilizes technology to produce advanced aircraft. "
+  },
+  {
+   "title": "IX",
+   "digits": "21",
+   "offset": 1824,
+   "campaign": 7,
+   "text": "ix.wsa*IX Research Center\rPower Needs: 40 \fIX will allow you to create better, faster, and more efficient machines. It will provide the means to produce some of our most special vehicles. "
+  },
+  {
+   "title": "Light Factory",
+   "digits": "21",
+   "offset": 1950,
+   "campaign": 3,
+   "text": "liteftry.wsa*Light Vehicle Factory\rPower Needs: 20 \fThe light factory produces our Raider Trikes as well as Quads. "
+  },
+  {
+   "title": "Outpost",
+   "digits": "21",
+   "offset": 1588,
+   "campaign": 2,
+   "text": "headqrts.wsa*Radar Outpost\rPower Needs: 30 \fThe radar capabilities of the outpost are vital to your operations. With radar, you will be able to monitor the movements of the other Houses and prepare defensive and attack strategies. "
+  },
+  {
+   "title": "Palace",
+   "digits": "21",
+   "offset": 2031,
+   "campaign": 8,
+   "text": "palace.wsa*Palace\rPower Needs: 80 \fWhen the House grants you a Palace, you will know that you have pleased them. If you are ever to lose your Palace to the enemy, your mission will surely be lost. "
+  },
+  {
+   "title": "Refinery",
+   "digits": "21",
+   "offset": 2158,
+   "campaign": 1,
+   "text": "refinery.wsa*Spice Refinery\rPower Needs: 30 \fThe refinery is necessary for the conversion of spice into credits. Without a refinery, there is no way for you to obtain new credits by harvesting spice. "
+  },
+  {
+   "title": "Repair Facility",
+   "digits": "21",
+   "offset": 2288,
+   "campaign": 5,
+   "text": "repair.wsa*Vehicle Repair Facility\rPower Needs: 20 \fIf you do not have a repair facility, it will not be possible for you to fix damaged vehicles. If your damaged vehicles do not receive repairs, you will lose them completely. "
+  },
+  {
+   "title": "Rocket Turret",
+   "digits": "21",
+   "offset": 2895,
+   "campaign": 6,
+   "text": "rturret.wsa*Rocket Turret\rPower Needs: 25 \fThe Rocket turret, like the regular turret, cannot be moved. However, it has greater range capabilities than the regular turret. Together, these should provide excellent long and short range firing capabilities. "
+  },
+  {
+   "title": "Spice Silos",
+   "digits": "21",
+   "offset": 2661,
+   "campaign": 1,
+   "text": "storage.wsa*Spice Storage Silo\rPower Needs: 5 \fSilos are used for the storage of spice. They are weaker and more easily destroyed than harvesters or refineries. Use this knowledge to your advantage. "
+  },
+  {
+   "title": "Starport",
+   "digits": "21",
+   "offset": 2556,
+   "campaign": 6,
+   "text": "Starport.wsa*Starport\rPower Needs: 80 \fThe intergalactic purchasing network accessible through the starport will allow you to acquire weaponry in bulk orders. "
+  },
+  {
+   "title": "Turret",
+   "digits": "21",
+   "offset": 2790,
+   "campaign": 5,
+   "text": "turret.wsa*Base Defense Turret\rPower Needs: 10 \fThe turrets are highly accurate weapons. Their only drawback is that once established, they cannot be moved. "
+  },
+  {
+   "title": "Wall",
+   "digits": "21",
+   "offset": 3059,
+   "campaign": 4,
+   "text": "wall.wsa*Wall \fWalls may provide for a fair defense around the perimeter of a compound. "
+  },
+  {
+   "title": "Windtrap",
+   "digits": "21",
+   "offset": 3116,
+   "campaign": 1,
+   "text": "windtrap.wsa*Power Generator\rPower Output: 100 \fWindtraps are the only effective source of power on Dune. Although the traps are fairly strong, they tend to be easily damaged, and it would be wise to always keep more than one wind trap in operation. "
+  },
+  {
+   "title": "Wor",
+   "digits": "21",
+   "offset": 3277,
+   "campaign": 2,
+   "text": "wor.wsa*Trooper Barracks\rPower Needs: 20 \fWOR is the means of producing the heavy troopers. "
+  },
+  {
+   "title": "Vehicles",
+   "digits": "30",
+   "offset": 930,
+   "campaign": 0,
+   "text": "No file?NO Desc "
+  },
+  {
+   "title": "Carryall",
+   "digits": "31",
+   "offset": 4632,
+   "campaign": 1,
+   "text": "carryall.wsa*Carryall\rMobility: Jet\rFirepower: none \fThe carryall is capable of deploying and retrieving the large tracked vehicles like harvesters. Using carryalls is far quicker than waiting for the harvester to return on its own. "
+  },
+  {
+   "title": "Combat Tank",
+   "digits": "31",
+   "offset": 4217,
+   "campaign": 4,
+   "text": "ltank.wsa*Combat Tank\rMobility: Tracked\rFirepower: heavy \fThis slow, single barreled tank is adequate in its performance. However, there are much faster and more efficient tanks available. "
+  },
+  {
+   "title": "Harvester",
+   "digits": "31",
+   "offset": 5448,
+   "campaign": 1,
+   "text": "harvest.wsa*Harvester\rMobility: Tracked\rFirepower: none \fHarvesters are large, slow vehicles that scout for spice fields and begin harvesting whenever raw spice is found. Obviously this is a highly inefficient process. We encourage our field commanders to also appropriate previously harvested materials, which is certainly a faster and more efficient method of spice acquisition. "
+  },
+  {
+   "title": "Heavy Troopers",
+   "digits": "31",
+   "offset": 4068,
+   "campaign": 1,
+   "text": "hyinfy.wsa*Heavy Troopers\rMobility: Foot\rFirepower: medium \fThe heavy troopers carry more armor and yet are still faster than the light infantry. Their abilities are well suited for ground assaults and reconnaissance missions. "
+  },
+  {
+   "title": "Light Infantry",
+   "digits": "31",
+   "offset": 3947,
+   "campaign": 1,
+   "text": "infantry.wsa*Light Infantry\rMobility: Foot\rFirepower: light \fThe light infantry allows for an expendable force of men. If used in large numbers, they are almost unbeatable. "
+  },
+  {
+   "title": "MCV",
+   "digits": "31",
+   "offset": 5686,
+   "campaign": 4,
+   "text": "mcv.wsa*MCV\rMobility: Wheeled\rFirepower: none \fThe Mobile Construction Vehicle offers an efficient means of expanding the territory under your control. It can provide support for the construction of new facilities at some distance from your existing structures. "
+  },
+  {
+   "title": "Ordos Raider",
+   "digits": "31",
+   "offset": 3618,
+   "campaign": 1,
+   "text": "otrike.wsa*Ordos Raider Trike\rMobility: Wheeled\rFirepower: Light \fThe Raider is far better than a standard trike. It is faster and has excellent weapons. Because of its maneuverability, it is the best vehicle for those missions where you must rely on swiftness and agility. "
+  },
+  {
+   "title": "Ornithopter",
+   "digits": "31",
+   "offset": 4787,
+   "campaign": 7,
+   "text": "orni.wsa*Ornithopter\rMobility: Winged\rFirepower: Medium \fThe ornithopter is a fast and maneuverable, aircraft. It is effective for strategic strikes, but armor has been sacrificed for speed and agility. "
+  },
+  {
+   "title": "Quad",
+   "digits": "31",
+   "offset": 3799,
+   "campaign": 1,
+   "text": "quad.wsa*Combat Quad\r(Desert model)\rMobility: Wheeled\rFirepower: medium \fThis four-wheeled vehicle is not well suited to our purposes. Although it has good armor, it is not maneuverable enough and it lacks the speeds we require. "
+  },
+  {
+   "title": "Rocket Tank",
+   "digits": "31",
+   "offset": 4344,
+   "campaign": 5,
+   "text": "rtank.wsa*Rocket Tank\rMobility: Tracked\rFirepower: Heavy \fAlthough the Rocket Tank is faster than the combat tank and has long range firing capabilities, we prefer more useful tanks. I suggest sending your \"Raiders\" against rocket tanks. "
+  },
+  {
+   "title": "Siege Tank",
+   "digits": "31",
+   "offset": 4503,
+   "campaign": 6,
+   "text": "htank.wsa*Siege Tank\rMobility: Tracked\rFirepower: Very Heavy \fThe Siege Tank possesses more than twice the firepower of the combat tank. Yet, despite all the power and armor, it is quite slow. "
+  },
+  {
+   "title": "Trike",
+   "digits": "31",
+   "offset": 3431,
+   "campaign": 3,
+   "text": "trike.wsa*Combat Trike\r(Desert model)\rMobility: Wheeled\rFirepower: medium \fThe three wheeled vehicles that other Houses use is lacking in many aspects. Unlike our Raider, Trikes are unable to maintain the speeds that we demand. Unfortunately, we had to sacrifice armor for this increase of speed. "
+  },
+  {
+   "title": "Specials",
+   "digits": "40",
+   "offset": 944,
+   "campaign": 0,
+   "text": "No file?NO Desc "
+  },
+  {
+   "title": "Death Hand",
+   "digits": "41",
+   "offset": 6185,
+   "campaign": 8,
+   "text": "Gold-bb.wsa*Death Hand\rMobility: Flight\rFirepower: Unknown \fThe Harkonnen possess these missiles that are capable of delivering multiple warheads to a single strike area. Although fearfully named, fortunately they are also highly inaccurate. "
+  },
+  {
+   "title": "Devastator",
+   "digits": "41",
+   "offset": 5254,
+   "campaign": 7,
+   "text": "harktank.wsa*Devastator\rMobility: Tracked\rFirepower: Very Heavy \fThe Harkonnen have created this new tank that is capable of inflicting severe damage to even the most well protected vehicles and buildings. For all its firepower and armor, however, it is extremely slow and may be easily outmaneuvered. "
+  },
+  {
+   "title": "Deviator",
+   "digits": "41",
+   "offset": 5056,
+   "campaign": 7,
+   "text": "ordrtank.wsa*Deviator\rMobility: Tracked\rFirepower: Brainwash Gas \fOur Deviator fires a nerve gas that is capable of twisting the minds of enemy soldiers. Some of our best regiments are primarily composed of formerly hostile military personnel who have been reprogrammed by exposure to this gaseous argument. "
+  },
+  {
+   "title": "Fremen",
+   "digits": "41",
+   "offset": 5853,
+   "campaign": 8,
+   "text": "Fremen.wsa*Fremen\rMobility: Foot\rFirepower: unknown \fThe native Fremen of Dune are simple but skilled fighters. They are currently utilized by the Atreides for combat purposes. Perhaps, with the right incentives, they could be persuaded to join our forces instead. "
+  },
+  {
+   "title": "Saboteur",
+   "digits": "41",
+   "offset": 6025,
+   "campaign": 8,
+   "text": "saboture.wsa*Saboteur\rMobility: Foot\rFirepower: Heavy \fThe Saboteur is the group name given to this unit of soldiers specializing in sabotage. They are effective for specific target destruction, and are based at all of our Palaces. "
+  },
+  {
+   "title": "Sand Worm",
+   "digits": "41",
+   "offset": 6346,
+   "campaign": 1,
+   "text": "Worm.wsa*Shai-Hulud\rNo Known Weakness \fIndigenous to the sands of Dune, these monsters are attracted by vibrations, and can destroy large vehicles in a single bite.  Rock is the only sure defense against these creatures. "
+  },
+  {
+   "title": "Sonic Tank",
+   "digits": "41",
+   "offset": 4921,
+   "campaign": 8,
+   "text": "stank.wsa*Sonic Tank\rMobility: Tracked\rFirepower: Unknown \fThe Atreides have developed a Sonic Tank that fires sonic blasts instead of projectiles. Be careful around these, their blasts have long range effects. "
+  }
+ ]
+}

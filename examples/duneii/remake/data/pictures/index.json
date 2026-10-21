@@ -1,0 +1,347 @@
+[
+ {
+  "file": "BIGPLAN.CPS",
+  "png": "BIGPLAN_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "CHOAM.CPS",
+  "png": "CHOAM_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "DUNEMAP.CPS",
+  "png": "DUNEMAP_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "DUNERGN.CPS",
+  "png": "DUNERGN_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "FAME.CPS",
+  "png": "FAME_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "INTTITLE.CPS",
+  "png": "INTTITLE_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MAPMACH.CPS",
+  "png": "MAPMACH_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MENTATA.CPS",
+  "png": "MENTATA_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MENTATH.CPS",
+  "png": "MENTATH_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MENTATM.CPS",
+  "png": "MENTATM_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MENTATO.CPS",
+  "png": "MENTATO_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "PLANET.CPS",
+  "png": "PLANET_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "RGNCLK.CPS",
+  "png": "RGNCLK_CPS.png",
+  "ownPalette": false
+ },
+ {
+  "file": "TROOM.CPS",
+  "png": "TROOM_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "VIRGIN.CPS",
+  "png": "VIRGIN_CPS.png",
+  "ownPalette": true
+ },
+ {
+  "file": "SCREENA.ENG",
+  "png": "SCREENA_ENG.png",
+  "ownPalette": true
+ },
+ {
+  "file": "SCREENH.ENG",
+  "png": "SCREENH_ENG.png",
+  "ownPalette": true
+ },
+ {
+  "file": "SCREENO.ENG",
+  "png": "SCREENO_ENG.png",
+  "ownPalette": true
+ },
+ {
+  "file": "TITLE.ENG",
+  "png": "TITLE_ENG.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HERALD.ENG",
+  "png": "HERALD_ENG.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MISC.ENG",
+  "png": "MISC_ENG.png",
+  "ownPalette": false
+ },
+ {
+  "file": "AND.ENG",
+  "png": "AND_ENG.png",
+  "ownPalette": true
+ },
+ {
+  "file": "4SLAB.WSA",
+  "png": "4SLAB_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "BARRAC.WSA",
+  "png": "BARRAC_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "CARRYALL.WSA",
+  "png": "CARRYALL_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "CONSTRUC.WSA",
+  "png": "CONSTRUC_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "FARTR.WSA",
+  "png": "FARTR_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "FHARK.WSA",
+  "png": "FHARK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "FORDOS.WSA",
+  "png": "FORDOS_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "FREMEN.WSA",
+  "png": "FREMEN_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "FRIGATE.WSA",
+  "png": "FRIGATE_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "GOLD-BB.WSA",
+  "png": "GOLD-BB_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HARKTANK.WSA",
+  "png": "HARKTANK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HARVEST.WSA",
+  "png": "HARVEST_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HEADQRTS.WSA",
+  "png": "HEADQRTS_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HITCFTRY.WSA",
+  "png": "HITCFTRY_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HTANK.WSA",
+  "png": "HTANK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HVYFTRY.WSA",
+  "png": "HVYFTRY_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "HYINFY.WSA",
+  "png": "HYINFY_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "INFANTRY.WSA",
+  "png": "INFANTRY_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "IX.WSA",
+  "png": "IX_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "LITEFTRY.WSA",
+  "png": "LITEFTRY_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "LOSTBILD.WSA",
+  "png": "LOSTBILD_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "LOSTVEHC.WSA",
+  "png": "LOSTVEHC_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "LTANK.WSA",
+  "png": "LTANK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "MCV.WSA",
+  "png": "MCV_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "ORDRTANK.WSA",
+  "png": "ORDRTANK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "ORNI.WSA",
+  "png": "ORNI_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "OTRIKE.WSA",
+  "png": "OTRIKE_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "PALACE.WSA",
+  "png": "PALACE_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "QUAD.WSA",
+  "png": "QUAD_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "REFINERY.WSA",
+  "png": "REFINERY_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "REPAIR.WSA",
+  "png": "REPAIR_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "RTANK.WSA",
+  "png": "RTANK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "RTURRET.WSA",
+  "png": "RTURRET_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "SABOTURE.WSA",
+  "png": "SABOTURE_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "SARDUKAR.WSA",
+  "png": "SARDUKAR_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "SLAB.WSA",
+  "png": "SLAB_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "STANK.WSA",
+  "png": "STANK_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "STARPORT.WSA",
+  "png": "STARPORT_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "STORAGE.WSA",
+  "png": "STORAGE_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "TRIKE.WSA",
+  "png": "TRIKE_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "TURRET.WSA",
+  "png": "TURRET_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "WALL.WSA",
+  "png": "WALL_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "WIN1.WSA",
+  "png": "WIN1_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "WIN2.WSA",
+  "png": "WIN2_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "WINDTRAP.WSA",
+  "png": "WINDTRAP_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "WOR.WSA",
+  "png": "WOR_WSA.png",
+  "ownPalette": true
+ },
+ {
+  "file": "WORM.WSA",
+  "png": "WORM_WSA.png",
+  "ownPalette": true
+ }
+]

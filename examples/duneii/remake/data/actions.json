@@ -1,0 +1,103 @@
+{
+ "fields": "Action table at $4089a (14 entries of 12 bytes): stringId, name, switchType, selectionType, soundId. Action numbers are the index: Attack 0, Move 1, Retreat 2, Guard 3, Area Guard 4, Harvest 5, Return 6, Stop 7, Ambush 8, Sabotage 9, Die 10, Hunt 11, Deploy 12, Destruct 13.",
+ "types": {
+  "0": {
+   "name": "Attack",
+   "stringId": 1,
+   "switchType": 0,
+   "selectionType": 1,
+   "soundId": 1
+  },
+  "1": {
+   "name": "Move",
+   "stringId": 2,
+   "switchType": 0,
+   "selectionType": 1,
+   "soundId": 19
+  },
+  "2": {
+   "name": "Retreat",
+   "stringId": 3,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "3": {
+   "name": "Guard",
+   "stringId": 4,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "4": {
+   "name": "Area Guard",
+   "stringId": 5,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "5": {
+   "name": "Harvest",
+   "stringId": 6,
+   "switchType": 0,
+   "selectionType": 1,
+   "soundId": 19
+  },
+  "6": {
+   "name": "Return",
+   "stringId": 7,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "7": {
+   "name": "Stop",
+   "stringId": 37,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "8": {
+   "name": "Ambush",
+   "stringId": 9,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "9": {
+   "name": "Sabotage",
+   "stringId": 10,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "10": {
+   "name": "Die",
+   "stringId": 11,
+   "switchType": 1,
+   "selectionType": 3,
+   "soundId": 0
+  },
+  "11": {
+   "name": "Hunt",
+   "stringId": 12,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "12": {
+   "name": "Deploy",
+   "stringId": 31,
+   "switchType": 0,
+   "selectionType": 3,
+   "soundId": 19
+  },
+  "13": {
+   "name": "Destruct",
+   "stringId": 153,
+   "switchType": 1,
+   "selectionType": 3,
+   "soundId": 19
+  }
+ }
+}

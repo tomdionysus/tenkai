@@ -1,0 +1,145 @@
+// The Options window's Load a game and Save this game, as the Amiga original shows them (captured in the emulator):
+// a raised box at (24, 40), 288 x 148, its question centred at line 47 (Select a saved game to load: / Select a
+// position to save to:), the saved games as raised rows 256 x 15 from (40, 79), a row every 17 lines, their names
+// from 4 in and 3 down (and [ EMPTY SLOT ] after them for saving, while there is room), or There are no saved games
+// to load. at (41, 83), and Cancel 96 x 15 at (200, 166); in the play screen's palette, the words green with their
+// shadow (NEW8P). Loading a game is its row clicked; saving, its row clicked and its name typed into it (Enter
+// saves, Escape stops). The server keeps the slots (SaveSlots) and sends their names with the state. A see-through
+// ModalScreen as big as the play screen, its rows and Cancel WindowButtons; it holds a one-person game, as the
+// Options window does (HoldPolicy).
+
+import { ModalScreen } from './ModalScreen.js'
+import { WindowButtons } from './WindowButtons.js'
+
+export class SaveLoadScreen extends ModalScreen {
+  /**
+   * @param {object} options
+   * @param {GameEngine} options.engine
+   * @param {Layout} options.layout
+   * @param {object} options.strings DUNE.ENG
+   * @param {Orders} options.orders
+   * @param {object} options.palettes The play screen's palettes
+   * @param {Battle} options.battle The saved games, [{ slot, name }]
+   * @param {HoldPolicy} options.policy
+   * @param {Page} options.browser Where typing is heard while a name is being typed, and the clock
+   * @param {WindowArt} options.art
+   */
+  constructor ({ engine, layout, strings, orders, palettes, battle, policy, browser, art }) {
+    super({ engine, layout, orders, width: layout.width, height: layout.height, transparent: true, palettes, why: 'options', policy })
+    this.strings = strings
+    this.battle = battle
+    this.browser = browser
+    this.document = browser.document
+    this.art = art
+    this.buttons = new WindowButtons({ hotspots: this.hotspots, art, strings })
+    this.saving = false
+    this.typing = null
+    this.typed = (e) => this.key(e)
+  }
+
+  // DUNE.ENG
+  static get LOAD_QUESTION () { return 97 }
+  static get SAVE_QUESTION () { return 98 }
+  static get NO_SAVES () { return 337 }
+  static get EMPTY_SLOT () { return 99 }
+  static get CANCEL () { return 30 }
+  static get SLOTS () { return 5 }
+  static get NAME () { return 32 }
+  // The layout, from the original's screen
+  static get BOX () { return { x: 24, y: 40, width: 288, height: 148 } }
+  static get QUESTION_Y () { return 47 }
+  static get ROW () { return { x: 40, y: 79, width: 256, height: 15, step: 17 } }
+  static get NONE () { return { x: 41, y: 83 } }
+  static get CANCEL_BUTTON () { return { x: 200, y: 166, width: 96, height: 15 } }
+  static get BLINK_MS () { return 300 }
+
+  /** Opens it, to save (true) or to load. */
+  open (saving) {
+    this.saving = saving
+    this.typing = null
+    this.buttons.show(this.arrange())
+    super.show()
+  }
+
+  close () {
+    this.stopTyping()
+    super.close()
+  }
+
+  /** The rows: the saved games, and for saving an empty slot after them while there is room. */
+  rows () {
+    const r = SaveLoadScreen.ROW
+    const saves = this.battle.saves.slice().sort((a, b) => a.slot - b.slot)
+    const out = saves.map((s, i) => ({ slot: s.slot, name: s.name, x: r.x, y: r.y + i * r.step }))
+    if (this.saving && saves.length < SaveLoadScreen.SLOTS) {
+      let free = 0
+      while (saves.some((s) => s.slot === free)) free++
+      out.push({ slot: free, name: null, x: r.x, y: r.y + saves.length * r.step })
+    }
+    return out
+  }
+
+  /** The buttons: a row a saved game (and the empty slot), then Cancel. */
+  arrange () {
+    const r = SaveLoadScreen.ROW
+    const c = SaveLoadScreen.CANCEL_BUTTON
+    const rows = this.rows().map((row) => ({ text: '', row, x: row.x, y: row.y, width: r.width, height: r.height, act: () => this.pick(row) }))
+    return rows.concat([{ text: SaveLoadScreen.CANCEL, x: c.x, y: c.y, width: c.width, height: c.height, centred: true, act: () => this.close() }])
+  }
+
+  /** A row pressed: its game loaded, or for saving a name typed into it. */
+  pick (row) {
+    if (!this.saving) {
+      this.orders.send({ order: 'load', slot: row.slot })
+      this.close()
+    } else if (!this.typing || this.typing.slot !== row.slot) {
+      this.typing = { slot: row.slot, text: row.name || '' }
+      if (this.document) this.document.addEventListener('keydown', this.typed, true)
+    }
+  }
+
+  /** A key while a name is typed: letters added, Backspace, Enter saves, Escape stops. */
+  key (e) {
+    if (!this.typing) return
+    e.preventDefault()
+    e.stopPropagation()
+    switch (e.key) {
+      case 'Enter':
+        this.orders.send({ order: 'save', slot: this.typing.slot, name: this.typing.text })
+        this.close()
+        break
+      case 'Escape':
+        this.stopTyping()
+        break
+      case 'Backspace':
+        this.typing.text = this.typing.text.slice(0, -1)
+        break
+      default:
+        if (e.key.length === 1 && this.typing.text.length < SaveLoadScreen.NAME) this.typing.text += e.key
+    }
+  }
+
+  stopTyping () {
+    this.typing = null
+    if (this.document) this.document.removeEventListener('keydown', this.typed, true)
+  }
+
+  /** A row's words: the name being typed with its blinking cursor, [ EMPTY SLOT ], or the game's name. */
+  wordsOf (row) {
+    const strings = this.strings
+    if (this.typing && this.typing.slot === row.slot) return this.typing.text + ((Math.floor(this.browser.now() / SaveLoadScreen.BLINK_MS) & 1) ? '_' : '')
+    return row.name === null ? strings[SaveLoadScreen.EMPTY_SLOT] || '' : row.name
+  }
+
+  paint (frame) {
+    frame.clear()
+    const strings = this.strings
+    const box = SaveLoadScreen.BOX
+    this.art.raised(frame, box.x, box.y, box.width, box.height)
+    this.art.centre(frame, strings[this.saving ? SaveLoadScreen.SAVE_QUESTION : SaveLoadScreen.LOAD_QUESTION] || '', box.x + (box.width >> 1), SaveLoadScreen.QUESTION_Y)
+    // The rows' words change as a name is typed
+    for (const b of this.buttons.buttons) if (b.row) b.text = this.wordsOf(b.row)
+    if (!this.rows().length) this.art.write(frame, strings[SaveLoadScreen.NO_SAVES] || '', SaveLoadScreen.NONE.x, SaveLoadScreen.NONE.y)
+    this.buttons.draw(frame)
+  }
+}

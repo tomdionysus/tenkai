@@ -1,0 +1,194 @@
+[
+ {
+  "file": "AFINALA-.WSA",
+  "frames": 27,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "AFINALA-.PAL"
+ },
+ {
+  "file": "AFINALB-.WSA",
+  "frames": 11,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "AFINALB-.PAL"
+ },
+ {
+  "file": "EFINALA-.WSA",
+  "frames": 27,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "EFINALA-.PAL"
+ },
+ {
+  "file": "EFINALA.WSA",
+  "frames": 27,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "EFINALB-.WSA",
+  "frames": 2,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "EFINALB-.PAL"
+ },
+ {
+  "file": "HFINALA-.WSA",
+  "frames": 10,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "HFINALA-.PAL"
+ },
+ {
+  "file": "HFINALB-.WSA",
+  "frames": 38,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "HFINALB-.PAL"
+ },
+ {
+  "file": "HFINALC-.WSA",
+  "frames": 36,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "HFINALC-.PAL"
+ },
+ {
+  "file": "INTRO1.WSA",
+  "frames": 19,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO2.WSA",
+  "frames": 50,
+  "width": 302,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO3.WSA",
+  "frames": 19,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO4.WSA",
+  "frames": 52,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO5.WSA",
+  "frames": 39,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO6.WSA",
+  "frames": 44,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO7.WSA",
+  "frames": 24,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO8.WSA",
+  "frames": 17,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "INTRO9.WSA",
+  "frames": 4,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "MEANWHIL.WSA",
+  "frames": 6,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "OFINALA-.WSA",
+  "frames": 10,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "OFINALA-.PAL"
+ },
+ {
+  "file": "OFINALB-.WSA",
+  "frames": 13,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "OFINALB-.PAL"
+ },
+ {
+  "file": "OFINALC-.WSA",
+  "frames": 9,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "OFINALC-.PAL"
+ },
+ {
+  "file": "OFINALD-.WSA",
+  "frames": 9,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": "OFINALD-.PAL"
+ },
+ {
+  "file": "STATIC.WSA",
+  "frames": 21,
+  "width": 64,
+  "height": 64,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ },
+ {
+  "file": "WESTWOOD.WSA",
+  "frames": 18,
+  "width": 304,
+  "height": 120,
+  "pixels": "palette numbers as grey (= number * 8)",
+  "palette": null
+ }
+]

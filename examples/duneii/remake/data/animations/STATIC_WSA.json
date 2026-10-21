@@ -1,0 +1,8 @@
+{
+ "file": "STATIC.WSA",
+ "frames": 21,
+ "width": 64,
+ "height": 64,
+ "pixels": "palette numbers as grey (= number * 8)",
+ "palette": null
+}

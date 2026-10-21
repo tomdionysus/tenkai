@@ -1,0 +1,52 @@
+{
+ "file": "BTTN.ENG",
+ "palette": "SCREENA.ENG",
+ "frames": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 80,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 81,
+   "y": 0,
+   "w": 80,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 162,
+   "y": 0,
+   "w": 80,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 17,
+   "w": 80,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 81,
+   "y": 17,
+   "w": 1,
+   "h": 1,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  }
+ ],
+ "transparency": "masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear (assumed from how the pictures look; not yet checked in the program)"
+}

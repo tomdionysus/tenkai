@@ -1,0 +1,348 @@
+{
+ "note": "From tools/export-sound.mjs (notes/sound.md): instruments of DUNEGAME.ENG by program (WAV at the rate note 60 plays; attack and loop in samples), the program's effects by the Amiga's own id (rate relative to the WAV), phrases (ids played as a row of parts), and the in-game ambient track's notes.",
+ "instruments": {
+  "0": {
+   "file": "prog00.wav",
+   "rate": 10860,
+   "attack": 868,
+   "loop": 0,
+   "tune": 112
+  },
+  "1": {
+   "file": "prog01.wav",
+   "rate": 3953,
+   "attack": 2996,
+   "loop": 0,
+   "tune": -308
+  },
+  "2": {
+   "file": "prog02.wav",
+   "rate": 4249,
+   "attack": 3888,
+   "loop": 0,
+   "tune": -278
+  },
+  "3": {
+   "file": "prog03.wav",
+   "rate": 7906,
+   "attack": 15500,
+   "loop": 0,
+   "tune": -20
+  },
+  "4": {
+   "file": "prog04.wav",
+   "rate": 7906,
+   "attack": 3240,
+   "loop": 0,
+   "tune": -20
+  },
+  "5": {
+   "file": "prog05.wav",
+   "rate": 7906,
+   "attack": 7264,
+   "loop": 0,
+   "tune": -20
+  },
+  "6": {
+   "file": "prog06.wav",
+   "rate": 4679,
+   "attack": 3882,
+   "loop": 0,
+   "tune": -238
+  },
+  "7": {
+   "file": "prog07.wav",
+   "rate": 7906,
+   "attack": 4572,
+   "loop": 0,
+   "tune": -20
+  },
+  "8": {
+   "file": "prog08.wav",
+   "rate": 6584,
+   "attack": 7950,
+   "loop": 0,
+   "tune": -96
+  },
+  "9": {
+   "file": "prog09.wav",
+   "rate": 11618,
+   "attack": 7986,
+   "loop": 0,
+   "tune": 140
+  },
+  "10": {
+   "file": "prog10.wav",
+   "rate": 11618,
+   "attack": 9996,
+   "loop": 0,
+   "tune": 140
+  },
+  "11": {
+   "file": "prog11.wav",
+   "rate": 10860,
+   "attack": 15026,
+   "loop": 0,
+   "tune": 112
+  },
+  "12": {
+   "file": "prog12.wav",
+   "rate": 10860,
+   "attack": 4456,
+   "loop": 0,
+   "tune": 112
+  },
+  "13": {
+   "file": "prog13.wav",
+   "rate": 10860,
+   "attack": 4450,
+   "loop": 0,
+   "tune": 112
+  },
+  "14": {
+   "file": "prog14.wav",
+   "rate": 10860,
+   "attack": 7036,
+   "loop": 0,
+   "tune": 112
+  },
+  "15": {
+   "file": "prog15.wav",
+   "rate": 10860,
+   "attack": 8766,
+   "loop": 0,
+   "tune": 112
+  },
+  "16": {
+   "file": "prog16.wav",
+   "rate": 11618,
+   "attack": 598,
+   "loop": 0,
+   "tune": 140
+  },
+  "17": {
+   "file": "prog17.wav",
+   "rate": 10860,
+   "attack": 3034,
+   "loop": 0,
+   "tune": 112
+  },
+  "19": {
+   "file": "prog19.wav",
+   "rate": 11618,
+   "attack": 5890,
+   "loop": 11564,
+   "tune": 140
+  },
+  "20": {
+   "file": "prog20.wav",
+   "rate": 6412,
+   "attack": 10844,
+   "loop": 0,
+   "tune": -107
+  }
+ },
+ "effects": {
+  "1": {
+   "program": 16,
+   "note": 50,
+   "rate": 0.5612310241546865,
+   "duration": 1205,
+   "velocity": 127
+  },
+  "2": {
+   "program": 17,
+   "note": 53,
+   "rate": 0.6674199270850172,
+   "duration": 4162,
+   "velocity": 127
+  },
+  "3": {
+   "program": 17,
+   "note": 51,
+   "rate": 0.5946035575013605,
+   "duration": 2755,
+   "velocity": 127
+  },
+  "4": {
+   "program": 17,
+   "note": 44,
+   "rate": 0.3968502629920499,
+   "duration": 2755,
+   "velocity": 127
+  },
+  "5": {
+   "program": 2,
+   "note": 59,
+   "rate": 0.9438743126816935,
+   "duration": 9017,
+   "velocity": 127
+  },
+  "6": {
+   "program": 7,
+   "note": 60,
+   "rate": 1,
+   "duration": 5710,
+   "velocity": 127
+  },
+  "7": {
+   "program": 3,
+   "note": 60,
+   "rate": 1,
+   "duration": 19358,
+   "velocity": 127
+  },
+  "8": {
+   "program": 1,
+   "note": 60,
+   "rate": 1,
+   "duration": 7484,
+   "velocity": 127
+  },
+  "9": {
+   "program": 4,
+   "note": 60,
+   "rate": 1,
+   "duration": 4046,
+   "velocity": 127
+  },
+  "10": {
+   "program": 5,
+   "note": 60,
+   "rate": 1,
+   "duration": 9072,
+   "velocity": 127
+  },
+  "11": {
+   "program": 11,
+   "note": 60,
+   "rate": 1,
+   "duration": 15247,
+   "velocity": 127
+  },
+  "12": {
+   "program": 12,
+   "note": 60,
+   "rate": 1,
+   "duration": 4048,
+   "velocity": 127
+  },
+  "13": {
+   "program": 13,
+   "note": 60,
+   "rate": 1,
+   "duration": 4041,
+   "velocity": 127
+  },
+  "14": {
+   "program": 14,
+   "note": 60,
+   "rate": 1,
+   "duration": 6715,
+   "velocity": 127
+  },
+  "15": {
+   "program": 15,
+   "note": 60,
+   "rate": 1,
+   "duration": 7960,
+   "velocity": 127
+  },
+  "16": {
+   "program": 6,
+   "note": 60,
+   "rate": 1,
+   "duration": 8188,
+   "velocity": 127
+  },
+  "17": {
+   "program": 8,
+   "note": 60,
+   "rate": 1,
+   "duration": 14579,
+   "velocity": 127
+  },
+  "18": {
+   "program": 9,
+   "note": 60,
+   "rate": 1,
+   "duration": 8261,
+   "velocity": 127
+  },
+  "19": {
+   "program": 10,
+   "note": 60,
+   "rate": 1,
+   "duration": 10241,
+   "velocity": 127
+  },
+  "20": {
+   "program": 0,
+   "note": 60,
+   "rate": 1,
+   "duration": 788,
+   "velocity": 127
+  },
+  "21": {
+   "program": 20,
+   "note": 60,
+   "rate": 1,
+   "duration": 17425,
+   "velocity": 127
+  }
+ },
+ "phrases": {
+  "1": [
+   1,
+   1,
+   1
+  ],
+  "14": [
+   12,
+   13,
+   14
+  ],
+  "15": [
+   12,
+   13,
+   15
+  ]
+ },
+ "music": [
+  {
+   "note": 60,
+   "channel": 2,
+   "duration": 1344
+  },
+  {
+   "note": 58,
+   "channel": 2,
+   "duration": 1344
+  },
+  {
+   "note": 60,
+   "channel": 3,
+   "duration": 1344
+  },
+  {
+   "note": 63,
+   "channel": 2,
+   "duration": 1344
+  },
+  {
+   "note": 56,
+   "channel": 3,
+   "duration": 960
+  },
+  {
+   "note": 58,
+   "channel": 2,
+   "duration": 960
+  },
+  {
+   "note": 55,
+   "channel": 3,
+   "duration": 1728
+  }
+ ]
+}

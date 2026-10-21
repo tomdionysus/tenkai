@@ -1,0 +1,367 @@
+{
+ "file": "UNITS2.SHP",
+ "palette": "SCREENA.ENG",
+ "frames": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 17,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 34,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 51,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 68,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 85,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 102,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 119,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 136,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 153,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 170,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 187,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 204,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 221,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 238,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 255,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 272,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 289,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 17,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 34,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 51,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 68,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 85,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 102,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 119,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 136,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 153,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 170,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 187,
+   "y": 17,
+   "w": 16,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 204,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 215,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 226,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 237,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 248,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 259,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 270,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 281,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 292,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 303,
+   "y": 17,
+   "w": 10,
+   "h": 10,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  }
+ ],
+ "transparency": "masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear (assumed from how the pictures look; not yet checked in the program)"
+}

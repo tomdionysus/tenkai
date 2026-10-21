@@ -1,0 +1,2898 @@
+{
+ "basic": {
+  "LosePicture": "LOSTBILD.WSA",
+  "WinPicture": "WIN1.WSA",
+  "BriefPicture": "PALACE.WSA",
+  "TimeOut": 0,
+  "MapScale": 0,
+  "CursorPos": 748,
+  "TacticalPos": 485,
+  "LoseFlags": 1,
+  "WinFlags": 3
+ },
+ "map": {
+  "field": [
+   556,
+   481,
+   1282,
+   3206,
+   1843,
+   1251,
+   2608,
+   602,
+   115,
+   318,
+   2407,
+   3793,
+   795,
+   1964,
+   3158
+  ],
+  "seed": 717
+ },
+ "houses": {
+  "Harkonnen": {
+   "house": 0,
+   "Quota": 0,
+   "Credits": 1000,
+   "Brain": "C",
+   "MaxUnit": 25
+  },
+  "Atreides": {
+   "house": 1,
+   "Quota": 0,
+   "Credits": 1000,
+   "Brain": "C",
+   "MaxUnit": 25
+  },
+  "Ordos": {
+   "house": 2,
+   "Quota": 0,
+   "Credits": 2000,
+   "Brain": "H",
+   "MaxUnit": 25
+  }
+ },
+ "choam": {
+  "13": {
+   "unitType": 13,
+   "unit": "Trike",
+   "count": 5
+  },
+  "15": {
+   "unitType": 15,
+   "unit": "Quad",
+   "count": 5
+  },
+  "9": {
+   "unitType": 9,
+   "unit": "Tank",
+   "count": 5
+  },
+  "10": {
+   "unitType": 10,
+   "unit": "Siege Tank",
+   "count": 4
+  },
+  "7": {
+   "unitType": 7,
+   "unit": "Launcher",
+   "count": 4
+  },
+  "16": {
+   "unitType": 16,
+   "unit": "Harvester",
+   "count": 2
+  },
+  "17": {
+   "unitType": 17,
+   "unit": "MCV",
+   "count": 2
+  },
+  "0": {
+   "unitType": 0,
+   "unit": "Carryall",
+   "count": 2
+  },
+  "1": {
+   "unitType": 1,
+   "unit": "Ornithopter",
+   "count": 3
+  }
+ },
+ "teams": [
+  {
+   "team": 1,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "K",
+   "movement": "F",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 2,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "K",
+   "movement": "T",
+   "min": 6,
+   "max": 8
+  },
+  {
+   "team": 3,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "T",
+   "min": 5,
+   "max": 7
+  },
+  {
+   "team": 4,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "W",
+   "min": 5,
+   "max": 7
+  },
+  {
+   "team": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "N",
+   "movement": "F",
+   "min": 3,
+   "max": 5
+  },
+  {
+   "team": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "K",
+   "movement": "W",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "K",
+   "movement": "T",
+   "min": 5,
+   "max": 7
+  },
+  {
+   "team": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "N",
+   "movement": "T",
+   "min": 4,
+   "max": 6
+  }
+ ],
+ "units": [
+  {
+   "id": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 3815,
+   "x": 39,
+   "y": 59,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 3738,
+   "x": 26,
+   "y": 58,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 44,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3678,
+   "x": 30,
+   "y": 57,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 68,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Sonic Tank",
+   "hitpoints": 256,
+   "position": 3486,
+   "x": 30,
+   "y": 54,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 45,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Sonic Tank",
+   "hitpoints": 256,
+   "position": 3358,
+   "x": 30,
+   "y": 52,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 43,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 3284,
+   "x": 20,
+   "y": 51,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 3231,
+   "x": 31,
+   "y": 50,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 28,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 3215,
+   "x": 15,
+   "y": 50,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3160,
+   "x": 24,
+   "y": 49,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Sonic Tank",
+   "hitpoints": 256,
+   "position": 3141,
+   "x": 5,
+   "y": 49,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2963,
+   "x": 19,
+   "y": 46,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 47,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Sonic Tank",
+   "hitpoints": 256,
+   "position": 2894,
+   "x": 14,
+   "y": 45,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 67,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2764,
+   "x": 12,
+   "y": 43,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 2716,
+   "x": 28,
+   "y": 42,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 11,
+   "typeName": "Devastator",
+   "hitpoints": 256,
+   "position": 2600,
+   "x": 40,
+   "y": 40,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 53,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2504,
+   "x": 8,
+   "y": 39,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 11,
+   "typeName": "Devastator",
+   "hitpoints": 256,
+   "position": 2515,
+   "x": 19,
+   "y": 39,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 2438,
+   "x": 6,
+   "y": 38,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 27,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 2462,
+   "x": 30,
+   "y": 38,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 11,
+   "typeName": "Devastator",
+   "hitpoints": 256,
+   "position": 2403,
+   "x": 35,
+   "y": 37,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2327,
+   "x": 23,
+   "y": 36,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 26,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 11,
+   "typeName": "Devastator",
+   "hitpoints": 256,
+   "position": 2209,
+   "x": 33,
+   "y": 34,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2011,
+   "x": 27,
+   "y": 31,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 25,
+   "house": 3,
+   "houseName": "Fremen",
+   "type": 25,
+   "typeName": "Sandworm",
+   "hitpoints": 256,
+   "position": 1871,
+   "x": 15,
+   "y": 29,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 24,
+   "house": 3,
+   "houseName": "Fremen",
+   "type": 25,
+   "typeName": "Sandworm",
+   "hitpoints": 256,
+   "position": 1700,
+   "x": 36,
+   "y": 26,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 35,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 8,
+   "typeName": "Deviator",
+   "hitpoints": 256,
+   "position": 1007,
+   "x": 47,
+   "y": 15,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 31,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 939,
+   "x": 43,
+   "y": 14,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 33,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 809,
+   "x": 41,
+   "y": 12,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 30,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 879,
+   "x": 47,
+   "y": 13,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 34,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 752,
+   "x": 48,
+   "y": 11,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 32,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 686,
+   "x": 46,
+   "y": 10,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 29,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 683,
+   "x": 43,
+   "y": 10,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  }
+ ],
+ "structures": [
+  {
+   "id": 0,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 2789,
+   "x": 37,
+   "y": 43
+  },
+  {
+   "id": 1,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 2452,
+   "x": 20,
+   "y": 38
+  },
+  {
+   "id": 2,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 2580,
+   "x": 20,
+   "y": 40
+  },
+  {
+   "id": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Light Factory",
+   "hitpoints": 256,
+   "position": 2657,
+   "x": 33,
+   "y": 41
+  },
+  {
+   "id": 4,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3103,
+   "x": 31,
+   "y": 48
+  },
+  {
+   "id": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 13,
+   "typeName": "Repair",
+   "hitpoints": 256,
+   "position": 2456,
+   "x": 24,
+   "y": 38
+  },
+  {
+   "id": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 2661,
+   "x": 37,
+   "y": 41
+  },
+  {
+   "id": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 4,
+   "typeName": "Heavy Factory",
+   "hitpoints": 256,
+   "position": 2647,
+   "x": 23,
+   "y": 41
+  },
+  {
+   "id": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2455,
+   "x": 23,
+   "y": 38
+  },
+  {
+   "id": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2664,
+   "x": 40,
+   "y": 41
+  },
+  {
+   "id": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 2847,
+   "x": 31,
+   "y": 44
+  },
+  {
+   "id": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2530,
+   "x": 34,
+   "y": 39
+  },
+  {
+   "id": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "WOR",
+   "hitpoints": 256,
+   "position": 2266,
+   "x": 26,
+   "y": 35
+  },
+  {
+   "id": 13,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2336,
+   "x": 32,
+   "y": 36
+  },
+  {
+   "id": 14,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 5,
+   "typeName": "Hi-Tech",
+   "hitpoints": 256,
+   "position": 2774,
+   "x": 22,
+   "y": 43
+  },
+  {
+   "id": 15,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 2975,
+   "x": 31,
+   "y": 46
+  },
+  {
+   "id": 16,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 748,
+   "x": 44,
+   "y": 11
+  },
+  {
+   "id": 17,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 2977,
+   "x": 33,
+   "y": 46
+  },
+  {
+   "id": 18,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Palace",
+   "hitpoints": 256,
+   "position": 3022,
+   "x": 14,
+   "y": 47
+  },
+  {
+   "id": 19,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 4,
+   "typeName": "Heavy Factory",
+   "hitpoints": 256,
+   "position": 3143,
+   "x": 7,
+   "y": 49
+  },
+  {
+   "id": 20,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 3399,
+   "x": 7,
+   "y": 53
+  },
+  {
+   "id": 21,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 3271,
+   "x": 7,
+   "y": 51
+  },
+  {
+   "id": 22,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 3867,
+   "x": 27,
+   "y": 60
+  },
+  {
+   "id": 23,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 3739,
+   "x": 27,
+   "y": 58
+  },
+  {
+   "id": 24,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 5,
+   "typeName": "Hi-Tech",
+   "hitpoints": 256,
+   "position": 3409,
+   "x": 17,
+   "y": 53
+  },
+  {
+   "id": 25,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 3105,
+   "x": 33,
+   "y": 48
+  },
+  {
+   "id": 26,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3044,
+   "x": 36,
+   "y": 47
+  },
+  {
+   "id": 27,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2139,
+   "x": 27,
+   "y": 33
+  },
+  {
+   "id": 28,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 3,
+   "typeName": "Light Factory",
+   "hitpoints": 256,
+   "position": 3155,
+   "x": 19,
+   "y": 49
+  },
+  {
+   "id": 29,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Barracks",
+   "hitpoints": 256,
+   "position": 3019,
+   "x": 11,
+   "y": 47
+  },
+  {
+   "id": 30,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3349,
+   "x": 21,
+   "y": 52
+  },
+  {
+   "id": 31,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3351,
+   "x": 23,
+   "y": 52
+  },
+  {
+   "id": 32,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3479,
+   "x": 23,
+   "y": 54
+  },
+  {
+   "id": 33,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3481,
+   "x": 25,
+   "y": 54
+  },
+  {
+   "id": 34,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3017,
+   "x": 9,
+   "y": 47
+  },
+  {
+   "id": 35,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2892,
+   "x": 12,
+   "y": 45
+  },
+  {
+   "id": 36,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3807,
+   "x": 31,
+   "y": 59
+  },
+  {
+   "id": 37,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3613,
+   "x": 29,
+   "y": 56
+  },
+  {
+   "id": 38,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3222,
+   "x": 22,
+   "y": 50
+  },
+  {
+   "id": 39,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 2962,
+   "x": 18,
+   "y": 46
+  },
+  {
+   "id": 40,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3353,
+   "x": 25,
+   "y": 52
+  },
+  {
+   "id": 41,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 3355,
+   "x": 27,
+   "y": 52
+  }
+ ],
+ "concrete": [
+  {
+   "position": 2138,
+   "x": 26,
+   "y": 33,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2140,
+   "x": 28,
+   "y": 33,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2202,
+   "x": 26,
+   "y": 34,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2203,
+   "x": 27,
+   "y": 34,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2204,
+   "x": 28,
+   "y": 34,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2205,
+   "x": 29,
+   "y": 34,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2268,
+   "x": 28,
+   "y": 35,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2269,
+   "x": 29,
+   "y": 35,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2270,
+   "x": 30,
+   "y": 35,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2332,
+   "x": 28,
+   "y": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2333,
+   "x": 29,
+   "y": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2334,
+   "x": 30,
+   "y": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2335,
+   "x": 31,
+   "y": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2393,
+   "x": 25,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2394,
+   "x": 26,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2395,
+   "x": 27,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2396,
+   "x": 28,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2397,
+   "x": 29,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2399,
+   "x": 31,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2400,
+   "x": 32,
+   "y": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2459,
+   "x": 27,
+   "y": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2460,
+   "x": 28,
+   "y": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2461,
+   "x": 29,
+   "y": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2462,
+   "x": 30,
+   "y": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2464,
+   "x": 32,
+   "y": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2465,
+   "x": 33,
+   "y": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2515,
+   "x": 19,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2519,
+   "x": 23,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2523,
+   "x": 27,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2525,
+   "x": 29,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2526,
+   "x": 30,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2528,
+   "x": 32,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2529,
+   "x": 33,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2531,
+   "x": 35,
+   "y": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2579,
+   "x": 19,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2582,
+   "x": 22,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2583,
+   "x": 23,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2584,
+   "x": 24,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2585,
+   "x": 25,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2586,
+   "x": 26,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2590,
+   "x": 30,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2591,
+   "x": 31,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2592,
+   "x": 32,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2593,
+   "x": 33,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2594,
+   "x": 34,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2595,
+   "x": 35,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2596,
+   "x": 36,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2597,
+   "x": 37,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2598,
+   "x": 38,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2599,
+   "x": 39,
+   "y": 40,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2643,
+   "x": 19,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2646,
+   "x": 22,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2650,
+   "x": 26,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2655,
+   "x": 31,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2656,
+   "x": 32,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2659,
+   "x": 35,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2660,
+   "x": 36,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2663,
+   "x": 39,
+   "y": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2708,
+   "x": 20,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2709,
+   "x": 21,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2710,
+   "x": 22,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2714,
+   "x": 26,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2719,
+   "x": 31,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2720,
+   "x": 32,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2723,
+   "x": 35,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2724,
+   "x": 36,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2727,
+   "x": 39,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2728,
+   "x": 40,
+   "y": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2777,
+   "x": 25,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2783,
+   "x": 31,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2784,
+   "x": 32,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2785,
+   "x": 33,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2786,
+   "x": 34,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2787,
+   "x": 35,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2788,
+   "x": 36,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2792,
+   "x": 40,
+   "y": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2849,
+   "x": 33,
+   "y": 44,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2850,
+   "x": 34,
+   "y": 44,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2851,
+   "x": 35,
+   "y": 44,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2856,
+   "x": 40,
+   "y": 44,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2913,
+   "x": 33,
+   "y": 45,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2914,
+   "x": 34,
+   "y": 45,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2915,
+   "x": 35,
+   "y": 45,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2955,
+   "x": 11,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2956,
+   "x": 12,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2957,
+   "x": 13,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2958,
+   "x": 14,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2959,
+   "x": 15,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2960,
+   "x": 16,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2961,
+   "x": 17,
+   "y": 46,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 2979,
+   "x": 35,
+   "y": 46,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3018,
+   "x": 10,
+   "y": 47,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3021,
+   "x": 13,
+   "y": 47,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3025,
+   "x": 17,
+   "y": 47,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3026,
+   "x": 18,
+   "y": 47,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3027,
+   "x": 19,
+   "y": 47,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3043,
+   "x": 35,
+   "y": 47,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3078,
+   "x": 6,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3079,
+   "x": 7,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3080,
+   "x": 8,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3081,
+   "x": 9,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3082,
+   "x": 10,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3085,
+   "x": 13,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3089,
+   "x": 17,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3090,
+   "x": 18,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3091,
+   "x": 19,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3092,
+   "x": 20,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3093,
+   "x": 21,
+   "y": 48,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3107,
+   "x": 35,
+   "y": 48,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3108,
+   "x": 36,
+   "y": 48,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3142,
+   "x": 6,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3146,
+   "x": 10,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3147,
+   "x": 11,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3148,
+   "x": 12,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3149,
+   "x": 13,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3153,
+   "x": 17,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3154,
+   "x": 18,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3157,
+   "x": 21,
+   "y": 49,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3206,
+   "x": 6,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3210,
+   "x": 10,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3213,
+   "x": 13,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3214,
+   "x": 14,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3215,
+   "x": 15,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3216,
+   "x": 16,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3217,
+   "x": 17,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3218,
+   "x": 18,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3221,
+   "x": 21,
+   "y": 50,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3270,
+   "x": 6,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3273,
+   "x": 9,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3278,
+   "x": 14,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3279,
+   "x": 15,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3280,
+   "x": 16,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3281,
+   "x": 17,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3282,
+   "x": 18,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3283,
+   "x": 19,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3284,
+   "x": 20,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3285,
+   "x": 21,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3286,
+   "x": 22,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3287,
+   "x": 23,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3288,
+   "x": 24,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3289,
+   "x": 25,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3290,
+   "x": 26,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3291,
+   "x": 27,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3292,
+   "x": 28,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3293,
+   "x": 29,
+   "y": 51,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3334,
+   "x": 6,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3337,
+   "x": 9,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3343,
+   "x": 15,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3344,
+   "x": 16,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3345,
+   "x": 17,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3346,
+   "x": 18,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3347,
+   "x": 19,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3357,
+   "x": 29,
+   "y": 52,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3398,
+   "x": 6,
+   "y": 53,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3408,
+   "x": 16,
+   "y": 53,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3412,
+   "x": 20,
+   "y": 53,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3421,
+   "x": 29,
+   "y": 53,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3472,
+   "x": 16,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3476,
+   "x": 20,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3477,
+   "x": 21,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3478,
+   "x": 22,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3483,
+   "x": 27,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3484,
+   "x": 28,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3485,
+   "x": 29,
+   "y": 54,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3542,
+   "x": 22,
+   "y": 55,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3547,
+   "x": 27,
+   "y": 55,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3548,
+   "x": 28,
+   "y": 55,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3549,
+   "x": 29,
+   "y": 55,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3608,
+   "x": 24,
+   "y": 56,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3609,
+   "x": 25,
+   "y": 56,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3610,
+   "x": 26,
+   "y": 56,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3611,
+   "x": 27,
+   "y": 56,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3612,
+   "x": 28,
+   "y": 56,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3674,
+   "x": 26,
+   "y": 57,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3675,
+   "x": 27,
+   "y": 57,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3676,
+   "x": 28,
+   "y": 57,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3677,
+   "x": 29,
+   "y": 57,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3741,
+   "x": 29,
+   "y": 58,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3805,
+   "x": 29,
+   "y": 59,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3806,
+   "x": 30,
+   "y": 59,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3870,
+   "x": 30,
+   "y": 60,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3871,
+   "x": 31,
+   "y": 60,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 14,
+   "typeName": "Wall"
+  }
+ ],
+ "reinforcements": [
+  {
+   "number": 1,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 2,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 30,
+   "flag": 0
+  },
+  {
+   "number": 4,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 11,
+   "typeName": "Devastator",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 30,
+   "flag": 0
+  },
+  {
+   "number": 5,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 7,
+   "typeName": "Launcher",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 21,
+   "flag": 0
+  },
+  {
+   "number": 6,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Sonic Tank",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 21,
+   "flag": 0
+  },
+  {
+   "number": 7,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 13,
+   "flag": 0
+  },
+  {
+   "number": 8,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 13,
+   "flag": 0
+  },
+  {
+   "number": 9,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 22,
+   "flag": 0
+  },
+  {
+   "number": 10,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 22,
+   "flag": 0
+  },
+  {
+   "number": 11,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 8,
+   "typeName": "Deviator",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 22,
+   "flag": 0
+  },
+  {
+   "number": 12,
+   "house": 4,
+   "houseName": "Sardaukar",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 30,
+   "flag": 43
+  },
+  {
+   "number": 13,
+   "house": 4,
+   "houseName": "Sardaukar",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 30,
+   "flag": 43
+  },
+  {
+   "number": 14,
+   "house": 4,
+   "houseName": "Sardaukar",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 30,
+   "flag": 43
+  },
+  {
+   "number": 15,
+   "house": 4,
+   "houseName": "Sardaukar",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 30,
+   "flag": 43
+  }
+ ]
+}

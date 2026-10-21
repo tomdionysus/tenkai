@@ -1,0 +1,481 @@
+{
+ "basic": {
+  "LosePicture": "LOSTVEHC.WSA",
+  "WinPicture": "WIN2.WSA",
+  "BriefPicture": "HEADQRTS.WSA",
+  "TimeOut": 0,
+  "MapScale": 1,
+  "CursorPos": 1376,
+  "TacticalPos": 1113,
+  "LoseFlags": 5,
+  "WinFlags": 23
+ },
+ "map": {
+  "bloom": [
+   1431
+  ],
+  "field": [
+   2034,
+   2640,
+   146,
+   728,
+   3470,
+   817,
+   104,
+   2684,
+   3060,
+   3854,
+   451,
+   2228,
+   722,
+   2445,
+   3506
+  ],
+  "seed": 173
+ },
+ "houses": {
+  "Harkonnen": {
+   "house": 0,
+   "Quota": 2700,
+   "Credits": 1200,
+   "Brain": "H",
+   "MaxUnit": 25
+  },
+  "Atreides": {
+   "house": 1,
+   "Quota": 0,
+   "Credits": 100,
+   "Brain": "C",
+   "MaxUnit": 25
+  }
+ },
+ "choam": {},
+ "teams": [
+  {
+   "team": 1,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "F",
+   "min": 2,
+   "max": 4
+  },
+  {
+   "team": 2,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "F",
+   "min": 3,
+   "max": 5
+  },
+  {
+   "team": 3,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "F",
+   "min": 3,
+   "max": 4
+  },
+  {
+   "team": 4,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "F",
+   "min": 2,
+   "max": 4
+  },
+  {
+   "team": 5,
+   "house": 1,
+   "houseName": "Atreides",
+   "ai": "N",
+   "movement": "F",
+   "min": 2,
+   "max": 4
+  }
+ ],
+ "units": [
+  {
+   "id": 22,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2917,
+   "x": 37,
+   "y": 45,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 23,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 13,
+   "typeName": "Trike",
+   "hitpoints": 256,
+   "position": 2795,
+   "x": 43,
+   "y": 43,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 25,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2658,
+   "x": 34,
+   "y": 41,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 24,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2723,
+   "x": 35,
+   "y": 42,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 26,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 13,
+   "typeName": "Trike",
+   "hitpoints": 256,
+   "position": 2538,
+   "x": 42,
+   "y": 39,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 27,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 13,
+   "typeName": "Trike",
+   "hitpoints": 256,
+   "position": 2408,
+   "x": 40,
+   "y": 37,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 29,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 13,
+   "typeName": "Trike",
+   "hitpoints": 256,
+   "position": 2340,
+   "x": 36,
+   "y": 36,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 28,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2411,
+   "x": 43,
+   "y": 37,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 31,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2342,
+   "x": 38,
+   "y": 36,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 30,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2332,
+   "x": 28,
+   "y": 36,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 32,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2274,
+   "x": 34,
+   "y": 35,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 33,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 1570,
+   "x": 34,
+   "y": 24,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 34,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 1502,
+   "x": 30,
+   "y": 23,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 35,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 5,
+   "typeName": "Trooper",
+   "hitpoints": 256,
+   "position": 1443,
+   "x": 35,
+   "y": 22,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 1310,
+   "x": 30,
+   "y": 20,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 1315,
+   "x": 35,
+   "y": 20,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 5,
+   "typeName": "Trooper",
+   "hitpoints": 256,
+   "position": 1381,
+   "x": 37,
+   "y": 21,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 5,
+   "typeName": "Trooper",
+   "hitpoints": 256,
+   "position": 1248,
+   "x": 32,
+   "y": 19,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  }
+ ],
+ "structures": [
+  {
+   "id": 5,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 2664,
+   "x": 40,
+   "y": 41
+  },
+  {
+   "id": 4,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 10,
+   "typeName": "Barracks",
+   "hitpoints": 256,
+   "position": 2598,
+   "x": 38,
+   "y": 40
+  },
+  {
+   "id": 3,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 2596,
+   "x": 36,
+   "y": 40
+  },
+  {
+   "id": 7,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 2791,
+   "x": 39,
+   "y": 43
+  },
+  {
+   "id": 2,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 18,
+   "typeName": "Outpost",
+   "hitpoints": 256,
+   "position": 2469,
+   "x": 37,
+   "y": 38
+  },
+  {
+   "id": 1,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 2467,
+   "x": 35,
+   "y": 38
+  },
+  {
+   "id": 0,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 1376,
+   "x": 32,
+   "y": 21
+  }
+ ],
+ "concrete": [
+  {
+   "position": 2727,
+   "x": 39,
+   "y": 42,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2726,
+   "x": 38,
+   "y": 42,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2600,
+   "x": 40,
+   "y": 40,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2595,
+   "x": 35,
+   "y": 40,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 2535,
+   "x": 39,
+   "y": 39,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 0,
+   "typeName": "Concrete"
+  }
+ ],
+ "reinforcements": []
+}

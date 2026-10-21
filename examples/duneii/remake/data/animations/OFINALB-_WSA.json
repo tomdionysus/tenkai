@@ -1,0 +1,8 @@
+{
+ "file": "OFINALB-.WSA",
+ "frames": 13,
+ "width": 304,
+ "height": 120,
+ "pixels": "palette numbers as grey (= number * 8)",
+ "palette": "OFINALB-.PAL"
+}

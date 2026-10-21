@@ -1,0 +1,188 @@
+1088 F_start C startup (SAS/C style): a4 = $449a8 (small data), opens dos.library, calls the program through F_12a6/F_12b2
+c6bc F_mapCreateLandscape the landscape generator: seed (long, on the stack) -> the 64x64 map's ground tiles (see notes/program.md)
+cff8 F_tilePackXY (x & 63) + y * 64; y not wrapped
+dc96 F_random stub: jmp F_random256
+33bc4 F_random256 the random generator: a byte from the 24-bit register in bytes 1-3 of the seed at $45508
+fac4 F_getBuffer stub: jmp F_bufferAddress
+34d88 F_bufferAddress buffer n's address: **($45638 + 4n)
+22100 F_unitPoolInit clears the unit pool (102 units of 138 bytes = $36fc) at the address given; the pool follows the map in buffer 9
+45508 D_randomSeed the random generator's seed (long; bytes 1-3 used)
+3fe94 D_map pointer to the map's first tile (6 bytes each; buffer 9 + $180)
+3fe98 D_iconMap pointer to ICON.MAP as loaded
+3fe9c D_veiledSprite the sprite the map generator puts in each tile's overlay field
+418d0 D_mapGroundCopy 4096 words: each tile's ground sprite, saved after generation
+3d00c D_mapAround 21 signed bytes: the bump pattern around a grid cell
+3d022 D_mapBetween 42 entries of 4 words (x1, y1, x2, y2): averaging pairs, two halves of 21
+3e082 D_structureInfo 19 entries of 98 bytes
+3ee00 D_unitInfo 27 entries of 92 bytes
+3f866 D_houseInfo 6 entries of 30 bytes
+3fef0 D_landscapeInfo 15 entries of 28 bytes
+40094 D_movementNames 6 pointers: Foot, Tracked, Harvester, Wheeled, Winged, Slither
+400ac D_teamActionNames pointers: Normal, Staging, Flee, Kamikaze, Guard
+4089a D_actionInfo 14 entries of 12 bytes
+449a8 D_smallData a4's value: the small-data base (library bases at $16d4/$16d8(a4))
+2a876 F_gameLoopUnit GameLoop_Unit: timers, then per unit movement, rotation, blinking, deviation, animation, script, next action (notes/records.md)
+28178 F_gameLoopStructure GameLoop_Structure: degrading, upgrading, repairing, building, AI rebuild, script (3 instructions a script tick)
+29ef4 F_gameLoopTeam GameLoop_Team: every 5 + (random & 7) ticks, one script instruction per team of an AI-active house
+2780c F_scriptRun Script_Run: one EMC instruction (notes/scripts.md)
+27524 F_scriptLoadFromFile Script_LoadFromFile(file, info, functions, buffer)
+dbfe F_scriptLoadEMC loads "<name>.EMC" into an info with its functions table
+276d8 F_scriptReset Script_Reset(engine, info)
+277b8 F_scriptLoad Script_Load(engine, type): ip = DATA + ORDR[type] * 2, sp 15, fp 17
+277f8 F_scriptIsLoaded Script_IsLoaded(engine)
+221ce F_unitFind Unit_Find(find, house, type): first unit (-1 any)
+22202 F_unitFindNext Unit_FindNext(find)
+22312 F_unitAllocate Unit_Allocate(index, type, house)
+22472 F_unitFree Unit_Free(unit)
+224f6 F_unitGetByIndex Unit_Get_ByIndex(index) (0-101)
+22522 F_unitGetTeam Unit_GetTeam(unit): team $71 - 1
+22010 F_unitSort Unit_Sort: one pass ordering the found-list by y; counts the player's seen enemy/allied units
+2ff4a F_unitGetHouseID Unit_GetHouseID(unit)
+2a784 F_unitSetAction Unit_SetAction(unit, action)
+2edce F_unitSetOrientation Unit_SetOrientation(unit, orientation, instantly, level)
+2ee5c F_unitRotate Unit_Rotate(unit, level)
+2f000 F_unitMovementTick Unit_MovementTick(unit)
+2e91c F_unitDeviationDecrease Unit_Deviation_Decrease(unit, amount)
+104de F_unitUpdateMap Unit_UpdateMap(type, unit)
+28108 F_unitAddToTeam Unit_AddToTeam(team, unit)
+2813a F_unitRemoveFromTeam Unit_RemoveFromTeam(unit)
+228d6 F_structureFind Structure_Find(find, house, type)
+2290a F_structureFindNext Structure_FindNext(find)
+2298e F_structureAllocate Structure_Allocate(index, type): concrete 81/80, wall 79, others 0-78
+22a86 F_structureFree Structure_Free(structure)
+22b1c F_structureGetByIndex Structure_Get_ByIndex(index) (0-81)
+1ea80 F_structureCreate Structure_Create(index, type, house, position)
+1fc7e F_structureSetState Structure_SetState(structure, state)
+225f4 F_teamFind Team_Find(find, house)
+22620 F_teamFindNext Team_FindNext(find)
+2269e F_teamAllocate Team_Allocate(index)
+22726 F_teamCreate Team_Create(house, action, movementType, minMembers, maxMembers)
+227f4 F_teamGetByIndex Team_Get_ByIndex(index) (0-15)
+22cca F_houseGetByIndex House_Get_ByIndex(index): null unless used
+22cf0 F_houseFind House_Find(find)
+22d12 F_houseFindNext House_FindNext(find)
+27d0c F_indexIsValid Tools_Index_IsValid(encoded)
+27dc2 F_indexEncode Tools_Index_Encode(index, type): 1 unit, 2 structure
+27d8a F_indexDecode Tools_Index_Decode(encoded)
+27eea F_indexGetTile Tools_Index_GetTile(encoded): tile32
+27e2c F_indexGetPackedTile Tools_Index_GetPackedTile(encoded)
+27f94 F_indexGetUnit Tools_Index_GetUnit(encoded)
+27fc0 F_indexGetStructure Tools_Index_GetStructure(encoded)
+27fec F_indexGetObject Tools_Index_GetObject(encoded)
+2d082 F_adjustToGameSpeed Tools_AdjustToGameSpeed(normal, min, max, inverse)
+45784 D_timerGame g_timerGame (long)
+43db4 D_currentUnit the current unit (scripts)
+43db8 D_currentUnitInfo the current unit's info
+3cde0 D_currentStructure the current structure
+3cde4 D_currentStructureInfo the current structure's info
+40d9c D_currentTeam the current team
+3f9b8 D_currentObject the current object
+3f9b4 D_currentHouse the current object's house
+3feea D_playerHouseID the player's house number (word)
+3feec D_playerHouse the player's house record
+3f920 D_campaignID the campaign number
+3f92a D_validateStrictIfZero finds include units off the map when set
+3ec20 D_unitPool pointer to the unit pool (102 x $8a)
+3c630 D_unitList found-list of units (count $3ec24)
+3ec30 D_structurePool pointer to the structure pool (82 x $5e)
+3c818 D_structureList found-list of structures (count $3ec34)
+3ec28 D_teamPool pointer to the team pool (16 x $54)
+3c7d0 D_teamList found-list of teams (count $3ec2c)
+3ec38 D_housePool pointer to the house pool (6 x $42)
+3c9b8 D_houseList found-list of houses (count $3ec3c)
+3f7b4 D_unitInfoByType 27 pointers into the unit info
+3e9dc D_structureInfoByType 19 pointers into the structure info
+3f96c D_scriptInfoUnit UNIT.EMC's script info
+3f982 D_scriptInfoBuild BUILD.EMC's script info
+3f998 D_scriptInfoTeam TEAM.EMC's script info
+43cb4 D_scriptFunctionsUnit 64 unit script functions (notes/script-functions.md)
+40cd8 D_scriptFunctionsStructure 25 structure script functions
+40da0 D_scriptFunctionsTeam 15 team script functions
+2c13e F_scriptUnitGetInfo Script_Unit_GetInfo (OpenDUNE slot name; notes/script-functions.md)
+2c054 F_scriptUnitSetAction Script_Unit_SetAction (OpenDUNE slot name; notes/script-functions.md)
+21160 F_scriptGeneralDisplayText Script_General_DisplayText (OpenDUNE slot name; notes/script-functions.md)
+212bc F_scriptGeneralGetDistanceToTile Script_General_GetDistanceToTile (OpenDUNE slot name; notes/script-functions.md)
+2c698 F_scriptUnitStartAnimation Script_Unit_StartAnimation (OpenDUNE slot name; notes/script-functions.md)
+2befc F_scriptUnitSetDestination Script_Unit_SetDestination (OpenDUNE slot name; notes/script-functions.md)
+2bea6 F_scriptUnitGetOrientation Script_Unit_GetOrientation (OpenDUNE slot name; notes/script-functions.md)
+2bdc2 F_scriptUnitSetOrientation Script_Unit_SetOrientation (OpenDUNE slot name; notes/script-functions.md)
+2b928 F_scriptUnitFire Script_Unit_Fire (OpenDUNE slot name; notes/script-functions.md)
+2ceac F_scriptUnitMCVDeploy Script_Unit_MCVDeploy (OpenDUNE slot name; notes/script-functions.md)
+2c0a8 F_scriptUnitSetActionDefault Script_Unit_SetActionDefault (OpenDUNE slot name; notes/script-functions.md)
+2d042 F_scriptUnitBlink Script_Unit_Blink (OpenDUNE slot name; notes/script-functions.md)
+2c392 F_scriptUnitCalculateRoute Script_Unit_CalculateRoute (OpenDUNE slot name; notes/script-functions.md)
+215c4 F_scriptGeneralIsEnemy Script_General_IsEnemy (OpenDUNE slot name; notes/script-functions.md)
+2b842 F_scriptUnitExplosionSingle Script_Unit_ExplosionSingle (OpenDUNE slot name; notes/script-functions.md)
+2b788 F_scriptUnitDie Script_Unit_Die (OpenDUNE slot name; notes/script-functions.md)
+211bc F_scriptGeneralDelay Script_General_Delay (OpenDUNE slot name; notes/script-functions.md)
+2157c F_scriptGeneralIsFriendly Script_General_IsFriendly (OpenDUNE slot name; notes/script-functions.md)
+2b898 F_scriptUnitExplosionMultiple Script_Unit_ExplosionMultiple (OpenDUNE slot name; notes/script-functions.md)
+2b588 F_scriptUnitSetSprite Script_Unit_SetSprite (OpenDUNE slot name; notes/script-functions.md)
+2ae66 F_scriptUnitTransportDeliver Script_Unit_TransportDeliver (OpenDUNE slot name; notes/script-functions.md)
+2b5be F_scriptUnitMoveToTarget Script_Unit_MoveToTarget (OpenDUNE slot name; notes/script-functions.md)
+2122a F_scriptGeneralRandomRange Script_General_RandomRange (OpenDUNE slot name; notes/script-functions.md)
+21666 F_scriptGeneralFindIdle Script_General_FindIdle (OpenDUNE slot name; notes/script-functions.md)
+2c0c8 F_scriptUnitSetDestinationDirect Script_Unit_SetDestinationDirect (OpenDUNE slot name; notes/script-functions.md)
+2b4ca F_scriptUnitStop Script_Unit_Stop (OpenDUNE slot name; notes/script-functions.md)
+2b4f0 F_scriptUnitSetSpeed Script_Unit_SetSpeed (OpenDUNE slot name; notes/script-functions.md)
+2ae3e F_scriptUnitFindBestTarget Script_Unit_FindBestTarget (OpenDUNE slot name; notes/script-functions.md)
+2add2 F_scriptUnitGetTargetPriority Script_Unit_GetTargetPriority (OpenDUNE slot name; notes/script-functions.md)
+2c52e F_scriptUnitMoveToStructure Script_Unit_MoveToStructure (OpenDUNE slot name; notes/script-functions.md)
+2c67e F_scriptUnitIsInTransport Script_Unit_IsInTransport (OpenDUNE slot name; notes/script-functions.md)
+2c642 F_scriptUnitGetAmount Script_Unit_GetAmount (OpenDUNE slot name; notes/script-functions.md)
+2c7cc F_scriptUnitRandomSoldier Script_Unit_RandomSoldier (OpenDUNE slot name; notes/script-functions.md)
+2b18a F_scriptUnitPickup Script_Unit_Pickup (OpenDUNE slot name; notes/script-functions.md)
+2c8d2 F_scriptUnitCallUnitByType Script_Unit_CallUnitByType (OpenDUNE slot name; notes/script-functions.md)
+2c9a2 F_scriptUnitUnknown2552 Script_Unit_Unknown2552 (OpenDUNE slot name; notes/script-functions.md)
+2c9e8 F_scriptUnitFindStructure Script_Unit_FindStructure (OpenDUNE slot name; notes/script-functions.md)
+214f0 F_scriptGeneralVoicePlay Script_General_VoicePlay (OpenDUNE slot name; notes/script-functions.md)
+2ca54 F_scriptUnitDisplayDestroyedText Script_Unit_DisplayDestroyedText (OpenDUNE slot name; notes/script-functions.md)
+2cb12 F_scriptUnitRemoveFog Script_Unit_RemoveFog (OpenDUNE slot name; notes/script-functions.md)
+21514 F_scriptGeneralSearchSpice Script_General_SearchSpice (OpenDUNE slot name; notes/script-functions.md)
+2cb26 F_scriptUnitHarvest Script_Unit_Harvest (OpenDUNE slot name; notes/script-functions.md)
+214be F_scriptGeneralGetLinkedUnitType Script_General_GetLinkedUnitType (OpenDUNE slot name; notes/script-functions.md)
+2147c F_scriptGeneralGetIndexType Script_General_GetIndexType (OpenDUNE slot name; notes/script-functions.md)
+2143a F_scriptGeneralDecodeIndex Script_General_DecodeIndex (OpenDUNE slot name; notes/script-functions.md)
+2cbdc F_scriptUnitIsValidDestination Script_Unit_IsValidDestination (OpenDUNE slot name; notes/script-functions.md)
+2ccc2 F_scriptUnitGetRandomTile Script_Unit_GetRandomTile (OpenDUNE slot name; notes/script-functions.md)
+2cd50 F_scriptUnitIdleAction Script_Unit_IdleAction (OpenDUNE slot name; notes/script-functions.md)
+213ee F_scriptGeneralUnitCount Script_General_UnitCount (OpenDUNE slot name; notes/script-functions.md)
+2cde4 F_scriptUnitGoToClosestStructure Script_Unit_GoToClosestStructure (OpenDUNE slot name; notes/script-functions.md)
+2cf8a F_scriptUnitSandwormGetBestTarget Script_Unit_Sandworm_GetBestTarget (OpenDUNE slot name; notes/script-functions.md)
+2cfb8 F_scriptUnitUnknown2BD5 Script_Unit_Unknown2BD5 (OpenDUNE slot name; notes/script-functions.md)
+213b8 F_scriptGeneralGetOrientation Script_General_GetOrientation (OpenDUNE slot name; notes/script-functions.md)
+2bfa6 F_scriptUnitSetTarget Script_Unit_SetTarget (OpenDUNE slot name; notes/script-functions.md)
+21356 F_scriptGeneralUnknown0288 Script_General_Unknown0288 (OpenDUNE slot name; notes/script-functions.md)
+211e0 F_scriptGeneralDelayRandom Script_General_DelayRandom (OpenDUNE slot name; notes/script-functions.md)
+2bdfe F_scriptUnitRotate Script_Unit_Rotate (OpenDUNE slot name; notes/script-functions.md)
+2130e F_scriptGeneralGetDistanceToObject Script_General_GetDistanceToObject (OpenDUNE slot name; notes/script-functions.md)
+28988 F_scriptStructureUnknown0A81 Script_Structure_Unknown0A81 (OpenDUNE slot name; notes/script-functions.md)
+289e6 F_scriptStructureFindUnitByType Script_Structure_FindUnitByType (OpenDUNE slot name; notes/script-functions.md)
+28ae2 F_scriptStructureSetState Script_Structure_SetState (OpenDUNE slot name; notes/script-functions.md)
+2907a F_scriptStructureUnknown11B9 Script_Structure_Unknown11B9 (OpenDUNE slot name; notes/script-functions.md)
+28b36 F_scriptStructureUnknown0C5A Script_Structure_Unknown0C5A (OpenDUNE slot name; notes/script-functions.md)
+28d38 F_scriptStructureFindTargetUnit Script_Structure_FindTargetUnit (OpenDUNE slot name; notes/script-functions.md)
+28e26 F_scriptStructureRotateTurret Script_Structure_RotateTurret (OpenDUNE slot name; notes/script-functions.md)
+28ffe F_scriptStructureGetDirection Script_Structure_GetDirection (OpenDUNE slot name; notes/script-functions.md)
+290e4 F_scriptStructureFire Script_Structure_Fire (OpenDUNE slot name; notes/script-functions.md)
+28976 F_scriptStructureGetState Script_Structure_GetState (OpenDUNE slot name; notes/script-functions.md)
+291e6 F_scriptStructureVoicePlay Script_Structure_VoicePlay (OpenDUNE slot name; notes/script-functions.md)
+2921e F_scriptStructureRemoveFogAroundTile Script_Structure_RemoveFogAroundTile (OpenDUNE slot name; notes/script-functions.md)
+29258 F_scriptStructureRefineSpice Script_Structure_RefineSpice (OpenDUNE slot name; notes/script-functions.md)
+293c0 F_scriptStructureExplode Script_Structure_Explode (OpenDUNE slot name; notes/script-functions.md)
+2946a F_scriptStructureDestroy Script_Structure_Destroy (OpenDUNE slot name; notes/script-functions.md)
+29faa F_scriptTeamDisplayText Script_Team_DisplayText (OpenDUNE slot name; notes/script-functions.md)
+2a01a F_scriptTeamGetMembers Script_Team_GetMembers (OpenDUNE slot name; notes/script-functions.md)
+2a050 F_scriptTeamAddClosestUnit Script_Team_AddClosestUnit (OpenDUNE slot name; notes/script-functions.md)
+2a17a F_scriptTeamGetAverageDistance Script_Team_GetAverageDistance (OpenDUNE slot name; notes/script-functions.md)
+2a2a0 F_scriptTeamUnknown0543 Script_Team_Unknown0543 (OpenDUNE slot name; notes/script-functions.md)
+2a3f2 F_scriptTeamFindBestTarget Script_Team_FindBestTarget (OpenDUNE slot name; notes/script-functions.md)
+2a4b0 F_scriptTeamUnknown0788 Script_Team_Unknown0788 (OpenDUNE slot name; notes/script-functions.md)
+2a6b4 F_scriptTeamLoad Script_Team_Load (OpenDUNE slot name; notes/script-functions.md)
+2a714 F_scriptTeamLoad2 Script_Team_Load2 (OpenDUNE slot name; notes/script-functions.md)
+2125c F_scriptGeneralDisplayModalMessage Script_General_DisplayModalMessage (OpenDUNE slot name; notes/script-functions.md)
+2a02c F_scriptTeamGetVariable6 Script_Team_GetVariable6 (OpenDUNE slot name; notes/script-functions.md)
+2a03e F_scriptTeamGetTarget Script_Team_GetTarget (OpenDUNE slot name; notes/script-functions.md)
+2adc8 F_scriptNoOperation Script_General_NoOperation: returns 0
+2896c F_scriptNoOperation Script_General_NoOperation: returns 0
+29fa0 F_scriptNoOperation Script_General_NoOperation: returns 0

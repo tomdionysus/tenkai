@@ -1,0 +1,5 @@
+build/
+remake/out/
+__pycache__/
+*.state
+.DS_Store

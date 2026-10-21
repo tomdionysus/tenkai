@@ -1,0 +1,259 @@
+{
+ "file": "PIECES.SHP",
+ "palette": "DUNEMAP.CPS",
+ "frames": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "w": 64,
+   "h": 26,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 67,
+   "y": 0,
+   "w": 56,
+   "h": 46,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 124,
+   "y": 0,
+   "w": 64,
+   "h": 46,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 189,
+   "y": 0,
+   "w": 88,
+   "h": 36,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 47,
+   "w": 56,
+   "h": 48,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 57,
+   "y": 47,
+   "w": 64,
+   "h": 23,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 122,
+   "y": 47,
+   "w": 64,
+   "h": 60,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 187,
+   "y": 47,
+   "w": 72,
+   "h": 36,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 260,
+   "y": 47,
+   "w": 48,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 108,
+   "w": 56,
+   "h": 33,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 57,
+   "y": 108,
+   "w": 40,
+   "h": 50,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 98,
+   "y": 108,
+   "w": 40,
+   "h": 35,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 139,
+   "y": 108,
+   "w": 40,
+   "h": 46,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 180,
+   "y": 108,
+   "w": 80,
+   "h": 48,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 159,
+   "w": 72,
+   "h": 50,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 73,
+   "y": 159,
+   "w": 56,
+   "h": 54,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 130,
+   "y": 159,
+   "w": 48,
+   "h": 30,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 179,
+   "y": 159,
+   "w": 46,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 226,
+   "y": 159,
+   "w": 24,
+   "h": 57,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 251,
+   "y": 159,
+   "w": 40,
+   "h": 38,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 217,
+   "w": 56,
+   "h": 29,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 57,
+   "y": 217,
+   "w": 56,
+   "h": 34,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 114,
+   "y": 217,
+   "w": 56,
+   "h": 28,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 171,
+   "y": 217,
+   "w": 56,
+   "h": 30,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 228,
+   "y": 217,
+   "w": 64,
+   "h": 30,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 252,
+   "w": 48,
+   "h": 22,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 49,
+   "y": 252,
+   "w": 55,
+   "h": 43,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  }
+ ],
+ "transparency": "masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear (assumed from how the pictures look; not yet checked in the program)"
+}

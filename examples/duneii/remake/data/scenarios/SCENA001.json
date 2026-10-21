@@ -1,0 +1,325 @@
+{
+ "basic": {
+  "LosePicture": "LOSTBILD.WSA",
+  "WinPicture": "WIN1.WSA",
+  "BriefPicture": "HARVEST.WSA",
+  "TimeOut": 0,
+  "MapScale": 1,
+  "CursorPos": 1630,
+  "TacticalPos": 1367,
+  "LoseFlags": 4,
+  "WinFlags": 6
+ },
+ "map": {
+  "field": [
+   1300,
+   1510,
+   3294,
+   2000,
+   2291,
+   3958,
+   3173,
+   594,
+   3646,
+   3734,
+   3521,
+   2846,
+   2242,
+   3879,
+   2103
+  ],
+  "bloom": [
+   2409
+  ],
+  "seed": 353
+ },
+ "houses": {
+  "Atreides": {
+   "house": 1,
+   "Quota": 1000,
+   "Credits": 1000,
+   "Brain": "H",
+   "MaxUnit": 25
+  },
+  "Ordos": {
+   "house": 2,
+   "Quota": 0,
+   "Credits": 0,
+   "Brain": "C",
+   "MaxUnit": 16
+  }
+ },
+ "choam": {
+  "7": {
+   "unitType": 7,
+   "unit": "Launcher",
+   "count": 2
+  },
+  "13": {
+   "unitType": 13,
+   "unit": "Trike",
+   "count": 3
+  },
+  "15": {
+   "unitType": 15,
+   "unit": "Quad",
+   "count": -1
+  }
+ },
+ "teams": [],
+ "units": [
+  {
+   "id": 38,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1246,
+   "x": 30,
+   "y": 19,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 37,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1384,
+   "x": 40,
+   "y": 21,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 36,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1439,
+   "x": 31,
+   "y": 22,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 35,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1430,
+   "x": 22,
+   "y": 22,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 34,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 13,
+   "typeName": "Trike",
+   "hitpoints": 256,
+   "position": 1501,
+   "x": 29,
+   "y": 23,
+   "facing": 224,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 33,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1569,
+   "x": 33,
+   "y": 24,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 32,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1697,
+   "x": 33,
+   "y": 26,
+   "facing": 128,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 31,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1817,
+   "x": 25,
+   "y": 28,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 30,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 13,
+   "typeName": "Trike",
+   "hitpoints": 256,
+   "position": 1824,
+   "x": 32,
+   "y": 28,
+   "facing": 96,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 29,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 1960,
+   "x": 40,
+   "y": 30,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 28,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 2200,
+   "x": 24,
+   "y": 34,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 27,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 2274,
+   "x": 34,
+   "y": 35,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 26,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 2475,
+   "x": 43,
+   "y": 38,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 25,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 2589,
+   "x": 29,
+   "y": 40,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 24,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 2853,
+   "x": 37,
+   "y": 44,
+   "facing": 64,
+   "action": 11,
+   "actionName": "Hunt"
+  },
+  {
+   "id": 23,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 2961,
+   "x": 17,
+   "y": 46,
+   "facing": 64,
+   "action": 11,
+   "actionName": "Hunt"
+  },
+  {
+   "id": 22,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Soldier",
+   "hitpoints": 256,
+   "position": 3985,
+   "x": 17,
+   "y": 62,
+   "facing": 64,
+   "action": 11,
+   "actionName": "Hunt"
+  }
+ ],
+ "structures": [
+  {
+   "id": 0,
+   "house": 1,
+   "houseName": "Atreides",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 1630,
+   "x": 30,
+   "y": 25
+  }
+ ],
+ "concrete": [],
+ "reinforcements": []
+}

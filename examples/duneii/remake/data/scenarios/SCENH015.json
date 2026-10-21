@@ -1,0 +1,1888 @@
+{
+ "basic": {
+  "LosePicture": "LOSTBILD.WSA",
+  "WinPicture": "WIN1.WSA",
+  "BriefPicture": "HVYFTRY.WSA",
+  "TimeOut": 0,
+  "MapScale": 0,
+  "CursorPos": 988,
+  "TacticalPos": 661,
+  "LoseFlags": 1,
+  "WinFlags": 3
+ },
+ "map": {
+  "field": [
+   3947,
+   3960,
+   3211,
+   1430,
+   3391,
+   3372,
+   1750,
+   911,
+   1447,
+   2130,
+   3667,
+   2597,
+   3319,
+   2507,
+   3138
+  ],
+  "seed": 504
+ },
+ "houses": {
+  "Harkonnen": {
+   "house": 0,
+   "Quota": 0,
+   "Credits": 1700,
+   "Brain": "H",
+   "MaxUnit": 25
+  },
+  "Ordos": {
+   "house": 2,
+   "Quota": 0,
+   "Credits": 800,
+   "Brain": "C",
+   "MaxUnit": 25
+  }
+ },
+ "choam": {
+  "13": {
+   "unitType": 13,
+   "unit": "Trike",
+   "count": 5
+  },
+  "15": {
+   "unitType": 15,
+   "unit": "Quad",
+   "count": 5
+  },
+  "9": {
+   "unitType": 9,
+   "unit": "Tank",
+   "count": 4
+  },
+  "7": {
+   "unitType": 7,
+   "unit": "Launcher",
+   "count": 3
+  },
+  "16": {
+   "unitType": 16,
+   "unit": "Harvester",
+   "count": 2
+  },
+  "17": {
+   "unitType": 17,
+   "unit": "MCV",
+   "count": 2
+  },
+  "0": {
+   "unitType": 0,
+   "unit": "Carryall",
+   "count": 2
+  }
+ },
+ "teams": [
+  {
+   "team": 1,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "K",
+   "movement": "F",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 2,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "K",
+   "movement": "T",
+   "min": 6,
+   "max": 8
+  },
+  {
+   "team": 3,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "N",
+   "movement": "W",
+   "min": 5,
+   "max": 7
+  },
+  {
+   "team": 4,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "N",
+   "movement": "F",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 5,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "K",
+   "movement": "W",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 6,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "N",
+   "movement": "T",
+   "min": 5,
+   "max": 7
+  },
+  {
+   "team": 7,
+   "house": 2,
+   "houseName": "Ordos",
+   "ai": "K",
+   "movement": "T",
+   "min": 6,
+   "max": 9
+  }
+ ],
+ "units": [
+  {
+   "id": 38,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3803,
+   "x": 27,
+   "y": 59,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 37,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3823,
+   "x": 47,
+   "y": 59,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 36,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3684,
+   "x": 36,
+   "y": 57,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 35,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3445,
+   "x": 53,
+   "y": 53,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 41,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 3428,
+   "x": 36,
+   "y": 53,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 28,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3370,
+   "x": 42,
+   "y": 52,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 44,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 3287,
+   "x": 23,
+   "y": 51,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 29,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3298,
+   "x": 34,
+   "y": 51,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 42,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 3239,
+   "x": 39,
+   "y": 50,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 32,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3124,
+   "x": 52,
+   "y": 48,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 31,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3094,
+   "x": 22,
+   "y": 48,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 48,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 3056,
+   "x": 48,
+   "y": 47,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 30,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 3039,
+   "x": 31,
+   "y": 47,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 46,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2902,
+   "x": 22,
+   "y": 45,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 34,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2939,
+   "x": 59,
+   "y": 45,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 33,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2932,
+   "x": 52,
+   "y": 45,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 45,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2848,
+   "x": 32,
+   "y": 44,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 40,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "hitpoints": 256,
+   "position": 2842,
+   "x": 26,
+   "y": 44,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2807,
+   "x": 55,
+   "y": 43,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 39,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 2777,
+   "x": 25,
+   "y": 43,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 43,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 2787,
+   "x": 35,
+   "y": 43,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 24,
+   "house": 3,
+   "houseName": "Fremen",
+   "type": 25,
+   "typeName": "Sandworm",
+   "hitpoints": 256,
+   "position": 2078,
+   "x": 30,
+   "y": 32,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 25,
+   "house": 3,
+   "houseName": "Fremen",
+   "type": 25,
+   "typeName": "Sandworm",
+   "hitpoints": 256,
+   "position": 1842,
+   "x": 50,
+   "y": 28,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 52,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 1118,
+   "x": 30,
+   "y": 17,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 50,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 1113,
+   "x": 25,
+   "y": 17,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 55,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 1055,
+   "x": 31,
+   "y": 16,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 53,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 1050,
+   "x": 26,
+   "y": 16,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 56,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 992,
+   "x": 32,
+   "y": 15,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 49,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 927,
+   "x": 31,
+   "y": 14,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 54,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 860,
+   "x": 28,
+   "y": 13,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 51,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 922,
+   "x": 26,
+   "y": 14,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  }
+ ],
+ "structures": [
+  {
+   "id": 0,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 988,
+   "x": 28,
+   "y": 15
+  },
+  {
+   "id": 1,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 18,
+   "typeName": "Outpost",
+   "hitpoints": 256,
+   "position": 3432,
+   "x": 40,
+   "y": 53
+  },
+  {
+   "id": 2,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3289,
+   "x": 25,
+   "y": 51
+  },
+  {
+   "id": 3,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3291,
+   "x": 27,
+   "y": 51
+  },
+  {
+   "id": 4,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3293,
+   "x": 29,
+   "y": 51
+  },
+  {
+   "id": 5,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 3254,
+   "x": 54,
+   "y": 50
+  },
+  {
+   "id": 6,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 3744,
+   "x": 32,
+   "y": 58
+  },
+  {
+   "id": 7,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3742,
+   "x": 30,
+   "y": 58
+  },
+  {
+   "id": 8,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3295,
+   "x": 31,
+   "y": 51
+  },
+  {
+   "id": 9,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Heavy Factory",
+   "hitpoints": 256,
+   "position": 3417,
+   "x": 25,
+   "y": 53
+  },
+  {
+   "id": 10,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 5,
+   "typeName": "Hi-Tech",
+   "hitpoints": 256,
+   "position": 3420,
+   "x": 28,
+   "y": 53
+  },
+  {
+   "id": 11,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 7,
+   "typeName": "WOR",
+   "hitpoints": 256,
+   "position": 3423,
+   "x": 31,
+   "y": 53
+  },
+  {
+   "id": 12,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 3643,
+   "x": 59,
+   "y": 56
+  },
+  {
+   "id": 13,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 4,
+   "typeName": "Heavy Factory",
+   "hitpoints": 256,
+   "position": 3130,
+   "x": 58,
+   "y": 48
+  },
+  {
+   "id": 14,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Light Factory",
+   "hitpoints": 256,
+   "position": 3128,
+   "x": 56,
+   "y": 48
+  },
+  {
+   "id": 15,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 7,
+   "typeName": "WOR",
+   "hitpoints": 256,
+   "position": 3258,
+   "x": 58,
+   "y": 50
+  },
+  {
+   "id": 16,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3256,
+   "x": 56,
+   "y": 50
+  },
+  {
+   "id": 17,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 3260,
+   "x": 60,
+   "y": 50
+  },
+  {
+   "id": 18,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3448,
+   "x": 56,
+   "y": 53
+  },
+  {
+   "id": 19,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 13,
+   "typeName": "Repair",
+   "hitpoints": 256,
+   "position": 3429,
+   "x": 37,
+   "y": 53
+  },
+  {
+   "id": 20,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3364,
+   "x": 36,
+   "y": 52
+  },
+  {
+   "id": 21,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3368,
+   "x": 40,
+   "y": 52
+  },
+  {
+   "id": 22,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3168,
+   "x": 32,
+   "y": 49
+  },
+  {
+   "id": 23,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3160,
+   "x": 24,
+   "y": 49
+  },
+  {
+   "id": 24,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3062,
+   "x": 54,
+   "y": 47
+  },
+  {
+   "id": 25,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3005,
+   "x": 61,
+   "y": 46
+  },
+  {
+   "id": 26,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 3512,
+   "x": 56,
+   "y": 54
+  },
+  {
+   "id": 27,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 3515,
+   "x": 59,
+   "y": 54
+  },
+  {
+   "id": 28,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 3517,
+   "x": 61,
+   "y": 54
+  },
+  {
+   "id": 29,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 3874,
+   "x": 34,
+   "y": 60
+  },
+  {
+   "id": 30,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 16,
+   "typeName": "Rocket Turret",
+   "hitpoints": 256,
+   "position": 3746,
+   "x": 34,
+   "y": 58
+  }
+ ],
+ "concrete": [
+  {
+   "position": 3063,
+   "x": 55,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3064,
+   "x": 56,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3065,
+   "x": 57,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3066,
+   "x": 58,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3067,
+   "x": 59,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3068,
+   "x": 60,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3069,
+   "x": 61,
+   "y": 47,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3127,
+   "x": 55,
+   "y": 48,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3133,
+   "x": 61,
+   "y": 48,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3134,
+   "x": 62,
+   "y": 48,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3191,
+   "x": 55,
+   "y": 49,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3197,
+   "x": 61,
+   "y": 49,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3198,
+   "x": 62,
+   "y": 49,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3224,
+   "x": 24,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3225,
+   "x": 25,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3226,
+   "x": 26,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3227,
+   "x": 27,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3228,
+   "x": 28,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3229,
+   "x": 29,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3230,
+   "x": 30,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3231,
+   "x": 31,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3232,
+   "x": 32,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3233,
+   "x": 33,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3255,
+   "x": 55,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3262,
+   "x": 62,
+   "y": 50,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3288,
+   "x": 24,
+   "y": 51,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3297,
+   "x": 33,
+   "y": 51,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3298,
+   "x": 34,
+   "y": 51,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3319,
+   "x": 55,
+   "y": 51,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3326,
+   "x": 62,
+   "y": 51,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3351,
+   "x": 23,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3352,
+   "x": 24,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3361,
+   "x": 33,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3362,
+   "x": 34,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3363,
+   "x": 35,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3365,
+   "x": 37,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3366,
+   "x": 38,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3367,
+   "x": 39,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3383,
+   "x": 55,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3384,
+   "x": 56,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3385,
+   "x": 57,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3386,
+   "x": 58,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3387,
+   "x": 59,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3388,
+   "x": 60,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3389,
+   "x": 61,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3390,
+   "x": 62,
+   "y": 52,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3416,
+   "x": 24,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3425,
+   "x": 33,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3426,
+   "x": 34,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3427,
+   "x": 35,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3428,
+   "x": 36,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3449,
+   "x": 57,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3450,
+   "x": 58,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3451,
+   "x": 59,
+   "y": 53,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3480,
+   "x": 24,
+   "y": 54,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3489,
+   "x": 33,
+   "y": 54,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3490,
+   "x": 34,
+   "y": 54,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3544,
+   "x": 24,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3545,
+   "x": 25,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3546,
+   "x": 26,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3547,
+   "x": 27,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3548,
+   "x": 28,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3549,
+   "x": 29,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3550,
+   "x": 30,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3551,
+   "x": 31,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3552,
+   "x": 32,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3553,
+   "x": 33,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3554,
+   "x": 34,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3558,
+   "x": 38,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3559,
+   "x": 39,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3560,
+   "x": 40,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3561,
+   "x": 41,
+   "y": 55,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3613,
+   "x": 29,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3614,
+   "x": 30,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3615,
+   "x": 31,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3616,
+   "x": 32,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3617,
+   "x": 33,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3618,
+   "x": 34,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3640,
+   "x": 56,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3641,
+   "x": 57,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3642,
+   "x": 58,
+   "y": 56,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3678,
+   "x": 30,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3679,
+   "x": 31,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3680,
+   "x": 32,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3681,
+   "x": 33,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3682,
+   "x": 34,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3705,
+   "x": 57,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3706,
+   "x": 58,
+   "y": 57,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3810,
+   "x": 34,
+   "y": 59,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3811,
+   "x": 35,
+   "y": 59,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3812,
+   "x": 36,
+   "y": 59,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 3872,
+   "x": 32,
+   "y": 60,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3873,
+   "x": 33,
+   "y": 60,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3877,
+   "x": 37,
+   "y": 60,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 3941,
+   "x": 37,
+   "y": 61,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 0,
+   "typeName": "Concrete"
+  }
+ ],
+ "reinforcements": [
+  {
+   "number": 1,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 2,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 3,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 4,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 20,
+   "flag": 0
+  },
+  {
+   "number": 5,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 20,
+   "flag": 0
+  },
+  {
+   "number": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 13,
+   "flag": 0
+  },
+  {
+   "number": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 13,
+   "flag": 0
+  },
+  {
+   "number": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 21,
+   "flag": 0
+  },
+  {
+   "number": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 10,
+   "typeName": "Siege Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 21,
+   "flag": 0
+  }
+ ]
+}

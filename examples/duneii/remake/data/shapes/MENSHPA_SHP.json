@@ -1,0 +1,142 @@
+{
+ "file": "MENSHPA.SHP",
+ "palette": "MENTATA.CPS",
+ "frames": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 48,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 49,
+   "y": 0,
+   "w": 48,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 98,
+   "y": 0,
+   "w": 48,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 147,
+   "y": 0,
+   "w": 48,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 196,
+   "y": 0,
+   "w": 48,
+   "h": 16,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 245,
+   "y": 0,
+   "w": 48,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 41,
+   "w": 48,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 49,
+   "y": 41,
+   "w": 48,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 98,
+   "y": 41,
+   "w": 48,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 147,
+   "y": 41,
+   "w": 48,
+   "h": 40,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 196,
+   "y": 41,
+   "w": 24,
+   "h": 32,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 221,
+   "y": 41,
+   "w": 96,
+   "h": 48,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 90,
+   "w": 96,
+   "h": 48,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 97,
+   "y": 90,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  },
+  {
+   "x": 99,
+   "y": 90,
+   "w": 1,
+   "h": 1,
+   "masked": false,
+   "flags": 0,
+   "planes": 5
+  }
+ ],
+ "transparency": "masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear (assumed from how the pictures look; not yet checked in the program)"
+}

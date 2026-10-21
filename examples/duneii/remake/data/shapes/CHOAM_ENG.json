@@ -1,0 +1,169 @@
+{
+ "file": "CHOAM.ENG",
+ "palette": "SCREENA.ENG",
+ "frames": [
+  {
+   "x": 0,
+   "y": 0,
+   "w": 24,
+   "h": 24,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 25,
+   "y": 0,
+   "w": 24,
+   "h": 24,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 50,
+   "y": 0,
+   "w": 24,
+   "h": 24,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 75,
+   "y": 0,
+   "w": 24,
+   "h": 24,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 100,
+   "y": 0,
+   "w": 88,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 189,
+   "y": 0,
+   "w": 88,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 25,
+   "w": 112,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 113,
+   "y": 25,
+   "w": 112,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 42,
+   "w": 112,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 113,
+   "y": 42,
+   "w": 112,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 59,
+   "w": 112,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 113,
+   "y": 59,
+   "w": 112,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 226,
+   "y": 59,
+   "w": 40,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 267,
+   "y": 59,
+   "w": 40,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 0,
+   "y": 76,
+   "w": 40,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 41,
+   "y": 76,
+   "w": 40,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 82,
+   "y": 76,
+   "w": 88,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  },
+  {
+   "x": 171,
+   "y": 76,
+   "w": 88,
+   "h": 16,
+   "masked": true,
+   "flags": 4,
+   "planes": 5
+  }
+ ],
+ "transparency": "masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear (assumed from how the pictures look; not yet checked in the program)"
+}

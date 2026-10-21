@@ -1,0 +1,1393 @@
+{
+ "basic": {
+  "LosePicture": "LOSTVEHC.WSA",
+  "WinPicture": "WIN1.WSA",
+  "BriefPicture": "REPAIR.WSA",
+  "TimeOut": 0,
+  "MapScale": 0,
+  "CursorPos": 2780,
+  "TacticalPos": 2453,
+  "LoseFlags": 1,
+  "WinFlags": 3
+ },
+ "map": {
+  "field": [
+   2480,
+   3352,
+   3822,
+   1071,
+   1267,
+   3700,
+   711,
+   1710,
+   4074,
+   2879,
+   2639,
+   2121,
+   592,
+   2146,
+   2382
+  ],
+  "seed": 207
+ },
+ "houses": {
+  "Harkonnen": {
+   "house": 0,
+   "Quota": 0,
+   "Credits": 720,
+   "Brain": "C",
+   "MaxUnit": 25
+  },
+  "Ordos": {
+   "house": 2,
+   "Quota": 0,
+   "Credits": 1500,
+   "Brain": "H",
+   "MaxUnit": 25
+  }
+ },
+ "choam": {},
+ "teams": [
+  {
+   "team": 1,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "N",
+   "movement": "F",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 2,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "N",
+   "movement": "T",
+   "min": 5,
+   "max": 7
+  },
+  {
+   "team": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "K",
+   "movement": "W",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 4,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "K",
+   "movement": "F",
+   "min": 3,
+   "max": 5
+  },
+  {
+   "team": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "N",
+   "movement": "W",
+   "min": 4,
+   "max": 6
+  },
+  {
+   "team": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "N",
+   "movement": "T",
+   "min": 3,
+   "max": 5
+  },
+  {
+   "team": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "ai": "K",
+   "movement": "T",
+   "min": 5,
+   "max": 7
+  }
+ ],
+ "units": [
+  {
+   "id": 22,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 3037,
+   "x": 29,
+   "y": 47,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 23,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2970,
+   "x": 26,
+   "y": 46,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 24,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2911,
+   "x": 31,
+   "y": 45,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 25,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 2841,
+   "x": 25,
+   "y": 44,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 26,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 2,
+   "typeName": "Infantry",
+   "hitpoints": 256,
+   "position": 2848,
+   "x": 32,
+   "y": 44,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 28,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 2719,
+   "x": 31,
+   "y": 42,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 27,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 2778,
+   "x": 26,
+   "y": 43,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 29,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "hitpoints": 256,
+   "position": 2650,
+   "x": 26,
+   "y": 41,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 16,
+   "house": 3,
+   "houseName": "Fremen",
+   "type": 25,
+   "typeName": "Sandworm",
+   "hitpoints": 256,
+   "position": 1994,
+   "x": 10,
+   "y": 31,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 17,
+   "house": 3,
+   "houseName": "Fremen",
+   "type": 25,
+   "typeName": "Sandworm",
+   "hitpoints": 256,
+   "position": 1624,
+   "x": 24,
+   "y": 25,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 30,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 1167,
+   "x": 15,
+   "y": 18,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 34,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 985,
+   "x": 25,
+   "y": 15,
+   "facing": 64,
+   "action": 8,
+   "actionName": "Ambush"
+  },
+  {
+   "id": 36,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 913,
+   "x": 17,
+   "y": 14,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 35,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 908,
+   "x": 12,
+   "y": 14,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 38,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 789,
+   "x": 21,
+   "y": 12,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 37,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 847,
+   "x": 15,
+   "y": 13,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 39,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 731,
+   "x": 27,
+   "y": 11,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 41,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 587,
+   "x": 11,
+   "y": 9,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 43,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 346,
+   "x": 26,
+   "y": 5,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 42,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 334,
+   "x": 14,
+   "y": 5,
+   "facing": 64,
+   "action": 3,
+   "actionName": "Guard"
+  },
+  {
+   "id": 44,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "hitpoints": 256,
+   "position": 262,
+   "x": 6,
+   "y": 4,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 45,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Troopers",
+   "hitpoints": 256,
+   "position": 208,
+   "x": 16,
+   "y": 3,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  },
+  {
+   "id": 46,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "Launcher",
+   "hitpoints": 256,
+   "position": 79,
+   "x": 15,
+   "y": 1,
+   "facing": 64,
+   "action": 4,
+   "actionName": "Area Guard"
+  }
+ ],
+ "structures": [
+  {
+   "id": 24,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 202,
+   "x": 10,
+   "y": 3
+  },
+  {
+   "id": 23,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 145,
+   "x": 17,
+   "y": 2
+  },
+  {
+   "id": 22,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 205,
+   "x": 13,
+   "y": 3
+  },
+  {
+   "id": 21,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 658,
+   "x": 18,
+   "y": 10
+  },
+  {
+   "id": 20,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 13,
+   "typeName": "Repair",
+   "hitpoints": 256,
+   "position": 663,
+   "x": 23,
+   "y": 10
+  },
+  {
+   "id": 19,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 147,
+   "x": 19,
+   "y": 2
+  },
+  {
+   "id": 18,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 271,
+   "x": 15,
+   "y": 4
+  },
+  {
+   "id": 17,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Windtrap",
+   "hitpoints": 256,
+   "position": 273,
+   "x": 17,
+   "y": 4
+  },
+  {
+   "id": 16,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 461,
+   "x": 13,
+   "y": 7
+  },
+  {
+   "id": 15,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 857,
+   "x": 25,
+   "y": 13
+  },
+  {
+   "id": 14,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 345,
+   "x": 25,
+   "y": 5
+  },
+  {
+   "id": 13,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 603,
+   "x": 27,
+   "y": 9
+  },
+  {
+   "id": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 856,
+   "x": 24,
+   "y": 13
+  },
+  {
+   "id": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 662,
+   "x": 22,
+   "y": 10
+  },
+  {
+   "id": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Turret",
+   "hitpoints": 256,
+   "position": 785,
+   "x": 17,
+   "y": 12
+  },
+  {
+   "id": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 275,
+   "x": 19,
+   "y": 4
+  },
+  {
+   "id": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 5,
+   "typeName": "Hi-Tech",
+   "hitpoints": 256,
+   "position": 398,
+   "x": 14,
+   "y": 6
+  },
+  {
+   "id": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 17,
+   "typeName": "Silo",
+   "hitpoints": 256,
+   "position": 213,
+   "x": 21,
+   "y": 3
+  },
+  {
+   "id": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 12,
+   "typeName": "Refinery",
+   "hitpoints": 256,
+   "position": 215,
+   "x": 23,
+   "y": 3
+  },
+  {
+   "id": 4,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Light Factory",
+   "hitpoints": 256,
+   "position": 471,
+   "x": 23,
+   "y": 7
+  },
+  {
+   "id": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 7,
+   "typeName": "WOR",
+   "hitpoints": 256,
+   "position": 467,
+   "x": 19,
+   "y": 7
+  },
+  {
+   "id": 2,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 18,
+   "typeName": "Outpost",
+   "hitpoints": 256,
+   "position": 781,
+   "x": 13,
+   "y": 12
+  },
+  {
+   "id": 1,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 4,
+   "typeName": "Heavy Factory",
+   "hitpoints": 256,
+   "position": 526,
+   "x": 14,
+   "y": 8
+  },
+  {
+   "id": 0,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 8,
+   "typeName": "Construction Yard",
+   "hitpoints": 256,
+   "position": 2780,
+   "x": 28,
+   "y": 43
+  }
+ ],
+ "concrete": [
+  {
+   "position": 912,
+   "x": 16,
+   "y": 14,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 911,
+   "x": 15,
+   "y": 14,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 910,
+   "x": 14,
+   "y": 14,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 848,
+   "x": 16,
+   "y": 13,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 847,
+   "x": 15,
+   "y": 13,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 793,
+   "x": 25,
+   "y": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 792,
+   "x": 24,
+   "y": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 791,
+   "x": 23,
+   "y": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 784,
+   "x": 16,
+   "y": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 783,
+   "x": 15,
+   "y": 12,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 721,
+   "x": 17,
+   "y": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 720,
+   "x": 16,
+   "y": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 719,
+   "x": 15,
+   "y": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 718,
+   "x": 14,
+   "y": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 717,
+   "x": 13,
+   "y": 11,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 657,
+   "x": 17,
+   "y": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 656,
+   "x": 16,
+   "y": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 655,
+   "x": 15,
+   "y": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 654,
+   "x": 14,
+   "y": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 653,
+   "x": 13,
+   "y": 10,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 604,
+   "x": 28,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 602,
+   "x": 26,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 601,
+   "x": 25,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 600,
+   "x": 24,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 599,
+   "x": 23,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 598,
+   "x": 22,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 597,
+   "x": 21,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 596,
+   "x": 20,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 595,
+   "x": 19,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 594,
+   "x": 18,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 593,
+   "x": 17,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 589,
+   "x": 13,
+   "y": 9,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 540,
+   "x": 28,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 539,
+   "x": 27,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 538,
+   "x": 26,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 537,
+   "x": 25,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 534,
+   "x": 22,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 533,
+   "x": 21,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 530,
+   "x": 18,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 529,
+   "x": 17,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 525,
+   "x": 13,
+   "y": 8,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 474,
+   "x": 26,
+   "y": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 473,
+   "x": 25,
+   "y": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 470,
+   "x": 22,
+   "y": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 469,
+   "x": 21,
+   "y": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 466,
+   "x": 18,
+   "y": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 465,
+   "x": 17,
+   "y": 7,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 409,
+   "x": 25,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 408,
+   "x": 24,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 407,
+   "x": 23,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 406,
+   "x": 22,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 405,
+   "x": 21,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 404,
+   "x": 20,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 403,
+   "x": 19,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 402,
+   "x": 18,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 401,
+   "x": 17,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 397,
+   "x": 13,
+   "y": 6,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 344,
+   "x": 24,
+   "y": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 343,
+   "x": 23,
+   "y": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 342,
+   "x": 22,
+   "y": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 341,
+   "x": 21,
+   "y": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 334,
+   "x": 14,
+   "y": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 333,
+   "x": 13,
+   "y": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 14,
+   "typeName": "Wall"
+  },
+  {
+   "position": 208,
+   "x": 16,
+   "y": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  },
+  {
+   "position": 207,
+   "x": 15,
+   "y": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 0,
+   "typeName": "Concrete"
+  }
+ ],
+ "reinforcements": [
+  {
+   "number": 1,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 3,
+   "typeName": "Troopers",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 11,
+   "flag": 0
+  },
+  {
+   "number": 2,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 11,
+   "flag": 0
+  },
+  {
+   "number": 3,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 20,
+   "flag": 0
+  },
+  {
+   "number": 4,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 15,
+   "typeName": "Quad",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 20,
+   "flag": 0
+  },
+  {
+   "number": 5,
+   "house": 0,
+   "houseName": "Harkonnen",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 6,
+   "locationName": "Enemybase",
+   "time": 20,
+   "flag": 0
+  },
+  {
+   "number": 6,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 7,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 15,
+   "typeName": "Quad",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 12,
+   "flag": 0
+  },
+  {
+   "number": 8,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 21,
+   "flag": 0
+  },
+  {
+   "number": 9,
+   "house": 2,
+   "houseName": "Ordos",
+   "type": 9,
+   "typeName": "Tank",
+   "location": 7,
+   "locationName": "Homebase",
+   "time": 21,
+   "flag": 0
+  }
+ ]
+}
