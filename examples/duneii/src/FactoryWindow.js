@@ -40,7 +40,7 @@ export class FactoryWindow extends ModalScreen {
     this.offer = offer
     this.counter = counter
     this.art = art.layout
-    this.background = art.background
+    this.backdrop = art.background
     this.down = art.down
     this.messageFont = messageFont
     this.sprites = sprites
@@ -147,7 +147,7 @@ export class FactoryWindow extends ModalScreen {
   button (frame, r, text, down) {
     const b = FactoryWindow.BUTTON
     const half = r.width >> 1
-    const bg = this.background
+    const bg = this.backdrop
     frame.blit(bg, { sx: b.x, sy: b.y, w: half, h: b.height, dx: r.x, dy: r.y })
     frame.blit(bg, { sx: b.x + b.width - (r.width - half), sy: b.y, w: r.width - half, h: b.height, dx: r.x + half, dy: r.y })
     frame.fill(r.x + 2, r.y + 2, r.width - 4, b.height - 3, FactoryWindow.FACE)
@@ -213,7 +213,7 @@ export class FactoryWindow extends ModalScreen {
     const pointer = this.pointer
     const art = this.art
     frame.clear(0)
-    frame.blit(this.background, { dx: 0, dy: 0 })
+    frame.blit(this.backdrop, { dx: 0, dy: 0 })
     // The window's credits widget sits a pixel right of the play screen's
     this.counter.draw(frame, this.sprites, 1)
     const item = this.item
