@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { GameState } from '../../../index.js'
-import { Place } from '../../../index.js'
+import { GameState } from '../../../index.ts'
+import { Place } from '../../../index.ts'
 
 describe('GameState', () => {
   // An agent that moves each player's dot by their commands and reports a bump at x 3

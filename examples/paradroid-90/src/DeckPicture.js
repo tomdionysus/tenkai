@@ -2,7 +2,7 @@
 // deck's map, and the cells with furniture laid on them (as the server sends them: their tile and overlays) composed
 // over them (CellPainter). Rebuilt when the deck changes; a cell redrawn when it changes.
 
-import { IndexedSurface, IndexedTileMap } from '../../../index.js'
+import { IndexedSurface, IndexedTileMap } from '../../../index.ts'
 
 const TILE = 8
 const COLUMNS = 40

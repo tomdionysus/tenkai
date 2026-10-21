@@ -2,7 +2,7 @@
 // rectangle of the picture drawn at its offset from the character's feet), each animation a clip of frame indexes
 // whose frames last one game step at normal speed (see Sprite.play); and the sprites made from them.
 
-import { Sheet } from '../../../index.js'
+import { Sheet } from '../../../index.ts'
 import { Sprite } from './Sprite.js'
 
 export class CharacterSheets {

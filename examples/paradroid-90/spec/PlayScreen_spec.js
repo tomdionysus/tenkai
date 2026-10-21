@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 import { PlayScreen } from '../src/PlayScreen.js'
 
 // Two deck palettes: 16 greys (colour n is n n n), and 16 reds; the sprites' colours all blue

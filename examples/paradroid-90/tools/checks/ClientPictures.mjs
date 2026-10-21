@@ -2,7 +2,7 @@
 // with NumberPng into IndexedSurfaces and cut by PictureSheets, and the cell painter over them.
 import fs from 'fs'
 import path from 'path'
-import { IndexedSurface } from '../../../../index.js'
+import { IndexedSurface } from '../../../../index.ts'
 import { PictureSheets } from '../../src/PictureSheets.js'
 import { CellPainter } from '../../src/CellPainter.js'
 import { NumberPng } from '../export/NumberPng.mjs'

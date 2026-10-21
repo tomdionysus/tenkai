@@ -10,7 +10,7 @@
 // page up and down, Enter or space to open, Escape, E or N for Exit. A ModalScreen as big as the original's screen;
 // it holds a one-person game, as the original does, and never a game of several.
 
-import { Typewriter } from '../../../index.js'
+import { Typewriter } from '../../../index.ts'
 import { ModalScreen } from './ModalScreen.js'
 import { MentatFace } from './MentatFace.js'
 import { MentatSpeech } from './MentatSpeech.js'

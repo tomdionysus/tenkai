@@ -1,4 +1,4 @@
-import { Entity } from '../../../index.js'
+import { Entity } from '../../../index.ts'
 
 /**
  * A character on screen: a Tenkai Entity showing a frame of the packed sprite sheet (see tools/build_atlases.py),

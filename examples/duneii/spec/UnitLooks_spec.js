@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { UnitLooks } from '../src/UnitLooks.js'
 import { UnitFacings } from '../src/UnitFacings.js'
 import { VehicleLook } from '../src/VehicleLook.js'
-import { Entity } from '../../../index.js'
+import { Entity } from '../../../index.ts'
 
 describe('UnitLooks', () => {
   const looks = new UnitLooks({ facings: new UnitFacings(), worm: [0, 26] })

@@ -1,7 +1,7 @@
 // The movement check (tools/movecheck.mjs in a terminal, check.html in a browser): run the commands of a
 // tools/movetrace.py trace through the remake's Mover and find the first tick where the officer's place, facing
 // or frame differs from the original's.
-import IsometricWorld from '../../../../lib/IsometricWorld.js'
+import IsometricWorld from '../../../../lib/IsometricWorld.ts'
 import { Mover } from '../../common/Mover.js'
 import { StationRules } from '../../common/StationRules.js'
 

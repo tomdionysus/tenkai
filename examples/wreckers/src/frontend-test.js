@@ -5,7 +5,7 @@
 // that sound needs. (The high score table is gone from the remake.)
 // window.frontend gives the running piece (`piece`), `advance(frames)` and `input(kind, key)` to a probe.
 
-import { SoundManager, Page, FrameClock } from '../../../index.js'
+import { SoundManager, Page, FrameClock } from '../../../index.ts'
 import { GameSound } from './GameSound.js'
 import { FrontendAssets } from './FrontendAssets.js'
 import { Title } from './Title.js'

@@ -3,7 +3,7 @@
 // floor and the camera that keep a fighter on screen, the player's magic (every enemy on screen hurt, an
 // earthquake and a flash), and the game over.
 
-import { Shake } from '../../../index.js'
+import { Shake } from '../../../index.ts'
 
 export class Arena {
   /**

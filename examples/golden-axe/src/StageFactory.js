@@ -3,7 +3,7 @@
 // them. The shared parts (the scenes, the sheets, the sound, the input, the data) are given once.
 
 import { Floor } from './Floor.js'
-import { Camera } from '../../../index.js'
+import { Camera } from '../../../index.ts'
 import { Arena } from './Arena.js'
 import { Spawner } from './Spawner.js'
 import { Waves } from './Waves.js'

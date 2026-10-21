@@ -2,7 +2,7 @@
 // black inside), the icon buttons (32 x 15, and the fleets' 64 x 30), drawn green while pressed, and the bar gauges
 // (steps of 4 x 7 pixels).
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 
 export class WindowArt {
   /**

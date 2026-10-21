@@ -6,7 +6,7 @@
 // the dock's site while the dock itself is built its queue. The rest of the screen (the slot button, the status line)
 // is the main view's.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 import { AsteroidPainter } from './AsteroidPainter.js'
 import { MainView } from './MainView.js'
 

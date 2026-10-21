@@ -3,7 +3,7 @@
 // letters with a dark shadow, the health bar with its three markers, and the dotted grid a structure's footprint
 // shows on. Colours are the play palette's.
 
-import { IndexedText } from '../../../index.js'
+import { IndexedText } from '../../../index.ts'
 
 export class PanelArt {
   static get FILL () { return 4 }

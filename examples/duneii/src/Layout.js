@@ -6,7 +6,7 @@
 // the bottom right, so each faces the map with the same striped border; the map fills everything
 // below the bar, those two laid over it as insets, so more of Arrakis shows, between them too.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 
 export class Layout {
   /**

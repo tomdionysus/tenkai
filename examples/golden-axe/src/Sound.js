@@ -4,7 +4,7 @@
  * The effects are the Genesis version's 37 numbered WAVs; EFFECTS says which plays for which event. The sound
  * test (T on the title screen) plays them by number.
  */
-import { SoundManager } from '../../../index.js'
+import { SoundManager } from '../../../index.ts'
 
 const EFFECTS = {
   swing: 24, // sword whoosh

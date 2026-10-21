@@ -1,6 +1,6 @@
 // The game's sounds on the client: the server sends which sound and where; this plays it from data/sounds/ through
 // Tenkai's SoundManager, louder the nearer it is and from its side (SoundManager.positional), at the pitch the SFX gives it.
-import { SoundManager } from '../../../index.js'
+import { SoundManager } from '../../../index.ts'
 
 export default class Sounds {
   constructor (game, index) {

@@ -5,7 +5,7 @@
 // sound stops). The sounds were rendered from the original's driver (tools/export/sounds.mjs); Tenkai plays them: the
 // effects out of one file (effects.flac, each at its start for its length), each tune its own.
 
-import { SoundManager, SoundVoices } from '../../../index.js'
+import { SoundManager, SoundVoices } from '../../../index.ts'
 
 const CHANNELS = 4
 const EFFECTS = 'effects.flac' // every effect, one after another

@@ -1,4 +1,4 @@
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 /**
  * The game's data from the export (tools/export.js): JSON, and PNGs whose grey values are palette indices,
  * costume colours or z-plane bits. It gives the engine the same models as OriginalData, built from those files.

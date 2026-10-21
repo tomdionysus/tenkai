@@ -7,7 +7,7 @@
 // the driver does), `onStopMusic()`, `onTune(n)`.
 
 import { Screen } from './Screen.js'
-import { PaletteFade, FrameClock } from '../../../index.js'
+import { PaletteFade, FrameClock } from '../../../index.ts'
 import { Geometry } from '../common/Geometry.js'
 import { AmigaColour } from './AmigaColour.js'
 

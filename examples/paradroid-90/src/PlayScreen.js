@@ -3,7 +3,7 @@
 // the deck's colours as shown (faded, flashed, cleared; colours 2 and 3 the copper's, as the ship's palette has them)
 // and its sprites' colours from 16 up.
 
-import { Palette } from '../../../index.js'
+import { Palette } from '../../../index.ts'
 
 const TOP = 8
 const SPRITE_COLOURS = 16

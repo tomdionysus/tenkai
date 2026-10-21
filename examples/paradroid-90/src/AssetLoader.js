@@ -3,7 +3,7 @@
 // overlay pictures' order), the decks' maps, the ship's six deck palettes and the sprites' colours, the fonts' inks,
 // the stars, the sounds' index; all exported from the original (tools/export).
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 import { PictureSheets } from './PictureSheets.js'
 
 export class AssetLoader {

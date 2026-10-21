@@ -1,7 +1,7 @@
 // A fly-through of a map with no server: the view alone, to check the drawing against the original's.
 //   fly.html?map=e1m1&x=..&y=..&z=..&ang=..&horiz=..
 // Arrows turn and move, A and Z rise and fall, Page Up and Page Down look up and down.
-import { GameEngine, Page } from '../../../index.js'
+import { GameEngine, Page } from '../../../index.ts'
 import BuildView from './view/BuildView.js'
 import { addImages, image } from './data.js'
 

@@ -7,7 +7,7 @@
 //   http://<host>:<port>/status    how the game and the server stand
 //
 // This file only puts the parts together (server/README.md); each is a class given what it needs.
-import { GameServer, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
+import { GameServer, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.ts'
 import fs from 'fs'
 import http from 'http'
 import { Sector } from './Sector.js'

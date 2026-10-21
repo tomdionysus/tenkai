@@ -4,7 +4,7 @@
 // index x 17. Tenkai's IndexedSurface, shown by an IndexedScene through a Palette set from the colours' 4-bit
 // levels; a held picture of the game before it faded with PaletteFade's steps.
 
-import { IndexedSurface, IndexedScene, Palette, PaletteFade } from '../../../index.js'
+import { IndexedSurface, IndexedScene, Palette, PaletteFade } from '../../../index.ts'
 
 export const WIDTH = 320
 export const HEIGHT = 200

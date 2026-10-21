@@ -4,7 +4,7 @@
 // sounds' table and the tables the windows show. It reads through a port, `{ json(path), picture(path) }` (the
 // picture an IndexedSurface of colour numbers), so the checks load the same assets in Node.
 
-import { IndexedFont, IndexedSurface, Palette } from '../../../index.js'
+import { IndexedFont, IndexedSurface, Palette } from '../../../index.ts'
 import { Pictures } from './Pictures.js'
 import { ViewRotation } from './ViewRotation.js'
 

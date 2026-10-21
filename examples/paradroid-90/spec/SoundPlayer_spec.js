@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { SoundVoices } from '../../../index.js'
+import { SoundVoices } from '../../../index.ts'
 import { SoundPlayer } from '../src/SoundPlayer.js'
 
 // A Web Audio context just enough for the SoundManager the player makes for itself

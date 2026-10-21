@@ -2,7 +2,7 @@
 // none): the units as the map shows them, on the panel pictures' sand, a combat tank (its turret on it) and a quad
 // facing east on the left and an infantry squad on the right, in the house's colours. Made once a house.
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 
 export class GroupPicture {
   /**

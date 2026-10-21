@@ -17,7 +17,7 @@
 // When the vertical line has arrived (it was on the target before its fourth step this tick) the scanner beeps
 // once (effect $1E on channel 0), again only after it has moved off. No random numbers are drawn.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 import { VIEW, ViewPicture } from './ViewPicture.js'
 import { Screens } from './Screens.js'
 import { ScreenText } from '../common/ScreenText.js'

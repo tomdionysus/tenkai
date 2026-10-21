@@ -11,9 +11,9 @@ import fs from 'fs'
 import path from 'path'
 import { execFileSync } from 'child_process'
 import { OriginalGame } from '../checks/OriginalGame.mjs'
-import { AudioLog } from '../../../../tools/amiga/tools/sound/AudioLog.mjs'
-import { PaulaMixer } from '../../../../tools/amiga/tools/sound/PaulaMixer.mjs'
-import { WavFile } from '../../../../tools/amiga/tools/sound/WavFile.mjs'
+import { AudioLog } from '../../../../tools/amiga/tools/sound/AudioLog.ts'
+import { PaulaMixer } from '../../../../tools/amiga/tools/sound/PaulaMixer.ts'
+import { WavFile } from '../../../../tools/amiga/tools/sound/WavFile.ts'
 import { SoundSheet } from './SoundSheet.mjs'
 
 const root = OriginalGame.root

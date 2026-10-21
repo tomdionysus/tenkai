@@ -11,7 +11,7 @@
 // restart with newer code keeps the game.
 //
 // This file only puts the parts together; each is a class given what it needs.
-import { GameServer, GameSaves, SaveSlots, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
+import { GameServer, GameSaves, SaveSlots, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.ts'
 import fs from 'fs'
 import http from 'http'
 import { GameData } from '../common/GameData.js'

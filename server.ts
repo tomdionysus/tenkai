@@ -1,0 +1,15 @@
+// Tenkai's server kit, for a game run under Node and reached by the page over WebSockets: import it from
+// 'tenkai/server'. The page's side (GameClient, ServerFinder, Assembly) is in the main entry.
+export { default as StateDiff } from './lib/StateDiff.ts'
+export { GameState } from './lib/GameState.ts'
+export { Place } from './lib/Place.ts'
+export { GameServer } from './lib/server/GameServer.ts'
+export { TickClock } from './lib/server/TickClock.ts'
+export { WebSocketServer } from './lib/server/WebSocketServer.ts'
+export { WebSocketConnection } from './lib/server/WebSocketConnection.ts'
+export { LocalSocket } from './lib/server/LocalSocket.ts'
+export { StaticFiles } from './lib/server/StaticFiles.ts'
+export { StatusReport } from './lib/server/StatusReport.ts'
+export { Logger } from './lib/server/Logger.ts'
+export { GameSaves } from './lib/server/GameSaves.ts'
+export { SaveSlots } from './lib/server/SaveSlots.ts'

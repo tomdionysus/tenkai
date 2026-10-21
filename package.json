@@ -1,18 +1,15 @@
 {
   "name": "tenkai",
   "version": "0.4.0",
-  "main": "index.js",
   "type": "module",
   "exports": {
-    ".": "./index.js",
-    "./server": "./server.js",
+    ".": "./index.ts",
+    "./server": "./server.ts",
     "./lib/*": "./lib/*"
   },
   "scripts": {
-    "start": "node index.js",
     "test": "vitest run",
     "coverage": "vitest run --coverage --project tenkai",
-    "gendocs": "node node_modules/jsdoc/jsdoc.js lib lib/jsdoc README.md -c .jsdoc.json -d build/jsdoc",
     "example:1945": "esbuild examples/1945/src/main.js --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
     "example:arkanoid": "esbuild examples/arkanoid/src/main.js --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
     "example:tim": "esbuild examples/tim-the-enchanter/src/main.js --bundle --outfile=examples/tim-the-enchanter/dist/main.js --servedir=examples/tim-the-enchanter --serve=8048",
@@ -25,7 +22,6 @@
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
-    "jsdoc": "^3.6.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"

@@ -4,7 +4,7 @@
 // camera (a dead zone across, then a slide) between its ticks; on View Droid, the selected droid's, likewise; else
 // the followed character at the layout's focus. A plasmozomb's tread shakes the view up and down for a few frames.
 
-import { Shake } from '../../../index.js'
+import { Shake } from '../../../index.ts'
 
 export class ViewCamera {
   /**

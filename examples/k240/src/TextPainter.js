@@ -4,7 +4,7 @@
 // bold one, only on the setup, Sci-Tek, alien choice, intelligence reports and outro screens (they pass
 // font: 'window').
 
-import { IndexedText } from '../../../index.js'
+import { IndexedText } from '../../../index.ts'
 
 export class TextPainter {
   /**

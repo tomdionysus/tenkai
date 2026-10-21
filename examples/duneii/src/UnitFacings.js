@@ -3,7 +3,7 @@
 // three facings (north, side, south) of three walking frames; a structure's turret eight pictures, not mirrored.
 // One of each, given to the units' looks, the explosions and the structures.
 
-import { Facings } from '../../../index.js'
+import { Facings } from '../../../index.ts'
 
 export class UnitFacings {
   constructor () {

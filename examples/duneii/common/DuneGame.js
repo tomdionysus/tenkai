@@ -7,7 +7,7 @@
 // the hood: every house no person plays gets a computer player (makeComputer), seated as a player is, seeing what a
 // page of its house is sent and sending the same orders, so the game never asks who drives a house.
 
-import { GameState } from '../../../index.js'
+import { GameState } from '../../../index.ts'
 import { Campaign } from './Campaign.js'
 
 export class DuneGame extends GameState {

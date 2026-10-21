@@ -3,7 +3,7 @@
 // and written as a 320 x 200 PNG through its palette and bar regions.
 import fs from 'fs'
 import path from 'path'
-import { IndexedSurface } from '../../../../index.js'
+import { IndexedSurface } from '../../../../index.ts'
 import { ClientPictures } from './ClientPictures.mjs'
 import { DeckPicture } from '../../src/DeckPicture.js'
 import { ObjectPainter } from '../../src/ObjectPainter.js'

@@ -1,7 +1,7 @@
 // Golden Axe on Tenkai. LOCAL ONLY - uses Sega's copyrighted assets; see LOCAL-ONLY.md.
 // The engine's options and the frame; the parts are built by src/GameAssembly.js and the screens run by src/Flow.js.
 
-import { GameEngine } from '../../../index.js'
+import { GameEngine } from '../../../index.ts'
 import atlases from '../data/atlases.json' with { type: 'json' }
 import stages from '../data/stages.json' with { type: 'json' }
 import enemies from '../data/enemies.json' with { type: 'json' }

@@ -18,7 +18,7 @@
 //    .
 //
 
-import { IndexedSurface, Hotspots } from '../../../index.js'
+import { IndexedSurface, Hotspots } from '../../../index.ts'
 import { ScreenText } from '../common/ScreenText.js'
 import { ViewPicture } from './ViewPicture.js'
 import { StatBars } from './StatBars.js'

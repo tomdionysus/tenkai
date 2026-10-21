@@ -5,7 +5,7 @@
 // from an edge in a straight line (along a row or a column), for a picture whose frames have gaps (text across a
 // frame's line) through which a flood would get in.
 
-import PixelRegions from '../../../tools/amiga/js/PixelRegions.js'
+import PixelRegions from '../../../tools/amiga/js/PixelRegions.ts'
 
 export class OutsideClear {
   /**

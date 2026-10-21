@@ -8,7 +8,7 @@
 // ModalScreen as big as the play screen, its rows and Cancel WindowButtons; it holds a one-person game, as the
 // Options window does (HoldPolicy).
 
-import { NameEntry } from '../../../index.js'
+import { NameEntry } from '../../../index.ts'
 import { ModalScreen } from './ModalScreen.js'
 import { WindowButtons } from './WindowButtons.js'
 

@@ -6,7 +6,7 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { EmcListing } from '../../../tools/amiga/js/EmcListing.mjs'
+import { EmcListing } from '../../../tools/amiga/js/EmcListing.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const data = (p) => JSON.parse(fs.readFileSync(path.join(root, 'data', p), 'utf8'))

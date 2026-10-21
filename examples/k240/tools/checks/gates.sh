@@ -21,7 +21,7 @@ check specs npx jasmine --config=spec/support/jasmine.json
 check lint npx standard server/game/ common/ server/ src/ tools/checks/
 check lint-specs npx standard --env jasmine spec/
 for folder in server/game server/game/races common server src src/windows src/screens; do
-  check "addresses-$(echo $folder | tr / -)" node ../../tools/amiga/js/AddressLint.mjs "$folder"
+  check "addresses-$(echo $folder | tr / -)" ../../node_modules/.bin/tsx ../../tools/amiga/js/AddressLint.ts "$folder"
 done
 check exporters sh -c "$PY tools/mgl.py && $PY tools/image.py && $PY tools/export/pictures.py && $PY tools/export/sounds.py && $PY tools/export/graphics.py && $PY tools/export/rules.py && $PY tools/export/belt.py && $PY tools/export/military.py && $PY tools/export/screens.py && $PY tools/export/rotations.py && git diff --exit-code --stat data"
 check bundle npx esbuild src/main.js --bundle --format=esm --outfile=build/gates/main.js

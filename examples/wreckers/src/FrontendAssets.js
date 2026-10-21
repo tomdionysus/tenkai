@@ -3,7 +3,7 @@
 // indices (the title ORs bitplanes together). Pictures come from tools/frontend_data.py as grey PNGs, grey =
 // index x 17. Drawn into a 320 x 200 canvas, scaled by the caller's context. Loaded through the page (a Tenkai Page).
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 
 export class FrontendAssets {
   /** A picture of tools/frontend_data.py (grey = index x 17) as an IndexedSurface, read through a scratch canvas. */

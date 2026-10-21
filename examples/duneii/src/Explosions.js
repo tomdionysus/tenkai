@@ -8,7 +8,7 @@
 // flight, as Tenkai entities (kept by a Roster) over the units in the map's scene of things, centred on their
 // positions. Only the page's: what happens to the battle is the server's.
 
-import { CommandList, Entity, Roster } from '../../../index.js'
+import { CommandList, Entity, Roster } from '../../../index.ts'
 
 export class Explosions {
   /**

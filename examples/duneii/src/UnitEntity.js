@@ -2,7 +2,7 @@
 // through its type's look (UnitLooks: a vehicle, infantry, a rocket, a carryall or ornithopter, a sandworm), with
 // its turret, its smoke when hurt and its spray when harvesting as child entities.
 
-import { Entity } from '../../../index.js'
+import { Entity } from '../../../index.ts'
 
 export class UnitEntity extends Entity {
   /**

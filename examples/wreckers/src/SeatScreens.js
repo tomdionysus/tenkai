@@ -3,7 +3,7 @@
 // closing never races the server); the menu's own passes; what a screen's result asks of the game (sounds, the
 // tune, leaving, NEW); and a click on a quit icon, which leaves as the Q key does.
 
-import { FrameClock } from '../../../index.js'
+import { FrameClock } from '../../../index.ts'
 
 export class SeatScreens {
   /**

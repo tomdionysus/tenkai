@@ -3,7 +3,7 @@
 // 104 from (16, 56), (112, 56) and (208, 56): Atreides, Ordos, Harkonnen) chooses it. A full-screen ModalScreen
 // between battles.
 
-import { Palette } from '../../../index.js'
+import { Palette } from '../../../index.ts'
 import { ModalScreen } from './ModalScreen.js'
 
 export class HouseScreen extends ModalScreen {

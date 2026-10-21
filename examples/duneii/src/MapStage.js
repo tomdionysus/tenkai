@@ -2,7 +2,7 @@
 // the units where they are between the server's ticks (Trails, by how far the client is into the next tick), the
 // bullets in flight likewise, and the explosions. Shown in a battle, hidden between them.
 
-import { Trails } from '../../../index.js'
+import { Trails } from '../../../index.ts'
 
 export class MapStage {
   /**

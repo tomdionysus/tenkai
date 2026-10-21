@@ -2,7 +2,7 @@
 // from the game (tools/extract_myst.py). Behaviour follows ScummVM's Mohawk engine, which documents how the
 // original works.
 
-import { AssetCache, Hotspots, Video } from '../../../index.js'
+import { AssetCache, Hotspots, Video } from '../../../index.ts'
 import State from './state.js'
 
 const W = 544

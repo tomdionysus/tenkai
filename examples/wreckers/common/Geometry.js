@@ -1,7 +1,7 @@
 // The station's geometry, shared by its logic and its drawing: the projection from the world to the map picture,
 // the play area on the screen, and the pace of the logic tick.
 
-import { IsometricProjection } from '../../../index.js'
+import { IsometricProjection } from '../../../index.ts'
 
 export class Geometry {}
 

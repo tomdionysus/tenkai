@@ -1,7 +1,7 @@
 // The one place the client is built: the assets loaded, the GameClient made before the server is found, every part
 // given what it uses, and the server found and joined.
 
-import { Assembly, GameClient, IndexedSurface } from '../../../index.js'
+import { Assembly, GameClient, IndexedSurface } from '../../../index.ts'
 import { AssetLoader } from './AssetLoader.js'
 import { DeckPicture } from './DeckPicture.js'
 import { CellPainter } from './CellPainter.js'

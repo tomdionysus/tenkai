@@ -3,7 +3,7 @@
 //
 //   node tools/checks/second-player.mjs [officer 0-2] [ws address]     (default 1, ws://127.0.0.1:8053/game)
 /* global WebSocket */
-import { GameClient } from '../../../../index.js'
+import { GameClient } from '../../../../index.ts'
 
 const k = Number(process.argv[2] || 1)
 const address = process.argv[3] || 'ws://127.0.0.1:8053/game'

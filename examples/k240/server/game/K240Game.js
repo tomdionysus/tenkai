@@ -6,8 +6,8 @@
 // gets a new seat with a start drawn as the first's (or none, while no asteroid is free); one who leaves keeps the
 // seat, idle, and takes it back by joining under the same name. With one seat the game is the original's.
 
-import { GameState } from '../../../../index.js'
-import { Place } from '../../../../index.js'
+import { GameState } from '../../../../index.ts'
+import { Place } from '../../../../index.ts'
 import { Random } from '../../common/Random.js'
 import { Catalogue } from '../../common/Catalogue.js'
 import { Corporation } from './Corporation.js'

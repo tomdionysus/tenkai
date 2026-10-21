@@ -1,7 +1,7 @@
 // Myst's sounds on Tenkai's SoundManager. Sounds are named by stack and id, and volumes in the data run
 // 0-65535. Like the original there is one effect channel, so a new effect stops the last.
 
-import { SoundManager } from '../../../index.js'
+import { SoundManager } from '../../../index.ts'
 
 const path = (stack, id) => stack + '/snd/' + id + '.wav'
 

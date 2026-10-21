@@ -9,7 +9,7 @@
 //   cuts off the alien noise ($23) at once, so in the original the noise is almost never heard; the remake keeps
 //   it that way (playing the noise instead was tried: a harsh roar, heard as a fault).
 
-import { SoundVoices } from '../../../index.js'
+import { SoundVoices } from '../../../index.ts'
 
 const HUM = 0x16
 const NOISE = 0x23

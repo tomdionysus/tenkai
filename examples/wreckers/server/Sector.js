@@ -2,7 +2,7 @@
 // Beacon 04523N, and up to three players, each playing one of its officers (TODO/ACTIVE/03g: more stations come later).
 // It has no canvas, document or sound: a client is sent its state and its events.
 
-import { GameState } from '../../../index.js'
+import { GameState } from '../../../index.ts'
 import { Station } from '../common/Station.js'
 
 export class Sector extends GameState {

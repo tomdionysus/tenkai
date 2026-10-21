@@ -7,8 +7,8 @@
  * feeds it the mouse and keys, and shows `frame` (a Tenkai IndexedSurface) through `palette` (a Tenkai
  * Palette).
  */
-import Palette from '../../../lib/Palette.js'
-import IndexedSurface from '../../../lib/IndexedSurface.js'
+import Palette from '../../../lib/Palette.ts'
+import IndexedSurface from '../../../lib/IndexedSurface.ts'
 import { OriginalData } from './data.js'
 import { Boxes, INVALID_BOX } from './boxes.js'
 import { Costume, costumeModel } from './costume.js'

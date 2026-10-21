@@ -2,7 +2,7 @@
 // Tenkai BitmapFonts on the one sheet: 16 by 16 glyphs on an 18 pixel pitch in blue and orange, and 8 by 8 on a 9
 // pixel pitch in blue and orange. Glyphs are in ASCII order from space; lower case is drawn as upper case.
 
-import { BitmapFont } from '../../../index.js'
+import { BitmapFont } from '../../../index.ts'
 
 // The 64 characters from space, in the sheet's order
 const CHARACTERS = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_'

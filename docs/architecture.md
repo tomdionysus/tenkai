@@ -222,7 +222,7 @@ server.js           exports the server kit (tenkai/server: the Node side)
 lib/                the engine, one class per file (a game engine only: tooling that serves only remakes
                     of old games lives in the remakes' own tools/)
 lib/server/         the server kit
-lib/jsdoc/          JSDoc type definitions (Rectangle, Tile, Frame) for the API comments
+lib/types.ts        the shared types (Rectangle, Point, Tile, Picture)
 spec/               Vitest specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
                     spec/server for the kit
 examples/           the example games and the remakes, each in the standard layout (docs/examples.md)

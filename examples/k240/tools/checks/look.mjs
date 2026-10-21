@@ -4,7 +4,7 @@
 //
 //   node tools/checks/look.mjs <out.png> [frames 0] [scenario 1] [seed f809f6] [rotation 0]
 import fs from 'fs'
-import { IndexedSurface } from '../../../../index.js'
+import { IndexedSurface } from '../../../../index.ts'
 import { GameData } from '../../common/GameData.js'
 import { K240Game } from '../../server/game/K240Game.js'
 import { AssetLoader } from '../../src/AssetLoader.js'

@@ -3,7 +3,7 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { IndexedSurface } from '../../../../index.js'
+import { IndexedSurface } from '../../../../index.ts'
 import { Png } from './Png.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')

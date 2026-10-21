@@ -1,4 +1,4 @@
-import { GameEngine, TiledScene, Entity, Sheet, MessageLog, Page } from '../../../index.js'
+import { GameEngine, TiledScene, Entity, Sheet, MessageLog, Page } from '../../../index.ts'
 import ORIGINAL_MAP from '../data/map.json' with { type: 'json' }
 import TILESET from '../assets/tileset_dungeon.json' with { type: 'json' }
 import Editor from './editor.js'

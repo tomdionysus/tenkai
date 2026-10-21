@@ -1,7 +1,7 @@
 // The game clock and the message archive (the original's mode 12, key M; notes/ui.md): every message is logged
 // with the clock as it starts on the status line, the last 7 kept, and the archive screen lists them.
 
-import { FrameClock } from '../../../index.js'
+import { FrameClock } from '../../../index.ts'
 
 export class Archive {
   /**

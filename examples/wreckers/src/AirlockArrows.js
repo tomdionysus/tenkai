@@ -2,7 +2,7 @@
 // outside, not on the View Droid camera: drawn before the characters, with no occluders (the original showed one,
 // over the airlock he left by).
 
-import { Entity, Sheet } from '../../../index.js'
+import { Entity, Sheet } from '../../../index.ts'
 
 export class AirlockArrows {
   /**

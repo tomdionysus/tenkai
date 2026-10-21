@@ -4,7 +4,7 @@
 // files, read with Tenkai's IndexedSurface.fromNumbers; the house frames, in the game palette's own colours, with
 // fromImage). Each part of the client is given only the bundle, or the field, it uses.
 
-import { Palette, IndexedSurface, IndexedSheet, IndexedFont } from '../../../index.js'
+import { Palette, IndexedSurface, IndexedSheet, IndexedFont } from '../../../index.ts'
 import { Pictures } from './Pictures.js'
 import { Tables } from './Tables.js'
 import { Strings } from './Strings.js'

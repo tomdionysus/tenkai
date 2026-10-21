@@ -5,7 +5,7 @@
 // selection's asteroids, the arrows to turn the view, V the version. The pointer picks one of the view's places, then the cell the
 // view's rotation draws there.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 import { AsteroidPainter } from './AsteroidPainter.js'
 import { MainView } from './MainView.js'
 

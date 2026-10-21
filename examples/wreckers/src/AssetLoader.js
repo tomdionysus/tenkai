@@ -2,7 +2,7 @@
 // and the data tables and the front end's pictures (through the page), with the large font and the end texts'
 // and dossier's glyphs cleaned (Tenkai's FontCleaner).
 
-import FontCleaner from '../../../tools/amiga/js/FontCleaner.js'
+import FontCleaner from '../../../tools/amiga/js/FontCleaner.ts'
 import { Pictures } from './Pictures.js'
 import { Tables } from './Tables.js'
 import { Fonts } from './Fonts.js'

@@ -6,7 +6,7 @@
 //
 // This file only puts the parts together; each is a class given what it needs.
 import http from 'http'
-import { GameServer, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.js'
+import { GameServer, TickClock, WebSocketServer, StaticFiles, StatusReport, Logger } from '../../../server.ts'
 import Session from './game/Session.mjs'
 import { TICK_RATE } from './game/Game.mjs'
 

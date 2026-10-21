@@ -5,7 +5,7 @@
 import fs from 'fs'
 import zlib from 'zlib'
 import Page from '../tools/page.mjs'
-import { PNG } from '../../../index.js'
+import { PNG } from '../../../index.ts'
 
 export function readPNG (file) {
   const p = PNG.decode(fs.readFileSync(file), zlib.inflateSync)

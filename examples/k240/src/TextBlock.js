@@ -3,7 +3,7 @@
 // the block's width less 5 from where it starts, as the original's does; a block starts in colour 12; in a window
 // its colours are the window's.
 
-import { TextBlocks } from '../../../index.js'
+import { TextBlocks } from '../../../index.ts'
 
 export class TextBlock extends TextBlocks {
   static get MARGIN () { return 5 }

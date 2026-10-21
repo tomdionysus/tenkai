@@ -3,7 +3,7 @@
 // thick spice). Plain sand is one tile with three variants. The map generator uses it, and so does the battle
 // whenever ground changes (spice laid or harvested).
 
-import Autotile from '../../../lib/Autotile.js'
+import Autotile from '../../../lib/Autotile.ts'
 
 export class GroundTiles {
   /**

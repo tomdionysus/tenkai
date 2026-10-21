@@ -1,7 +1,7 @@
 // From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
 import { describe, it, expect } from 'vitest'
-import { GameState } from '../../../index.js'
-import { Place } from '../../../index.js'
+import { GameState } from '../../../index.ts'
+import { Place } from '../../../index.ts'
 
 describe('GameState', () => {
   // An agent that moves each player's dot by their commands and reports a bump at x 3

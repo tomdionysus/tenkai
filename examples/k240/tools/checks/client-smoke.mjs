@@ -6,7 +6,7 @@
 // exits 1 if there was one.
 //
 //   node tools/checks/client-smoke.mjs [seed 1234] [race 1] [days 60]
-import { GameServer, LocalSocket } from '../../../../server.js'
+import { GameServer, LocalSocket } from '../../../../server.ts'
 import fs from 'fs'
 import { GameData } from '../../common/GameData.js'
 import { K240Game } from '../../server/game/K240Game.js'
@@ -16,7 +16,7 @@ import { WINDOWS } from '../../src/windows/index.js'
 import { FULL_SCREENS } from '../../src/screens/index.js'
 import { AsteroidPainter } from '../../src/AsteroidPainter.js'
 import { ClientFiles } from './ClientFiles.mjs'
-import { HeadlessCanvas } from '../../../../index.js'
+import { HeadlessCanvas } from '../../../../index.ts'
 
 export class ClientSmoke {
   constructor ({ seed, race }) {

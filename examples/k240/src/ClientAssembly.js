@@ -2,7 +2,7 @@
 // session reads and sends through it), every part given what it uses, the full screens and windows made, the
 // server found and joined with the client's callbacks wired to the parts.
 
-import { Assembly, GameClient, Cursor } from '../../../index.js'
+import { Assembly, GameClient, Cursor } from '../../../index.ts'
 import { AssetLoader } from './AssetLoader.js'
 import { Session } from './Session.js'
 import { Gui } from './Gui.js'

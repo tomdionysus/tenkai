@@ -1,7 +1,7 @@
 // Reads the emulator's PNGs (8-bit RGB) on Tenkai's PNG: { w, h, pixel(x, y) as 'rrggbb' }.
 import fs from 'fs'
 import zlib from 'zlib'
-import { PNG } from '../../../../index.js'
+import { PNG } from '../../../../index.ts'
 
 export class Png {
   static read (path) {

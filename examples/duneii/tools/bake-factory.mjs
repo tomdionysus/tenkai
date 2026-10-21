@@ -11,7 +11,7 @@ import fs from 'fs'
 import path from 'path'
 import zlib from 'zlib'
 import { fileURLToPath } from 'url'
-import { PNG } from '../../../index.js'
+import { PNG } from '../../../index.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ref = path.join(root, 'reference/factory')

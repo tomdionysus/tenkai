@@ -6,7 +6,7 @@
 // blink's white), mirrored or not, as Tenkai IndexedSprites (the sprites centred on their positions, as the
 // original draws them).
 
-import { IndexedSurface, IndexedSprites, Sheet } from '../../../index.js'
+import { IndexedSurface, IndexedSprites, Sheet } from '../../../index.ts'
 
 export class MapCanvases {
   /**

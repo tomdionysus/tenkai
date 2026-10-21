@@ -2,7 +2,7 @@
 // traces recorded from the original (build/mc, served as traces/), drawing both sides on the station map as
 // they go, so the run can be watched. The same checks run in a terminal as tools/movecheck.mjs and
 // tools/stationcheck.mjs.
-import IsometricProjection from '../../../lib/IsometricProjection.js'
+import IsometricProjection from '../../../lib/IsometricProjection.ts'
 import { moveCheck } from '../tools/checks/move.js'
 import { stationCheck, STATION_KEYS } from '../tools/checks/station.js'
 

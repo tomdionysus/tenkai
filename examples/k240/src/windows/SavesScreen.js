@@ -6,7 +6,7 @@
 // DISK.... and LOAD SUCCESSFUL. A failure shows DISK ERROR!. The positions are the server's slots, listed in the
 // view while this is open.
 
-import { NameEntry } from '../../../../index.js'
+import { NameEntry } from '../../../../index.ts'
 import { FullScreen } from '../FullScreen.js'
 
 export class SavesScreen extends FullScreen {

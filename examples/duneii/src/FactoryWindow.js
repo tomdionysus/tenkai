@@ -17,7 +17,7 @@
 // and Resume Game closes and gives the credits back. The Amiga's starport buttons are not baked yet: +, - and Send
 // Order are drawn as the window's own buttons (Build This's, its label wiped), + and - in the left column.
 
-import { Palette } from '../../../index.js'
+import { Palette } from '../../../index.ts'
 import { ModalScreen } from './ModalScreen.js'
 
 export class FactoryWindow extends ModalScreen {

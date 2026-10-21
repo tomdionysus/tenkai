@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { IndexedSurface, IndexedSheet } from '../../../index.js'
+import { IndexedSurface, IndexedSheet } from '../../../index.ts'
 import { ObjectPainter } from '../src/ObjectPainter.js'
 
 const SPRITE = 0x04

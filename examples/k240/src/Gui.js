@@ -1,4 +1,4 @@
-import { Palette, MessageLog } from '../../../index.js'
+import { Palette, MessageLog } from '../../../index.ts'
 
 // What every screen and window of the page shares: the engine, the session with the server, the pictures, frames
 // and fonts, the screens' layouts and the texts, the sounds; the holding of the belt's time while anything is open

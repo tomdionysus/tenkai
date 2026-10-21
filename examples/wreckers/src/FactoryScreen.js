@@ -6,7 +6,7 @@
 // of the capture is the original's HUD frame), and the black round the desk's panel is transparent: the panel is
 // drawn over the live station view.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 
 // Palette A colours of the texts (12, 13, 14, 15)
 const COLOUR = { 12: '#cc4422', 13: '#cc8800', 14: '#eeee00', 15: '#eeeeee' }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { IndexedSurface, IndexedSheet } from '../../../index.js'
+import { IndexedSurface, IndexedSheet } from '../../../index.ts'
 import { DeckPicture } from '../src/DeckPicture.js'
 
 // Tile n is eight rows of eight pixels of colour n

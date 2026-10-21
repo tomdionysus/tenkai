@@ -6,7 +6,7 @@
 // with the thank-you typed first if anything is on order. The blueprints come with the next Imperial transporter.
 // Nothing opens when every blueprint is owned.
 
-import { Typewriter } from '../../../../index.js'
+import { Typewriter } from '../../../../index.ts'
 import { FullScreen } from '../FullScreen.js'
 
 export class SciTekScreen extends FullScreen {

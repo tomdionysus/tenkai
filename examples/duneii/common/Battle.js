@@ -4,7 +4,7 @@
 // house the player plays. While a player has the game paused (the factory window, a hint), orders are still taken
 // but nothing moves, as the original stops its game timer.
 
-import { Place } from '../../../index.js'
+import { Place } from '../../../index.ts'
 
 export class Battle extends Place {
   /**

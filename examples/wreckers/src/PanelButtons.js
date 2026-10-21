@@ -3,7 +3,7 @@
 // scanner panel (the original's hotspot 10) and the lifeforce panel (11) (notes/ui.md). The server decides what
 // each does (src/SeatKeys.js); the page's part is a slot at the factory desk and the scanner's next battlepod.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 
 export class PanelButtons {
   /**

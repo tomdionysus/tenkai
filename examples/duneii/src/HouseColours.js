@@ -6,7 +6,7 @@
 // as well (reference/refinery: the original's pad in Atreides blue where the tiles hold 1-3). Each table is made
 // once, so Tenkai's IndexedSprites knows it again.
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 
 export class HouseColours {
   constructor () {

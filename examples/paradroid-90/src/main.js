@@ -1,6 +1,6 @@
 // Paradroid 90 (Graftgold / Hewson, Amiga 1990), remade on Tenkai: the page's entry point. The page is a client; the
 // game runs in the Node server (server/index.mjs), which serves this page too.
-import { Page } from '../../../index.js'
+import { Page } from '../../../index.ts'
 import { ClientAssembly } from './ClientAssembly.js'
 import { ParadroidClient } from './ParadroidClient.js'
 

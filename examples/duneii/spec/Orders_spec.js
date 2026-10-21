@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { Orders } from '../src/Orders.js'
 import { OrderFeedback } from '../src/OrderFeedback.js'
 import { Battle } from '../src/Battle.js'
-import { GameClient } from '../../../index.js'
+import { GameClient } from '../../../index.ts'
 
 // A socket with the WebSocket's surface, open from the start, that records what is sent
 const socket = () => ({ readyState: 1, sent: [], addEventListener () {}, send (text) { this.sent.push(JSON.parse(text)) } })

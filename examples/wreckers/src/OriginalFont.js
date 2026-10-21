@@ -1,6 +1,6 @@
 // The original's two fonts (notes/ui.md) as Tenkai BitmapFonts.
 
-import { BitmapFont } from '../../../index.js'
+import { BitmapFont } from '../../../index.ts'
 
 // The large font's glyphs: digits, letters, then space, '.', a block, apostrophe, underscore, '?'
 const GLYPHS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ .\x7f\'_?'

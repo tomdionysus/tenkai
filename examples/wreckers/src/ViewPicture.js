@@ -3,7 +3,7 @@
 // IndexedSurface shown through an IndexedScene in palette A. Used by the game control menu (src/GameMenu.js) and the
 // long range scanner (src/Scanner.js).
 
-import { IndexedSurface, IndexedScene, Palette, BitmapFont } from '../../../index.js'
+import { IndexedSurface, IndexedScene, Palette, BitmapFont } from '../../../index.ts'
 import { ScreenText } from '../common/ScreenText.js'
 import { BackBuffer } from './BackBuffer.js'
 

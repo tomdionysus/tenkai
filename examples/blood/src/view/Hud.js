@@ -2,7 +2,7 @@
 // ammo box with their numbers, the armour gauges, the keys, the pack, the messages; and the weapon's QAV animation,
 // as the server says which plays and from when. All in Blood's 320x200 screen, scaled to the window as the original
 // was to a 4:3 monitor, gathered each frame for the 3D view to draw in WebGL over the world (view/Overlay.js).
-import { ScreenFit, MessageLog } from '../../../../index.js'
+import { ScreenFit, MessageLog } from '../../../../index.ts'
 import Overlay from './Overlay.js'
 
 // The pack's icons: the doctor's bag, the diving suit, the crystal ball, beast vision, the jumping boots (gPackIcons)

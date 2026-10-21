@@ -2,7 +2,7 @@
 // stored as grey PNGs whose values are palette indices. Reading them back is Tenkai's PNG too, shared with the browser.
 import fs from 'fs'
 import zlib from 'zlib'
-import { PNG } from '../../../index.js'
+import { PNG } from '../../../index.ts'
 
 /** Encode 8-bit pixels with 1 (grey), 2 (grey and alpha) or 4 (RGBA) channels as a PNG. */
 function encodePNG (width, height, channels, data) {

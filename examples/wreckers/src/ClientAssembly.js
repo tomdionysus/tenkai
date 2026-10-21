@@ -2,7 +2,7 @@
 // what the AssetLoader loaded, it builds every part of the client and hands the game (src/Wreckers.js) what its
 // frame needs. Nothing here decides anything; it only says who is given what.
 
-import { Assembly, Scene, IsometricScene, SoundManager, Trails, Sheet, Ticker } from '../../../index.js'
+import { Assembly, Scene, IsometricScene, SoundManager, Trails, Sheet, Ticker } from '../../../index.ts'
 import { Archive } from './Archive.js'
 import { Hud } from './Hud.js'
 import { Screens } from './Screens.js'

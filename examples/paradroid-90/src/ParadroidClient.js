@@ -2,7 +2,7 @@
 // screen for the state it is sent. The game runs only on the server (server/index.mjs). The original's 320 x 200
 // screen is kept whole and centred in the window at the largest whole scale. Its parts come from the assembly.
 
-import { GameEngine, IndexedScene } from '../../../index.js'
+import { GameEngine, IndexedScene } from '../../../index.ts'
 import { PlayInput } from './PlayInput.js'
 
 export class ParadroidClient extends GameEngine {

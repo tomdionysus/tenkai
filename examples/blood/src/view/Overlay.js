@@ -2,7 +2,7 @@
 // as Build's rotatesprite places them, in Blood's 320x200 screen mapped onto the window, text in Blood's fonts
 // (tiles from 4096: data/tiles.json's fonts), and plain rectangles. Each tile is drawn through the palette and its
 // shade, as the original drew its status bar and the weapon in hand.
-import { QuadBatch } from '../../../../index.js'
+import { QuadBatch } from '../../../../index.ts'
 import { FLOATS, MASKED, TRANSLUCENT, TRANSLUCENT_MORE } from './geometry.js'
 
 export default class Overlay {

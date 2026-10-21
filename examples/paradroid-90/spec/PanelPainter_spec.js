@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 import { PanelPainter } from '../src/PanelPainter.js'
 
 // Glyphs of nine rows of eight: glyph n all pixel value (n % 3) + 1, glyph 3 only its first pixel set on its second

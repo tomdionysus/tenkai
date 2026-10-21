@@ -2,7 +2,7 @@
 // set from the pointer's height by a click (the original's way) or moved a step at a time by the keys, up and
 // down, left and right choosing the slider.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 
 export class ConsoleControls {
   /**

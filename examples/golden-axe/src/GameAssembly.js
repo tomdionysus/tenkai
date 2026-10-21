@@ -2,7 +2,7 @@
 // data, it builds every part and hands the game the flow. Nothing here decides anything; it only says who is
 // given what.
 
-import { Assembly, Scene, BackgroundScene, PictureAtlas } from '../../../index.js'
+import { Assembly, Scene, BackgroundScene, PictureAtlas } from '../../../index.ts'
 import { Sound } from './Sound.js'
 import { Fonts } from './Fonts.js'
 import { CharacterSheets } from './CharacterSheets.js'

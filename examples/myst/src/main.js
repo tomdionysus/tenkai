@@ -1,7 +1,7 @@
 // Myst on Tenkai: the GameEngine that loads the extracted data (build/), shows the view and the cursor, and passes
 // the mouse to the card engine (engine.js).
 
-import { AssetCache, BufferedScene, Cursor, GameEngine, Page } from '../../../index.js'
+import { AssetCache, BufferedScene, Cursor, GameEngine, Page } from '../../../index.ts'
 import Engine from './engine.js'
 import Audio from './audio.js'
 

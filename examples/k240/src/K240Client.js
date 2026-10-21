@@ -3,7 +3,7 @@
 // 320 x 200 screen is kept whole and centred at the largest whole scale. The engine steps 50 times a second (the
 // original's frames). Its parts come from the assembly; it owns the frame's drawing and the mouse and keys passed on.
 
-import { GameEngine, IndexedScene, IndexedSurface } from '../../../index.js'
+import { GameEngine, IndexedScene, IndexedSurface } from '../../../index.ts'
 
 export class K240Client extends GameEngine {
   /**

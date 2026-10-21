@@ -3,7 +3,7 @@
 // palette, painted afresh each frame); shown while `shown()` says (the game's phase) or while opened. Text may come
 // a letter a frame on a Tenkai Typewriter, as the original's writes.
 
-import { IndexedScreen, Typewriter, Hotspots } from '../../../index.js'
+import { IndexedScreen, Typewriter, Hotspots } from '../../../index.ts'
 
 export class FullScreen extends IndexedScreen {
   /**

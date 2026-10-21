@@ -7,7 +7,7 @@
 // are brought up to date. The map has its own zoom (`zoom`, its pixels to the panels'): the scene is scaled by it,
 // and the view's tiles are that much larger or smaller.
 
-import { TiledScene, Scene, Shroud } from '../../../index.js'
+import { TiledScene, Scene, Shroud } from '../../../index.ts'
 import { MapCanvases } from './MapCanvases.js'
 
 export class MapView {

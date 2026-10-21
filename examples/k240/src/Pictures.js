@@ -3,7 +3,7 @@
 // groups the painters look them up by (the surface's tiles and buildings, the ships, the effects...). Drawn as they
 // are, or with a colour table (a window's pictures take the colours 16 up).
 
-import { IndexedPictures } from '../../../index.js'
+import { IndexedPictures } from '../../../index.ts'
 
 export class Pictures extends IndexedPictures {
   /**

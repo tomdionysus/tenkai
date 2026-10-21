@@ -16,7 +16,7 @@
 // The tune is played by the game: `onMusic('play')`, `onMusic('fade', seconds)`, `onMusic('stop')`.
 
 import { Screen } from './Screen.js'
-import { PaletteFade, FrameClock } from '../../../index.js'
+import { PaletteFade, FrameClock } from '../../../index.ts'
 import { Geometry } from '../common/Geometry.js'
 import { AmigaColour } from './AmigaColour.js'
 // A pass of the animated title, and of the credits: frames (notes/frontend.md 1.3, 1.4)

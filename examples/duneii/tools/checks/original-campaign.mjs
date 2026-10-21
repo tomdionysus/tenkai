@@ -18,7 +18,7 @@ const clicks = clickArgs.map((c) => {
   return { x, y, frame: Number(f) }
 })
 fs.mkdirSync(S, { recursive: true })
-const { A500 } = await import(root + '/../../tools/amiga/js/A500.mjs')
+const { A500 } = await import(root + '/../../tools/amiga/js/A500.ts')
 const { DuneRecords } = await import(root + '/tools/checks/DuneRecords.mjs')
 const a500 = new A500({ binary: root + '/../../tools/amiga/native/a500/a500', rom: process.env.HOME + '/Amiga/Kickstart 1.3.rom', disks: [root + '/original/DUNE2-1.ADF', root + '/original/DUNE2-2.ADF'], log: (line) => { if (process.env.LOG) console.log('a500:', line) } })
 await a500.start()

@@ -6,7 +6,7 @@
 //   node tools/sheet.mjs
 import fs from 'fs'
 import zlib from 'zlib'
-import { PNG } from '../../../index.js'
+import { PNG } from '../../../index.ts'
 
 const FROM = new URL('../assets/sprite.png', import.meta.url)
 const TO = new URL('../data/sprites.png', import.meta.url)

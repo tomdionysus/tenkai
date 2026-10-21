@@ -1,7 +1,7 @@
 // The game as the server kit runs it (a Tenkai GameState): the level's Game, its players by number, what each is
 // sent, the next level when one ends. A player's input is latched as it arrives (`input`): a press between two
 // ticks counts on the next, and the client's input number is acknowledged in its view (`ack`).
-import { GameState } from '../../../../server.js'
+import { GameState } from '../../../../server.ts'
 import { Resources } from './Level.mjs'
 import Game, { TICK_RATE } from './Game.mjs'
 import { Snapshots } from '../net/snapshot.mjs'

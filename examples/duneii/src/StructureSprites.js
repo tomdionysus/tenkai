@@ -3,7 +3,7 @@
 // in the house's colours (HouseColours: the structure tiles' red, and the units' colours on the tiles that show a
 // unit), put at its top-left tile.
 
-import { Entity, Roster } from '../../../index.js'
+import { Entity, Roster } from '../../../index.ts'
 import { MapCanvases } from './MapCanvases.js'
 
 export class StructureSprites {

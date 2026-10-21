@@ -6,7 +6,7 @@
 // The view is given the map (Build's sectors, walls and sprites, as formats/map.mjs reads them) and the tiles'
 // index (data/tiles.json), loads the atlas pages, palettes and shade tables from data/, and draws from an eye:
 // { x, y, z, ang, horiz } in Build's units. Sprites are given each frame as a list in Build's sprite fields.
-import { WebGLScene, ShadeTable } from '../../../../index.js'
+import { WebGLScene, ShadeTable } from '../../../../index.ts'
 import { mapGeometry, FLOATS, MASKED, TRANSLUCENT, TRANSLUCENT_MORE, SKY, ONE_SIDED, PORTAL } from './geometry.js'
 import { mapLinks } from '../../common/links.mjs'
 import { ANGLES, TAU } from '../../common/build.mjs'

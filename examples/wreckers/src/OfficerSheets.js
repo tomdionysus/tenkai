@@ -3,7 +3,7 @@
 // and through that palette frozen grey for his thaw (src/FrozenTint.js). Tenkai's IndexedSurface and Palette do the
 // work: the frames are indexed once, the officers are palette variants.
 
-import { IndexedSurface, Palette } from '../../../index.js'
+import { IndexedSurface, Palette } from '../../../index.ts'
 
 export class OfficerSheets {
   /**

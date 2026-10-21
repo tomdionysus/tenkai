@@ -2,8 +2,8 @@
 // state that tools/stationtrace.py recorded into the remake's aliens, droids and bulbs, run the remake's own tick
 // (src/StationTick.js) against the trace, and find the first tick where the random seed, the wave clock, the
 // spores, the aliens, the droids, the system levels, the officer or the shots differ.
-import IsometricWorld from '../../../../lib/IsometricWorld.js'
-import IsometricProjection from '../../../../lib/IsometricProjection.js'
+import IsometricWorld from '../../../../lib/IsometricWorld.ts'
+import IsometricProjection from '../../../../lib/IsometricProjection.ts'
 import { StationRules } from '../../common/StationRules.js'
 import { Aliens } from '../../common/Aliens.js'
 import { Droids } from '../../common/Droids.js'

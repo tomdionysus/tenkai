@@ -1,7 +1,7 @@
 // A plain screen over the asteroid view that holds the belt's time while it is open: modal, the view's size, shown
 // while opened; a subclass sets what the view shows meanwhile (`opening`, `closing`) and what closes it.
 
-import { Screen } from '../../../../index.js'
+import { Screen } from '../../../../index.ts'
 
 export class HeldScreen extends Screen {
   constructor ({ gui }) {

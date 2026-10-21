@@ -3,7 +3,7 @@
  * which is SCUMM's jiffy, scales the 320 by 200 screen up to the canvas, and turns the mouse into game
  * coordinates; the engine does the rest.
  */
-import { GameEngine, IndexedScene, IndexedSurface, Page, PNG, SoundManager } from '../../../index.js'
+import { GameEngine, IndexedScene, IndexedSurface, Page, PNG, SoundManager } from '../../../index.ts'
 import { OriginalData } from './data.js'
 import { ExportedData } from './data-exported.js'
 import { decodePNG } from './png.js'

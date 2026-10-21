@@ -3,7 +3,7 @@
 // its footprint, yellow where it may go, white and crossed where not. Tenkai Marks on the canvas in the map's colours
 // (its palette's entries), in the map's pixels: the foreground of the map's scene of things.
 
-import { Marks } from '../../../index.js'
+import { Marks } from '../../../index.ts'
 
 export class MapMarks {
   /**

@@ -5,7 +5,7 @@
 // scenes added, and the server found and joined with its client's callbacks wired to the parts. Nothing else makes
 // a collaborator: a part makes only its own value objects.
 
-import { Assembly, GameClient, IndexedTileMap, Shake } from '../../../index.js'
+import { Assembly, GameClient, IndexedTileMap, Shake } from '../../../index.ts'
 import { LandscapeTypes } from '../common/LandscapeTypes.js'
 import { AssetLoader } from './AssetLoader.js'
 import { Layout } from './Layout.js'

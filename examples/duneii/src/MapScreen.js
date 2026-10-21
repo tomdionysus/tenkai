@@ -8,7 +8,7 @@
 // of the picture a tick (or all at once), the strip scrolling a line every 3 ticks, the arrows flashing every 7.
 // The regions offered come from the server (the campaign's map); this screen only draws and asks.
 
-import { Dissolve, IndexedSurface } from '../../../index.js'
+import { Dissolve, IndexedSurface } from '../../../index.ts'
 import { ModalScreen } from './ModalScreen.js'
 
 export class MapScreen extends ModalScreen {

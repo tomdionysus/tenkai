@@ -1,7 +1,7 @@
 // The HUD's gauges, drawn as the original draws them (notes/ui.md): the status LEDs for the generator, air and
 // gravity, the lifeforce pulse, the self-destruct countdown and the long range scanner's animation.
 
-import { IndexedSurface, Palette, FrameClock } from '../../../index.js'
+import { IndexedSurface, Palette, FrameClock } from '../../../index.ts'
 
 // The two palettes of the screen: A above line 135, B from it (a copper split)
 const PALETTE_A = ['000', '000', 'ccc', '600', '00a', 'aaa', '888', '666', '00e', '080', '0a0', '820', 'c42', 'c80', 'ee0', 'eee']

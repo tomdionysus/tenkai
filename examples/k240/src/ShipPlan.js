@@ -2,7 +2,7 @@
 // kind's wire plan at (16, 8), the equipment chosen drawn on its hardpoints, the ship itself top right, and the
 // numbers the windows write beside it (armour with the shields, speed, days, ores, costs).
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 import { ShipCatalogue } from './ShipCatalogue.js'
 
 export class ShipPlan {

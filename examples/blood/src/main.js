@@ -1,7 +1,7 @@
 // Blood remade on Tenkai: the client. It shows Tenkai's start screen, and draws what the server says through a WebGL
 // scene (BuildView). Its parts are built, and the server found and joined, by src/ClientAssembly.js. Its only own
 // state is where the player looks (sent with the keys held); everything else, every step of the game, is the server's.
-import { GameEngine, Page } from '../../../index.js'
+import { GameEngine, Page } from '../../../index.ts'
 import World from './net/World.js'
 import ClientAssembly from './ClientAssembly.js'
 import { addImages } from './data.js'

@@ -1,7 +1,7 @@
 // PNG files for the export and the checks, on Tenkai's PNG: RGBA pictures written, RGB or RGBA ones read.
 import fs from 'fs'
 import zlib from 'zlib'
-import { PNG } from '../../../../index.js'
+import { PNG } from '../../../../index.ts'
 
 export class Png {
   /** An RGBA picture written: `rgba` is w x h x 4 bytes. */

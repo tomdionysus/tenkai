@@ -5,7 +5,7 @@
 // (a Tenkai MessageQueue: hints shown in turn). A ModalScreen as big as the play screen and see-through but for the
 // box, in the play screen's palettes.
 
-import { MessageQueue } from '../../../index.js'
+import { MessageQueue } from '../../../index.ts'
 import { ModalScreen } from './ModalScreen.js'
 
 export class HintBox extends ModalScreen {

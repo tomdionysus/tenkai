@@ -1,7 +1,7 @@
 // The one place the client is built (Tenkai's Assembly): the view, the HUD, the sounds and the mouse made for the
 // engine, the GameClient made before the server is found, and the server found and joined with the client's
 // callbacks wired to the engine.
-import { Assembly, GameClient, MouseLook } from '../../../index.js'
+import { Assembly, GameClient, MouseLook } from '../../../index.ts'
 import BuildView from './view/BuildView.js'
 import Hud from './view/Hud.js'
 import Sounds from './Sounds.js'

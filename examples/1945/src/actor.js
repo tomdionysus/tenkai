@@ -1,4 +1,4 @@
-import { Entity } from '../../../index.js'
+import { Entity } from '../../../index.ts'
 
 /**
  * An Actor is a game object: a Tenkai Entity plus the state the game needs to move it and collide it.

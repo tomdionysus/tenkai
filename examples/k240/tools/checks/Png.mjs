@@ -2,7 +2,7 @@
 // palette picture is read as its numbers (the exporters' sheets of colour numbers, 255 clear).
 import fs from 'fs'
 import zlib from 'zlib'
-import { PNG } from '../../../../index.js'
+import { PNG } from '../../../../index.ts'
 
 export class Png {
   /** { width, height, channels, type, data (Uint8Array, rows of pixels, filters undone), trns } */

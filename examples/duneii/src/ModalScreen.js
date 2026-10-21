@@ -4,7 +4,7 @@
 // Tenkai IndexedScreen). The game is paused (the original stops its timer) while it shows. A subclass paints its
 // content (paint) and may give its palettes.
 
-import { IndexedScreen, Hotspots, Palette, PaletteFade } from '../../../index.js'
+import { IndexedScreen, Hotspots, Palette, PaletteFade } from '../../../index.ts'
 import { ScreenBorder } from './ScreenBorder.js'
 
 export class ModalScreen extends IndexedScreen {

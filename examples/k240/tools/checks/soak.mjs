@@ -7,9 +7,9 @@
 // client was not seated or the belt stopped.
 //
 //   node --expose-gc tools/checks/soak.mjs [days 200] [seed 4242]
-import { GameServer, LocalSocket } from '../../../../server.js'
+import { GameServer, LocalSocket } from '../../../../server.ts'
 import fs from 'fs'
-import { GameClient } from '../../../../index.js'
+import { GameClient } from '../../../../index.ts'
 import { GameData } from '../../common/GameData.js'
 import { K240Game } from '../../server/game/K240Game.js'
 

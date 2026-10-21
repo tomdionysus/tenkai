@@ -4,7 +4,7 @@
 // against the picture. A see-through Tenkai IndexedScreen just under the screen it frames, following it as it is
 // centred.
 
-import { IndexedScreen, Palette } from '../../../index.js'
+import { IndexedScreen, Palette } from '../../../index.ts'
 
 export class ScreenBorder extends IndexedScreen {
   /**

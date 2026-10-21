@@ -3,7 +3,7 @@
 import path from 'path'
 import { execFileSync } from 'child_process'
 import { fileURLToPath } from 'url'
-import { A500 } from '../../../../tools/amiga/js/A500.mjs'
+import { A500 } from '../../../../tools/amiga/js/A500.ts'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')

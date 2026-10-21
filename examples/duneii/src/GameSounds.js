@@ -5,7 +5,7 @@
 // driver), a new one replacing what that voice played; speech on the voice channel, a new line stopping the last;
 // silent until the player's first click or key.
 
-import { SoundBoard } from '../../../index.js'
+import { SoundBoard } from '../../../index.ts'
 
 export class GameSounds {
   /**

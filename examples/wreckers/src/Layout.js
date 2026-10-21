@@ -9,7 +9,7 @@
 //
 // Coordinates are the block's (the original's pointer coordinates): the window's top left is (-x, -y).
 
-import PixelRegions from '../../../tools/amiga/js/PixelRegions.js'
+import PixelRegions from '../../../tools/amiga/js/PixelRegions.ts'
 
 export class Layout {
   /**

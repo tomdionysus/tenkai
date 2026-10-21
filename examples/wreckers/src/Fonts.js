@@ -2,7 +2,7 @@
 // as Tenkai BitmapFonts from their pictures, and the label font from the dossier's rows of bits, made once and
 // shared by every screen.
 
-import { BitmapFont } from '../../../index.js'
+import { BitmapFont } from '../../../index.ts'
 import { OriginalFont } from './OriginalFont.js'
 
 export class Fonts {

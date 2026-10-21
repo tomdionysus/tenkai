@@ -2,7 +2,7 @@
 // interpolated along x; a stage may have two levels, and walking off the cliff edge (`dropAt`) drops a fighter
 // from level 0 to level 1. Fighters are kept in the band and, once on screen, on the screen.
 
-import Util from '../../../lib/Util.js'
+import Util from '../../../lib/Util.ts'
 
 export class Floor {
   /**

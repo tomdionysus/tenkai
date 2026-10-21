@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { CellPainter } from '../src/CellPainter.js'
-import { IndexedSheet, IndexedSurface } from '../../../index.js'
+import { IndexedSheet, IndexedSurface } from '../../../index.ts'
 
 describe('CellPainter', () => {
   const PIXELS = 64

@@ -4,7 +4,7 @@
 // is found (its Tenkai GameClient has no state and sends nothing until then), so the parts that send through it
 // are built first.
 
-import { GameClient } from '../../../index.js'
+import { GameClient } from '../../../index.ts'
 
 export class ServerLink {
   /**

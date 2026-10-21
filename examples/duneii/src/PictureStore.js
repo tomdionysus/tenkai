@@ -2,7 +2,7 @@
 // Amiga, frame 0 in the top left of 320 x 200) as palette numbers with their own palette (palette.json, by file
 // name), loaded by name when first wanted and kept.
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 
 export class PictureStore {
   /**

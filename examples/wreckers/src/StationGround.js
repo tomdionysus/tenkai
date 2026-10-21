@@ -3,7 +3,7 @@
 // character in that zone beyond a point (X > tx and Y > ty). As in the original the art is the map's own under a
 // mask, taken live, so it follows tiles that change (the cryo pods, the lift doors).
 
-import { TiledScene, Sheet } from '../../../index.js'
+import { TiledScene, Sheet } from '../../../index.ts'
 
 export class StationGround {
   /**

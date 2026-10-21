@@ -6,7 +6,7 @@
 //   script: a list of orders ({ type, ... } as the page sends them); "$home" in a value is the first colony's slot
 //   e.g. node tools/checks/look-window.mjs build/w.png colonyAnalysis '{}' '[{"type":"fund","fund":"CONSTRUCTION","amount":100000}]' 400
 import fs from 'fs'
-import { IndexedSurface } from '../../../../index.js'
+import { IndexedSurface } from '../../../../index.ts'
 import { GameData } from '../../common/GameData.js'
 import { K240Game } from '../../server/game/K240Game.js'
 import { AssetLoader } from '../../src/AssetLoader.js'

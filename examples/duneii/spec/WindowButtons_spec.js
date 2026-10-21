@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { WindowButtons } from '../src/WindowButtons.js'
 import { HoldPolicy } from '../src/HoldPolicy.js'
-import Hotspots from '../../../lib/Hotspots.js'
+import Hotspots from '../../../lib/Hotspots.ts'
 
 describe('WindowButtons', () => {
   it('should act at the press on the button shown, and draw each with its words', () => {

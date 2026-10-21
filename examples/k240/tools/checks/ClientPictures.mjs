@@ -3,7 +3,7 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { IndexedSurface, Palette } from '../../../../index.js'
+import { IndexedSurface, Palette } from '../../../../index.ts'
 import { Pictures } from '../../src/Pictures.js'
 import { Png } from './Png.mjs'
 

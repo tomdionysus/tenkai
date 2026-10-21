@@ -3,7 +3,7 @@
 // box with its words (DUNE.ENG's by number, or words given), from 4 in and 3 down or centred. A window shows a set
 // of them at a time (the Options window's rows, then its question's Yes and No).
 
-import { Buttons } from '../../../index.js'
+import { Buttons } from '../../../index.ts'
 
 export class WindowButtons {
   /**

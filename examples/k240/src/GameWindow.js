@@ -5,7 +5,7 @@
 // passed to `right(x, y)` (the lists' other direction). While it is open the belt's time is held. A subclass fills
 // the body (`content`), gives its buttons' acts (`acts`) and may take clicks in its body (`press`).
 
-import { IndexedScreen, Hotspots, Buttons } from '../../../index.js'
+import { IndexedScreen, Hotspots, Buttons } from '../../../index.ts'
 
 export class GameWindow extends IndexedScreen {
   /**

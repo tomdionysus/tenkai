@@ -4,7 +4,7 @@
 // (OpenDUNE's GUI_DisplayText, the same Westwood code: a line held 900 ticks unless something more important waits,
 // a change scrolling over 10, the original copying a 24-line buffer holding the new line at 2 and the old at 13).
 
-import { IndexedSurface, MessageLine } from '../../../index.js'
+import { IndexedSurface, MessageLine } from '../../../index.ts'
 import { CreditsCounter } from './CreditsCounter.js'
 
 export class TopBar {

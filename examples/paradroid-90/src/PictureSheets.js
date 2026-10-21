@@ -4,7 +4,7 @@
 // cell overlays as grids of 8 x 8 (an overlay's four layers side by side: opaque, masked, shading, keep), each font's
 // glyphs as an atlas (fonts.json gives a glyph's rectangle; a blank glyph has none).
 
-import { IndexedSheet } from '../../../index.js'
+import { IndexedSheet } from '../../../index.ts'
 
 const TILE = 8
 

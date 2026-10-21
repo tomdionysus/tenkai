@@ -8,7 +8,7 @@
 // target. Its parts are built by the ClientAssembly it is given; it owns only the window's fitting, the
 // map's wheel and drag, and the steps and drawing passed on.
 
-import { GameEngine, IndexedScene, IndexedSurface } from '../../../index.js'
+import { GameEngine, IndexedScene, IndexedSurface } from '../../../index.ts'
 import { Display } from './Display.js'
 
 export class DuneClient extends GameEngine {

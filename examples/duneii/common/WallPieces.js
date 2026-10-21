@@ -2,7 +2,7 @@
 // four neighbours (north, east, south, west) that is a wall too or a destroyed wall's rubble, and a further bit for
 // each that is rubble; a table from those bits to its picture in the wall icon group (the table's value plus one).
 
-import Autotile from '../../../lib/Autotile.js'
+import Autotile from '../../../lib/Autotile.ts'
 import { MapGrid } from './MapGrid.js'
 
 export class WallPieces {

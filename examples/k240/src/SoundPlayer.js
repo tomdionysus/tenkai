@@ -2,7 +2,7 @@
 // taking turns) and the 21 speech lines (numbered from 100 here, on the voice channel, a new line stopping the
 // last). The setup screen's FX and SPEECH switch the board's two groups on and off.
 
-import { SoundBoard } from '../../../index.js'
+import { SoundBoard } from '../../../index.ts'
 
 export class SoundPlayer {
   /**

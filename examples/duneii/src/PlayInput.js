@@ -10,7 +10,7 @@
 // gives a click to the screen on top (a hint, the factory window) first; the rest come here. The first click lets
 // the sound play.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 import { Widgets } from './Widgets.js'
 import { Interaction } from './Interaction.js'
 import { PlacingMarks } from './PlacingMarks.js'

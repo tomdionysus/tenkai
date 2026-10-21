@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 import { LetterPainter } from '../src/LetterPainter.js'
 
 // One font at $100 with the letter 65: two rows, colour 0 the screen showing through

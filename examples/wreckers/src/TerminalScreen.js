@@ -14,7 +14,7 @@
 
 // Palette A in play, which mode 7 keeps: the colours of the lines and texts by index
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 
 const COLOUR = { 0: '#000000', 8: '#0000ee', 10: '#00aa00', 12: '#cc4422', 13: '#cc8800', 14: '#eeee00', 15: '#eeeeee' }
 // The words table: zone names from 0, number words from 37 ($A5 - $80 + n is "ONE".."THREE"), the officers'

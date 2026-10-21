@@ -15,7 +15,7 @@
 // The game reports a failure back with report(code): the panel shows text $7C + code (DISK_READ 129, ...) until
 // the next button.
 
-import { Hotspots } from '../../../index.js'
+import { Hotspots } from '../../../index.ts'
 import { ScreenText } from '../common/ScreenText.js'
 import { ViewPicture } from './ViewPicture.js'
 import { Screens } from './Screens.js'

@@ -4,7 +4,7 @@
 // smoothly although the world moves in the original's steps (Tenkai's Trails keeps where each was at the tick
 // before).
 
-import { Entity } from '../../../index.js'
+import { Entity } from '../../../index.ts'
 
 export class CharacterView {
   /**

@@ -4,7 +4,7 @@
 // (src/Dossier.js), select or 1, 2, 3 choosing him. With the game over (or the server gone), any choice starts
 // again.
 
-import { Screen, Hotspots, FrameClock } from '../../../index.js'
+import { Screen, Hotspots, FrameClock } from '../../../index.ts'
 
 // A pass of the original's main loop on the frozen commander screen and dossier: 6 frames of 50 a second
 const DOSSIER_PASSES_A_SECOND = 50 / 6

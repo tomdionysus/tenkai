@@ -5,7 +5,7 @@
 // there (or takes off what is there); 25 steps how many to build, 24 the page, 41 clears, 36/35 the kind; EXIT
 // orders them. A subclass gives the kinds, how many at most, what may be fitted and the order sent.
 
-import { Hotspots } from '../../../../index.js'
+import { Hotspots } from '../../../../index.ts'
 import { GameWindow } from '../GameWindow.js'
 import { ShipCatalogue } from '../ShipCatalogue.js'
 import { ShipPlan } from '../ShipPlan.js'

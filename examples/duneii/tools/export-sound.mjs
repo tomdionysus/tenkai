@@ -7,8 +7,8 @@
 
 import fs from 'fs'
 import path from 'path'
-import { MxtxFile } from '../../../tools/amiga/tools/westwood/MxtxFile.mjs'
-import { WavWriter } from '../../../tools/amiga/tools/westwood/WavWriter.mjs'
+import { MxtxFile } from '../../../tools/amiga/tools/westwood/MxtxFile.ts'
+import { WavWriter } from '../../../tools/amiga/tools/westwood/WavWriter.ts'
 
 class SoundExport {
   constructor ({ root }) {

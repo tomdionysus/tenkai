@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { GameState } from '../../../index.js'
+import { GameState } from '../../../index.ts'
 
 // A place that keeps the commands it was given and raises an event for each
 class FakePlace {

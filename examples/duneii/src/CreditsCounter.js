@@ -4,7 +4,7 @@
 // The six boxes' picture (SHAPES 0, sprite 12, 64 x 9) at (256, 4), then a digit sprite 4 pixels into each box, 10
 // apart (SHAPES 2-11, sprites 14-23; blank 13), clipped to the boxes' rows.
 
-import { RollingCounter } from '../../../index.js'
+import { RollingCounter } from '../../../index.ts'
 
 export class CreditsCounter {
   constructor () {

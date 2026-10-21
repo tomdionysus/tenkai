@@ -7,7 +7,7 @@
 // to run it backwards. A missing entry reads as 0, script 0, as the original's would. Aliens rise and sink on
 // the spot (spores coming down, sprouting through the hull) without the walls' say.
 
-import Motion from '../../../lib/Motion.js'
+import Motion from '../../../lib/Motion.ts'
 
 export class Mover extends Motion {
   /**

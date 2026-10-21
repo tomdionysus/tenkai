@@ -5,7 +5,7 @@
  * A charset as data: { height, colorMap: [16 colours], glyphs: { code: { width, height, offsX, offsY, pixels } } },
  * pixels row by row as colour numbers. charsetModel reads one from a SCUMM v5 CHAR block.
  */
-import IndexedSurface from '../../../lib/IndexedSurface.js'
+import IndexedSurface from '../../../lib/IndexedSurface.ts'
 import { u16, u32 } from './resources.js'
 
 class Charset {

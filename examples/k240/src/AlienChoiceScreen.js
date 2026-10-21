@@ -2,7 +2,7 @@
 // name, home, description and difficulty at the right; NEXT shows the next race, PLAY starts a mission against it,
 // END goes back.
 
-import { IndexedSheet, Palette } from '../../../index.js'
+import { IndexedSheet, Palette } from '../../../index.ts'
 import { FullScreen } from './FullScreen.js'
 
 export class AlienChoiceScreen extends FullScreen {

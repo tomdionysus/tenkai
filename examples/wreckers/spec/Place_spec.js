@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { Place } from '../../../index.js'
+import { Place } from '../../../index.ts'
 
 describe('Place', () => {
   // An agent that counts its ticks, remembers its commands and reports every second tick

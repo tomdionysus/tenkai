@@ -4,7 +4,7 @@
 // drawing itself over the HUD (or under it) in a frame, and taking every click but those on the HUD's panel (the
 // droid slots and the panel's buttons are live on every screen: Screen's `through`) unless it takes every click.
 
-import { Screen } from '../../../index.js'
+import { Screen } from '../../../index.ts'
 
 export class SeatScreen extends Screen {
   /**

@@ -7,7 +7,7 @@
 // Everything is drawn into a picture of palette numbers, as the original's back buffer; only draw() needs a
 // canvas, so the dossier runs headless for its check against the emulator (tools/dossier.py).
 
-import { IndexedSurface, IndexedScene, Palette } from '../../../index.js'
+import { IndexedSurface, IndexedScene, Palette } from '../../../index.ts'
 
 // The typing counter: 120 when the dossier opens, up 1 a pass to 14336 at most. A pass draws counter + 1
 // glyphs over the whole list ('#' starts a line 10 down and is not counted), then the block cursor where they end,

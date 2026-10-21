@@ -5,7 +5,7 @@
 // with the keys (Backspace takes one back, at most 15), stored by RENAME again, Return or EXIT. BUILDING COUNTS (6)
 // closes it and opens that window.
 
-import { NameEntry } from '../../../../index.js'
+import { NameEntry } from '../../../../index.ts'
 import { GameWindow } from '../GameWindow.js'
 
 const RESOURCES = ['power', 'air', 'food', 'water']

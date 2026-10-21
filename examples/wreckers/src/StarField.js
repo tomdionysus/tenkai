@@ -1,7 +1,7 @@
 // The stars behind the station: 128 points moving at a quarter of the scroll, seen only where the map is black
 // (colour 0); odd ones colour 14, even ones colour 2.
 
-import { Scene } from '../../../index.js'
+import { Scene } from '../../../index.ts'
 
 export class StarField {
   /**

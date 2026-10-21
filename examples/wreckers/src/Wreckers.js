@@ -3,7 +3,7 @@
 // in the Node server (server/index.mjs): this page is a client of it over a WebSocket, found in the background
 // (connect), or chosen on the config screen when none answers. This class is the engine's options and the order
 // of a frame; the parts (built by src/ClientAssembly.js) do the work.
-import { GameEngine, Page } from '../../../index.js'
+import { GameEngine, Page } from '../../../index.ts'
 import { AssetLoader } from './AssetLoader.js'
 import { ClientAssembly } from './ClientAssembly.js'
 

@@ -6,7 +6,7 @@
 // come from the tile and overlay sheets (see PictureSheets): an overlay picture's four layers are four cells of the
 // row its number gives.
 
-import { IndexedSurface } from '../../../index.js'
+import { IndexedSurface } from '../../../index.ts'
 
 const TILE = 8
 const PIXELS = 64

@@ -3,7 +3,7 @@
 // OpenDUNE's blinkCounter of 8, counted down every 3 GUI ticks, odd showing white). A unit inside a structure is not
 // shown.
 
-import { Roster } from '../../../index.js'
+import { Roster } from '../../../index.ts'
 import { UnitEntity } from './UnitEntity.js'
 
 export class UnitSprites {

@@ -9,7 +9,7 @@
 // play screen shows the start of Atreides mission 1: black, the construction yard's dot and the outline). A click on
 // it moves the view there. Going on or off, the static plays over it (RadarStatic).
 
-import { Minimap } from '../../../index.js'
+import { Minimap } from '../../../index.ts'
 
 export class Radar {
   /**
