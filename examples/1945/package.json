@@ -5,6 +5,7 @@
   "description": "1945: a vertically scrolling shoot-em-up on Tenkai",
   "scripts": {
     "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
-    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8045"
+    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8045",
+    "sheet": "node tools/sheet.mjs"
   }
 }

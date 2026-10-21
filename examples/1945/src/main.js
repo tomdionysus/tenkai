@@ -34,7 +34,7 @@ class Game1945 extends GameEngine {
         fire: ['Space', 'KeyZ', 'KeyJ']
       }
     }, options))
-    this.addAsset('sprites', 'assets/sprite.png')
+    this.addAsset('sprites', 'data/sprites.png')
     this.page = options.page
 
     this.nextId = 0

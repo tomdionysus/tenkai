@@ -1,7 +1,9 @@
 # 1945
 
-A vertically scrolling shoot-em-up on Tenkai: a single-player arcade game whose sprite sheet
-(`assets/sprite.png`) is from [1945](https://github.com/tomdionysus/1945).
+A vertically scrolling shoot-em-up on Tenkai: a single-player arcade game whose sprite art
+(`assets/sprite.png`) is from [1945](https://github.com/tomdionysus/1945). The game draws from `data/sprites.png`,
+the same sheet with the grid lines between its tiles erased (`npm run sheet`, `tools/sheet.mjs`), so nothing shows
+round a sprite drawn rotated or at a fraction of a pixel.
 
 ## Run
 
