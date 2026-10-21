@@ -1,4 +1,4 @@
-// The panel's art, read from the title snapshot's memory into remake/data/panel.json: the twenty glyphs the panel
+// The panel's art, read from the title snapshot's memory into data/panel.json: the twenty glyphs the panel
 // routine draws its sprites with (eight pixels by nine lines, two bits a pixel: the score's digits, the energy bar's
 // full, part and empty columns, its arrow, a blank), where its eight sprites stand, the sprite each entry of the table
 // it goes through names, the pictures the play screen's
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'url'
 import { Memory } from '../original/Memory.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const data = (file) => fs.readFileSync(path.join(root, 'remake/data', file))
+const data = (file) => fs.readFileSync(path.join(root, 'data', file))
 const memory = new Memory({ chip: data('start/chip.bin') })
 const [palettesFile] = process.argv.slice(2)
 if (!palettesFile) throw new Error('usage: panel.mjs <palettes.json>')
@@ -86,5 +86,5 @@ for (const [from, to] of covered) {
   }
 }
 
-fs.writeFileSync(path.join(root, 'remake/data/panel.json'), JSON.stringify({ glyphs, top, columns, entries, pictures, colours }))
+fs.writeFileSync(path.join(root, 'data/panel.json'), JSON.stringify({ glyphs, top, columns, entries, pictures, colours }))
 console.log(`panel: ${glyphs.length} glyphs, sprites at ${columns.join(' ')} from row ${top}, table entries ${entries.join(' ')}, ${pictures.length} pictures, colours on ${Object.keys(colours).length} rows`)

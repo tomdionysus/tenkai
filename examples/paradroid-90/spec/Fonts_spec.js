@@ -1,5 +1,5 @@
-import { Font } from '../remake/src/Font.js'
-import { Fonts } from '../remake/src/Fonts.js'
+import { Font } from '../common/Font.js'
+import { Fonts } from '../common/Fonts.js'
 
 describe('Fonts', () => {
   const font = (name, height) => new Font({ name, first: 0x20, last: 0x20, height, width: 0, glyphs: [{ x: 0, width: 4 }] })

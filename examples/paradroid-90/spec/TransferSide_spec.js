@@ -1,4 +1,4 @@
-import { TransferSide } from '../remake/src/TransferSide.js'
+import { TransferSide } from '../common/TransferSide.js'
 
 describe('TransferSide', () => {
   it('should start with every word nought and no circuit', () => {

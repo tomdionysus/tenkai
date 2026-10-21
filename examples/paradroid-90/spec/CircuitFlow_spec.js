@@ -1,6 +1,6 @@
-import { CircuitFlow } from '../remake/src/CircuitFlow.js'
-import { Transfer } from '../remake/src/Transfer.js'
-import { LEFT, RIGHT, OWNERS, ROW } from '../remake/src/TransferBoard.js'
+import { CircuitFlow } from '../common/CircuitFlow.js'
+import { Transfer } from '../common/Transfer.js'
+import { LEFT, RIGHT, OWNERS, ROW } from '../common/TransferBoard.js'
 
 const X = 100
 const STEP = 8

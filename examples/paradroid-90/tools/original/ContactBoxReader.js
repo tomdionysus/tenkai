@@ -1,6 +1,6 @@
 // A contact box as the original's data holds it: four words, across and its count, down and its count.
 
-import { ContactBox } from '../../remake/src/ContactBox.js'
+import { ContactBox } from '../../common/ContactBox.js'
 
 const ACROSS = 0
 const ACROSS_COUNT = 2

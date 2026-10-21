@@ -1,6 +1,6 @@
-import { TransferPrints } from '../remake/src/TransferPrints.js'
-import { Transfer } from '../remake/src/Transfer.js'
-import { LEFT, RIGHT, ROW } from '../remake/src/TransferBoard.js'
+import { TransferPrints } from '../common/TransferPrints.js'
+import { Transfer } from '../common/Transfer.js'
+import { LEFT, RIGHT, ROW } from '../common/TransferBoard.js'
 
 const TOP = 0x36
 

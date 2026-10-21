@@ -1,6 +1,6 @@
 // The remake's pictures as PNG sheets: the object frames, the deck tiles, the cell overlays (their four layers side
 // by side: opaque, masked, shading, keep), the fonts' glyphs and the panel's art, each a sheet of palette numbers
-// (NumberPng) in remake/data/pictures/, with JSON left only for what lays them out (sizes, offsets, places). Taken
+// (NumberPng) in data/pictures/, with JSON left only for what lays them out (sizes, offsets, places). Taken
 // from the pictures as the exporters made them (frames.json, tiles.json, tables.json, fonts.json, panel.json) and
 // written back without their pixels. Run it after any of those exporters. The client cuts them with Tenkai's IndexedSheet (a grid for the tiles and the
 // overlays, an atlas for the rest: each picture's rectangle { x, y, w, h } on its sheet).
@@ -13,7 +13,7 @@ import { NumberPng } from './NumberPng.mjs'
 import { SheetPacker } from './SheetPacker.mjs'
 
 const root = OriginalGame.root
-const data = path.join(root, 'remake/data')
+const data = path.join(root, 'data')
 const out = path.join(data, 'pictures')
 fs.mkdirSync(out, { recursive: true })
 const json = (name) => JSON.parse(fs.readFileSync(path.join(data, name), 'utf8'))
@@ -106,4 +106,4 @@ if (panel.glyphs.length && typeof panel.glyphs[0][0] === 'string') {
   panel.pictures = panel.pictures.map(({ rows: r, ...p }, i) => ({ ...p, sheet: rect(places[glyphs + i]) }))
   save('panel.json', panel)
 }
-console.log('pictures written to remake/data/pictures/')
+console.log('pictures written to data/pictures/')

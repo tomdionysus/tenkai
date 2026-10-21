@@ -1,6 +1,6 @@
 // A palette as the original's data holds it: an object whose pointer at +6 names its sixteen $RGB words.
 
-import { ColourPalette } from '../../remake/src/ColourPalette.js'
+import { ColourPalette } from '../../common/ColourPalette.js'
 
 const DATA = 6
 const COLOURS = 16

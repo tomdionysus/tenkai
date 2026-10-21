@@ -1,7 +1,7 @@
 import fs from 'fs'
 import { MobLayout } from '../tools/original/MobLayout.js'
 
-const fields = JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))).fields
+const fields = JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))).fields
 
 describe('MobLayout', () => {
   const layout = MobLayout.of(fields)

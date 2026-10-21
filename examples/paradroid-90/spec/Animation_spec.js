@@ -1,4 +1,4 @@
-import { Animation } from '../remake/src/Animation.js'
+import { Animation } from '../common/Animation.js'
 
 describe('Animation', () => {
   const a = new Animation({ name: 'sliding', entries: [{ frame: true, step: 1, wait: 2 }, { jump: 'slid' }] })

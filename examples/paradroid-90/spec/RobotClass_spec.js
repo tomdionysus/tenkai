@@ -1,4 +1,4 @@
-import { RobotClass } from '../remake/src/RobotClass.js'
+import { RobotClass } from '../common/RobotClass.js'
 
 describe('RobotClass', () => {
   it('should take its fields and its offset', () => {

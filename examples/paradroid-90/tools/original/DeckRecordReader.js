@@ -1,6 +1,6 @@
 // A deck's record as the original's data holds it: longs measured from the record (the things listed from their own).
 
-import { DeckRecord } from '../../remake/src/DeckRecord.js'
+import { DeckRecord } from '../../common/DeckRecord.js'
 
 const WAYPOINTS = 0
 const LISTED = 4

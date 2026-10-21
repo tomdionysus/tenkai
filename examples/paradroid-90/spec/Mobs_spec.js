@@ -5,7 +5,7 @@ import { FurnitureGroup } from '../tools/original/FurnitureGroup.js'
 import fs from 'fs'
 
 describe('Mobs', () => {
-  const fields = JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))).fields
+  const fields = JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))).fields
   const mob = () => new Mob(fields)
   // Chains mobs by `next` after a head
   const chain = (head, ...mobs) => {

@@ -1,7 +1,7 @@
 // A ship's start points and lift stops as the original's data holds them: four bytes each, ended by a lift with its
 // top bit set; the stop before the list and the end kept.
 
-import { LiftStops } from '../../remake/src/LiftStops.js'
+import { LiftStops } from '../../common/LiftStops.js'
 
 const SIZE = 4
 const END = 0x80

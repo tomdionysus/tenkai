@@ -1,4 +1,4 @@
-import { Waypoints } from '../remake/src/Waypoints.js'
+import { Waypoints } from '../common/Waypoints.js'
 import { Memory } from '../tools/original/Memory.js'
 import { WaypointsReader } from '../tools/original/WaypointsReader.js'
 

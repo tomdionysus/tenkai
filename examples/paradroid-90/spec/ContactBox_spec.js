@@ -1,4 +1,4 @@
-import { ContactBox } from '../remake/src/ContactBox.js'
+import { ContactBox } from '../common/ContactBox.js'
 import { Memory } from '../tools/original/Memory.js'
 import { ContactBoxReader } from '../tools/original/ContactBoxReader.js'
 

@@ -1,7 +1,7 @@
 // A ship's record as the original's data holds it: its tables, the deck streams' header, the raiders' clock and its
 // sixteen decks' records, places measured from its base.
 
-import { ShipRecord } from '../../remake/src/ShipRecord.js'
+import { ShipRecord } from '../../common/ShipRecord.js'
 import { DeckRecordReader } from './DeckRecordReader.js'
 
 const DECKS = 16

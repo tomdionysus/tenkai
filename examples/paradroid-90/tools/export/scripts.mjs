@@ -1,7 +1,7 @@
 // The object scripts exported, decoded: every instruction a script can reach, walked from the scripts the game names,
 // the deck's listed things' scripts, the shot kinds, the robot classes' bodies and the mobs alive at the start, through
 // the operands that name scripts and init lists (Operation.operands) and the init lists' script fields. Writes
-// remake/data/scripts.json: { instructions: { place: [head, a, b, c] }, lists: { place: [[offset, value, wide], ...,
+// data/scripts.json: { instructions: { place: [head, a, b, c] }, lists: { place: [[offset, value, wide], ...,
 // end] } } (places in hex), what the remake's ScriptBook runs from.
 //
 //   node tools/export/scripts.mjs
@@ -9,13 +9,13 @@ import fs from 'fs'
 import path from 'path'
 import { OriginalGame } from '../checks/OriginalGame.mjs'
 import { Memory } from '../original/Memory.js'
-import { Names } from '../../remake/src/Names.js'
+import { Names } from '../../common/Names.js'
 import { OriginalState } from '../original/OriginalState.js'
 import { ScriptReader } from '../original/ScriptReader.js'
 import { Operation } from '../original/Operation.js'
 
 const root = OriginalGame.root
-const data = (n) => fs.readFileSync(path.join(root, 'remake/data', n))
+const data = (n) => fs.readFileSync(path.join(root, 'data', n))
 const names = new Names(JSON.parse(data('names.json')))
 const memory = new Memory({ chip: data('start/chip.bin'), slow: data('start/slow.bin') })
 const book = new ScriptReader({ data: memory, size: names.field('size') })
@@ -138,5 +138,5 @@ while (queue.length) {
 const out = { instructions: {}, lists: {} }
 for (const [at, i] of [...book.read].sort((x, y) => x[0] - y[0])) out.instructions[at.toString(16)] = [i.head, i.a, i.b, i.c]
 for (const [at, l] of [...book.lists].filter(([, l]) => l).sort((x, y) => x[0] - y[0])) out.lists[at.toString(16)] = l.sets.map(([o, v, long]) => [o, v, long ? 1 : 0]).concat([l.end])
-fs.writeFileSync(path.join(root, 'remake/data/scripts.json'), JSON.stringify(out) + '\n')
+fs.writeFileSync(path.join(root, 'data/scripts.json'), JSON.stringify(out) + '\n')
 console.log('scripts: ' + scripts.size + ' entries, ' + lists.size + ' init lists, ' + book.read.size + ' instructions')

@@ -1,4 +1,4 @@
-import { Names } from '../remake/src/Names.js'
+import { Names } from '../common/Names.js'
 
 describe('Names', () => {
   const names = new Names({

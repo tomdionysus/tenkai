@@ -2,7 +2,7 @@
 // robots counted as none when the ship is begun, in the new game and the scripts build alike. The robots are still
 // made and still fight; only the counts say the ship is clear, so the droid is told so on arriving and may leave by
 // a transmit pad (a robot destroyed then takes the counts below nought, and the ship is no longer clear).
-import { Ship } from '../../remake/game/Ship.js'
+import { Ship } from '../../server/game/Ship.js'
 
 export class ClearedShip {
   /**

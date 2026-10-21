@@ -1,4 +1,4 @@
-import { WordList } from '../remake/src/WordList.js'
+import { WordList } from '../common/WordList.js'
 import { Memory } from '../tools/original/Memory.js'
 import { WordListReader } from '../tools/original/WordListReader.js'
 

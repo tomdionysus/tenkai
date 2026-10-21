@@ -1,4 +1,4 @@
-import { NumberText } from '../remake/src/NumberText.js'
+import { NumberText } from '../common/NumberText.js'
 
 describe('NumberText', () => {
   let codes

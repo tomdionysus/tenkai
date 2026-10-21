@@ -1,4 +1,4 @@
-import { DeckRecord } from '../remake/src/DeckRecord.js'
+import { DeckRecord } from '../common/DeckRecord.js'
 import { Memory } from '../tools/original/Memory.js'
 import { DeckRecordReader } from '../tools/original/DeckRecordReader.js'
 

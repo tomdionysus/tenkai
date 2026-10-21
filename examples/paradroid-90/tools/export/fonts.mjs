@@ -1,4 +1,4 @@
-// The original's fonts and inks, read from the title snapshot's memory into remake/data/fonts.json. A font: its
+// The original's fonts and inks, read from the title snapshot's memory into data/fonts.json. A font: its
 // name (its four codes as letters), first and last codes, height, fixed width, and per letter its x offset, advance and pixels (4-bit
 // colour numbers, one hex digit each, rows of the letter's width in 16-pixel columns, each column from its own first
 // row). An ink: its name (a word), whether it has a colour table per row, and its tables (16 bytes each, a colour for
@@ -7,11 +7,11 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { Memory } from '../original/Memory.js'
-import { Names } from '../../remake/src/Names.js'
+import { Names } from '../../common/Names.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const names = new Names(JSON.parse(fs.readFileSync(path.join(root, 'remake/data/names.json'), 'utf8')))
-const m = new Memory({ chip: fs.readFileSync(path.join(root, 'remake/data/start/chip.bin')), slow: fs.readFileSync(path.join(root, 'remake/data/start/slow.bin')) })
+const names = new Names(JSON.parse(fs.readFileSync(path.join(root, 'data/names.json'), 'utf8')))
+const m = new Memory({ chip: fs.readFileSync(path.join(root, 'data/start/chip.bin')), slow: fs.readFileSync(path.join(root, 'data/start/slow.bin')) })
 const hex = (n) => n.toString(16)
 
 const fonts = []
@@ -55,5 +55,5 @@ for (let k = m.long(names.at('textInks')); k; k = m.long(k + 2)) {
   inks.push({ place: hex(k), name: hex(m.word(k)), perRow, tables })
 }
 
-fs.writeFileSync(path.join(root, 'remake/data/fonts.json'), JSON.stringify({ fonts, inks }))
+fs.writeFileSync(path.join(root, 'data/fonts.json'), JSON.stringify({ fonts, inks }))
 console.log(`${fonts.length} fonts (${fonts.map((f) => `${f.name} ${f.first}-${f.last} h${f.height}`).join(', ')}), ${inks.length} inks`)

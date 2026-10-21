@@ -1,10 +1,10 @@
 import fs from 'fs'
 import { OriginalTransfer } from '../tools/original/OriginalTransfer.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
-import { TransferBoard } from '../remake/src/TransferBoard.js'
+import { Names } from '../common/Names.js'
+import { TransferBoard } from '../common/TransferBoard.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 describe('OriginalTransfer', () => {
   let memory, reader

@@ -1,4 +1,4 @@
-import { DeckListings } from '../remake/src/DeckListings.js'
+import { DeckListings } from '../common/DeckListings.js'
 import { Memory } from '../tools/original/Memory.js'
 import { DeckListingsReader } from '../tools/original/DeckListingsReader.js'
 

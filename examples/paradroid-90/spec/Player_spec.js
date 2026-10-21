@@ -1,4 +1,4 @@
-import { Player } from '../remake/src/Player.js'
+import { Player } from '../common/Player.js'
 
 describe('Player', () => {
   it('should start with every field nought', () => {

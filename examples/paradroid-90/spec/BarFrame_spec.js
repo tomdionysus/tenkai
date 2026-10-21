@@ -1,4 +1,4 @@
-import { BarFrame } from '../remake/src/BarFrame.js'
+import { BarFrame } from '../common/BarFrame.js'
 import { Memory } from '../tools/original/Memory.js'
 import { BarFrameReader } from '../tools/original/BarFrameReader.js'
 

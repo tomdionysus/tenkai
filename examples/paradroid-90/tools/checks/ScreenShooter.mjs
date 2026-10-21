@@ -5,18 +5,18 @@ import fs from 'fs'
 import path from 'path'
 import { IndexedSurface } from '../../../../index.js'
 import { ClientPictures } from './ClientPictures.mjs'
-import { DeckPicture } from '../../remake/client/DeckPicture.js'
-import { ObjectPainter } from '../../remake/client/ObjectPainter.js'
-import { PanelPainter } from '../../remake/client/PanelPainter.js'
-import { PanelLayout } from '../../remake/client/PanelLayout.js'
-import { LetterPainter } from '../../remake/client/LetterPainter.js'
-import { PlayScreen } from '../../remake/client/PlayScreen.js'
+import { DeckPicture } from '../../src/DeckPicture.js'
+import { ObjectPainter } from '../../src/ObjectPainter.js'
+import { PanelPainter } from '../../src/PanelPainter.js'
+import { PanelLayout } from '../../src/PanelLayout.js'
+import { LetterPainter } from '../../src/LetterPainter.js'
+import { PlayScreen } from '../../src/PlayScreen.js'
 import { Png } from '../export/Png.mjs'
 
 export class ScreenShooter {
   /** @param {string} root the game's folder */
   constructor (root) {
-    const data = (n) => JSON.parse(fs.readFileSync(path.join(root, 'remake/data', n), 'utf8'))
+    const data = (n) => JSON.parse(fs.readFileSync(path.join(root, 'data', n), 'utf8'))
     const { pictures, panel, cells } = ClientPictures.load(root)
     this.client = { state: null }
     this.surface = new IndexedSurface({ width: 320, height: 200 })

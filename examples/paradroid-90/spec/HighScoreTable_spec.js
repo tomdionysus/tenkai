@@ -1,4 +1,4 @@
-import { HighScoreTable } from '../remake/src/HighScoreTable.js'
+import { HighScoreTable } from '../common/HighScoreTable.js'
 
 describe('HighScoreTable', () => {
   const table = () => new HighScoreTable([10, 20, 30, 40, 50].map((score, i) => ({ score, ship: i + 1, letters: [0x41 + i, 0x41, 0x41], rest: 0 })))

@@ -1,5 +1,5 @@
 #!/bin/sh
-# The original's first deck from the kit's A500 emulator (local/amiga-tools/native/a500, built): boots with
+# The original's first deck from the kit's A500 emulator (tools/amiga/native/a500, built): boots with
 # original-commands.sh, plays MORE (a file of a500 commands) if given, then saves a shot, the per-line palettes and
 # chip and slow memory.
 #
@@ -12,7 +12,7 @@ set -e
 OUT=${1:?usage: original-play.sh <out-dir> [extra-frames]}
 EXTRA=${2:-0}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-A500=$HERE/../amiga-tools/native/a500/a500
+A500=$HERE/../../tools/amiga/native/a500/a500
 ROM="$HOME/Amiga/Kickstart 1.3.rom"
 ADF="$HERE/original/Paradroid 90 (1990)(Hewson)[cr Angels].adf"
 mkdir -p "$OUT"

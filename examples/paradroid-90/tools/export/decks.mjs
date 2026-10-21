@@ -1,6 +1,6 @@
 // Exports the original's decks and their tiles from the program image (build/image.bin, from tools/image.mjs):
-// remake/data/decks.json (each deck's 192 rows of 40 tile numbers), remake/data/tiles.json (each tile's 8 rows of
-// palette numbers), remake/data/deck-palettes.json (the six palettes a ship is drawn in), and build/export/deck-<n>.png
+// data/decks.json (each deck's 192 rows of 40 tile numbers), data/tiles.json (each tile's 8 rows of
+// palette numbers), data/deck-palettes.json (the six palettes a ship is drawn in), and build/export/deck-<n>.png
 // to look at.
 //
 //   node tools/export/decks.mjs
@@ -37,7 +37,7 @@ for (let d = 0; d < 16; d++) {
 const sheet = []
 for (let n = 0; n <= most; n++) sheet.push(tiles.tile(n))
 
-const data = path.join(root, 'remake/data')
+const data = path.join(root, 'data')
 fs.mkdirSync(data, { recursive: true })
 fs.writeFileSync(path.join(data, 'decks.json'), JSON.stringify(maps))
 fs.writeFileSync(path.join(data, 'tiles.json'), JSON.stringify(sheet))

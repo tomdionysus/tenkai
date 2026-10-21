@@ -1,4 +1,4 @@
-import { Random } from '../remake/src/Random.js'
+import { Random } from '../common/Random.js'
 
 describe('Random', () => {
   const table = () => Array.from({ length: 128 }, (_, i) => i * 3)

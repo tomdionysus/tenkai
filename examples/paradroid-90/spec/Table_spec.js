@@ -1,4 +1,4 @@
-import { Table } from '../remake/src/Table.js'
+import { Table } from '../common/Table.js'
 
 describe('Table', () => {
   it('should give an entry by its index', () => {

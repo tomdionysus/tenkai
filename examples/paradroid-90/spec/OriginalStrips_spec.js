@@ -1,10 +1,10 @@
 import fs from 'fs'
 import { OriginalStrips } from '../tools/original/OriginalStrips.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
+import { Names } from '../common/Names.js'
 import { ContactStrips } from '../tools/original/ContactStrips.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 describe('OriginalStrips', () => {
   let memory, reader

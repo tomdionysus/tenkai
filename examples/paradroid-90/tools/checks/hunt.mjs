@@ -12,9 +12,9 @@
 import fs from 'fs'
 import path from 'path'
 import { OriginalGame } from './OriginalGame.mjs'
-import { Names } from '../../remake/src/Names.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { Voyage } from '../../remake/game/Voyage.js'
+import { Names } from '../../common/Names.js'
+import { GameData } from '../../common/GameData.js'
+import { Voyage } from '../../server/game/Voyage.js'
 
 const [name, readsArg = '1200', fromArg = '300', pressArg = '40'] = process.argv.slice(2)
 const press = Number(pressArg)
@@ -22,7 +22,7 @@ if (!name) throw new Error('usage: hunt.mjs <name> [reads] [from]')
 const reads = Number(readsArg)
 const from = Number(fromArg)
 const root = OriginalGame.root
-const read = (file) => fs.readFileSync(path.join(root, 'remake/data', file), 'utf8')
+const read = (file) => fs.readFileSync(path.join(root, 'data', file), 'utf8')
 const names = new Names(JSON.parse(read('names.json')))
 const data = GameData.read(read)
 const state = JSON.parse(read('start.json'))

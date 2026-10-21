@@ -1,9 +1,9 @@
 import fs from 'fs'
 import { OriginalPalettes } from '../tools/original/OriginalPalettes.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
+import { Names } from '../common/Names.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 describe('OriginalPalettes', () => {
   let memory, reader

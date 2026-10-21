@@ -1,13 +1,13 @@
 import { readFileSync } from 'fs'
-import { GameTables } from '../remake/src/GameTables.js'
-import { Animation } from '../remake/src/Animation.js'
-import { ContactBox } from '../remake/src/ContactBox.js'
-import { ClipBox } from '../remake/src/ClipBox.js'
-import { BarFrame } from '../remake/src/BarFrame.js'
-import { Table } from '../remake/src/Table.js'
+import { GameTables } from '../common/GameTables.js'
+import { Animation } from '../common/Animation.js'
+import { ContactBox } from '../common/ContactBox.js'
+import { ClipBox } from '../common/ClipBox.js'
+import { BarFrame } from '../common/BarFrame.js'
+import { Table } from '../common/Table.js'
 import { ExportedTables } from './support/ExportedTables.js'
 
-const EXPORTED = JSON.parse(readFileSync(new URL('../remake/data/tables.json', import.meta.url)))
+const EXPORTED = JSON.parse(readFileSync(new URL('../data/tables.json', import.meta.url)))
 
 describe('GameTables', () => {
   const tables = () => ExportedTables.tables({

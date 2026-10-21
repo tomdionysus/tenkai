@@ -1,4 +1,4 @@
-import { DatabasePicture } from '../remake/src/DatabasePicture.js'
+import { DatabasePicture } from '../common/DatabasePicture.js'
 import { Memory } from '../tools/original/Memory.js'
 import { DatabasePictureReader } from '../tools/original/DatabasePictureReader.js'
 

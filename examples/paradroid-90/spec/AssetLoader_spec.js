@@ -1,4 +1,4 @@
-import { AssetLoader } from '../remake/client/AssetLoader.js'
+import { AssetLoader } from '../src/AssetLoader.js'
 
 describe('AssetLoader', () => {
   let asked, images, fixtures, loader

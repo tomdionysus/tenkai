@@ -2,8 +2,8 @@
 
 Paradroid 90 (Hewson / Graftgold, Andrew Braybrook, Amiga, 1990): an Influence Device (droid 001) boards a ship
 deck by deck, shoots robots or takes them over in the transfer game, clears the ship and moves on. The remake is a
-Node server running the game in plain classes (`remake/game`, `remake/src`: one ship, every deck live at once, up to
-four players on different decks, 25 logic passes a second) and a browser client on Tenkai (`remake/client`) that
+Node server running the game in plain classes (`server/game`, `common`: one ship, every deck live at once, up to
+four players on different decks, 25 logic passes a second) and a browser client on Tenkai (`src`) that
 draws each player's scene from PNG sheets of palette numbers and plays FLAC sound. It is the second remake: the
 first ran the original's object scripts through an interpreter, checked byte for byte against the original's memory,
 and was retired once this one, rewritten as behaviour classes, drew and sounded the same at every checkpoint.
@@ -13,9 +13,9 @@ Rules that hold for all of it:
 - The original's data stays out of the repository: `original/` (the disk image), `build/` (what the tools make
   from it: the program image, dumps, counts, shots, the reference build), `listings/` (the disassembly) and
   `reference/` (captures, if made) are git-ignored and must never be committed or published.
-- No 68k addresses or constants in `remake/`: provenance lives in `notes/` and the exporters; the kit's address lint
+- No 68k addresses or constants in ``: provenance lives in `notes/` and the exporters; the kit's address lint
   (`AddressLint.mjs`) checks it. One class per file, named after it; collaborators injected; one composition root
-  per side (`ClientAssembly`, `remake/server.mjs`).
+  per side (`ClientAssembly`, `server/index.mjs`).
 - Tenkai is client-only by decision: the server uses none of it; the game's logic is the game's own.
 - The remake is checked against the original running in the kit's A500 emulator through scripted plays
   (`tools/checks/plays/*.json`, the stick read by read with checkpoints) and against the retired scripts build
@@ -29,15 +29,15 @@ Finished work is recorded in `COMPLETED.md`.
 
 - `notes/`: the reverse engineering: `program.md` (loading, the object system, the frame and the logic pass),
   `decks.md` (the ship record and the decks' bit stream), `graphics.md` (the screen, tiles, frames, palettes).
-- `remake/game/`: the game on the server, about 70 classes (`Voyage`, `Voyager`, `Ship`, `Deck`, `Droid`, `Robot`,
+- `server/game/`: the game on the server, about 70 classes (`Voyage`, `Voyager`, `Ship`, `Deck`, `Droid`, `Robot`,
   `Shot`, the furniture, the screens, `Scene`, `Display`, `Sounds`).
-- `remake/src/`: shared by the server and the tools: the exported data and its decoders (`GameData`, `GameTables`,
+- `common/`: shared by the server and the tools: the exported data and its decoders (`GameData`, `GameTables`,
   `ShipData`, fonts, inks, robot classes, weapons), `Random`, `Geometry`, `Player`, the transfer game's rules.
-- `remake/client/`: the client on Tenkai (`ParadroidClient`, `ClientAssembly`, `PictureSheets`, `CellPainter`,
+- `src/`: the client on Tenkai (`ParadroidClient`, `ClientAssembly`, `PictureSheets`, `CellPainter`,
   `DeckPicture`, `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PlayScreen`, `PlayInput`, `SoundPlayer`).
-- `remake/server/`: the Node pieces (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`,
-  `Logger`); `remake/server.mjs` puts them together; `remake/index.html` the page; `remake/out/` the bundle (ignored).
-- `remake/data/`: JSON for layout and the original's tables, PNG sheets in `pictures/`, FLAC in `sounds/`, and
+- `server/`: the Node pieces (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`,
+  `Logger`); `server/index.mjs` puts them together; `index.html` the page; `dist/` the bundle (ignored).
+- `data/`: JSON for layout and the original's tables, PNG sheets in `pictures/`, FLAC in `sounds/`, and
   `start/` (chip.bin, slow.bin: the original's memory at its title, which the exporters read).
 - `spec/`: Jasmine specs for the shared classes, the game (`spec/game`) and the original's readers.
 - `tools/`: `image.mjs` (the program image), `coverage.mjs`, `coverage-plan.mjs`, `hotspots.mjs`, `scripts.mjs`
@@ -58,15 +58,15 @@ Finished work is recorded in `COMPLETED.md`.
   fire let go) was green but for the title at read 34 (its words changed on purpose) and `raiders`' six known
   checkpoints; after them only consoles, ship-report, lift, deck2, transfer, transfer-won, start and high-score were
   run.
-- The folder was a nested git repository (`local/paradroid-90`) with the tags `scripts-final`, `1.0.0` and
+- The folder was a nested git repository (`examples/paradroid-90`) with the tags `scripts-final`, `1.0.0` and
   `original`; it is now a folder of the main repository and its `.git` is gone. The reference build is still on
   disk at `build/scripts-build` (ignored); `tools/checks/ScriptsBuild.mjs` still says to make it with
   `git worktree add --detach build/scripts-build scripts-final`, which the main repository may not be able to do.
   Whether those tags survive is not known from the folder.
-- The tools find the kit at `../amiga-tools` (`tools/checks/OriginalGame.mjs`, `original-play.sh`,
+- The tools find the kit at `../../tools/amiga` (`tools/checks/OriginalGame.mjs`, `original-play.sh`,
   `tools/export/frames.py`, `tools/export/sounds.mjs`); no such folder exists beside `examples/paradroid-90`. The
   kit appears to be at the repository's `tools/amiga` now; the paths are not updated.
-- `remake/data/` (the exported pictures and sounds, about 18 MB) is tracked, as every remake's converted assets
+- `data/` (the exported pictures and sounds, about 18 MB) is tracked, as every remake's converted assets
   are; its `start/chip.bin` and `slow.bin` (512 KB each, the original's memory at its title) are git-ignored and
   come from the kit's emulator (2026-10-21).
 - The user saw "Deadlock" after a transfer game they had clearly won; not reproduced (the screens agree with the
@@ -76,7 +76,7 @@ Finished work is recorded in `COMPLETED.md`.
 
 - [ ] Run `tools/checks/gates.sh` first (a few minutes; `build/scripts-build` must exist): expected all green but
       `raiders`' six known checkpoints and the title's words at read 34.
-- [ ] Fix the tools' kit paths (`../amiga-tools` in `OriginalGame.mjs`, `original-play.sh`, `frames.py`,
+- [ ] Fix the tools' kit paths (`../../tools/amiga` in `OriginalGame.mjs`, `original-play.sh`, `frames.py`,
       `sounds.mjs`) to wherever the kit now lives, and decide how the reference build is made now that the nested
       repository's tags are gone.
 - [ ] The transfer game's "Deadlock" after a won game: watch for it; check the lights against the result. Add a
@@ -105,7 +105,7 @@ Finished work is recorded in `COMPLETED.md`.
       server, the Hall of Fame kept by the server, keyboard and gamepad with the original's options, the attract
       pages and the intro kept); improvements (the user's list when playing; the original's rough edges first: the
       transfer game's readability, the controls' diagonals).
-- [ ] Decide whether `remake/data` (the exported pictures and sounds, and the `start/` memory dumps) should be
+- [ ] Decide whether `data` (the exported pictures and sounds, and the `start/` memory dumps) should be
       ignored as Blood's `data/` is, and rebuilt by the exporters.
 
 ## Library gaps
@@ -115,10 +115,10 @@ old list (a sound played only so long, `IndexedSurface.shade`) were filled and a
 uses 12 Tenkai classes: GameEngine, IndexedScene, IndexedSurface, IndexedSheet, IndexedTileMap, Palette,
 GameClient, ServerFinder, ServerConfig, Page, SoundManager, SoundVoices.
 
-- [ ] A seeded random generator: the game keeps the original's (`remake/src/Random`, with its noise table); Dune II
+- [ ] A seeded random generator: the game keeps the original's (`common/Random`, with its noise table); Dune II
       and Wreckers keep their own; `Page.random` cannot be seeded. Belongs beside a server kit, not `lib/`, as only
       servers draw. Still absent.
-- [ ] Angles, sines and 16.16 movement: `remake/src/Geometry` (256 to a turn with 0 along +x and 64 down the
+- [ ] Angles, sines and 16.16 movement: `common/Geometry` (256 to a turn with 0 along +x and 64 down the
       screen, a sine table, the angle and range to a point, turning toward a way). Tenkai's `Facings` counts 0
       north (a fixed offset of 64: facing = (angle + 64) & 255) and `Motion` moves by floats. An `Angles` helper
       would serve three games; server-side, so it waits on where server helpers live. Still absent.

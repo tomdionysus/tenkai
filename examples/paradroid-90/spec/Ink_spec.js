@@ -1,4 +1,4 @@
-import { Ink } from '../remake/src/Ink.js'
+import { Ink } from '../common/Ink.js'
 
 describe('Ink', () => {
   const tables = (rows) => Array.from({ length: rows }, (_, r) => Array.from({ length: 16 }, (_, i) => ((r * 16 + i) & 0xff).toString(16).padStart(2, '0')).join(''))

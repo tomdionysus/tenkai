@@ -1,4 +1,4 @@
-import { ShipColours } from '../remake/src/ShipColours.js'
+import { ShipColours } from '../common/ShipColours.js'
 
 const FIRST = ['000', '002', '0b0', '0f0', '531', '752', '973', 'b94', 'db5', 'ff6', '155', '377', '599', '8bb', 'bdd', 'fff']
 const hex = (cs) => cs.map((c) => c.toString(16).padStart(3, '0'))

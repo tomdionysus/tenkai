@@ -2,7 +2,7 @@
 // colours and waves.
 
 import { OriginalPart } from './OriginalPart.js'
-import { TextCursor } from '../../remake/src/TextCursor.js'
+import { TextCursor } from '../../common/TextCursor.js'
 
 // The colours on a row
 const ROW_COLOURS = 16

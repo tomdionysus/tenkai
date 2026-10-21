@@ -1,7 +1,7 @@
 // The robot database's word list as the original's data holds it: a table of word offsets, then the letters, a 0
 // ending each word.
 
-import { WordList } from '../../remake/src/WordList.js'
+import { WordList } from '../../common/WordList.js'
 
 export class WordListReader {
   /**

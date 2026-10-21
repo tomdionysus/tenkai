@@ -1,4 +1,4 @@
-import { ColourPalette } from '../remake/src/ColourPalette.js'
+import { ColourPalette } from '../common/ColourPalette.js'
 import { Memory } from '../tools/original/Memory.js'
 import { ColourPaletteReader } from '../tools/original/ColourPaletteReader.js'
 

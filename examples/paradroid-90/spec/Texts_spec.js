@@ -1,4 +1,4 @@
-import { Texts } from '../remake/src/Texts.js'
+import { Texts } from '../common/Texts.js'
 
 describe('Texts', () => {
   const codes = (...c) => String.fromCharCode(...c)

@@ -3,7 +3,7 @@ import { Mobs } from './Mobs.js'
 import { MobLink } from './MobLink.js'
 import { FurnitureGroup } from './FurnitureGroup.js'
 
-// Every mob and where it is, as plain values (the start's, remake/data/start.json, or a check's): each mob's numbers
+// Every mob and where it is, as plain values (the start's, data/start.json, or a check's): each mob's numbers
 // and its references, and the places' references; a reference is null, { mob: n } (the n-th mob), { link: name } (a
 // list's or a band's head), { group: n } (a furniture group) or { place: n } (anything else the original named).
 

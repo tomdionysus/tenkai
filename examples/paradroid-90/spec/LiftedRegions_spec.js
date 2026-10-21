@@ -1,11 +1,11 @@
 import fs from 'fs'
 import { LiftedRegions } from '../tools/original/LiftedRegions.js'
-import { Names } from '../remake/src/Names.js'
-import { TransferBoard } from '../remake/src/TransferBoard.js'
+import { Names } from '../common/Names.js'
+import { TransferBoard } from '../common/TransferBoard.js'
 import { ContactStrips } from '../tools/original/ContactStrips.js'
 import { OriginalTexts } from '../tools/original/OriginalTexts.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 describe('LiftedRegions', () => {
   describe('all', () => {

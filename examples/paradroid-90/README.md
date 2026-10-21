@@ -19,14 +19,14 @@ scripts and is checked against the original running in that emulator, play by pl
 `original/` (the disk image `Paradroid 90 (1990)(Hewson)[cr Angels].adf`), `build/` (the program image, memory
 dumps, counts, shots, the reference build), `listings/` (the disassembly) and `reference/` (captures, if made) hold
 copyrighted material and are git-ignored. They must never be committed or published. Put your own copy of the disk
-image in `original/` and make the rest with the tools below. `remake/data/` holds what the exporters make from it (PNG
+image in `original/` and make the rest with the tools below. `data/` holds what the exporters make from it (PNG
 sheets of palette numbers, FLAC sound, JSON tables) and is tracked, as every remake's converted assets are, so a
 clone runs without the disk; the two 512 KB dumps of the original's memory at its title in `start/` (chip.bin and
 slow.bin, which the exporters read) are the original's and are git-ignored, made again by the kit's emulator.
 
 ## Getting the data out
 
-The tools drive the kit's A500 emulator (the Amiga tools: `../amiga-tools/native/a500/a500` as the tools find it,
+The tools drive the kit's A500 emulator (the Amiga tools: `../../tools/amiga/native/a500/a500` as the tools find it,
 with `~/Amiga/Kickstart 1.3.rom`). No `amiga-tools` folder exists beside this one now; the kit appears to live at
 the repository's `tools/amiga`, and the paths in `tools/checks/OriginalGame.mjs`, `tools/original-play.sh`,
 `tools/original-commands.sh`, `tools/export/frames.py` and `tools/export/sounds.mjs` have not been updated.
@@ -38,7 +38,7 @@ the repository's `tools/amiga`, and the paths in `tools/checks/OriginalGame.mjs`
   (`build/image.bin`), for the listing and the deck exporter.
 - `node tools/export/decks.mjs`: `decks.json`, `tiles.json`, `deck-palettes.json` from the image.
 - `node tools/export/start.mjs`: the original booted to the start of its title, its chip and slow memory saved as
-  `remake/data/start/chip.bin` and `slow.bin`; everything else is read from these.
+  `data/start/chip.bin` and `slow.bin`; everything else is read from these.
 - `python -I tools/export/frames.py <chip.bin> <palette.json> <out dir>`: the 406 object frames from the table at
   `$3B416`.
 - `node tools/export/scripts.mjs`: the object scripts walked from the game's roots into `scripts.json`.
@@ -46,10 +46,10 @@ the repository's `tools/amiga`, and the paths in `tools/checks/OriginalGame.mjs`
   boxes, clip boxes, bar frames, animation lists, furniture groups, palettes) and `texts.json`.
 - `node tools/export/state.mjs`: `start.json`, where the game stands at the start of its title.
 - `tools/export/fonts.mjs`, `panel.mjs`, `ship.mjs`, `stars.mjs`, `effects.mjs`: the rest of the JSON.
-- `node tools/export/pictures.mjs`: the PNG sheets in `remake/data/pictures/` (frames, tiles, overlays, fonts, the
+- `node tools/export/pictures.mjs`: the PNG sheets in `data/pictures/` (frames, tiles, overlays, fonts, the
   panel). Run it after any of the exporters above.
 - `node tools/export/sounds.mjs`: each effect and tune played alone through the original's driver, Paula logged and
-  mixed through the kit's model, encoded with the `flac` tool into `remake/data/sounds/`.
+  mixed through the kit's model, encoded with the `flac` tool into `data/sounds/`.
 
 Also in `tools/`: `coverage.mjs` and `coverage-plan.mjs` (coverage of the original for the listing),
 `hotspots.mjs` (where the original spends its time), `scripts.mjs` (an object script listed from the image),
@@ -60,10 +60,10 @@ Also in `tools/`: `coverage.mjs` and `coverage-plan.mjs` (coverage of the origin
 From `examples/paradroid-90`:
 
 ```
-npx esbuild remake/client/main.js --bundle --format=esm --outfile=remake/out/main.js
-node remake/server.mjs 8071 127.0.0.1          # http://127.0.0.1:8071/ (8070 is the user's own; tests on 8071-8075)
-npx jasmine --config=spec/support/jasmine.json  # the specs (never npm test)
-npx standard remake/client/ remake/src/ remake/game/ remake/server/ tools/
+npm run build                                     # dist/main.js
+node server/index.mjs 8071 127.0.0.1          # http://127.0.0.1:8071/ (8070 is the user's own; tests on 8071-8075)
+npm test                                        # the specs
+npx standard src/ common/ server/game/ server/ tools/
 npx standard --env jasmine spec/
 ```
 
@@ -91,7 +91,7 @@ still enters transfer mode (lifts, consoles, the probe). P pauses (the original'
 
 ## What is in the remake
 
-- `remake/game/`: the game on the server, about 70 classes, one a file: `Voyage` (the ship, the players, the shared
+- `server/game/`: the game on the server, about 70 classes, one a file: `Voyage` (the ship, the players, the shared
   dice and data), `Voyager` (one player and its screens), `Ship`, `Deck`, `DeckKeeper`, the things on a deck as
   generators taking turns in the original's order (`Droid`, `Robot`, `Head`, `Shot` and its kinds, `Probe`, the
   particles and sparks, `Door`, `Lift`, `Energiser`, `Console`, `Breakable`, `TransmitPad`, `ShotTrap`,
@@ -99,14 +99,14 @@ still enters transfer mode (lifts, consoles, the probe). P pauses (the original'
   `DeckPlans`, `DeckReport`, `RobotDatabase`, `ShipReport`, `EndShow`, `HighScoreShow`), the typing (`Typist`,
   `Typewriter`, `Letter`), and per player a `Scene` (what is sent), a `Display` (what the original's drawing leaves
   on the screen) and `Sounds`.
-- `remake/src/`: shared decoders and rules: `GameData`, `GameTables`, `ShipData`, `RobotClasses`, `Weapons`,
+- `common/`: shared decoders and rules: `GameData`, `GameTables`, `ShipData`, `RobotClasses`, `Weapons`,
   `Fonts`, `Inks`, `Texts`, `TextCursor`, `Random` (the original's generator), `Geometry` (256 to a turn, a sine
   table), `Player`, `Transfer` and the board, `ShipColours`.
-- `remake/client/`: the client on Tenkai's `GameEngine`, `IndexedScene`, `IndexedSurface`, `IndexedSheet`,
+- `src/`: the client on Tenkai's `GameEngine`, `IndexedScene`, `IndexedSurface`, `IndexedSheet`,
   `IndexedTileMap`, `Palette`, `GameClient`, `ServerFinder`, `ServerConfig`, `Page`, `SoundManager` and
   `SoundVoices`: `ClientAssembly` the one composition root, `PictureSheets`, `CellPainter`, `DeckPicture`,
   `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PanelLayout`, `PlayScreen`, `PlayInput`, `SoundPlayer`.
-- `remake/server/`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`.
+- `server/`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`.
 - `notes/`: the reverse engineering (the program, the decks, the graphics). `TODO/`: the plan (`ACTIVE.md`) and
   the record of what was found (`COMPLETED.md`).
 
@@ -124,6 +124,25 @@ still enters transfer mode (lifts, consoles, the probe). P pauses (the original'
   build's.
 - Two furniture kinds (the explosive fixture and the touch light) are decoded from the scripts but no play has
   reached one on screen to confirm their look.
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.mjs` is its entry, the game's rules beneath it
+- `common/`: what the client and the server both import (no Tenkai, no browser)
+- `data/`: the converted assets the game loads, made by the tools from the original: tracked
+- `tools/`: the extraction, data and check tools
+- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `notes/`: findings about the original
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `original/`: the original's own files (git-ignored: your own copy goes here)
+- `build/`: what is unpacked or captured from the original on the way (git-ignored)
+- `listings/`: disassembly listings of the original's program (git-ignored)
+- `dist/`: the built page (git-ignored)
 
 ## Credits
 

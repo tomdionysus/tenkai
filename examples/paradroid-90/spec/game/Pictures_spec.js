@@ -1,6 +1,6 @@
-import { Thing } from '../../remake/game/Thing.js'
-import { Things } from '../../remake/game/Things.js'
-import { Frames } from '../../remake/game/Frames.js'
+import { Thing } from '../../server/game/Thing.js'
+import { Things } from '../../server/game/Things.js'
+import { Frames } from '../../server/game/Frames.js'
 
 // Animation lists by name: three frames then stop, two frames over and over, a frame then on in another list
 const LISTS = {

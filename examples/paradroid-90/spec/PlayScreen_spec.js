@@ -1,5 +1,5 @@
 import { IndexedSurface } from '../../../index.js'
-import { PlayScreen } from '../remake/client/PlayScreen.js'
+import { PlayScreen } from '../src/PlayScreen.js'
 
 // Two deck palettes: 16 greys (colour n is n n n), and 16 reds; the sprites' colours all blue
 const GREYS = Array.from({ length: 16 }, (_, n) => n.toString(16).repeat(3))

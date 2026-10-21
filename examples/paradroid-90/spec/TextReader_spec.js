@@ -1,4 +1,4 @@
-import { TextReader } from '../remake/src/TextReader.js'
+import { TextReader } from '../common/TextReader.js'
 
 describe('TextReader', () => {
   let reader

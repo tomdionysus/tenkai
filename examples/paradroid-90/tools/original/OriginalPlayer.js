@@ -2,7 +2,7 @@
 // byte each, the rest words; and the template a new game's record is made from.
 
 import { OriginalPart } from './OriginalPart.js'
-import { Bcd } from '../../remake/src/Bcd.js'
+import { Bcd } from '../../common/Bcd.js'
 
 const SIZE = 0x36
 // In the player's template, an offset with this bit set (inverted) is a long's

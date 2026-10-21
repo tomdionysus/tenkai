@@ -1,5 +1,5 @@
-import { Ink } from '../remake/src/Ink.js'
-import { Inks } from '../remake/src/Inks.js'
+import { Ink } from '../common/Ink.js'
+import { Inks } from '../common/Inks.js'
 
 describe('Inks', () => {
   const ink = (name, colour) => new Ink({ name, dyed: false, colours: Uint8Array.from({ length: 16 }, () => colour) })

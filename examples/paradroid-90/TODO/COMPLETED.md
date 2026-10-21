@@ -89,7 +89,7 @@ place; every gate (`tools/checks/gates.sh`) green before each commit.
 - The client gained `IndexedSheet` frames with shadows by the new `IndexedSurface.shade`, the deck laid by an
   `IndexedTileMap`, letters a row at a time through their ink's table (`ObjectPainter`, `DeckPicture`,
   `LetterPainter`); sound from the driver's render on `SoundVoices` over `SoundManager`.
-- Its remaining memory image (the title snapshot at `remake/data/start/`) was exported once by `tools/export/state.mjs`
+- Its remaining memory image (the title snapshot at `data/start/`) was exported once by `tools/export/state.mjs`
   (`start.json`) and `data.mjs` (`tables.json`, `texts.json`); the game then started from its own state. The
   original's readers moved to `tools/original/` for the checks and the exporters.
 - The build was retired at the tag `scripts-final` and kept as the reference at `build/scripts-build`.
@@ -323,7 +323,7 @@ data by name (animations, typing, alert, overlay pictures, fonts, texts).
   it (`deck5` to read 1700).
 - The deck's palettes (2026-10-18): the original makes three when a ship begins (code at $a1ae): the deck's, the
   flash's (colours 10-15 blended a quarter toward white) and the cleared deck's (colours 10-15 darkened by weights
-  $af to $ff); `remake/src/ShipColours.js`. Neither build's client had shown the deck's fade, the explosions' flash,
+  $af to $ff); `common/ShipColours.js`. Neither build's client had shown the deck's fade, the explosions' flash,
   the cleared deck or the 852's glare before.
 - Plays that change the start (2026-10-18, checked against the scripts build alone): `high-score` (hunt's input
   with a table of 10 to 50 points so the droid's end at 100 is entered: letters chosen, fire ends, the table

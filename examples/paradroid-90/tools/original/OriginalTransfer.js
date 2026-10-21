@@ -2,9 +2,9 @@
 // and its words; the board as cells of two places each, places on it as cell numbers from its start.
 
 import { OriginalPart } from './OriginalPart.js'
-import { Transfer } from '../../remake/src/Transfer.js'
-import { TransferBoard } from '../../remake/src/TransferBoard.js'
-import { TransferSide } from '../../remake/src/TransferSide.js'
+import { Transfer } from '../../common/Transfer.js'
+import { TransferBoard } from '../../common/TransferBoard.js'
+import { TransferSide } from '../../common/TransferSide.js'
 
 const PLACES = {
   drawX: 'drawX',

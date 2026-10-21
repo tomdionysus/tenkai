@@ -1,5 +1,5 @@
-import { Weapons } from '../remake/src/Weapons.js'
-import { Table } from '../remake/src/Table.js'
+import { Weapons } from '../common/Weapons.js'
+import { Table } from '../common/Table.js'
 
 describe('Weapons', () => {
   const places = 0x3400

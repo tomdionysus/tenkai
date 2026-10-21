@@ -1,6 +1,6 @@
-import { TextCursor } from '../remake/src/TextCursor.js'
-import { TextReader } from '../remake/src/TextReader.js'
-import { Texts } from '../remake/src/Texts.js'
+import { TextCursor } from '../common/TextCursor.js'
+import { TextReader } from '../common/TextReader.js'
+import { Texts } from '../common/Texts.js'
 
 describe('TextCursor', () => {
   const FONT = 'MAIN'

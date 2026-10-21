@@ -1,8 +1,8 @@
 import fs from 'fs'
-import { ShipData } from '../remake/src/ShipData.js'
-import { ShipRecord } from '../remake/src/ShipRecord.js'
+import { ShipData } from '../common/ShipData.js'
+import { ShipRecord } from '../common/ShipRecord.js'
 
-const exported = JSON.parse(fs.readFileSync(new URL('../remake/data/ship.json', import.meta.url), 'utf8'))
+const exported = JSON.parse(fs.readFileSync(new URL('../data/ship.json', import.meta.url), 'utf8'))
 
 describe('ShipData', () => {
   let ship, record

@@ -1,10 +1,10 @@
 import { readFileSync } from 'fs'
-import { GameTables } from '../../remake/src/GameTables.js'
+import { GameTables } from '../../common/GameTables.js'
 
-// A small export of the original's tables and records (shaped as remake/data/tables.json) for specs: every part of
+// A small export of the original's tables and records (shaped as data/tables.json) for specs: every part of
 // the real export there, empty, but the parts a spec gives, and an empty shot table (the weapons need one).
 
-const REAL = JSON.parse(readFileSync(new URL('../../remake/data/tables.json', import.meta.url)))
+const REAL = JSON.parse(readFileSync(new URL('../../data/tables.json', import.meta.url)))
 
 export class ExportedTables {
   /**

@@ -1,4 +1,4 @@
-import { ScreenRecord } from '../remake/src/ScreenRecord.js'
+import { ScreenRecord } from '../common/ScreenRecord.js'
 
 describe('ScreenRecord', () => {
   let record

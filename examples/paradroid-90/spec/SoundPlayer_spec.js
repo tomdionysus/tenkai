@@ -1,5 +1,5 @@
 import { SoundVoices } from '../../../index.js'
-import { SoundPlayer } from '../remake/client/SoundPlayer.js'
+import { SoundPlayer } from '../src/SoundPlayer.js'
 
 // A Web Audio context just enough for the SoundManager the player makes for itself
 function fakeContext () {

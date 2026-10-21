@@ -3,7 +3,7 @@
 import path from 'path'
 import { execFileSync } from 'child_process'
 import { fileURLToPath } from 'url'
-import { A500 } from '../../../amiga-tools/js/A500.mjs'
+import { A500 } from '../../../../tools/amiga/js/A500.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -11,7 +11,7 @@ const root = path.resolve(here, '../..')
 export class OriginalGame {
   constructor ({ log = () => {} } = {}) {
     this.a500 = new A500({
-      binary: path.resolve(root, '../amiga-tools/native/a500/a500'),
+      binary: path.resolve(root, '../../tools/amiga/native/a500/a500'),
       rom: path.join(process.env.HOME, 'Amiga/Kickstart 1.3.rom'),
       disks: [path.join(root, 'original/Paradroid 90 (1990)(Hewson)[cr Angels].adf')],
       log

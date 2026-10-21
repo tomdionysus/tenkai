@@ -1,5 +1,5 @@
 // For writing the new game: the scripts build (see ScriptsBuild, which agrees with the original on every play) and the
-// new game (remake/game) given a play's input, their witnesses and their count of random numbers drawn compared at
+// new game (server/game) given a play's input, their witnesses and their count of random numbers drawn compared at
 // every read, the first difference reported. In Node alone, so it is quick; the emulator's plays stay the gate.
 //
 //   node tools/checks/versus.mjs [play] [reads]       (default start, its last checkpoint or its `versus` read)
@@ -8,15 +8,15 @@ import path from 'path'
 import { OriginalGame } from './OriginalGame.mjs'
 import { ScriptedStick } from './ScriptedStick.mjs'
 import { PlayCheck } from './PlayCheck.mjs'
-import { Names } from '../../remake/src/Names.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { Random } from '../../remake/src/Random.js'
+import { Names } from '../../common/Names.js'
+import { GameData } from '../../common/GameData.js'
+import { Random } from '../../common/Random.js'
 import { ScriptsBuild } from './ScriptsBuild.mjs'
 import { ClearedShip } from './ClearedShip.mjs'
-import { Voyage } from '../../remake/game/Voyage.js'
+import { Voyage } from '../../server/game/Voyage.js'
 
 const root = OriginalGame.root
-const read = (file) => fs.readFileSync(path.join(root, 'remake/data', file), 'utf8')
+const read = (file) => fs.readFileSync(path.join(root, 'data', file), 'utf8')
 const names = new Names(JSON.parse(read('names.json')))
 const data = GameData.read(read)
 const state = JSON.parse(read('start.json'))

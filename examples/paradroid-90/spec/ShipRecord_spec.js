@@ -1,4 +1,4 @@
-import { ShipRecord } from '../remake/src/ShipRecord.js'
+import { ShipRecord } from '../common/ShipRecord.js'
 import { Memory } from '../tools/original/Memory.js'
 import { ShipRecordReader } from '../tools/original/ShipRecordReader.js'
 

@@ -1,7 +1,7 @@
 // A deck's waypoints as the original's data holds them: eight bytes each (row, column, count, five links), ended by a
 // place of 0; the end and one more kept.
 
-import { Waypoints } from '../../remake/src/Waypoints.js'
+import { Waypoints } from '../../common/Waypoints.js'
 
 const SIZE = 8
 const LINKS = 5

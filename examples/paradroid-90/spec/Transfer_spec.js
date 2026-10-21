@@ -1,6 +1,6 @@
-import { Transfer } from '../remake/src/Transfer.js'
-import { TransferBoard } from '../remake/src/TransferBoard.js'
-import { TransferSide } from '../remake/src/TransferSide.js'
+import { Transfer } from '../common/Transfer.js'
+import { TransferBoard } from '../common/TransferBoard.js'
+import { TransferSide } from '../common/TransferSide.js'
 
 describe('Transfer', () => {
   it('should start with an empty board, two sides and every word nought', () => {

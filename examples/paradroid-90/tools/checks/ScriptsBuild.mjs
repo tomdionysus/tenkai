@@ -15,15 +15,15 @@ export class ScriptsBuild {
    * (its fields given other values by `start`, as a play may give them), and `module(name)` one of its modules.
    */
   static async load () {
-    if (!fs.existsSync(path.join(WHERE, 'remake/src/Voyage.js'))) {
+    if (!fs.existsSync(path.join(WHERE, 'common/Voyage.js'))) {
       throw new Error('the scripts build is not checked out: git worktree add --detach build/scripts-build scripts-final')
     }
-    const src = (name) => import(path.join(WHERE, 'remake/src', name + '.js'))
+    const src = (name) => import(path.join(WHERE, 'common', name + '.js'))
     const { Voyage } = await src('Voyage')
     const { Names } = await src('Names')
     const { GameData } = await src('GameData')
     const { Random } = await src('Random')
-    const read = (file) => fs.readFileSync(path.join(WHERE, 'remake/data', file), 'utf8')
+    const read = (file) => fs.readFileSync(path.join(WHERE, 'data', file), 'utf8')
     const names = new Names(JSON.parse(read('names.json')))
     const data = GameData.read(read)
     const state = JSON.parse(read('start.json'))

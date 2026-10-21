@@ -1,5 +1,5 @@
 import { IndexedSurface } from '../../../index.js'
-import { PanelPainter } from '../remake/client/PanelPainter.js'
+import { PanelPainter } from '../src/PanelPainter.js'
 
 // Glyphs of nine rows of eight: glyph n all pixel value (n % 3) + 1, glyph 3 only its first pixel set on its second
 // plane (value 2), the rest clear; then the picture, one row of sixteen. The panel's sheet gives them in that order

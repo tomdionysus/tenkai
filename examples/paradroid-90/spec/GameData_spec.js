@@ -1,7 +1,7 @@
 import fs from 'fs'
-import { GameData } from '../remake/src/GameData.js'
+import { GameData } from '../common/GameData.js'
 
-const text = (file) => fs.readFileSync(new URL('../remake/data/' + file, import.meta.url), 'utf8')
+const text = (file) => fs.readFileSync(new URL('../data/' + file, import.meta.url), 'utf8')
 
 describe('GameData', () => {
   let data

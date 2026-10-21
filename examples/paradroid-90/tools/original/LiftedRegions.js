@@ -5,7 +5,7 @@
 import { OriginalPlayer } from './OriginalPlayer.js'
 import { OriginalDeck } from './OriginalDeck.js'
 import { OriginalFurniture } from './OriginalFurniture.js'
-import { TransferBoard } from '../../remake/src/TransferBoard.js'
+import { TransferBoard } from '../../common/TransferBoard.js'
 import { ContactStrips } from './ContactStrips.js'
 import { OriginalTexts } from './OriginalTexts.js'
 

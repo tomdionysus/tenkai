@@ -1,6 +1,6 @@
 // The robot database's picture as the original's data holds it: the boxes to a negative place, then the frames.
 
-import { DatabasePicture } from '../../remake/src/DatabasePicture.js'
+import { DatabasePicture } from '../../common/DatabasePicture.js'
 
 const BOX = 6
 const FRAME = 6

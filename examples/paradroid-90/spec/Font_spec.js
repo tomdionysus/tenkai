@@ -1,4 +1,4 @@
-import { Font } from '../remake/src/Font.js'
+import { Font } from '../common/Font.js'
 
 describe('Font', () => {
   const exported = () => ({

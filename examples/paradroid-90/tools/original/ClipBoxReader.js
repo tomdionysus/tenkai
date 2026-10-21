@@ -1,6 +1,6 @@
 // A clip box as the original's data holds it: top, the bars' top, bottom, left, and right (at +12).
 
-import { ClipBox } from '../../remake/src/ClipBox.js'
+import { ClipBox } from '../../common/ClipBox.js'
 
 const TOP = 0
 const BAR_TOP = 2

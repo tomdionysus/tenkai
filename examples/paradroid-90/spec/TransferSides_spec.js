@@ -1,10 +1,10 @@
 import fs from 'fs'
-import { TransferSides } from '../remake/src/TransferSides.js'
-import { Transfer } from '../remake/src/Transfer.js'
-import { Texts } from '../remake/src/Texts.js'
-import { LEFT, RIGHT, VALUES, ROW } from '../remake/src/TransferBoard.js'
+import { TransferSides } from '../common/TransferSides.js'
+import { Transfer } from '../common/Transfer.js'
+import { Texts } from '../common/Texts.js'
+import { LEFT, RIGHT, VALUES, ROW } from '../common/TransferBoard.js'
 
-const exported = JSON.parse(fs.readFileSync(new URL('../remake/data/texts.json', import.meta.url)))
+const exported = JSON.parse(fs.readFileSync(new URL('../data/texts.json', import.meta.url)))
 
 const WIRE = 4
 const JOIN = 0xc

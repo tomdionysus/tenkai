@@ -1,5 +1,5 @@
-import { RobotClasses } from '../remake/src/RobotClasses.js'
-import { RobotClass } from '../remake/src/RobotClass.js'
+import { RobotClasses } from '../common/RobotClasses.js'
+import { RobotClass } from '../common/RobotClass.js'
 
 describe('RobotClasses', () => {
   const classes = () => new RobotClasses([

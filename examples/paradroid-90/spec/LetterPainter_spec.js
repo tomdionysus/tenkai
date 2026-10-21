@@ -1,5 +1,5 @@
 import { IndexedSurface } from '../../../index.js'
-import { LetterPainter } from '../remake/client/LetterPainter.js'
+import { LetterPainter } from '../src/LetterPainter.js'
 
 // One font at $100 with the letter 65: two rows, colour 0 the screen showing through
 const A = new IndexedSurface({ width: 4, height: 2, transparent: true, pixels: Int16Array.from([0, 1, 2, 0, 3, 0, 0, 3]) })

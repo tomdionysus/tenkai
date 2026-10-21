@@ -1,4 +1,4 @@
-import { PanelLayout } from '../remake/client/PanelLayout.js'
+import { PanelLayout } from '../src/PanelLayout.js'
 
 const BLANK = 0x13
 const ARROW = 0x12

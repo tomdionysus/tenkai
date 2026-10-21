@@ -1,4 +1,4 @@
-import { LiftStops } from '../remake/src/LiftStops.js'
+import { LiftStops } from '../common/LiftStops.js'
 import { Memory } from '../tools/original/Memory.js'
 import { LiftStopsReader } from '../tools/original/LiftStopsReader.js'
 

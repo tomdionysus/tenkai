@@ -15,7 +15,7 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../../amiga-tools/tools'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../../../tools/amiga/tools'))
 import kitpath  # noqa: E402,F401
 from pic import png  # noqa: E402
 

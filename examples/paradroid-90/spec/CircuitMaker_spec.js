@@ -1,6 +1,6 @@
-import { CircuitMaker } from '../remake/src/CircuitMaker.js'
-import { Transfer } from '../remake/src/Transfer.js'
-import { LEFT, RIGHT, VALUES, ROW } from '../remake/src/TransferBoard.js'
+import { CircuitMaker } from '../common/CircuitMaker.js'
+import { Transfer } from '../common/Transfer.js'
+import { LEFT, RIGHT, VALUES, ROW } from '../common/TransferBoard.js'
 
 const WIRE = 4
 const JOIN = 0xc

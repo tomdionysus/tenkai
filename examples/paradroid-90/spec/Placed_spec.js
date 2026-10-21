@@ -1,4 +1,4 @@
-import { Placed } from '../remake/src/Placed.js'
+import { Placed } from '../common/Placed.js'
 
 describe('Placed', () => {
   it('should give the thing at a place, null included', () => {

@@ -1,9 +1,9 @@
 import fs from 'fs'
 import { OriginalFurniture } from '../tools/original/OriginalFurniture.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
+import { Names } from '../common/Names.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 // The furniture groups' records, as the original keeps them
 const GROUPS = 0x6d68

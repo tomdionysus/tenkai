@@ -1,4 +1,4 @@
-// Makes a play that travels: the new game (remake/game) driven from the title, its droid walked along the shortest
+// Makes a play that travels: the new game (server/game) driven from the title, its droid walked along the shortest
 // way over the deck's cells to a lift that goes to the next deck of a route, the lift ridden there, and so on; on the
 // route's last deck it hunts robots (as hunt.mjs does), takes them over (its probe put on the nearest it can see, the
 // transfer game played to win: a pulser on the free row worth most), hides (walks to the place it can reach farthest
@@ -14,10 +14,10 @@
 import fs from 'fs'
 import path from 'path'
 import { OriginalGame } from './OriginalGame.mjs'
-import { Names } from '../../remake/src/Names.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { Voyage } from '../../remake/game/Voyage.js'
-import { LEFT, RIGHT, ROW } from '../../remake/src/TransferBoard.js'
+import { Names } from '../../common/Names.js'
+import { GameData } from '../../common/GameData.js'
+import { Voyage } from '../../server/game/Voyage.js'
+import { LEFT, RIGHT, ROW } from '../../common/TransferBoard.js'
 import { ClearedShip } from './ClearedShip.mjs'
 
 const [name, routeArg, readsArg = '3000', then = 'stand', pressArg = '40'] = process.argv.slice(2)
@@ -26,7 +26,7 @@ const route = routeArg === '-' ? [] : routeArg.split(',').map(Number)
 const reads = Number(readsArg)
 const press = Number(pressArg)
 const root = OriginalGame.root
-const read = (file) => fs.readFileSync(path.join(root, 'remake/data', file), 'utf8')
+const read = (file) => fs.readFileSync(path.join(root, 'data', file), 'utf8')
 const names = new Names(JSON.parse(read('names.json')))
 const data = GameData.read(read)
 const state = JSON.parse(read('start.json'))

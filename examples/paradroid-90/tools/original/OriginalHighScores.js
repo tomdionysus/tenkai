@@ -2,8 +2,8 @@
 // a record its next and previous, the score (BCD), the ship, the letters and a byte more.
 
 import { OriginalPart } from './OriginalPart.js'
-import { HighScoreTable } from '../../remake/src/HighScoreTable.js'
-import { Bcd } from '../../remake/src/Bcd.js'
+import { HighScoreTable } from '../../common/HighScoreTable.js'
+import { Bcd } from '../../common/Bcd.js'
 
 const ENTRY = { next: 0, prev: 4, score: 8, ship: 0x0c, letters: 0x0e, rest: 0x11 }
 const LETTERS = 3

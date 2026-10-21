@@ -1,4 +1,4 @@
-// The original's data the game reads, decoded from the title snapshot's memory into remake/data/tables.json, so the
+// The original's data the game reads, decoded from the title snapshot's memory into data/tables.json, so the
 // game reads no memory: its small tables (each to the next named place, more than the game asks for), the robot
 // classes, the weapons' shot table and shot places, the sine table, the database's picture and word list, the script
 // globals the scripts name, and the things the scripts and records name by place, found where they name them: the
@@ -7,23 +7,23 @@
 // lists their jumps go on in; written by the names names.json gives them, their entries in order, a jump by the name
 // of the list it goes on in; one with no name is reached by nothing the game plays and is left out), the furniture
 // groups' overlay places, and the palettes (the start's, the fade's and the script globals'); and the texts by name
-// into remake/data/texts.json.
+// into data/texts.json.
 //
 //   node tools/export/data.mjs
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { Memory } from '../original/Memory.js'
-import { Names } from '../../remake/src/Names.js'
+import { Names } from '../../common/Names.js'
 import { Operation } from '../original/Operation.js'
 import { OriginalState } from '../original/OriginalState.js'
 import { LiftedRegions } from '../original/LiftedRegions.js'
-import { TextReader } from '../../remake/src/TextReader.js'
+import { TextReader } from '../../common/TextReader.js'
 import { ShipRecordReader } from '../original/ShipRecordReader.js'
 import { OriginalTexts } from '../original/OriginalTexts.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const data = (file) => fs.readFileSync(path.join(root, 'remake/data', file))
+const data = (file) => fs.readFileSync(path.join(root, 'data', file))
 const names = new Names(JSON.parse(data('names.json')))
 const m = new Memory({ chip: data('start/chip.bin'), slow: data('start/slow.bin') })
 const scripts = JSON.parse(data('scripts.json'))
@@ -200,7 +200,7 @@ const planes = (at, row, rows, first) => Array.from({ length: rows * 8 }, (_, k)
 })
 const tileTable = m.long(names.at('tileTable'))
 // The tiles checked against tiles.json where decks.mjs has written it (pictures.mjs makes their sheet from it)
-const clientTiles = fs.existsSync(path.join(root, 'remake/data/tiles.json')) ? JSON.parse(data('tiles.json')) : []
+const clientTiles = fs.existsSync(path.join(root, 'data/tiles.json')) ? JSON.parse(data('tiles.json')) : []
 let tileDiffers = 0
 clientTiles.forEach((t, n) => { const mine = planes(tileTable + n * 32, 4, 8, 0); if (mine.join() !== t.flat().join()) tileDiffers++ })
 if (tileDiffers) throw new Error(tileDiffers + ' tiles differ from tiles.json')
@@ -285,7 +285,7 @@ const placed = (place) => {
   return [b, place - spans[b][0]]
 }
 const texts = {
-  about: 'The texts by name (see remake/src/Texts): the blocks of codes the texts lie in, each text its block and where in it it starts; the strings by their number, the lines messages are printed between, the robots\' descriptions by class, the ship\'s texts and its decks\', and the texts the game writes into. Written by tools/export/data.mjs.',
+  about: 'The texts by name (see common/Texts): the blocks of codes the texts lie in, each text its block and where in it it starts; the strings by their number, the lines messages are printed between, the robots\' descriptions by class, the ship\'s texts and its decks\', and the texts the game writes into. Written by tools/export/data.mjs.',
   blocks,
   texts: Object.fromEntries([...textPlaces].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)).map(([name, place]) => [name, placed(place)])),
   strings,
@@ -327,8 +327,8 @@ const CRACK = ['@***Angels**1990', 'Cracked*by*Malzam', '*****ANGELS*****']
 texts.blocks = texts.blocks.map((b) => CRACK.reduce((t, words) => t.split(words).join('*'.repeat(words.length)), b))
 delete texts.texts.textTitleCracked
 texts.written = texts.written.filter((name) => name !== 'textTitleCracked')
-fs.writeFileSync(path.join(root, 'remake/data/texts.json'), JSON.stringify(texts) + '\n')
+fs.writeFileSync(path.join(root, 'data/texts.json'), JSON.stringify(texts) + '\n')
 
 const out = { tables, palettes, overlayPictures, classes, shotPlaces, sines, database, words, globals, boxes, clips, barFrames, animations: named, overlayPlaces }
-fs.writeFileSync(path.join(root, 'remake/data/tables.json'), JSON.stringify(out))
+fs.writeFileSync(path.join(root, 'data/tables.json'), JSON.stringify(out))
 console.log(`tables: ${Object.keys(tables).length} tables, ${classes.length} classes, ${Object.keys(shotPlaces).length} shot places, ${words.length} words, ${Object.keys(globals).length} globals, ${Object.keys(boxes).length} boxes, ${Object.keys(clips).length} clips, ${Object.keys(barFrames).length} bar frames, ${Object.keys(named).length} animations, ${Object.keys(overlayPlaces).length} overlay places, ${Object.keys(palettes).length} palettes, ${Object.keys(overlayPictures).length} overlay pictures, ${Object.keys(texts.texts).length} texts in ${blocks.length} blocks`)

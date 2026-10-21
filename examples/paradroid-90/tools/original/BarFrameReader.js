@@ -1,6 +1,6 @@
 // A frame of colour bars as the original's data holds it: its last colour's number, how far down, the colours.
 
-import { BarFrame } from '../../remake/src/BarFrame.js'
+import { BarFrame } from '../../common/BarFrame.js'
 
 const LAST = 0
 const DOWN = 2

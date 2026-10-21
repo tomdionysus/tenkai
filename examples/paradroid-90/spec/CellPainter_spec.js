@@ -1,4 +1,4 @@
-import { CellPainter } from '../remake/client/CellPainter.js'
+import { CellPainter } from '../src/CellPainter.js'
 import { IndexedSheet, IndexedSurface } from '../../../index.js'
 
 describe('CellPainter', () => {

@@ -2,7 +2,7 @@
 // to its title (the sound driver started), its tune stopped, then for each effect a request written into a channel's
 // record as the driver's request routine (F_3744) writes it, and the writes to Paula logged for a while and mixed
 // through the kit's Paula model; for each tune, the music word set (as F_37C6 does). Each is mixed to a WAV in
-// build/sound and encoded losslessly with the `flac` tool: the effects joined into remake/data/sounds/effects.flac
+// build/sound and encoded losslessly with the `flac` tool: the effects joined into data/sounds/effects.flac
 // (SoundSheet), each tune its own tune-<n>.flac. Writes sounds.json too: each effect's length and priority, each tune's length, where it
 // ends (where the next play of it, or the tune it goes on to, begins), that tune and its priority.
 //
@@ -11,13 +11,13 @@ import fs from 'fs'
 import path from 'path'
 import { execFileSync } from 'child_process'
 import { OriginalGame } from '../checks/OriginalGame.mjs'
-import { AudioLog } from '../../../amiga-tools/tools/sound/AudioLog.mjs'
-import { PaulaMixer } from '../../../amiga-tools/tools/sound/PaulaMixer.mjs'
-import { WavFile } from '../../../amiga-tools/tools/sound/WavFile.mjs'
+import { AudioLog } from '../../../../tools/amiga/tools/sound/AudioLog.mjs'
+import { PaulaMixer } from '../../../../tools/amiga/tools/sound/PaulaMixer.mjs'
+import { WavFile } from '../../../../tools/amiga/tools/sound/WavFile.mjs'
 import { SoundSheet } from './SoundSheet.mjs'
 
 const root = OriginalGame.root
-const out = path.join(root, 'remake/data/sounds')
+const out = path.join(root, 'data/sounds')
 const work = path.join(root, 'build/sound')
 fs.mkdirSync(out, { recursive: true })
 fs.mkdirSync(work, { recursive: true })
@@ -124,4 +124,4 @@ await game.stop()
 const effects = Object.keys(index.effects).map(Number).sort((a, b) => a - b)
 const places = SoundSheet.join(effects.map((n) => ({ name: String(n), wav: path.join(work, `effect-${n}.wav`) })), path.join(out, 'effects.flac'), work)
 for (const n of effects) Object.assign(index.effects[n], places[n])
-fs.writeFileSync(path.join(root, 'remake/data/sounds.json'), JSON.stringify(index, null, 1) + '\n')
+fs.writeFileSync(path.join(root, 'data/sounds.json'), JSON.stringify(index, null, 1) + '\n')

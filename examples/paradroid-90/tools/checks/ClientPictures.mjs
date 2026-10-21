@@ -3,18 +3,18 @@
 import fs from 'fs'
 import path from 'path'
 import { IndexedSurface } from '../../../../index.js'
-import { PictureSheets } from '../../remake/client/PictureSheets.js'
-import { CellPainter } from '../../remake/client/CellPainter.js'
+import { PictureSheets } from '../../src/PictureSheets.js'
+import { CellPainter } from '../../src/CellPainter.js'
 import { NumberPng } from '../export/NumberPng.mjs'
 
 export class ClientPictures {
   /** @param {string} root the game's folder */
   static load (root) {
-    const data = (n) => JSON.parse(fs.readFileSync(path.join(root, 'remake/data', n), 'utf8'))
+    const data = (n) => JSON.parse(fs.readFileSync(path.join(root, 'data', n), 'utf8'))
     const fonts = data('fonts.json')
     const panel = data('panel.json')
     const surfaces = Object.fromEntries(PictureSheets.names(fonts).map((n) => {
-      const { width, height, pixels } = NumberPng.read(path.join(root, 'remake/data/pictures', n + '.index.png'))
+      const { width, height, pixels } = NumberPng.read(path.join(root, 'data/pictures', n + '.index.png'))
       return [n, new IndexedSurface({ width, height, transparent: true, pixels })]
     }))
     const pictures = new PictureSheets({ surfaces, frames: data('frames.json'), fonts, panel })

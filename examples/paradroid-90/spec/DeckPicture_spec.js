@@ -1,5 +1,5 @@
 import { IndexedSurface, IndexedSheet } from '../../../index.js'
-import { DeckPicture } from '../remake/client/DeckPicture.js'
+import { DeckPicture } from '../src/DeckPicture.js'
 
 // Tile n is eight rows of eight pixels of colour n
 const fill = (top, bottom) => new IndexedSurface({ width: 8, height: 8, pixels: Int16Array.from({ length: 64 }, (_, k) => (k < 32 ? top : bottom)) })

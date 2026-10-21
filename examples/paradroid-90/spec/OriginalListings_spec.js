@@ -1,9 +1,9 @@
 import fs from 'fs'
 import { OriginalListings } from '../tools/original/OriginalListings.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
+import { Names } from '../common/Names.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 describe('OriginalListings', () => {
   let memory, reader
@@ -20,8 +20,8 @@ describe('OriginalListings', () => {
   })
 
   it('should read every listed entry\'s bits of the ship in play, by place', () => {
-    const start = fs.readFileSync(new URL('../remake/data/start/chip.bin', import.meta.url))
-    const exported = JSON.parse(fs.readFileSync(new URL('../remake/data/ship.json', import.meta.url), 'utf8'))
+    const start = fs.readFileSync(new URL('../data/start/chip.bin', import.meta.url))
+    const exported = JSON.parse(fs.readFileSync(new URL('../data/ship.json', import.meta.url), 'utf8'))
     const record = exported.records[0]
     memory = new Memory({ chip: start })
     memory.setLong(names.at('currentShip'), record.at)

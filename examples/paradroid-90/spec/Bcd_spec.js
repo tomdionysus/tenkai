@@ -1,4 +1,4 @@
-import { Bcd } from '../remake/src/Bcd.js'
+import { Bcd } from '../common/Bcd.js'
 
 describe('Bcd', () => {
   it('should make a number its BCD long', () => {

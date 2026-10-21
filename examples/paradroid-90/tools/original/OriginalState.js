@@ -59,7 +59,7 @@ export class OriginalState {
     this.texts = new OriginalTexts(o)
   }
 
-  /** Where the game stands, every concept's values (as remake/data/start.json keeps the title's; see ObjectWorld). */
+  /** Where the game stands, every concept's values (as data/start.json keeps the title's; see ObjectWorld). */
   start () {
     const furnitureValues = this.furniture.read()
     const furniture = new Furniture(furnitureValues)

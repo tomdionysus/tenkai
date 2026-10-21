@@ -2,11 +2,11 @@ import fs from 'fs'
 import { OriginalMobs } from '../tools/original/OriginalMobs.js'
 import { MobLayout } from '../tools/original/MobLayout.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
+import { Names } from '../common/Names.js'
 import { Mob } from '../tools/original/Mob.js'
 import { FurnitureGroup } from '../tools/original/FurnitureGroup.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 // The furniture groups' records, as the original keeps them
 const GROUPS = 0x6d68

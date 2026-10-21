@@ -1,10 +1,10 @@
 import fs from 'fs'
 import { OriginalHighScores } from '../tools/original/OriginalHighScores.js'
 import { Memory } from '../tools/original/Memory.js'
-import { Names } from '../remake/src/Names.js'
-import { Bcd } from '../remake/src/Bcd.js'
+import { Names } from '../common/Names.js'
+import { Bcd } from '../common/Bcd.js'
 
-const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))))
 
 describe('OriginalHighScores', () => {
   let memory, reader

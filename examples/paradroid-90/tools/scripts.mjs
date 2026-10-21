@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const image = fs.readFileSync(path.join(root, 'build/image.bin'))
-const names = JSON.parse(fs.readFileSync(path.join(root, 'remake/data/names.json'), 'utf8'))
+const names = JSON.parse(fs.readFileSync(path.join(root, 'data/names.json'), 'utf8'))
 const fieldBy = Object.fromEntries(Object.entries(names.fields).map(([k, v]) => [v, k]))
 const w = (a) => image.readUInt16BE(a - 0x1000)
 const sw = (a) => image.readInt16BE(a - 0x1000)

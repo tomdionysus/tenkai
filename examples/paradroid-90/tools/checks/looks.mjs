@@ -15,16 +15,16 @@ import { OriginalGame } from './OriginalGame.mjs'
 import { ScriptedStick } from './ScriptedStick.mjs'
 import { ScreenShooter } from './ScreenShooter.mjs'
 import { Png } from '../export/Png.mjs'
-import { Names } from '../../remake/src/Names.js'
-import { GameData } from '../../remake/src/GameData.js'
+import { Names } from '../../common/Names.js'
+import { GameData } from '../../common/GameData.js'
 import { ScriptsBuild } from './ScriptsBuild.mjs'
 import { ClearedShip } from './ClearedShip.mjs'
-import { Voyage } from '../../remake/game/Voyage.js'
-import { ShipColours } from '../../remake/src/ShipColours.js'
+import { Voyage } from '../../server/game/Voyage.js'
+import { ShipColours } from '../../common/ShipColours.js'
 
 const root = OriginalGame.root
 const scripts = await ScriptsBuild.load()
-const read = (file) => fs.readFileSync(path.join(root, 'remake/data', file), 'utf8')
+const read = (file) => fs.readFileSync(path.join(root, 'data', file), 'utf8')
 const names = new Names(JSON.parse(read('names.json')))
 const data = GameData.read(read)
 const state = JSON.parse(read('start.json'))

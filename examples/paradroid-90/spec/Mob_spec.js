@@ -1,7 +1,7 @@
 import fs from 'fs'
 import { Mob } from '../tools/original/Mob.js'
 
-const fields = JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))).fields
+const fields = JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url))).fields
 
 describe('Mob', () => {
   let mob

@@ -1,4 +1,4 @@
-import { GameState } from '../remake/src/GameState.js'
+import { GameState } from '../common/GameState.js'
 
 // A place that keeps the commands it was given and raises an event for each
 class FakePlace {

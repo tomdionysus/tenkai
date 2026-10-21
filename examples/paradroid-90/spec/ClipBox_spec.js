@@ -1,4 +1,4 @@
-import { ClipBox } from '../remake/src/ClipBox.js'
+import { ClipBox } from '../common/ClipBox.js'
 import { Memory } from '../tools/original/Memory.js'
 import { ClipBoxReader } from '../tools/original/ClipBoxReader.js'
 

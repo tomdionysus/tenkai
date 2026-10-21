@@ -1,4 +1,4 @@
-import { TransferBoard, OWNERS, VALUES, LEFT, RIGHT, ROW } from '../remake/src/TransferBoard.js'
+import { TransferBoard, OWNERS, VALUES, LEFT, RIGHT, ROW } from '../common/TransferBoard.js'
 
 describe('TransferBoard', () => {
   it('should lay out the owners, the values and the two circuits as cells along one strip', () => {

@@ -1,4 +1,4 @@
-import { Geometry } from '../remake/src/Geometry.js'
+import { Geometry } from '../common/Geometry.js'
 
 describe('Geometry', () => {
   // A sine table as the original's: 256 words, 1 being $4000

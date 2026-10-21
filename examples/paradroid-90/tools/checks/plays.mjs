@@ -8,13 +8,13 @@ import fs from 'fs'
 import path from 'path'
 import { OriginalGame } from './OriginalGame.mjs'
 import { PlayCheck } from './PlayCheck.mjs'
-import { Names } from '../../remake/src/Names.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { Voyage } from '../../remake/game/Voyage.js'
+import { Names } from '../../common/Names.js'
+import { GameData } from '../../common/GameData.js'
+import { Voyage } from '../../server/game/Voyage.js'
 import { ScriptsBuild } from './ScriptsBuild.mjs'
 
 const root = OriginalGame.root
-const read = (file) => fs.readFileSync(path.join(root, 'remake/data', file), 'utf8')
+const read = (file) => fs.readFileSync(path.join(root, 'data', file), 'utf8')
 const names = new Names(JSON.parse(read('names.json')))
 const data = GameData.read(read)
 const state = JSON.parse(read('start.json'))

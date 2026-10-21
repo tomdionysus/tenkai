@@ -1,7 +1,7 @@
 // The bits of every entry the ship's decks list (see DeckListings), deck by deck, and where they are.
 
 import { OriginalPart } from './OriginalPart.js'
-import { DeckListings } from '../../remake/src/DeckListings.js'
+import { DeckListings } from '../../common/DeckListings.js'
 import { ShipRecordReader } from './ShipRecordReader.js'
 import { DeckListingsReader } from './DeckListingsReader.js'
 

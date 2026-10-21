@@ -1,5 +1,5 @@
 import { IndexedSurface, IndexedSheet } from '../../../index.js'
-import { ObjectPainter } from '../remake/client/ObjectPainter.js'
+import { ObjectPainter } from '../src/ObjectPainter.js'
 
 const SPRITE = 0x04
 const SHADOW = 0x28
