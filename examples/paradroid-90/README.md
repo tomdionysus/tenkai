@@ -10,9 +10,9 @@ The remake is taken apart from the original's own program and data and rebuilt o
 game (one ship with every deck live, up to four players who may be on different decks, 25 logic passes a second,
 the original's rate), and the browser is a Tenkai client that draws what the server sends and sends the player's
 stick. The decks, tiles, frames, fonts, palettes, texts, robot classes, weapons, sounds and tunes are the original's,
-exported from its memory under the kit's A500 emulator; the game's behaviour was decoded from the original's object
-scripts and is checked against the original running in that emulator, play by play, and against the first remake
-(which ran those scripts through an interpreter, byte for byte with the original) read by read.
+exported from its memory under the kit's A500 emulator; the game's behaviour is decoded from the original's object
+scripts and is checked against the original running in that emulator, play by play, and against a reference build
+that runs those scripts through an interpreter (`tools/checks/ScriptsBuild.mjs`), read by read.
 
 ## The original's data stays out of the repository
 
@@ -26,10 +26,8 @@ slow.bin, which the exporters read) are the original's and are git-ignored, made
 
 ## Getting the data out
 
-The tools drive the kit's A500 emulator (the Amiga tools: `../../tools/amiga/native/a500/a500` as the tools find it,
-with `~/Amiga/Kickstart 1.3.rom`). No `amiga-tools` folder exists beside this one now; the kit appears to live at
-the repository's `tools/amiga`, and the paths in `tools/checks/OriginalGame.mjs`, `tools/original-play.sh`,
-`tools/original-commands.sh`, `tools/export/frames.py` and `tools/export/sounds.mjs` have not been updated.
+The tools drive the kit's A500 emulator: the repository's `tools/amiga` (its `native/a500/a500` built, and
+`~/Amiga/Kickstart 1.3.rom` present).
 
 - `sh tools/original-play.sh <out-dir>`: boots the original to the first deck (the cracker's intro clicked away at
   frame 900, fire on the title at 2,400, play by 2,900: `tools/original-commands.sh`) and saves a shot, the per-line
@@ -61,7 +59,7 @@ From `examples/paradroid-90`:
 
 ```
 npm run build                                     # dist/main.js
-node server/index.mjs 8071 127.0.0.1          # http://127.0.0.1:8071/ (8070 is the user's own; tests on 8071-8075)
+node server/index.mjs 8071 127.0.0.1          # http://127.0.0.1:8071/ (npm start serves 8070; the checks use 8071-8075)
 npm test                                        # the specs
 npx standard src/ common/ server/game/ server/ tools/
 npx standard --env jasmine spec/
@@ -70,8 +68,9 @@ npx standard --env jasmine spec/
 The page at `?original` shows the 320 x 200 screen at scale 1 from the corner. `/status` on the server's port
 reports it. Several players join the same server from their browsers.
 
-The checks against the original and the reference (`build/scripts-build`, a checkout of the first remake at its
-tag `scripts-final`; `tools/checks/ScriptsBuild.mjs` says how it was made):
+The checks against the original and the reference build (`build/scripts-build`, a checkout of the tag
+`scripts-final`: a build of the game that runs the original's object scripts through an interpreter and agrees with
+the original on every play; `tools/checks/ScriptsBuild.mjs` says how to check it out):
 
 - `node tools/checks/plays.mjs [play ...]`: every play in `tools/checks/plays/*.json` run on the emulator and the
   remake, what the player could see and the screens compared at each checkpoint; `DRY=1` the remake alone,
@@ -105,7 +104,8 @@ still enters transfer mode (lifts, consoles, the probe). P pauses (the original'
 - `src/`: the client on Tenkai's `GameEngine`, `IndexedScene`, `IndexedSurface`, `IndexedSheet`,
   `IndexedTileMap`, `Palette`, `GameClient`, `ServerFinder`, `ServerConfig`, `Page`, `SoundManager` and
   `SoundVoices`: `ClientAssembly` the one composition root, `PictureSheets`, `CellPainter`, `DeckPicture`,
-  `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PanelLayout`, `PlayScreen`, `PlayInput`, `SoundPlayer`.
+  `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PanelLayout`, `PlayScreen` (its palettes from the original's
+  $RGB colours through `Palette.setLevels`), `PlayInput`, `SoundPlayer`.
 - `server/index.mjs`: the composition root on Tenkai's server kit (`tenkai/server`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`).
 - `notes/`: the reverse engineering (the program, the decks, the graphics). `TODO/`: the plan (`ACTIVE.md`) and
   the record of what was found (`COMPLETED.md`).
@@ -146,5 +146,5 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 ## Credits
 
-Paradroid 90 is © 1990 Hewson Consultants and Graftgold. Its data comes from the user's own copy of the disk and is
-not distributed here.
+Paradroid 90 is © 1990 Hewson Consultants and Graftgold. Its data comes from your own copy of the disk and is not
+distributed here.

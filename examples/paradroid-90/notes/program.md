@@ -1,6 +1,6 @@
 # The program
 
-Read 2026-10-15 from the listing (`listings/game/`, from `tools/image.mjs` and the kit's `rd.py`) and confirmed in
+Read from the listing (`listings/game/`, from `tools/image.mjs` and the kit's `rd.py`) and confirmed in
 the A500 where marked.
 
 ## Loading (confirmed)

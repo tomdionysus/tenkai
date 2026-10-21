@@ -1,11 +1,11 @@
-// For writing the new game's looks: the scripts build (which draws as the original) and the new game given a play's
+// For checking the game's looks: the scripts build (which draws as the original) and the game given a play's
 // input, and at each read from `from` to `to` (every `every` reads) both games' screens drawn by the client's own
 // painters and compared pixel for pixel. The first read where they differ is reported, its two screens and a diff
-// written to build/looks/<play>/ (the new game's picture dimmed where they agree, magenta where not). The scripts
+// written to build/looks/<play>/ (the game's picture dimmed where they agree, magenta where not). The scripts
 // build's deck is drawn in the palette its last palette cue named (its client did not show them: the deck's fade,
-// the explosions' flash, the cleared deck), as the new game's scene sends them, and its other screens' palettes take
+// the explosions' flash, the cleared deck), as the game's scene sends them, and its other screens' palettes take
 // the ship's shades once a ship has been begun; its cells' overlay pictures (places in the original) are numbered as
-// the new game's are (overlays.json), and its letters' fonts named (it gives their places). The title is not compared:
+// the game's are (overlays.json), and its letters' fonts named (it gives their places). The title is not compared:
 // its words are the remake's own (no crack's words; the remake's credit in their place).
 //
 //   node tools/checks/looks.mjs <play> [from] [to] [every]

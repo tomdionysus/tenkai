@@ -1,4 +1,4 @@
-// Makes a play that travels: the new game (server/game) driven from the title, its droid walked along the shortest
+// Makes a play that travels: the game (server/game) driven from the title, its droid walked along the shortest
 // way over the deck's cells to a lift that goes to the next deck of a route, the lift ridden there, and so on; on the
 // route's last deck it hunts robots (as hunt.mjs does), takes them over (its probe put on the nearest it can see, the
 // transfer game played to win: a pulser on the free row worth most), hides (walks to the place it can reach farthest
@@ -352,4 +352,4 @@ if (cleared) play.cleared = true
 fs.writeFileSync(path.join(root, 'tools/checks/plays', name + '.json'), JSON.stringify(play) + '\n')
 const w = game.witness()
 console.log(`${name}: ${inputs.length} reads; deck ${w.player.deck}, legs done ${leg} of ${route.length}, score ${w.player.score}, energy ${w.player.energy}, form ${w.player.form}, transfers ${game.first.player.transfers}, droid ${w.droid ? `at ${w.droid.x},${w.droid.y}` : 'away'}, robots ${w.robots.length}`)
-if (error) console.log('the new game stopped:', error.message)
+if (error) console.log('the game stopped:', error.message)

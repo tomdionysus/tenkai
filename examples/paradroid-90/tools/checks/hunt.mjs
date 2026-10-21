@@ -1,7 +1,7 @@
 // Makes a play that fights: the game (which agrees with the original) driven from the title, its droid
 // steered each read toward the nearest robot (one it can see, if any), firing while one is in sight; the input written
 // read by read as tools/checks/plays/<name>.json, with a checkpoint every 50 reads. The play is then checked like any
-// other (plays.mjs against the original, versus.mjs against the new game).
+// other (plays.mjs against the original, versus.mjs against the game).
 //
 //   node tools/checks/hunt.mjs <name> [reads 1200] [from 300] [press 40]     (press: the read fire is pressed on the
 //                                                                             title; a later press starts elsewhere)

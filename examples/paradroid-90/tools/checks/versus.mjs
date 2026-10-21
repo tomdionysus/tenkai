@@ -1,5 +1,5 @@
-// For writing the new game: the scripts build (see ScriptsBuild, which agrees with the original on every play) and the
-// new game (server/game) given a play's input, their witnesses and their count of random numbers drawn compared at
+// For checking the game: the scripts build (see ScriptsBuild, which agrees with the original on every play) and the
+// game (server/game) given a play's input, their witnesses and their count of random numbers drawn compared at
 // every read, the first difference reported. In Node alone, so it is quick; the emulator's plays stay the gate.
 //
 //   node tools/checks/versus.mjs [play] [reads]       (default start, its last checkpoint or its `versus` read)
@@ -25,7 +25,7 @@ const play = JSON.parse(fs.readFileSync(path.join(root, 'tools/checks/plays', na
 // A play may run further against the scripts build than its checkpoints against the original (`versus`)
 const last = readsArg !== undefined ? Number(readsArg) : (play.versus || Math.max(...play.checkpoints))
 
-// Every read's witness and the random numbers the game's own generator has drawn so far (the new game's decks that
+// Every read's witness and the random numbers the game's own generator has drawn so far (the game's decks that
 // nobody is on draw from generators of their own, which the original has not)
 let draws = 0
 const scripts = await ScriptsBuild.load()
@@ -55,7 +55,7 @@ const want = run((stick) => scripts.make(stick, play.start))
 const got = run((stick) => new Voyage({ state: Object.assign({}, state, play.start), data, names, stick }))
 for (const w of want) {
   const g = got.find((l) => l.read === w.read)
-  if (!g) { console.log(`read ${w.read}: the new game never got there (${got.length} reads)`); process.exit(1) }
+  if (!g) { console.log(`read ${w.read}: the game never got there (${got.length} reads)`); process.exit(1) }
   const facts = PlayCheck.differences(w.witness, g.witness)
   if (g.draws !== w.draws) facts.push(`random numbers drawn: ${w.draws} ${g.draws}`)
   if (facts.length) {

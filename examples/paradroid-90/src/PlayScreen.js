@@ -39,10 +39,13 @@ export class PlayScreen {
     this.palette = this.palettes[0]
   }
 
+  // Colours come as the original's $RGB strings, a hex digit a level
+  static levels (colours) { return colours.flatMap((c) => [...c].map((d) => parseInt(d, 16))) }
+
   static palette (colours) {
     const p = new Palette({ size: 32 })
     p.id = PlayScreen.made = (PlayScreen.made || 0) + 1
-    colours.forEach((c, i) => p.set(i, ...[0, 1, 2].map((k) => parseInt(c[k], 16) * 17)))
+    p.setLevels(PlayScreen.levels(colours))
     return p
   }
 
@@ -100,7 +103,7 @@ export class PlayScreen {
     if (!p) {
       p = base.clone()
       p.id = PlayScreen.made = (PlayScreen.made || 0) + 1
-      colours.forEach((c, i) => p.set(SPRITE_COLOURS + i, ...[0, 1, 2].map((k) => parseInt(c[k], 16) * 17)))
+      p.setLevels(PlayScreen.levels(colours), 15, SPRITE_COLOURS)
       this.barPalettes.set(key, p)
     }
     return p
@@ -127,8 +130,8 @@ export class PlayScreen {
     let p = this.barPalettes.get(key)
     if (!p) {
       p = base.clone()
-      if (two) p.set(2, ...[0, 1, 2].map((k) => parseInt(two[k], 16) * 17))
-      if (three) p.set(3, ...[0, 1, 2].map((k) => parseInt(three[k], 16) * 17))
+      if (two) p.setLevels(PlayScreen.levels([two]), 15, 2)
+      if (three) p.setLevels(PlayScreen.levels([three]), 15, 3)
       if (this.barPalettes.size > 2000) this.barPalettes.clear()
       this.barPalettes.set(key, p)
     }
@@ -138,12 +141,7 @@ export class PlayScreen {
   // A block of pixels, a colour a hex digit
   block (out, { x, y, width, height, hex }) {
     for (let r = 0; r < height; r++) {
-      const ty = y + r
-      if (ty < 0 || ty >= out.height) continue
-      for (let c = 0; c < width; c++) {
-        const tx = x + c
-        if (tx >= 0 && tx < out.width) out.pixels[ty * out.width + tx] = parseInt(hex[r * width + c], 16)
-      }
+      for (let c = 0; c < width; c++) out.set(x + c, y + r, parseInt(hex[r * width + c], 16))
     }
   }
 

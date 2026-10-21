@@ -84,10 +84,7 @@ export class ObjectPainter {
   box (target, top, bottom, left, right, step) {
     const x0 = (left >> 3) * 8
     const width = (((right >> 3) - (left >> 3)) >> 1) * 16
-    const colour = step & BOX_COLOUR
-    for (let y = Math.max(0, top); y < Math.min(bottom, target.height); y++) {
-      for (let x = Math.max(0, x0); x < Math.min(x0 + width, target.width); x++) target.pixels[y * target.width + x] = colour
-    }
+    target.fill(x0, top, width, bottom - top, step & BOX_COLOUR)
   }
 
   // A point: colours 0-15 drawn as they are, 16-19 clear one plane (a shade darker), others nothing

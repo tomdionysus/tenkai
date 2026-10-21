@@ -1,6 +1,7 @@
-// The scripts build: the remake that ran the original's object scripts, which agrees with the original on every play,
-// kept as the reference the new game is compared against (versus, looks, sounds; plays with GAME=scripts). It is no
-// longer in the tree: it runs from a checkout of the tag `scripts-final`, with its own data, at build/scripts-build:
+// The scripts build: the reference build, a build of the game that runs the original's object scripts through an
+// interpreter and agrees with the original on every play. The checks compare the game against it (versus, looks,
+// sounds; plays with GAME=scripts). It runs from a checkout of the tag `scripts-final`, with its own data, at
+// build/scripts-build:
 //
 //   git worktree add --detach build/scripts-build scripts-final
 import fs from 'fs'

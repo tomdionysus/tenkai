@@ -1,10 +1,10 @@
-// For writing the new game's sound: the scripts build and the new game given a play's input, the sound events each
+// For checking the game's sound: the scripts build and the game given a play's input, the sound events each
 // raises (effects, the hum, the volume's fades, silences) compared by when they come: each event placed by how many
 // reads of the stick had been made when it was raised (the two games' loops read at other points of a tick), the
 // each event matched to an equal one of the other game at most a read apart or in the same tick (each game's loop
-// reads at its own point of a tick; the new game's ticks counted without those the transfer game waits to pace its
+// reads at its own point of a tick; the game's ticks counted without those the transfer game waits to pace its
 // choosing as the original's, which the scripts build does not). The tune playing is compared at every read. The
-// first difference is reported (the new game's are the first player's).
+// first difference is reported (the game's are the first player's).
 //
 //   node tools/checks/sounds.mjs <play> [to]
 import fs from 'fs'
@@ -30,7 +30,7 @@ await ClearedShip.apply(play, scripts)
 const to = toArg !== undefined ? Number(toArg) : Math.max(...play.checkpoints)
 const SOUNDS = ['sound', 'hum', 'volume', 'silence']
 
-// The tick each game is in, less the ticks the new game waits to pace the transfer game's choosing (a choosing
+// The tick each game is in, less the ticks the game waits to pace the transfer game's choosing (a choosing
 // cycle's yields after its first)
 const clock = { tick: 0, paced: 0 }
 const choosing = TransferGame.prototype.choosingCycle
@@ -76,7 +76,7 @@ const want = sounds((stick) => scripts.make(stick, play.start), (game, stick) =>
   let cues = []
   Object.defineProperty(game, 'cues', { get: () => cues, set: (v) => { cues = stamped(stick, v) } })
 })
-// The new game's, each player's sound stamped likewise
+// The game's, each player's sound stamped likewise
 const got = sounds((stick) => new Voyage({ state: Object.assign({}, state, play.start), data, names, stick }), (game, stick) => {
   for (const v of game.voyagers) {
     const s = v.sounds
@@ -95,13 +95,13 @@ for (const a of w) {
   if (b) { a.matched = b.matched = true; continue }
   if (process.env.AROUND) for (const x of w) if (Math.abs(x.r - a.r) <= 6) console.log('   scripts', x.r, x.e)
   if (process.env.AROUND) for (const x of g) if (Math.abs(x.r - a.r) <= 6) console.log('   new    ', x.r, x.e)
-  console.log(`read ${a.r}: the scripts build's ${a.e} has no match in the new game`)
+  console.log(`read ${a.r}: the scripts build's ${a.e} has no match in the game`)
   console.log('  new near it: ' + g.filter((x) => Math.abs(x.r - a.r) <= 2).map((x) => x.r + ' ' + x.e).join(', '))
   process.exit(1)
 }
 const extra = g.find((x) => !x.matched)
 if (extra) {
-  console.log(`read ${extra.r}: the new game's ${extra.e} has no match in the scripts build`)
+  console.log(`read ${extra.r}: the game's ${extra.e} has no match in the scripts build`)
   console.log('  scripts near it: ' + w.filter((x) => Math.abs(x.r - extra.r) <= 2).map((x) => x.r + ' ' + x.e).join(', '))
   process.exit(1)
 }

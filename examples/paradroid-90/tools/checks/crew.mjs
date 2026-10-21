@@ -1,5 +1,5 @@
 // Checks a play for several players on one ship (tools/checks/plays/<name>.json with `players`: [{ input, keys },
-// ...], each as a single play's input): the new game run with every player's input, and at every read the ship
+// ...], each as a single play's input): the game run with every player's input, and at every read the ship
 // checked for being of a piece. Neither the original nor the scripts build has more than one player, so what is
 // checked is consistency: each deck's live robots are the ship's count for it, each deck's raiders its raider count,
 // every aboard player's droid on its own deck once and on no other, no thing on two decks. It reports the first
