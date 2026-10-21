@@ -1,0 +1,25 @@
+{
+ "about": "The alert light's pulse by the alert's level (its top two bits of eight): the animation each plays (by name), the sound and the points each restart of the pulse gives. From the deck controller's alert light (TODO/rewrite/listings/deck-controller.txt).",
+ "pulses": [
+  {
+   "list": "alertPulse0",
+   "sound": 0,
+   "points": 0
+  },
+  {
+   "list": "alertPulse1",
+   "sound": 71,
+   "points": 5
+  },
+  {
+   "list": "alertPulse2",
+   "sound": 72,
+   "points": 10
+  },
+  {
+   "list": "alertPulse3",
+   "sound": 73,
+   "points": 15
+  }
+ ]
+}

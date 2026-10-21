@@ -1,0 +1,33 @@
+import fs from 'fs'
+import { OriginalListings } from '../tools/original/OriginalListings.js'
+import { Memory } from '../tools/original/Memory.js'
+import { Names } from '../remake/src/Names.js'
+
+const names = new Names(JSON.parse(fs.readFileSync(new URL('../remake/data/names.json', import.meta.url))))
+
+describe('OriginalListings', () => {
+  let memory, reader
+
+  beforeEach(() => {
+    memory = new Memory()
+    reader = new OriginalListings({ memory, names })
+  })
+
+  it('should list no entries when no ship is in play', () => {
+    expect(reader.read()).toEqual([])
+    expect(reader.places().size).toBe(0)
+    expect(reader.bits()).toEqual({})
+  })
+
+  it('should read every listed entry\'s bits of the ship in play, by place', () => {
+    const start = fs.readFileSync(new URL('../remake/data/start/chip.bin', import.meta.url))
+    const exported = JSON.parse(fs.readFileSync(new URL('../remake/data/ship.json', import.meta.url), 'utf8'))
+    const record = exported.records[0]
+    memory = new Memory({ chip: start })
+    memory.setLong(names.at('currentShip'), record.at)
+    const bits = new OriginalListings({ memory, names }).bits()
+    const first = record.decks[0].listed
+    expect(bits[first]).toBe(memory.byte(first + 3))
+    expect(Object.keys(bits).length).toBe(new OriginalListings({ memory, names }).places().size)
+  })
+})

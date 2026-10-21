@@ -1,0 +1,80 @@
+import { PlayInput } from '../remake/client/PlayInput.js'
+
+// The engine's keyboard: what is held down, what was pressed this step, and the stick's two axes
+class FakeInput {
+  constructor () {
+    this.down_ = new Set()
+    this.pressed_ = new Set()
+    this.x = 0
+    this.y = 0
+  }
+
+  down (name) { return this.down_.has(name) }
+  pressed (name) { return this.pressed_.has(name) }
+  axis (less, more) { return less === 'left' ? this.x : this.y }
+}
+
+function setup () {
+  const input = new FakeInput()
+  const client = { sent: [], input (v) { this.sent.push(v) } }
+  return { input, client, play: new PlayInput({ input, client }) }
+}
+
+describe('PlayInput', () => {
+  it('should send the stick and nothing pressed', () => {
+    const { input, client, play } = setup()
+    input.x = -1
+    input.y = 1
+    play.step()
+    expect(client.sent).toEqual([{ x: -1, y: 1, fire: false, pause: false, quit: false }])
+  })
+
+  it('should send fire while it is held', () => {
+    const { input, client, play } = setup()
+    input.down_.add('fire')
+    play.step()
+    play.step()
+    expect(client.sent.map((s) => s.fire)).toEqual([true, true])
+  })
+
+  it('should hold a tap for the least steps', () => {
+    const { input, client, play } = setup()
+    input.pressed_.add('fire')
+    play.step()
+    input.pressed_.clear()
+    for (let i = 0; i < 5; i++) play.step()
+    expect(client.sent.map((s) => s.fire)).toEqual([true, true, true, true, false, false])
+    expect(PlayInput.LEAST_STEPS).toEqual(4)
+  })
+
+  it('should hold pause and quit as fire is held', () => {
+    const { input, client, play } = setup()
+    input.pressed_.add('pause')
+    input.down_.add('quit')
+    play.step()
+    expect(client.sent[0].pause).toBe(true)
+    expect(client.sent[0].quit).toBe(true)
+    expect(client.sent[0].fire).toBe(false)
+  })
+
+  it('should start the hold again on a new press', () => {
+    const { input, play } = setup()
+    input.pressed_.add('fire')
+    play.pressed('fire')
+    input.pressed_.clear()
+    play.pressed('fire')
+    play.pressed('fire')
+    input.pressed_.add('fire')
+    play.pressed('fire')
+    expect(play.held.fire).toEqual(4)
+  })
+
+  it('should name the keys for each action', () => {
+    const keys = PlayInput.KEYS
+    expect(Object.keys(keys)).toEqual(['left', 'right', 'up', 'down', 'fire', 'pause', 'quit'])
+    expect(keys.left).toContain('ArrowLeft')
+    expect(keys.fire).toContain('Space')
+    expect(keys.pause).toEqual(['KeyP'])
+    expect(keys.quit).toEqual(['KeyQ'])
+  })
+})
