@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Waypoints } from '../common/Waypoints.js'
 import { Memory } from '../tools/original/Memory.js'
 import { WaypointsReader } from '../tools/original/WaypointsReader.js'

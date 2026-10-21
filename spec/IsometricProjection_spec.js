@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import IsometricProjection from '../lib/IsometricProjection.js'
 
 describe('IsometricProjection', () => {
@@ -37,6 +38,6 @@ describe('IsometricProjection', () => {
   })
 
   it('should refuse parallel axes', () => {
-    expect(() => new IsometricProjection({ xAxis: [2, 1], yAxis: [4, 2] })).toThrowError(/parallel/)
+    expect(() => new IsometricProjection({ xAxis: [2, 1], yAxis: [4, 2] })).toThrow(/parallel/)
   })
 })

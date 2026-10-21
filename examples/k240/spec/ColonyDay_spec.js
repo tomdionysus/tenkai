@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { Catalogue } from '../common/Catalogue.js'
 import { Random } from '../common/Random.js'
@@ -74,7 +75,7 @@ describe('ColonyDay', () => {
         reference.day(ref)
         const mine = [colony.population, colony.crime, colony.air.stored, colony.food.stored, colony.water.stored, colony.power.stored, colony.shortfall, colony.radiation, corporation.money, colony.workBits]
         const theirs = [ref.population, ref.crime, ref.airStore, ref.foodStore, ref.waterStore, ref.powerStore, ref.shortfall, ref.radiation, world.money, ref.workBits]
-        expect(mine).withContext('day ' + d).toEqual(theirs)
+        expect(mine, 'day ' + d).toEqual(theirs)
         if (colony.population === 0) break
       }
     })

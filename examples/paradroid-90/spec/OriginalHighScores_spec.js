@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import { OriginalHighScores } from '../tools/original/OriginalHighScores.js'
 import { Memory } from '../tools/original/Memory.js'

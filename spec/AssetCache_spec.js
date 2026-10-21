@@ -1,10 +1,11 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import AssetCache from '../lib/AssetCache.js'
 
 describe('AssetCache', () => {
   var elements
   beforeEach(() => {
     elements = []
-    spyOn(document, 'createElement').and.callFake(() => {
+    vi.spyOn(document, 'createElement').mockImplementation(() => {
       var el = { complete: false, naturalWidth: 0 }
       elements.push(el)
       return el
@@ -24,7 +25,7 @@ describe('AssetCache', () => {
     expect(elements.length).toEqual(1)
   })
 
-  it('should resolve ready with the element once loaded', (done) => {
+  it('should resolve ready with the element once loaded', () => new Promise((done) => {
     var cache = new AssetCache()
     var entry = cache.image('a.png')
     entry.ready.then((img) => {
@@ -32,9 +33,9 @@ describe('AssetCache', () => {
       done()
     })
     entry.element.onload()
-  })
+  }))
 
-  it('should resolve ready with null if loading fails', (done) => {
+  it('should resolve ready with null if loading fails', () => new Promise((done) => {
     var cache = new AssetCache()
     var entry = cache.image('missing.png')
     entry.ready.then((img) => {
@@ -42,16 +43,16 @@ describe('AssetCache', () => {
       done()
     })
     entry.element.onerror()
-  })
+  }))
 
-  it('should preload several images', (done) => {
+  it('should preload several images', () => new Promise((done) => {
     var cache = new AssetCache()
     cache.preload(['a.png', 'b.png']).then((imgs) => {
       expect(imgs.length).toEqual(2)
       done()
     })
     elements.forEach((el) => el.onload())
-  })
+  }))
 
   it('should report whether an image has loaded', () => {
     var cache = new AssetCache()

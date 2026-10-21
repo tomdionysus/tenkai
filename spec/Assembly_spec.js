@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import Assembly from '../lib/Assembly.js'
 import GameClient from '../lib/GameClient.js'
 
@@ -16,13 +17,13 @@ describe('Assembly', () => {
   }
 
   it('should build, then find and join the server, wiring the client first', async () => {
-    const a = new Built({ page: { document: {}, reload: jasmine.createSpy('reload') }, title: 'My server', server: 'ws://x' })
+    const a = new Built({ page: { document: {}, reload: vi.fn() }, title: 'My server', server: 'ws://x' })
     const socket = fakeSocket()
-    const finder = { find: async () => ({ socket, address: 'ws://found' }), lost: jasmine.createSpy('lost').and.resolveTo() }
+    const finder = { find: async () => ({ socket, address: 'ws://found' }), lost: vi.fn().mockResolvedValue() }
     a.finder = () => finder
     const parts = await a.start({ name: 'engine' })
     expect(parts.client.connected).toBe(true)
-    expect(socket.sent[0]).toEqual(jasmine.objectContaining({ type: 'join', name: 'ann' }))
+    expect(socket.sent[0]).toEqual(expect.objectContaining({ type: 'join', name: 'ann' }))
     expect(a.order).toEqual(['build engine', 'wire ws://found'])
     expect(a.key).toEqual('my-server')
     await parts.client.onClose()

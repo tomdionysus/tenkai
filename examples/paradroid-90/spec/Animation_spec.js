@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Animation } from '../common/Animation.js'
 
 describe('Animation', () => {
@@ -10,6 +11,6 @@ describe('Animation', () => {
   })
 
   it('should throw for an entry it does not have', () => {
-    expect(() => a.entry(2)).toThrowError('no entry 2 in the animation sliding')
+    expect(() => a.entry(2)).toThrow('no entry 2 in the animation sliding')
   })
 })

@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import { OriginalPlayer } from '../tools/original/OriginalPlayer.js'
 import { Memory } from '../tools/original/Memory.js'
@@ -54,6 +55,6 @@ describe('OriginalPlayer', () => {
 
   it('should refuse a word at an offset the player record does not name', () => {
     memory.setWord(names.at('playerTemplate'), 1)
-    expect(() => reader.template()).toThrowError(/unknown word/)
+    expect(() => reader.template()).toThrow(/unknown word/)
   })
 })

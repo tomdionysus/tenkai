@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Shroud from '../lib/Shroud.js'
 import TiledScene from '../lib/TiledScene.js'
 

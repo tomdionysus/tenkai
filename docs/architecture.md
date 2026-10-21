@@ -227,7 +227,7 @@ lib/                the engine, one class per file (a game engine only: tooling 
                     of old games lives in the remakes' own tools/)
 lib/server/         the server kit
 lib/jsdoc/          JSDoc type definitions (Rectangle, Tile, Frame) for the API comments
-spec/               Jasmine specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
+spec/               Vitest specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
                     spec/server for the kit
 examples/           the example games and the remakes, each in the standard layout (docs/examples.md)
 tools/              frames (frame baselines), smoke.mjs (every game loaded headless and checked), shadows.mjs
@@ -238,5 +238,6 @@ TODO/               the plan, and each remake's TODO/ its own
 ```
 
 The code is ES modules in JavaScript Standard style. Bundle a game for the browser with any ES module
-bundler; the examples use esbuild. Run the specs with `node node_modules/jasmine/bin/jasmine.js`, or
-`npm test` for coverage.
+bundler; the examples use esbuild. Run the specs with `npm test` (Vitest: the library's,
+the Amiga tools' and every game's), or `npm run coverage` for the library's with coverage. `node spec/browser/server.js`
+shows the library's specs running in a browser tab.

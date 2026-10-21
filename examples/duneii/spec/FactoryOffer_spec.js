@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { FactoryOffer } from '../src/FactoryOffer.js'
 
 describe('FactoryOffer', () => {

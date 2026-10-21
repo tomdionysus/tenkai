@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Floor } from '../src/Floor.js'
 
 describe('Floor', () => {
@@ -45,7 +46,7 @@ describe('Floor', () => {
     const floor = new Floor(def, 320)
     const p = fighter(441, 150, 'player')
     p.state = 'idle'
-    p.setState = jasmine.createSpy('setState')
+    p.setState = vi.fn()
     floor.clamp(p, 300)
     expect(p.level).toEqual(1)
     expect(p.y).toEqual(280)

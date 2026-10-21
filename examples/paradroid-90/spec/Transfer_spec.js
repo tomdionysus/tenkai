@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Transfer } from '../common/Transfer.js'
 import { TransferBoard } from '../common/TransferBoard.js'
 import { TransferSide } from '../common/TransferSide.js'
@@ -5,9 +6,9 @@ import { TransferSide } from '../common/TransferSide.js'
 describe('Transfer', () => {
   it('should start with an empty board, two sides and every word nought', () => {
     const t = new Transfer()
-    expect(t.board).toEqual(jasmine.any(TransferBoard))
-    expect(t.now).toEqual(jasmine.any(TransferSide))
-    expect(t.other).toEqual(jasmine.any(TransferSide))
+    expect(t.board).toEqual(expect.any(TransferBoard))
+    expect(t.now).toEqual(expect.any(TransferSide))
+    expect(t.other).toEqual(expect.any(TransferSide))
     expect(t.evaluatedBoard).toBeNull()
     for (const k of Transfer.SIXTEEN_BIT) expect(t[k]).toBe(0)
   })

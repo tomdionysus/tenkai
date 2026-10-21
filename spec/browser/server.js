@@ -1,5 +1,5 @@
 // Watch the specs run in a browser tab: serves spec/browser/index.html on 127.0.0.1 and, for each visit, runs
-// Jasmine (in Node, as `npm test` does: the specs mock the DOM) and streams every result to the page.
+// the library's specs with Vitest (in Node, as `npm test` does: the specs mock the DOM) and streams every result to the page.
 //   node spec/browser/server.js [port]      then open http://127.0.0.1:8060/
 import http from 'http'
 import fs from 'fs'
@@ -11,7 +11,7 @@ const port = Number(process.argv[2] || 8060)
 http.createServer((req, res) => {
   if (req.url === '/run') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
-    const run = spawn(process.execPath, ['node_modules/jasmine/bin/jasmine.js', '--reporter=spec/browser/reporter.js'], { cwd: root })
+    const run = spawn(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--project', 'tenkai', '--no-file-parallelism', '--reporter=./spec/browser/reporter.js'], { cwd: root })
     let rest = ''
     run.stdout.on('data', (chunk) => {
       const lines = (rest + chunk).split('\n')

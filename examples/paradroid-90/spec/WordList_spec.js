@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { WordList } from '../common/WordList.js'
 import { Memory } from '../tools/original/Memory.js'
 import { WordListReader } from '../tools/original/WordListReader.js'
@@ -34,6 +35,6 @@ describe('WordList', () => {
   })
 
   it('should refuse a word it does not have', () => {
-    expect(() => new WordList([[0x41]]).word(1)).toThrowError('no word 1 in the word list')
+    expect(() => new WordList([[0x41]]).word(1)).toThrow('no word 1 in the word list')
   })
 })

@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Hotspots from '../lib/Hotspots.js'
 
 describe('Hotspots', () => {
@@ -51,7 +52,7 @@ describe('Hotspots', () => {
   })
 
   it('should click when released over the pressed hotspot', () => {
-    var onClick = jasmine.createSpy('onClick')
+    var onClick = vi.fn()
     var spot = spots.add({ rect: [0, 0, 50, 50], onClick })
     spots.mouseDown(5, 5)
     spots.mouseUp(6, 6)
@@ -59,7 +60,7 @@ describe('Hotspots', () => {
   })
 
   it('should not click when released elsewhere', () => {
-    var onClick = jasmine.createSpy('onClick')
+    var onClick = vi.fn()
     spots.add({ rect: [0, 0, 50, 50], onClick })
     spots.mouseDown(5, 5)
     spots.mouseUp(200, 200)
@@ -67,9 +68,9 @@ describe('Hotspots', () => {
   })
 
   it('should send press, drag and release to the pressed hotspot', () => {
-    var onDown = jasmine.createSpy('onDown')
-    var onDrag = jasmine.createSpy('onDrag')
-    var onUp = jasmine.createSpy('onUp')
+    var onDown = vi.fn()
+    var onDrag = vi.fn()
+    var onUp = vi.fn()
     var spot = spots.add({ rect: [0, 0, 50, 50], onDown, onDrag, onUp })
     spots.mouseDown(5, 5)
     spots.mouseMove(80, 90)
@@ -88,7 +89,7 @@ describe('Hotspots', () => {
   it('should bind to a game engine mouse events', () => {
     var handlers = {}
     var engine = { mouseX: 5, mouseY: 5, on: (event, fn) => { handlers[event] = fn } }
-    var onClick = jasmine.createSpy('onClick')
+    var onClick = vi.fn()
     spots.add({ rect: [0, 0, 50, 50], onClick })
     spots.bind(engine)
     handlers.mousedown()

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Motion from '../lib/Motion.js'
 
 describe('Motion', () => {

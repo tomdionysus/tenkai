@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { ScriptState } from '../tools/original/ScriptState.js'
 
 describe('ScriptState', () => {

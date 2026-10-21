@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import FontCleaner from '../js/FontCleaner.js'
 
 describe('FontCleaner', () => {

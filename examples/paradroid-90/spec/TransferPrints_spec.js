@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { TransferPrints } from '../common/TransferPrints.js'
 import { Transfer } from '../common/Transfer.js'
 import { LEFT, RIGHT, ROW } from '../common/TransferBoard.js'

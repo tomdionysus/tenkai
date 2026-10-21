@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { ContactBox } from '../common/ContactBox.js'
 import { Memory } from '../tools/original/Memory.js'
 import { ContactBoxReader } from '../tools/original/ContactBoxReader.js'

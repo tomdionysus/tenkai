@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { GameState, Place } from '../../index.js'
 import { GameServer, TickClock, WebSocketConnection, Logger } from '../../server.js'
 import { EventEmitter } from 'events'

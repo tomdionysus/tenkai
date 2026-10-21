@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import SoundManager from '../lib/SoundManager.js'
 
 // A minimal stand-in for the Web Audio API
@@ -7,10 +8,10 @@ function fakeContext () {
     currentTime: 0,
     destination: {},
     sources: [],
-    resume: jasmine.createSpy('resume'),
+    resume: vi.fn(),
     decodeAudioData: (data) => Promise.resolve({ decoded: data, duration: 10 }),
     createGain: () => {
-      var gain = { gain: { value: 1, setTargetAtTime: jasmine.createSpy('setTargetAtTime') } }
+      var gain = { gain: { value: 1, setTargetAtTime: vi.fn() } }
       gain.connect = (next) => next
       return gain
     },
@@ -18,8 +19,8 @@ function fakeContext () {
       var source = {
         playbackRate: { value: 1 },
         connect: (next) => next,
-        start: jasmine.createSpy('start'),
-        stop: jasmine.createSpy('stop').and.callFake(() => source.onended && source.onended())
+        start: vi.fn(),
+        stop: vi.fn().mockImplementation(() => source.onended && source.onended())
       }
       ctx.sources.push(source)
       return source
@@ -32,7 +33,7 @@ describe('SoundManager', () => {
   var ctx, sounds
   beforeEach(() => {
     ctx = fakeContext()
-    global.fetch = jasmine.createSpy('fetch').and.callFake((url) => Promise.resolve({ ok: !url.includes('missing'), arrayBuffer: () => Promise.resolve(url) }))
+    global.fetch = vi.fn().mockImplementation((url) => Promise.resolve({ ok: !url.includes('missing'), arrayBuffer: () => Promise.resolve(url) }))
     sounds = new SoundManager({ base: 'snd/', context: ctx })
   })
 
@@ -102,13 +103,13 @@ describe('SoundManager', () => {
   })
 
   it('should replace the background with a different sound', async () => {
-    jasmine.clock().install()
+    vi.useFakeTimers()
     await sounds.playBackground('wind.wav')
     await sounds.playBackground('sea.wav')
-    jasmine.clock().tick(600)
+    vi.advanceTimersByTime(600)
     expect(ctx.sources[0].stop).toHaveBeenCalled()
     expect(sounds.background).toEqual('sea.wav')
-    jasmine.clock().uninstall()
+    vi.useRealTimers()
   })
 
   it('should stop the background', () => {
@@ -136,7 +137,7 @@ describe('SoundManager', () => {
       base: 'music/',
       context: ctx,
       createMusic: (src) => {
-        var el = { src, play: jasmine.createSpy('play').and.returnValue(Promise.resolve()), pause: jasmine.createSpy('pause') }
+        var el = { src, play: vi.fn().mockReturnValue(Promise.resolve()), pause: vi.fn() }
         elements.push(el)
         return el
       }
@@ -170,8 +171,8 @@ describe('SoundManager', () => {
       await settle()
       expect(ctx.sources.length).toEqual(2)
       expect(ctx.sources.map((n) => n.loop)).toEqual([false, true])
-      var when = ctx.sources[0].start.calls.argsFor(0)[0]
-      expect(ctx.sources[1].start.calls.argsFor(0)[0]).toEqual(when)
+      var when = ctx.sources[0].start.mock.calls[0][0]
+      expect(ctx.sources[1].start.mock.calls[0][0]).toEqual(when)
     })
 
     it('should end when every layer has ended', async () => {
@@ -203,7 +204,7 @@ describe('SoundManager', () => {
       var fresh = ctx.sources.slice(2)
       expect(fresh.length).toEqual(1)
       expect(fresh[0].loop).toBe(true)
-      expect(fresh[0].start.calls.argsFor(0)[1]).toEqual(2)
+      expect(fresh[0].start.mock.calls[0][1]).toEqual(2)
     })
 
     it('should loop over a region, and wrap a seek within it', async () => {
@@ -211,7 +212,7 @@ describe('SoundManager', () => {
       await settle()
       expect([ctx.sources[0].loopStart, ctx.sources[0].loopEnd]).toEqual([4, 8])
       h.seek(13)
-      expect(ctx.sources[1].start.calls.argsFor(0)[1]).toEqual(5)
+      expect(ctx.sources[1].start.mock.calls[0][1]).toEqual(5)
       var own = sounds.play([{ src: 'b.ogg', loop: true, loopStart: 1 }])
       await settle()
       expect(ctx.sources[2].loopStart).toEqual(1)
@@ -223,18 +224,18 @@ describe('SoundManager', () => {
       var h = sounds.play('a.ogg', { offset: 3 })
       h.seek(4)
       await settle()
-      expect(ctx.sources[0].start.calls.argsFor(0)[1]).toEqual(4)
+      expect(ctx.sources[0].start.mock.calls[0][1]).toEqual(4)
       sounds.play('b.ogg', { offset: 3 })
       await settle()
-      expect(ctx.sources[1].start.calls.argsFor(0)[1]).toEqual(3)
+      expect(ctx.sources[1].start.mock.calls[0][1]).toEqual(3)
     })
 
     it('should play only a duration from its offset, one sound out of many, and keep its end through a seek', async () => {
       var h = sounds.play('all.ogg', { offset: 3, duration: 1.5 })
       await settle()
-      expect(ctx.sources[0].start.calls.argsFor(0).slice(1)).toEqual([3, 1.5])
+      expect(ctx.sources[0].start.mock.calls[0].slice(1)).toEqual([3, 1.5])
       h.seek(4)
-      expect(ctx.sources[1].start.calls.argsFor(0).slice(1)).toEqual([4, 0.5])
+      expect(ctx.sources[1].start.mock.calls[0].slice(1)).toEqual([4, 0.5])
       h.seek(5)
       expect(ctx.sources.length).toEqual(2)
       expect(h.playing).toBe(false)
@@ -245,7 +246,7 @@ describe('SoundManager', () => {
       expect(h.volume).toEqual(0.25)
       h.volume = 0.5
       expect(h.volume).toEqual(0.5)
-      expect(() => sounds.play('a.ogg', { channel: 'nope' })).toThrowError(/no such channel/)
+      expect(() => sounds.play('a.ogg', { channel: 'nope' })).toThrow(/no such channel/)
     })
   })
 
@@ -254,7 +255,7 @@ describe('SoundManager', () => {
       expect(sounds.channelVolume('music')).toEqual(1)
       sounds.setChannelVolume('voice', 0.3)
       expect(sounds.channelVolume('voice')).toEqual(0.3)
-      expect(() => sounds.channelVolume('x')).toThrowError(/no such channel/)
+      expect(() => sounds.channelVolume('x')).toThrow(/no such channel/)
     })
 
     it('should scale streamed music by the music channel', () => {
@@ -290,7 +291,7 @@ describe('SoundManager positional sound', () => {
     var panners = []
     ctx.createStereoPanner = () => { var p = { pan: { value: 0 }, connect: (next) => next }; panners.push(p); return p }
     var sounds = new SoundManager({ context: ctx })
-    spyOn(sounds, 'load').and.returnValue(new Promise(() => {}))
+    vi.spyOn(sounds, 'load').mockReturnValue(new Promise(() => {}))
     sounds.play('a.wav', { pan: 0.5 })
     expect(panners.length).toEqual(1)
     expect(panners[0].pan.value).toEqual(0.5)
@@ -318,7 +319,7 @@ describe('SoundManager handle elapsed', () => {
   it('should count seconds into the sound from where it was started or sought', async () => {
     const ctx = fakeContext()
     const sounds = new SoundManager({ context: ctx })
-    spyOn(sounds, 'load').and.returnValue(Promise.resolve({ duration: 10 }))
+    vi.spyOn(sounds, 'load').mockReturnValue(Promise.resolve({ duration: 10 }))
     const h = sounds.play('a.wav', { offset: 2 })
     expect(h.elapsed).toBe(0)
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve()

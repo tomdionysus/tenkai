@@ -1,10 +1,12 @@
+import { describe, it, expect, vi } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import StartScreen from '../lib/StartScreen.js'
 import TenkaiLogo from '../lib/TenkaiLogo.js'
 
 describe('StartScreen', () => {
   var context = () => {
-    var c = jasmine.createSpyObj('context', ['save', 'restore', 'fillRect', 'fillText', 'drawImage', 'setTransform', 'measureText'])
-    c.measureText.and.returnValue({ width: 10 })
+    var c = spyObject('context', ['save', 'restore', 'fillRect', 'fillText', 'drawImage', 'setTransform', 'measureText'])
+    c.measureText.mockReturnValue({ width: 10 })
     return c
   }
   var target = () => {
@@ -66,9 +68,9 @@ describe('StartScreen', () => {
     var s = new StartScreen({ title: 'A VERY LONG TITLE', logo: null })
     var c = context()
     // At 25 pixels (300 / 12) it would be 900 wide: shrunk to 90% of 400, 10 pixels
-    c.measureText.and.returnValue({ width: 900 })
+    c.measureText.mockReturnValue({ width: 900 })
     var fonts = {}
-    c.fillText.and.callFake((text) => { fonts[text] = c.font })
+    c.fillText.mockImplementation((text) => { fonts[text] = c.font })
     s.draw(c, 400, 300, 0)
     expect(fonts['A VERY LONG TITLE']).toEqual('bold 10px sans-serif')
   })
@@ -77,10 +79,10 @@ describe('StartScreen', () => {
     var c = context()
     var element = Object.assign(target(), { width: 320, height: 200, getContext: () => c })
     var win = target()
-    var started = jasmine.createSpy('start')
+    var started = vi.fn()
     var s = new StartScreen({ title: 'Test', logo: null }).show({ element, window: win, onStart: started })
-    expect(c.fillText).toHaveBeenCalledWith('Test', 160, jasmine.any(Number))
-    expect(c.fillText).toHaveBeenCalledWith('Click or press any key to start', 160, jasmine.any(Number))
+    expect(c.fillText).toHaveBeenCalledWith('Test', 160, expect.any(Number))
+    expect(c.fillText).toHaveBeenCalledWith('Click or press any key to start', 160, expect.any(Number))
     win.listeners.keydown({ type: 'keydown', key: 'Tab' })
     expect(started).not.toHaveBeenCalled()
     win.listeners.keydown({ type: 'keydown', key: 'Enter' })
@@ -93,7 +95,7 @@ describe('StartScreen', () => {
   it('should cover the window on a page of its own, at the screen\'s density, following its size', () => {
     var c = context()
     var overlay = Object.assign(target(), { style: {}, getContext: () => c, parentNode: null })
-    var body = { appendChild: (o) => { o.parentNode = body }, removeChild: jasmine.createSpy('removeChild') }
+    var body = { appendChild: (o) => { o.parentNode = body }, removeChild: vi.fn() }
     var doc = { body, createElement: () => overlay }
     var frames = []
     var win = Object.assign(target(), {
@@ -105,19 +107,19 @@ describe('StartScreen', () => {
       cancelAnimationFrame: () => {}
     })
     var element = Object.assign(target(), { width: 320, height: 200, getContext: () => context() })
-    var started = jasmine.createSpy('start')
+    var started = vi.fn()
     new StartScreen({ title: 'Test', logo: null }).show({ element, window: win, document: doc, onStart: started })
     expect(overlay.width).toEqual(1600)
     expect(overlay.height).toEqual(1000)
     expect(overlay.style.width).toEqual('800px')
     expect(c.setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0)
-    expect(c.fillText).toHaveBeenCalledWith('Test', 400, jasmine.any(Number))
+    expect(c.fillText).toHaveBeenCalledWith('Test', 400, expect.any(Number))
     // The window gets smaller: the next frame lays it out again
     win.innerWidth = 400
     win.innerHeight = 600
     frames.pop()(100)
     expect(overlay.width).toEqual(800)
-    expect(c.fillText).toHaveBeenCalledWith('Test', 200, jasmine.any(Number))
+    expect(c.fillText).toHaveBeenCalledWith('Test', 200, expect.any(Number))
     // A click on it starts the game and takes it away
     overlay.listeners.pointerdown({ type: 'pointerdown' })
     expect(started).toHaveBeenCalled()

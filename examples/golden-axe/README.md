@@ -108,7 +108,7 @@ One class a file, each given what it uses:
   and the camera a Tenkai Camera.
 - `data/stages.json`, `data/enemies.json`, `data/heroes.json`: the round layouts, the enemy types and variants, the
   three heroes' numbers and attacks.
-- `spec/`: the Jasmine specs (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves).
+- `spec/`: the Vitest specs (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves).
 - `tools/build_atlases.py`: the atlas builder; `frames/play.json`: a scripted play for the headless check.
 - `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done).
 
@@ -129,7 +129,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
 - `tools/`: the extraction, data and check tools
-- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `spec/`: the Vitest specs, run by `npm test` from this folder (`vitest.config.ts`)
 - `frames/`: recorded frames the checks compare
 - `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done)
 - `dist/`: the built page (git-ignored)

@@ -1,4 +1,5 @@
 /* global WebSocket */
+import { describe, it, expect } from 'vitest'
 import { GameClient, GameState, Place } from '../../index.js'
 import { GameServer, WebSocketServer, WebSocketConnection } from '../../server.js'
 import http from 'http'

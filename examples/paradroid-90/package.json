@@ -6,6 +6,6 @@
   "scripts": {
     "build": "../../node_modules/.bin/esbuild src/main.js --bundle --format=esm --outfile=dist/main.js",
     "start": "../../node_modules/.bin/tsx server/index.mjs",
-    "test": "../../node_modules/.bin/jasmine --config=spec/support/jasmine.json"
+    "test": "../../node_modules/.bin/vitest run"
   }
 }

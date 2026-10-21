@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { DeckMapDecoder } from '../tools/original/DeckMapDecoder.js'
 import { Memory } from '../tools/original/Memory.js'
 
@@ -73,6 +74,6 @@ describe('DeckMapDecoder', () => {
 
   it('should throw when a pair has no empty cell for its second code', () => {
     const { decode } = setUp({ vertical: 1, stream: [...run(40), ...code(0x400), ...run(39)] })
-    expect(() => decode()).toThrowError('no empty cell for a pair at 40')
+    expect(() => decode()).toThrow('no empty cell for a pair at 40')
   })
 })

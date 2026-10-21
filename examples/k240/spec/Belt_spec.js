@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { Belt } from '../server/game/Belt.js'
 import { Random } from '../common/Random.js'

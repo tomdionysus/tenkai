@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import BufferedScene from '../lib/BufferedScene.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 
@@ -36,9 +37,9 @@ describe('BufferedScene', () => {
   it('should draw the screen, then child scenes, then entities', () => {
     var context = new ContextMock2D()
     var order = []
-    context.drawImage.and.callFake(() => order.push('screen'))
-    spyOn(scene, 'drawScenes').and.callFake(() => order.push('scenes'))
-    spyOn(scene, 'drawEntities').and.callFake(() => order.push('entities'))
+    context.drawImage.mockImplementation(() => order.push('screen'))
+    vi.spyOn(scene, 'drawScenes').mockImplementation(() => order.push('scenes'))
+    vi.spyOn(scene, 'drawEntities').mockImplementation(() => order.push('entities'))
     scene.draw(context)
     expect(context.drawImage).toHaveBeenCalledWith(scene.screen, 0, 0)
     expect(order).toEqual(['screen', 'scenes', 'entities'])
@@ -51,7 +52,7 @@ describe('BufferedScene', () => {
 
   it('should fade the old picture out over a dissolve, then resolve', async () => {
     var now = 1000
-    spyOn(Date, 'now').and.callFake(() => now)
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
     var before = scene.snapshot()
     var done = scene.transition(before, { type: 'dissolve', duration: 200 })
     var context = new ContextMock2D()
@@ -66,10 +67,10 @@ describe('BufferedScene', () => {
   })
 
   it('should finish a transition on time even if nothing draws', async () => {
-    jasmine.clock().install()
+    vi.useFakeTimers()
     var done = scene.transition(scene.snapshot(), { duration: 300 })
-    jasmine.clock().tick(300)
-    jasmine.clock().uninstall()
+    vi.advanceTimersByTime(300)
+    vi.useRealTimers()
     await done
     expect(scene.transitioning).toBe(false)
   })
@@ -83,7 +84,7 @@ describe('BufferedScene', () => {
 
   it('should keep the uncovered part of the old picture during a wipe', () => {
     var now = 0
-    spyOn(Date, 'now').and.callFake(() => now)
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
     var before = scene.snapshot()
     scene.transition(before, { type: 'wipeRight', rect: [0, 0, 100, 50], duration: 100 })
     var context = new ContextMock2D()

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Fade } from '../tools/original/Fade.js'
 
 describe('Fade', () => {

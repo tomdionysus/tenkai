@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Table } from '../common/Table.js'
 
 describe('Table', () => {
@@ -14,14 +15,14 @@ describe('Table', () => {
   })
 
   it('should refuse an entry it does not have', () => {
-    expect(() => new Table({ kind: 'u8', entries: [1] }).entry(1)).toThrowError('no entry 1 in the table')
+    expect(() => new Table({ kind: 'u8', entries: [1] }).entry(1)).toThrow('no entry 1 in the table')
   })
 
   it('should refuse a place between its entries', () => {
-    expect(() => new Table({ kind: 'u32', entries: [1, 2] }).offset(2)).toThrowError('no entry at 2 in a table of u32 entries')
+    expect(() => new Table({ kind: 'u32', entries: [1, 2] }).offset(2)).toThrow('no entry at 2 in a table of u32 entries')
   })
 
   it('should refuse a kind of entry it does not know', () => {
-    expect(() => new Table({ kind: 'quad', entries: [] })).toThrowError('no table entry of kind quad')
+    expect(() => new Table({ kind: 'quad', entries: [] })).toThrow('no table entry of kind quad')
   })
 })

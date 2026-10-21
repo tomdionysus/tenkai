@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { IndexedSurface, IndexedSheet } from '../../../index.js'
 import { ObjectPainter } from '../src/ObjectPainter.js'
 

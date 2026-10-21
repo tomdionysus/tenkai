@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Camera from '../lib/Camera.js'
 
 describe('Camera', () => {

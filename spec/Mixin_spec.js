@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Mixin from '../lib/Mixin.js'
 
 describe('Mixin', () => {

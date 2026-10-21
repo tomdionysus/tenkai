@@ -1,8 +1,9 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Announcer } from '../src/Announcer.js'
 
 describe('Announcer', () => {
   const make = () => {
-    const top = { say: jasmine.createSpy('say') }
+    const top = { say: vi.fn() }
     const announcer = new Announcer({
       top,
       battle: { houseOf: (n) => ({ 1: { name: 'Atreides' } })[n] || null },

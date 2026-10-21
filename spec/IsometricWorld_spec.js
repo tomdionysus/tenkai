@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import IsometricWorld from '../lib/IsometricWorld.js'
 
 describe('IsometricWorld', () => {

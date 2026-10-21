@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { TextReader } from '../common/TextReader.js'
 
 describe('TextReader', () => {

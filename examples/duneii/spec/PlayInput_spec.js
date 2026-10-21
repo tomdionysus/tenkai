@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { PlayInput } from '../src/PlayInput.js'
 import { Interaction } from '../src/Interaction.js'
 import { Selection } from '../src/Selection.js'
@@ -13,7 +14,7 @@ describe('PlayInput', () => {
     const parts = {
       game,
       layout: { overInset: () => false },
-      map: { cellAt: (x, y) => (x < 0 ? null : { x: Math.floor(x / 16), y: Math.floor(y / 16) }), centreOn: jasmine.createSpy('centreOn') },
+      map: { cellAt: (x, y) => (x < 0 ? null : { x: Math.floor(x / 16), y: Math.floor(y / 16) }), centreOn: vi.fn() },
       mapView: { toMap: (x, y) => ({ x, y }) },
       radar: { tileAt: () => null },
       widgets: { rect: () => ({ x: 0, y: 0, width: 0, height: 0 }) },
@@ -28,14 +29,14 @@ describe('PlayInput', () => {
         unit: (id) => state.units[id] || null,
         missilePalace: () => null
       }, overrides.battle || {}),
-      orders: { send: jasmine.createSpy('send') },
+      orders: { send: vi.fn() },
       interaction: new Interaction(),
       selection: new Selection(),
-      hints: { selected: jasmine.createSpy('selected') },
-      announcer: { selected: jasmine.createSpy('announce') },
-      sounds: { unlock: jasmine.createSpy('unlock') },
-      options: { show: jasmine.createSpy('options') },
-      mentat: { open: jasmine.createSpy('open') },
+      hints: { selected: vi.fn() },
+      announcer: { selected: vi.fn() },
+      sounds: { unlock: vi.fn() },
+      options: { show: vi.fn() },
+      mentat: { open: vi.fn() },
       unitSprites: { entity: (id) => ({ 5: { x: 56, y: 40 }, 6: { x: 96, y: 96 } })[id] || null },
       structures: { 4: { size: [2, 2] }, 8: { size: [2, 2] } }
     }

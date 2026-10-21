@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import ServerFinder from '../lib/ServerFinder.js'
 import ServerConfig from '../lib/ServerConfig.js'
 

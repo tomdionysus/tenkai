@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import SoundBoard from '../lib/SoundBoard.js'
 
 describe('SoundBoard', () => {

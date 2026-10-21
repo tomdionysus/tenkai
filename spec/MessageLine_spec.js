@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import MessageLine from '../lib/MessageLine.js'
 
 describe('MessageLine', () => {

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { InitList } from '../tools/original/InitList.js'
 import { Memory } from '../tools/original/Memory.js'
 import { InitListReader } from '../tools/original/InitListReader.js'
@@ -45,6 +46,6 @@ describe('InitList', () => {
 
   it('should throw for a list that never ends', () => {
     const m = new Memory()
-    expect(() => InitListReader.read(m, 0x1000, 0x40)).toThrowError('no init list at 1000')
+    expect(() => InitListReader.read(m, 0x1000, 0x40)).toThrow('no init list at 1000')
   })
 })

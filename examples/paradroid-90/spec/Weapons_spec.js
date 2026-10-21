@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Weapons } from '../common/Weapons.js'
 import { Table } from '../common/Table.js'
 
@@ -15,7 +16,7 @@ describe('Weapons', () => {
   })
 
   it('should refuse an offset between the table\'s longs', () => {
-    expect(() => weapons().shot(2)).toThrowError('no entry at 2 in a table of u32 entries')
+    expect(() => weapons().shot(2)).toThrow('no entry at 2 in a table of u32 entries')
   })
 
   it('should give where a shot starts in a direction, four a direction', () => {
@@ -26,6 +27,6 @@ describe('Weapons', () => {
   })
 
   it('should refuse shot places it was not given', () => {
-    expect(() => weapons().place(0x3500, 0)).toThrowError('no shot places at 3500')
+    expect(() => weapons().place(0x3500, 0)).toThrow('no shot places at 3500')
   })
 })

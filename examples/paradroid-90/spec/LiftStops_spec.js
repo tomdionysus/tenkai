@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { LiftStops } from '../common/LiftStops.js'
 import { Memory } from '../tools/original/Memory.js'
 import { LiftStopsReader } from '../tools/original/LiftStopsReader.js'

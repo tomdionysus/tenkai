@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Entity from '../lib/Entity.js'
 import Sheet from '../lib/Sheet.js'
 import Scene from '../lib/Scene.js'
@@ -89,7 +90,7 @@ describe('Entity', () => {
     it('should draw children relative to its position, after itself', () => {
       var e = new Entity({ sheet })
       var child = new Entity()
-      spyOn(child, 'draw')
+      vi.spyOn(child, 'draw').mockImplementation(() => {})
       e.addEntity('child', child)
       e.draw(context)
       expect(child.draw).toHaveBeenCalledWith(context)
@@ -136,7 +137,7 @@ describe('Entity', () => {
     })
 
     it('should hold the last frame of a clip for its delay, then complete', () => {
-      var complete = jasmine.createSpy('onComplete')
+      var complete = vi.fn()
       e.play('die', { onComplete: complete })
       e.animate(200)
       expect(e.tile).toEqual([2, 2])
@@ -223,14 +224,14 @@ describe('Entity', () => {
 
     it('should animate its children', () => {
       var child = new Entity()
-      spyOn(child, 'animate')
+      vi.spyOn(child, 'animate').mockImplementation(() => {})
       e.addEntity('child', child)
       e.animate(16)
       expect(child.animate).toHaveBeenCalledWith(16)
     })
 
     it('should complain about a clip it does not have', () => {
-      expect(() => e.play('fly')).toThrowError(/No such clip/)
+      expect(() => e.play('fly')).toThrow(/No such clip/)
     })
   })
 

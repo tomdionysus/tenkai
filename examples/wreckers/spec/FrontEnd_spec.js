@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { FrontEnd } from '../src/FrontEnd.js'
 import { Title } from '../src/Title.js'
 

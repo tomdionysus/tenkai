@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Player } from '../src/Player.js'
 import heroes from '../data/heroes.json' with { type: 'json' }
 
@@ -14,7 +15,7 @@ describe('Player', () => {
     doubleTapped: (a) => pressed.includes('tap:' + a)
   })
   const setUp = (opponents = []) => {
-    const arena = { stops: [], magic: [], opponentsOf: () => opponents, hitStop (n) { this.stops.push(n) }, clamp () {}, castMagic (p, level) { this.magic.push(level) }, gameOver: jasmine.createSpy('gameOver') }
+    const arena = { stops: [], magic: [], opponentsOf: () => opponents, hitStop (n) { this.stops.push(n) }, clamp () {}, castMagic (p, level) { this.magic.push(level) }, gameOver: vi.fn() }
     const s = sound()
     const player = new Player({ arena, sprite: sprite(), sound: s, input: input(), hero: ax, options: { x: 100, y: 150 } })
     return { player, arena, sound: s }

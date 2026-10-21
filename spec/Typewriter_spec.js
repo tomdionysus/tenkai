@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Typewriter from '../lib/Typewriter.js'
 
 describe('Typewriter', () => {

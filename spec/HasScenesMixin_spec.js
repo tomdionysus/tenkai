@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import HasScenesMixin from '../lib/HasScenesMixin.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 
@@ -38,7 +39,7 @@ describe('HasScenesMixin', () => {
       var oldcontainer = { removeScene: () => {} }
       var ent = { scene: 'SCENE', name: 'OLDNAME', parent: oldcontainer }
 
-      spyOn(oldcontainer, 'removeScene')
+      vi.spyOn(oldcontainer, 'removeScene').mockImplementation(() => {})
 
       x1.addScene('NAME', ent)
 
@@ -103,7 +104,7 @@ describe('HasScenesMixin', () => {
     })
 
     it('should call sortScenesZ if _sceneOrder is not defined', () => {
-      spyOn(x1, 'sortScenesZ').and.callThrough()
+      vi.spyOn(x1, 'sortScenesZ')
 
       x1.drawScenes(context)
 
@@ -116,8 +117,8 @@ describe('HasScenesMixin', () => {
         { scene: 'SCENE2', draw: () => {} }
       ]
 
-      spyOn(x1._sceneOrder[0], 'draw')
-      spyOn(x1._sceneOrder[1], 'draw')
+      vi.spyOn(x1._sceneOrder[0], 'draw').mockImplementation(() => {})
+      vi.spyOn(x1._sceneOrder[1], 'draw').mockImplementation(() => {})
 
       x1.drawScenes(context)
 
@@ -141,11 +142,11 @@ describe('HasScenesMixin', () => {
         ]
       }
 
-      spyOn(x1._sceneOrderMap[1][0], 'draw')
-      spyOn(x1._sceneOrderMap[1][1], 'draw')
-      spyOn(x1._sceneOrderMap[2][0], 'draw')
-      spyOn(x1._sceneOrderMap[2][1], 'draw')
-      spyOn(x1._sceneOrderMap[3][0], 'draw')
+      vi.spyOn(x1._sceneOrderMap[1][0], 'draw').mockImplementation(() => {})
+      vi.spyOn(x1._sceneOrderMap[1][1], 'draw').mockImplementation(() => {})
+      vi.spyOn(x1._sceneOrderMap[2][0], 'draw').mockImplementation(() => {})
+      vi.spyOn(x1._sceneOrderMap[2][1], 'draw').mockImplementation(() => {})
+      vi.spyOn(x1._sceneOrderMap[3][0], 'draw').mockImplementation(() => {})
 
       x1.drawScenes(context, 2)
 
@@ -159,7 +160,7 @@ describe('HasScenesMixin', () => {
 
   describe('getScenesAtLayer', () => {
     it('should call sortScenesZ if _sceneOrder is not defined', () => {
-      spyOn(x1, 'sortScenesZ').and.callThrough()
+      vi.spyOn(x1, 'sortScenesZ')
 
       x1.getScenesAtLayer(0)
 
@@ -167,7 +168,7 @@ describe('HasScenesMixin', () => {
     })
 
     it('should not call sortScenesZ if _sceneOrder is defined', () => {
-      spyOn(x1, 'sortScenesZ')
+      vi.spyOn(x1, 'sortScenesZ').mockImplementation(() => {})
 
       x1._sceneOrder = {}
       x1._sceneOrderMap = {}

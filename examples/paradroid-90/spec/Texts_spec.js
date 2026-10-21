@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Texts } from '../common/Texts.js'
 
 describe('Texts', () => {
@@ -26,19 +27,19 @@ describe('Texts', () => {
   })
 
   it('should refuse a write into a text the game does not write', () => {
-    expect(() => new Texts(exported()).setCode('ab', 0, 1)).toThrowError(/does not write: ab/)
+    expect(() => new Texts(exported()).setCode('ab', 0, 1)).toThrow(/does not write: ab/)
   })
 
   it('should refuse a text it has not, or a code past its block', () => {
     const t = new Texts(exported())
-    expect(() => t.code('none', 0)).toThrowError(/no text named none/)
-    expect(() => t.code('one', 2)).toThrowError(/no code 2 in the text one/)
+    expect(() => t.code('none', 0)).toThrow(/no text named none/)
+    expect(() => t.code('one', 2)).toThrow(/no code 2 in the text one/)
   })
 
   it('should name the texts the strings, messages, descriptions, ship and decks name', () => {
     const t = new Texts(exported())
     expect(t.string(7)).toBe('c')
-    expect(() => t.string(8)).toThrowError(/no string 8/)
+    expect(() => t.string(8)).toThrow(/no string 8/)
     expect(t.messageLine(0)).toBe('ab')
     expect(t.description(0)).toBe('one')
     expect(t.shipText(3)).toBe('one')

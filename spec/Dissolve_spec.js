@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Dissolve from '../lib/Dissolve.js'
 import IndexedSurface from '../lib/IndexedSurface.js'
 

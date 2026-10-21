@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import IndexedScene from '../lib/IndexedScene.js'
 import IndexedSurface from '../lib/IndexedSurface.js'
 import Palette from '../lib/Palette.js'
@@ -7,7 +8,7 @@ describe('IndexedScene', () => {
   function fakeCanvas (w, h) {
     var context = {
       createImageData: (iw, ih) => ({ width: iw, height: ih, data: new Uint8ClampedArray(iw * ih * 4) }),
-      putImageData: jasmine.createSpy('putImageData')
+      putImageData: vi.fn()
     }
     return { width: w, height: h, getContext: () => context }
   }

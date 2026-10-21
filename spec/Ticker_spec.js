@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Ticker from '../lib/Ticker.js'
 
 describe('Ticker', () => {

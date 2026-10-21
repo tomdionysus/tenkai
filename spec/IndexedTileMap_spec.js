@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import IndexedTileMap from '../lib/IndexedTileMap.js'
 import IndexedSheet from '../lib/IndexedSheet.js'
 import IndexedSurface from '../lib/IndexedSurface.js'

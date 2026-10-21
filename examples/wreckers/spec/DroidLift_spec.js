@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { DroidLift } from '../common/DroidLift.js'
 import { DroidStates } from '../common/DroidStates.js'
 

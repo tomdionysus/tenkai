@@ -1,5 +1,0 @@
-{
-  "spec_dir": "tools/amiga/spec",
-  "spec_files": ["**/*_spec.js"],
-  "env": { "random": false }
-}

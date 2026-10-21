@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import SoundVoices from '../lib/SoundVoices.js'
 
 describe('SoundVoices', () => {

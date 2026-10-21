@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { ScreenRecord } from '../common/ScreenRecord.js'
 
 describe('ScreenRecord', () => {

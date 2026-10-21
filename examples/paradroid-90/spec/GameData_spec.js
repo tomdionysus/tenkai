@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeAll } from 'vitest'
 import fs from 'fs'
 import { GameData } from '../common/GameData.js'
 

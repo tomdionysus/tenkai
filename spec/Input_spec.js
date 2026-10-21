@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Input from '../lib/Input.js'
 
 describe('Input', () => {
@@ -9,7 +10,7 @@ describe('Input', () => {
   })
 
   var key = (type, code, extra = {}) => {
-    var e = Object.assign({ code, preventDefault: jasmine.createSpy('preventDefault') }, extra)
+    var e = Object.assign({ code, preventDefault: vi.fn() }, extra)
     listeners[type](e)
     return e
   }

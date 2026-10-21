@@ -60,7 +60,7 @@ Finished work is recorded in `COMPLETED.md`; the findings about the original are
   (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`, `GameSaves`,
   `SaveSlots`). `server/index.mjs` puts them together. `src/`: the Tenkai page (built into
   `dist/main.js`, git-ignored); `index.html` the page.
-- `spec/`: the client's Jasmine specs (43 files) and `support/jasmine.json`.
+- `spec/`: the client's Vitest specs, with `vitest.config.ts` in the folder.
 - `TODO/`: this plan and `COMPLETED.md`.
 
 ## Where it stands
@@ -102,7 +102,7 @@ As of 2026-10-14 (the last date in the old plans):
 - The user's game is on 8060 (`node server/index.mjs 8060 127.0.0.1 --resume <save>`; restart it only for a
   client build); test servers on private ports (8061, 8064, 8065). A scenario: `node server/index.mjs 8064
   127.0.0.1 SCENA004`.
-- Gates after every change: `npx jasmine --config=spec/support/jasmine.json` (never `npm test`);
+- Gates after every change: `npm test` (the Vitest specs);
   `node tools/checks/build-check.mjs` ("compared 23 differing 0"); `tools/checks/battle.mjs`; the round trip on
   SCENA004 and SCENA007; `tools/checks/screenshot.mjs <out.png> --url http://127.0.0.1:8064/ --wait 5` headless
   (it always kills its Chrome and has a time limit); then the page in a visible tab on the private port against

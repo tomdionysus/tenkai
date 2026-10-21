@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { GameState } from '../../../index.js'
 import { Place } from '../../../index.js'
 

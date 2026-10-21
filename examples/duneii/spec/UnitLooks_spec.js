@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { UnitLooks } from '../src/UnitLooks.js'
 import { UnitFacings } from '../src/UnitFacings.js'
 import { VehicleLook } from '../src/VehicleLook.js'

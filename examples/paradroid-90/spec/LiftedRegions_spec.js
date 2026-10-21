@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import fs from 'fs'
 import { LiftedRegions } from '../tools/original/LiftedRegions.js'
 import { Names } from '../common/Names.js'

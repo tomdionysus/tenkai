@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Thing } from '../../server/game/Thing.js'
 import { Things } from '../../server/game/Things.js'
 import { Frames } from '../../server/game/Frames.js'

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { IndexedSurface } from '../../../index.js'
 import { PlayScreen } from '../src/PlayScreen.js'
 

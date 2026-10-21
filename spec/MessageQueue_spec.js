@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import MessageQueue from '../lib/MessageQueue.js'
 
 describe('MessageQueue', () => {
@@ -24,7 +25,7 @@ describe('MessageQueue', () => {
 
   it('should forget everything when cleared', () => {
     var q = new MessageQueue()
-    q.show('a', () => fail('closed'))
+    q.show('a', () => expect.unreachable('closed'))
     q.show('b')
     q.clear()
     expect(q.open).toBe(false)

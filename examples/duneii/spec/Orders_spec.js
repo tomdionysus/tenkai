@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Orders } from '../src/Orders.js'
 import { OrderFeedback } from '../src/OrderFeedback.js'
 import { Battle } from '../src/Battle.js'
@@ -9,7 +10,7 @@ const socket = () => ({ readyState: 1, sent: [], addEventListener () {}, send (t
 describe('Orders', () => {
   it('should send nothing before the page has connected, then commands with their feedback', () => {
     const client = new GameClient({ name: 'player' })
-    const feedback = { sent: jasmine.createSpy('sent') }
+    const feedback = { sent: vi.fn() }
     const orders = new Orders({ client, feedback })
     orders.send({ order: 'pause' })
     expect(feedback.sent).not.toHaveBeenCalled()
@@ -28,8 +29,8 @@ describe('OrderFeedback', () => {
     const client = new GameClient()
     client.state = { units: { 9: { id: 9, x: 256 * 4, y: 256 * 3 } } }
     client.player = { number: 1 }
-    const sounds = { play: jasmine.createSpy('play') }
-    const units = { blink: jasmine.createSpy('blink') }
+    const sounds = { play: vi.fn() }
+    const units = { blink: vi.fn() }
     return { sounds, units, feedback: new OrderFeedback({ sounds, units, actions, battle: new Battle({ client }) }) }
   }
 

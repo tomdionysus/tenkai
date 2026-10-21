@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Placed } from '../common/Placed.js'
 
 describe('Placed', () => {
@@ -8,6 +9,6 @@ describe('Placed', () => {
   })
 
   it('should refuse a place with nothing exported, naming the kind', () => {
-    expect(() => new Placed('waypoint list', []).of(0x3a)).toThrowError('no waypoint list exported at 3a')
+    expect(() => new Placed('waypoint list', []).of(0x3a)).toThrow('no waypoint list exported at 3a')
   })
 })

@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { WindowButtons } from '../src/WindowButtons.js'
 import { HoldPolicy } from '../src/HoldPolicy.js'
 import Hotspots from '../../../lib/Hotspots.js'
@@ -5,9 +6,9 @@ import Hotspots from '../../../lib/Hotspots.js'
 describe('WindowButtons', () => {
   it('should act at the press on the button shown, and draw each with its words', () => {
     const hotspots = new Hotspots()
-    const art = { raised: jasmine.createSpy('raised'), write: jasmine.createSpy('write'), centre: jasmine.createSpy('centre') }
+    const art = { raised: vi.fn(), write: vi.fn(), centre: vi.fn() }
     const buttons = new WindowButtons({ hotspots, art, strings: { 96: 'Continue game' } })
-    const act = jasmine.createSpy('act')
+    const act = vi.fn()
     buttons.show([{ text: 96, x: 10, y: 10, width: 50, height: 15, act }, { text: 'Name', x: 10, y: 30, width: 50, height: 15, centred: true, act: null }])
     hotspots.mouseDown(20, 20)
     expect(act).toHaveBeenCalled()

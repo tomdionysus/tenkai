@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Memory } from '../tools/original/Memory.js'
 
 describe('Memory', () => {
@@ -92,9 +93,9 @@ describe('Memory', () => {
   it('should throw on a write when frozen', () => {
     const m = new Memory()
     m.frozen = true
-    expect(() => m.setByte(0x1234, 1)).toThrowError('the original\'s data written at 1234')
-    expect(() => m.setWord(0x10, 1)).toThrowError(/written at/)
-    expect(() => m.setLong(0x10, 1)).toThrowError(/written at/)
+    expect(() => m.setByte(0x1234, 1)).toThrow('the original\'s data written at 1234')
+    expect(() => m.setWord(0x10, 1)).toThrow(/written at/)
+    expect(() => m.setLong(0x10, 1)).toThrow(/written at/)
   })
 
   it('should still read when frozen', () => {

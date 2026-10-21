@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { GameState } from '../../../index.js'
 
 // A place that keeps the commands it was given and raises an event for each
@@ -82,7 +83,7 @@ describe('GameState', () => {
     })
 
     it('should ignore a player not in the game', () => {
-      spyOn(state, 'left')
+      vi.spyOn(state, 'left').mockImplementation(() => {})
       state.leave(9)
       expect(state.left).not.toHaveBeenCalled()
     })

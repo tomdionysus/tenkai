@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import { OriginalTransfer } from '../tools/original/OriginalTransfer.js'
 import { Memory } from '../tools/original/Memory.js'

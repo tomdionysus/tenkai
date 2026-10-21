@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import IndexedFont from '../lib/IndexedFont.js'
 import IndexedSurface from '../lib/IndexedSurface.js'
 

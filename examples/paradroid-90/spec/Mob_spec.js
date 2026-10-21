@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import { Mob } from '../tools/original/Mob.js'
 
@@ -63,20 +64,20 @@ describe('Mob', () => {
 
   it('should give a field\'s place in the record', () => {
     expect(mob.placeOf('pc')).toBe(fields.pc)
-    expect(() => mob.placeOf('nothing')).toThrowError(/no field named nothing/)
+    expect(() => mob.placeOf('nothing')).toThrow(/no field named nothing/)
   })
 
   it('should throw for a reference used as a number', () => {
-    expect(() => mob.partAt(0, 2)).toThrowError(/the next reference used as a number/)
-    expect(() => mob.partAt(0x0a, 4)).toThrowError(/the parent reference/)
-    expect(() => mob.setPartAt(0x9a, 2, 1)).toThrowError(/the linked reference/)
+    expect(() => mob.partAt(0, 2)).toThrow(/the next reference used as a number/)
+    expect(() => mob.partAt(0x0a, 4)).toThrow(/the parent reference/)
+    expect(() => mob.setPartAt(0x9a, 2, 1)).toThrow(/the linked reference/)
   })
 
   it('should take a long of nought at a reference as none, and refuse another number', () => {
     mob.parent = {}
     mob.setPartAt(0x0c, 4, 0)
     expect(mob.parent).toBeNull()
-    expect(() => mob.setPartAt(0x00, 4, 0x1234)).toThrowError(/a number set as the next reference/)
+    expect(() => mob.setPartAt(0x00, 4, 0x1234)).toThrow(/a number set as the next reference/)
   })
 
   it('should keep its references as references', () => {

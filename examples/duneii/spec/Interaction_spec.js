@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Interaction } from '../src/Interaction.js'
 
 describe('Interaction', () => {

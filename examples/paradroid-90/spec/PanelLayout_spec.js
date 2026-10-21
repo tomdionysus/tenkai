@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { PanelLayout } from '../src/PanelLayout.js'
 
 const BLANK = 0x13

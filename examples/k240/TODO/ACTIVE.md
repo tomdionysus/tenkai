@@ -24,7 +24,7 @@ Rules that hold for all of it:
   palette numbers and FLAC; the gates rerun them and the committed `data/` must come out the same.
 - The checks are the gate: `sh tools/checks/gates.sh` (specs, lint, the address lint, the exporters' rerun, the
   bundle, the monte carlo of every race, the client smoke, two pages on one server, the soak) before a step is
-  called done. Specs run with `npx jasmine --config=spec/support/jasmine.json`, never `npm test`.
+  called done. Specs run with `npm test` (Vitest).
 - The game is tried in the user's visible tab on a test port (8081-8085); 8080 is the user's own server and is never
   used by a check; no headless Chrome is left running.
 - Single player stays the archived original draw for draw: the d0 and p1 replays and every spec hold through every
@@ -55,7 +55,7 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
   map, pause, version, the outros), the setup, alien choice and briefing screens, sounds and speech.
 - `data/`: the exported data (texts, scenarios, rules, belt, military, aliens, screens, pictures, fonts,
   palettes, rotations, sounds); `index.html` and `dist/` (the bundle, ignored).
-- `spec/`: Jasmine specs for the game and the server kit.
+- `spec/`: Vitest specs for the game and the server kit.
 - `original/`, `build/`, `listings/`: ignored (above).
 
 ## Where it stands

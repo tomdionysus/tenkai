@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { HighScoreTable } from '../common/HighScoreTable.js'
 
 describe('HighScoreTable', () => {

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Font } from '../common/Font.js'
 
 describe('Font', () => {

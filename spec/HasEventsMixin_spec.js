@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import HasEventsMixin from '../lib/HasEventsMixin.js'
 
 describe('HasEventsMixin', () => {
@@ -90,7 +91,7 @@ describe('HasEventsMixin', () => {
 
   describe('addEventListener', () => {
     it('should call on', () => {
-      spyOn(x1, 'on')
+      vi.spyOn(x1, 'on').mockImplementation(() => {})
 
       var cb = { callback: () => {} }
 
@@ -101,7 +102,7 @@ describe('HasEventsMixin', () => {
 
   describe('removeEventListener', () => {
     it('should call on', () => {
-      spyOn(x1, 'unon')
+      vi.spyOn(x1, 'unon').mockImplementation(() => {})
 
       var cb = { callback: () => {} }
 
@@ -117,7 +118,7 @@ describe('HasEventsMixin', () => {
       var fns = []
       x1.on('multi', (v) => calls.push('A' + v))
       x1.on('multi', (v) => calls.push('B' + v))
-      spyOn(global, 'setTimeout').and.callFake((fn) => { fns.push(fn) })
+      vi.spyOn(global, 'setTimeout').mockImplementation((fn) => { fns.push(fn) })
 
       x1.trigger('multi', 1)
       fns.forEach((fn) => fn())
@@ -133,13 +134,13 @@ describe('HasEventsMixin', () => {
       x1.defineEvent('test')
 
       var cb = { callback: () => {} }; var f
-      spyOn(cb, 'callback')
+      vi.spyOn(cb, 'callback').mockImplementation(() => {})
 
       x1.on('test', cb.callback)
-      spyOn(global, 'setTimeout').and.callFake((fn) => { f = fn })
+      vi.spyOn(global, 'setTimeout').mockImplementation((fn) => { f = fn })
       x1.trigger('test', { one: 1 }, 2)
 
-      expect(global.setTimeout).toHaveBeenCalledWith(jasmine.any(Function), 0)
+      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0)
       f()
       expect(cb.callback).toHaveBeenCalledWith({ one: 1 }, 2)
     })

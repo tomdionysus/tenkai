@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Enemy } from '../src/Enemy.js'
 import enemies from '../data/enemies.json' with { type: 'json' }
 

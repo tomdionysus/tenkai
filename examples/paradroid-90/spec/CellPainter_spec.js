@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { CellPainter } from '../src/CellPainter.js'
 import { IndexedSheet, IndexedSurface } from '../../../index.js'
 
@@ -31,6 +32,6 @@ describe('CellPainter', () => {
   })
 
   it('should throw for an overlay picture it does not have', () => {
-    expect(() => painter.compose([0, [[1, 0]]])).toThrowError(/no overlay picture 1/)
+    expect(() => painter.compose([0, [[1, 0]]])).toThrow(/no overlay picture 1/)
   })
 })

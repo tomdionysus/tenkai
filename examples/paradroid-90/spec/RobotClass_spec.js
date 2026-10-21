@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { RobotClass } from '../common/RobotClass.js'
 
 describe('RobotClass', () => {

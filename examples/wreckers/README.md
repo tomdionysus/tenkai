@@ -178,7 +178,7 @@ Differences from the original, on purpose:
   `SoundVoices`). The page keeps no rules: keys and buttons go to the server, which applies the original's guard.
 - `data/`: 22 JSON tables and the pictures and sounds, generated as above.
 - `tools/`: the export, capture and tracing tools, `tools/checks/` the Node checks.
-- `spec/`: the Jasmine specs of the server's classes and the client's parts.
+- `spec/`: the Vitest specs of the server's classes and the client's parts.
 - `frames/`: the frame scripts for `tools/frames/live.mjs` and their baselines (not compared: the play is the server's).
 - `notes/`: the reverse-engineering notes; `TODO/`: the plan (`ACTIVE.md`) and the record (`COMPLETED.md`).
 
@@ -193,7 +193,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `tools/`: the extraction, data and check tools
-- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `spec/`: the Vitest specs, run by `npm test` from this folder (`vitest.config.ts`)
 - `frames/`: recorded frames the checks compare
 - `notes/`: findings about the original
 - `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)

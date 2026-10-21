@@ -1,3 +1,5 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { spyObject, addSpies } from './helpers/spies.js'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -89,40 +91,40 @@ describe('GameEngine', () => {
 
     it('should use addEventListener if defined on element', () => {
       var x1 = new GameEngine({ enableScroll: false, enableZoom: false })
-      var ele = generateSpyObject(['addEventListener'])
+      var ele = spyObject(['addEventListener'])
 
       x1.element = ele
 
       x1._bindMouseWheel()
 
-      expect(ele.addEventListener).toHaveBeenCalledWith('mousemove', jasmine.any(Function), false)
-      expect(ele.addEventListener).toHaveBeenCalledWith('mousedown', jasmine.any(Function))
-      expect(ele.addEventListener).toHaveBeenCalledWith('mouseup', jasmine.any(Function))
+      expect(ele.addEventListener).toHaveBeenCalledWith('mousemove', expect.any(Function), false)
+      expect(ele.addEventListener).toHaveBeenCalledWith('mousedown', expect.any(Function))
+      expect(ele.addEventListener).toHaveBeenCalledWith('mouseup', expect.any(Function))
     })
 
     it('should bind wheel if enableScroll and enableZoom are true', () => {
       var x1 = new GameEngine({ enableScroll: true, enableZoom: true })
-      var ele = generateSpyObject(['addEventListener'])
+      var ele = spyObject(['addEventListener'])
 
       x1.element = ele
 
       x1._bindMouseWheel()
 
-      expect(ele.addEventListener).toHaveBeenCalledWith('wheel', jasmine.any(Function), { passive: false })
+      expect(ele.addEventListener).toHaveBeenCalledWith('wheel', expect.any(Function), { passive: false })
     })
 
     it('should pass the wheel to the game when it neither pans nor zooms, keeping the page still only while the game listens', () => {
       var x1 = new GameEngine({ enableScroll: false, enableZoom: false })
       var fns = {}
-      var ele = generateSpyObject(['addEventListener'])
-      ele.addEventListener.and.callFake((evt, f) => { fns[evt] = f })
+      var ele = spyObject(['addEventListener'])
+      ele.addEventListener.mockImplementation((evt, f) => { fns[evt] = f })
       x1.element = ele
-      spyOn(x1, '_panZoom')
-      spyOn(x1, 'trigger')
+      vi.spyOn(x1, '_panZoom').mockImplementation(() => {})
+      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
       x1._bindMouseWheel()
-      expect(ele.addEventListener).toHaveBeenCalledWith('wheel', jasmine.any(Function), { passive: false })
+      expect(ele.addEventListener).toHaveBeenCalledWith('wheel', expect.any(Function), { passive: false })
 
-      var e = { preventDefault: jasmine.createSpy('preventDefault') }
+      var e = { preventDefault: vi.fn() }
       fns.wheel(e)
       expect(e.preventDefault).not.toHaveBeenCalled()
       expect(x1.trigger).not.toHaveBeenCalled()
@@ -137,13 +139,13 @@ describe('GameEngine', () => {
     it('should call correct ongoing functions on events', () => {
       var x1 = new GameEngine({ enableScroll: true, enableZoom: true })
       var fns = {}
-      var ele = generateSpyObject(['addEventListener'])
-      ele.addEventListener.and.callFake((evt, f) => { fns[evt] = f })
+      var ele = spyObject(['addEventListener'])
+      ele.addEventListener.mockImplementation((evt, f) => { fns[evt] = f })
       x1.element = ele
 
-      spyOn(x1, '_panZoom')
-      spyOn(x1, '_move')
-      spyOn(x1, 'trigger')
+      vi.spyOn(x1, '_panZoom').mockImplementation(() => {})
+      vi.spyOn(x1, '_move').mockImplementation(() => {})
+      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
 
       x1._bindMouseWheel()
 
@@ -159,7 +161,7 @@ describe('GameEngine', () => {
   describe('init', () => {
     it('should call callback', () => {
       var x1 = new GameEngine()
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
       x1.init(cb.callback)
 
@@ -173,22 +175,22 @@ describe('GameEngine', () => {
       x1.running = false
       x1.element = { getContext: () => ({ setTransform: () => {} }) }
       var order = []
-      spyOn(x1, 'step').and.callFake(() => order.push('step'))
-      spyOn(x1, 'beforeDraw').and.callFake((dt) => order.push('frame ' + dt.toFixed(2)))
-      spyOn(x1, 'draw').and.callFake(() => order.push('draw'))
-      jasmine.clock().install()
-      jasmine.clock().mockDate(new Date(1000))
+      vi.spyOn(x1, 'step').mockImplementation(() => order.push('step'))
+      vi.spyOn(x1, 'beforeDraw').mockImplementation((dt) => order.push('frame ' + dt.toFixed(2)))
+      vi.spyOn(x1, 'draw').mockImplementation(() => order.push('draw'))
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date(1000))
       x1._tick()
-      jasmine.clock().mockDate(new Date(1050))
+      vi.setSystemTime(new Date(1050))
       x1._tick()
-      jasmine.clock().uninstall()
+      vi.useRealTimers()
       expect(order.slice(0, 2)).toEqual(['frame 0.00', 'draw'])
       expect(order.slice(2)).toEqual(['step', 'step', 'step', 'frame 0.05', 'draw'])
     })
 
     it('should give the mode\'s beforeDraw the time by default', () => {
       var x1 = new GameEngine()
-      var mode = { beforeDraw: jasmine.createSpy('beforeDraw') }
+      var mode = { beforeDraw: vi.fn() }
       x1.setMode(mode)
       x1.beforeDraw(0.02)
       expect(mode.beforeDraw).toHaveBeenCalledWith(0.02)
@@ -270,7 +272,7 @@ describe('GameEngine', () => {
     it('should reset width and height from element, redraw and trigger resize', () => {
       var x1 = new GameEngine()
 
-      spyOn(x1, 'trigger')
+      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
 
       x1.window = { innerWidth: 789, innerHeight: 1112 }
       x1.element = { width: 123, height: 456 }
@@ -286,7 +288,7 @@ describe('GameEngine', () => {
 
     it('should fit a block whole and centred at the largest whole scale, at most maxScale', () => {
       var x1 = new GameEngine({ block: { width: 320, height: 200 }, maxScale: 3 })
-      spyOn(x1, 'trigger')
+      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
       x1.element = {}
       x1.window = { innerWidth: 1600, innerHeight: 1000 }
       x1.recomputeFullScreen()
@@ -309,15 +311,15 @@ describe('GameEngine', () => {
 
       x1.addAsset('test', path.join(__dirname, 'fixtures/sprite.png'))
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.loadAssets(cb.callback)
 
       var ele = { onload: () => {} }
-      spyOn(document, 'createElement').and.returnValue(ele)
+      vi.spyOn(document, 'createElement').mockReturnValue(ele)
 
-      expect(x1.assets.test).toEqual(jasmine.any(Asset))
+      expect(x1.assets.test).toEqual(expect.any(Asset))
 
       x1.assets.test.element.onload({ returnValue: true })
 
@@ -332,12 +334,12 @@ describe('GameEngine', () => {
 
       x1.addAudio('test', path.join(__dirname, 'fixtures/sprite.png'))
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.loadAudio(cb.callback)
 
-      expect(x1.audio.test).toEqual(jasmine.any(Audio))
+      expect(x1.audio.test).toEqual(expect.any(Audio))
 
       expect(console.debug).toHaveBeenCalledWith('loading audio')
     })
@@ -394,10 +396,10 @@ describe('GameEngine', () => {
     it('should correctly call methods', () => {
       var x1 = new GameEngine()
 
-      spyOn(x1, '_setMouseCoords')
-      spyOn(x1, 'trigger')
+      vi.spyOn(x1, '_setMouseCoords').mockImplementation(() => {})
+      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
 
-      var e = generateSpyObject(['preventDefault', 'stopPropagation'])
+      var e = spyObject(['preventDefault', 'stopPropagation'])
 
       x1._move(e)
 
@@ -456,35 +458,35 @@ describe('GameEngine', () => {
   describe('bootElement', () => {
     it('should boot element in DOM', () => {
       var x1 = new GameEngine()
-      spyOn(x1, '_bindMouseWheel')
+      vi.spyOn(x1, '_bindMouseWheel').mockImplementation(() => {})
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.bootElement(cb.callback)
     })
 
     it('should not throw when no callback', () => {
       var x1 = new GameEngine()
-      spyOn(x1, '_bindMouseWheel')
+      vi.spyOn(x1, '_bindMouseWheel').mockImplementation(() => {})
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.bootElement()
     })
 
     it('should not throw when fullscreen', () => {
       var x1 = new GameEngine({ fullscreen: true })
-      spyOn(x1, 'recomputeFullScreen')
-      spyOn(x1, '_bindMouseWheel')
+      vi.spyOn(x1, 'recomputeFullScreen').mockImplementation(() => {})
+      vi.spyOn(x1, '_bindMouseWheel').mockImplementation(() => {})
 
       var fn
-      spyOn(Util, 'debounce').and.callFake((f) => { fn = f })
+      vi.spyOn(Util, 'debounce').mockImplementation((f) => { fn = f })
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.bootElement()
 
       fn()
@@ -493,7 +495,7 @@ describe('GameEngine', () => {
 
   describe('_drawHUD', () => {
     it('should call context functions correctly', () => {
-      var context = generateSpyObject(['save', 'fillText', 'restore'])
+      var context = spyObject(['save', 'fillText', 'restore'])
 
       var x1 = new GameEngine({
         x: 3,
@@ -521,7 +523,7 @@ describe('GameEngine', () => {
 
   describe('_tick', () => {
     it('should call context functions correctly', () => {
-      var context = generateSpyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
+      var context = spyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
 
       var x1 = new GameEngine({
         x: 3,
@@ -537,12 +539,12 @@ describe('GameEngine', () => {
       x1.element = { getContext: () => {}, width: 200, height: 300 }
       x1.running = true
 
-      spyOn(x1.element, 'getContext').and.returnValue(context)
+      vi.spyOn(x1.element, 'getContext').mockReturnValue(context)
 
       addSpies(x1, ['update', 'sortScenesZ', 'drawScenes', 'drawEntities'])
 
       var f
-      spyOn(window, 'requestAnimationFrame').and.callFake((fn) => { f = fn })
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => { f = fn })
 
       x1._tick()
 
@@ -556,11 +558,11 @@ describe('GameEngine', () => {
       expect(context.fillRect).toHaveBeenCalledWith(0, 0, 200, 300)
       expect(context.restore).toHaveBeenCalledWith()
 
-      expect(window.requestAnimationFrame).toHaveBeenCalledWith(jasmine.any(Function), 0)
+      expect(window.requestAnimationFrame).toHaveBeenCalledWith(expect.any(Function), 0)
     })
 
     it('should not call sortScenesZ if order maps exist', () => {
-      var context = generateSpyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
+      var context = spyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
 
       var x1 = new GameEngine({
         x: 3,
@@ -577,7 +579,7 @@ describe('GameEngine', () => {
 
       x1._sceneOrderMap = {}
 
-      spyOn(x1.element, 'getContext').and.returnValue(context)
+      vi.spyOn(x1.element, 'getContext').mockReturnValue(context)
 
       addSpies(x1, ['update', 'sortScenesZ', 'drawScenes', 'drawEntities'])
 
@@ -587,7 +589,7 @@ describe('GameEngine', () => {
     })
 
     it('should call _drawHUD if showHUD is set', () => {
-      var context = generateSpyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
+      var context = spyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
 
       var x1 = new GameEngine({
         x: 3,
@@ -605,7 +607,7 @@ describe('GameEngine', () => {
 
       x1._sceneOrderMap = {}
 
-      spyOn(x1.element, 'getContext').and.returnValue(context)
+      vi.spyOn(x1.element, 'getContext').mockReturnValue(context)
 
       addSpies(x1, ['update', 'sortScenesZ', 'drawScenes', 'drawEntities', '_drawHUD'])
 
@@ -618,46 +620,46 @@ describe('GameEngine', () => {
   describe('steps', () => {
     var x1, context
     beforeEach(() => {
-      context = generateSpyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
+      context = spyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
       x1 = new GameEngine()
       x1.element = { getContext: () => context, width: 200, height: 300 }
       addSpies(x1, ['drawScenes', 'drawEntities'])
     })
 
     it('should run fixed steps for the time since the last frame, carrying the remainder', () => {
-      spyOn(x1, 'update')
-      spyOn(Date, 'now').and.returnValues(1000, 1040, 1050)
+      vi.spyOn(x1, 'update').mockImplementation(() => {})
+      vi.spyOn(Date, 'now').mockReturnValueOnce(1000).mockReturnValueOnce(1040).mockReturnValueOnce(1050)
       x1._tick()
       expect(x1.update).not.toHaveBeenCalled()
       x1._tick()
-      expect(x1.update.calls.count()).toEqual(2)
-      expect(x1.update.calls.argsFor(0)).toEqual([1 / 60])
+      expect(x1.update.mock.calls.length).toEqual(2)
+      expect(x1.update.mock.calls[0]).toEqual([1 / 60])
       x1._tick()
-      expect(x1.update.calls.count()).toEqual(3)
+      expect(x1.update.mock.calls.length).toEqual(3)
     })
 
     it('should catch up at most a quarter of a second', () => {
-      spyOn(x1, 'update')
-      spyOn(Date, 'now').and.returnValues(1000, 9000)
+      vi.spyOn(x1, 'update').mockImplementation(() => {})
+      vi.spyOn(Date, 'now').mockReturnValueOnce(1000).mockReturnValueOnce(9000)
       x1._tick()
       x1._tick()
-      expect(x1.update.calls.count()).toEqual(15)
+      expect(x1.update.mock.calls.length).toEqual(15)
     })
 
     it('should follow the step rate', () => {
       x1.stepRate = 30
-      spyOn(x1, 'update')
+      vi.spyOn(x1, 'update').mockImplementation(() => {})
       x1.step()
       expect(x1.update).toHaveBeenCalledWith(1 / 30)
     })
 
     it('should sample input, update, run timers, then animate, in each step', () => {
       var order = []
-      spyOn(x1.input, 'beginStep').and.callFake(() => order.push('input'))
-      spyOn(x1, 'update').and.callFake(() => order.push('update'))
+      vi.spyOn(x1.input, 'beginStep').mockImplementation(() => order.push('input'))
+      vi.spyOn(x1, 'update').mockImplementation(() => order.push('update'))
       x1.after(0, () => order.push('timer'))
-      spyOn(x1, 'animateScenes').and.callFake((ms) => order.push('scenes ' + Math.round(ms)))
-      spyOn(x1, 'animateEntities').and.callFake((ms) => order.push('entities ' + Math.round(ms)))
+      vi.spyOn(x1, 'animateScenes').mockImplementation((ms) => order.push('scenes ' + Math.round(ms)))
+      vi.spyOn(x1, 'animateEntities').mockImplementation((ms) => order.push('entities ' + Math.round(ms)))
       x1.step()
       expect(order).toEqual(['input', 'update', 'timer', 'scenes 17', 'entities 17'])
     })
@@ -674,7 +676,7 @@ describe('GameEngine', () => {
     beforeEach(() => { x1 = new GameEngine() })
 
     it('should call a function after some game time', () => {
-      var fn = jasmine.createSpy('fn')
+      var fn = vi.fn()
       x1.after(0.05, fn)
       x1.step(); x1.step()
       expect(fn).not.toHaveBeenCalled()
@@ -683,15 +685,15 @@ describe('GameEngine', () => {
     })
 
     it('should call a function repeatedly', () => {
-      var fn = jasmine.createSpy('fn')
+      var fn = vi.fn()
       x1.every(0.1, fn)
       for (var i = 0; i < 30; i++) x1.step()
-      expect(fn.calls.count()).toEqual(5)
+      expect(fn.mock.calls.length).toEqual(5)
     })
 
     it('should cancel a timer, and all timers', () => {
-      var a = jasmine.createSpy('a')
-      var b = jasmine.createSpy('b')
+      var a = vi.fn()
+      var b = vi.fn()
       x1.after(0.01, a).cancel()
       x1.every(0.01, b)
       x1.clearTimers()
@@ -704,8 +706,8 @@ describe('GameEngine', () => {
   describe('modes', () => {
     it('should exit the old mode and enter the new one, passing the old one', () => {
       var x1 = new GameEngine()
-      var a = { exit: jasmine.createSpy('exit') }
-      var b = { enter: jasmine.createSpy('enter') }
+      var a = { exit: vi.fn() }
+      var b = { enter: vi.fn() }
       x1.setMode(a)
       x1.setMode(b)
       expect(a.exit).toHaveBeenCalled()
@@ -715,19 +717,19 @@ describe('GameEngine', () => {
 
     it('should update the mode each step by default', () => {
       var x1 = new GameEngine()
-      var mode = { update: jasmine.createSpy('update') }
+      var mode = { update: vi.fn() }
       x1.setMode(mode)
       x1.step()
       expect(mode.update).toHaveBeenCalledWith(1 / 60)
     })
 
     it('should draw the mode over the scenes', () => {
-      var context = generateSpyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
+      var context = spyObject(['save', 'fillRect', 'scale', 'translate', 'restore'])
       var x1 = new GameEngine()
       x1.element = { width: 10, height: 10 }
       var order = []
-      spyOn(x1, 'drawScenes').and.callFake(() => order.push('scenes'))
-      spyOn(x1, 'drawEntities').and.callFake(() => order.push('entities'))
+      vi.spyOn(x1, 'drawScenes').mockImplementation(() => order.push('scenes'))
+      vi.spyOn(x1, 'drawEntities').mockImplementation(() => order.push('entities'))
       x1.setMode({ draw: () => order.push('mode') })
       x1.draw(context)
       expect(order).toEqual(['scenes', 'entities', 'mode'])
@@ -751,7 +753,7 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['_enforceScrollLimits', '_setMouseCoords'])
 
-      var e = generateSpyObject(['preventDefault', 'stopPropagation'])
+      var e = spyObject(['preventDefault', 'stopPropagation'])
 
       e.deltaX = 10
       e.deltaY = -5
@@ -787,7 +789,7 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['_enforceScrollLimits', '_setMouseCoords'])
 
-      var e = generateSpyObject(['preventDefault', 'stopPropagation'])
+      var e = spyObject(['preventDefault', 'stopPropagation'])
 
       e.shiftKey = true
       e.deltaX = 10
@@ -826,7 +828,7 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['_enforceScrollLimits', '_setMouseCoords'])
 
-      var e = generateSpyObject(['preventDefault', 'stopPropagation'])
+      var e = spyObject(['preventDefault', 'stopPropagation'])
 
       e.shiftKey = true
       e.deltaX = 10
@@ -865,7 +867,7 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['_enforceScrollLimits', '_setMouseCoords'])
 
-      var e = generateSpyObject(['preventDefault', 'stopPropagation'])
+      var e = spyObject(['preventDefault', 'stopPropagation'])
 
       e.shiftKey = true
       e.deltaX = 10
@@ -903,7 +905,7 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['_enforceScrollLimits', '_setMouseCoords'])
 
-      var e = generateSpyObject(['preventDefault', 'stopPropagation'])
+      var e = spyObject(['preventDefault', 'stopPropagation'])
 
       e.deltaX = 10
       e.deltaY = -5
@@ -940,28 +942,28 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
 
-      x1.loadAssets.and.callFake((f) => { f() })
-      x1.loadAudio.and.callFake((f) => { f() })
-      x1.bootElement.and.callFake((f) => { f() })
-      x1.init.and.callFake((f) => { f() })
+      x1.loadAssets.mockImplementation((f) => { f() })
+      x1.loadAudio.mockImplementation((f) => { f() })
+      x1.bootElement.mockImplementation((f) => { f() })
+      x1.init.mockImplementation((f) => { f() })
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       var fn
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       x1.start(cb.callback)
 
-      expect(x1.loadAssets).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(jasmine.any(Function))
+      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
 
       expect(console.debug).toHaveBeenCalledWith('starting')
       expect(console.debug).toHaveBeenCalledWith('started')
 
-      expect(global.setTimeout).toHaveBeenCalledWith(jasmine.any(Function), 0)
+      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0)
 
       fn()
       expect(x1._tick).toHaveBeenCalledWith()
@@ -974,26 +976,26 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
 
-      x1.loadAssets.and.callFake((f) => { f() })
-      x1.loadAudio.and.callFake((f) => { f() })
-      x1.bootElement.and.callFake((f) => { f() })
-      x1.init.and.callFake((f) => { f() })
+      x1.loadAssets.mockImplementation((f) => { f() })
+      x1.loadAudio.mockImplementation((f) => { f() })
+      x1.bootElement.mockImplementation((f) => { f() })
+      x1.init.mockImplementation((f) => { f() })
 
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       var fn
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       x1.start()
 
-      expect(x1.loadAssets).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(jasmine.any(Function))
+      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
 
       expect(console.debug).toHaveBeenCalledWith('starting')
       expect(console.debug).toHaveBeenCalledWith('started')
 
-      expect(global.setTimeout).toHaveBeenCalledWith(jasmine.any(Function), 0)
+      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0)
 
       fn()
       expect(x1._tick).toHaveBeenCalledWith()
@@ -1004,22 +1006,22 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
 
-      x1.loadAssets.and.callFake((f) => { f() })
-      x1.loadAudio.and.callFake((f) => { f() })
-      x1.bootElement.and.callFake((f) => { f() })
-      x1.init.and.callFake((f) => { f('ERROR') })
+      x1.loadAssets.mockImplementation((f) => { f() })
+      x1.loadAudio.mockImplementation((f) => { f() })
+      x1.bootElement.mockImplementation((f) => { f() })
+      x1.init.mockImplementation((f) => { f('ERROR') })
 
-      spyOn(console, 'debug')
-      spyOn(console, 'error')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+      vi.spyOn(console, 'error').mockImplementation(() => {})
       var fn
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       x1.start()
 
-      expect(x1.loadAssets).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(jasmine.any(Function))
+      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
 
       expect(console.debug).toHaveBeenCalledWith('starting')
       expect(console.debug).not.toHaveBeenCalledWith('started')
@@ -1035,23 +1037,23 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
 
-      x1.loadAssets.and.callFake((f) => { f() })
-      x1.loadAudio.and.callFake((f) => { f() })
-      x1.bootElement.and.callFake((f) => { f() })
-      x1.init.and.callFake((f) => { f('ERROR') })
+      x1.loadAssets.mockImplementation((f) => { f() })
+      x1.loadAudio.mockImplementation((f) => { f() })
+      x1.bootElement.mockImplementation((f) => { f() })
+      x1.init.mockImplementation((f) => { f('ERROR') })
 
-      spyOn(console, 'debug')
-      spyOn(console, 'error')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+      vi.spyOn(console, 'error').mockImplementation(() => {})
       var fn
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
-      var cb = generateSpyObject(['callback'])
+      var cb = spyObject(['callback'])
       x1.start(cb.callback)
 
-      expect(x1.loadAssets).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(jasmine.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(jasmine.any(Function))
+      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
+      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
 
       expect(console.debug).toHaveBeenCalledWith('starting')
       expect(console.debug).not.toHaveBeenCalledWith('started')
@@ -1067,28 +1069,28 @@ describe('GameEngine', () => {
     it('should wait on the start screen for the player before init, and unlock audio', () => {
       var x1 = new GameEngine({ startScreen: { title: 'Test' } })
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-      x1.loadAssets.and.callFake((f) => f())
-      x1.loadAudio.and.callFake((f) => f())
+      x1.loadAssets.mockImplementation((f) => f())
+      x1.loadAudio.mockImplementation((f) => f())
       var listeners = {}
       var target = () => ({ addEventListener: (type, fn) => { listeners[type] = fn }, removeEventListener: (type) => { delete listeners[type] } })
-      var context = generateSpyObject(['save', 'fillRect', 'fillText', 'restore'])
-      var audio = { state: 'suspended', resume: jasmine.createSpy('resume') }
-      x1.bootElement.and.callFake((f) => {
+      var context = spyObject(['save', 'fillRect', 'fillText', 'restore'])
+      var audio = { state: 'suspended', resume: vi.fn() }
+      x1.bootElement.mockImplementation((f) => {
         x1.element = Object.assign(target(), { width: 320, height: 200, getContext: () => context })
         x1.window = Object.assign(target(), { AudioContext: function () { return audio } })
         f()
       })
-      x1.init.and.callFake((f) => f())
-      spyOn(console, 'debug')
+      x1.init.mockImplementation((f) => f())
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       // Events are delivered on a timeout; collect them to run by hand
       var queued = []
-      spyOn(global, 'setTimeout').and.callFake((f) => queued.push(f))
-      var unlocked = jasmine.createSpy('audiounlocked')
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => queued.push(f))
+      var unlocked = vi.fn()
       x1.on('audiounlocked', unlocked)
 
       x1.start()
-      expect(context.fillText).toHaveBeenCalledWith('Test', 160, jasmine.any(Number))
-      expect(context.fillText).toHaveBeenCalledWith('Click or press any key to start', 160, jasmine.any(Number))
+      expect(context.fillText).toHaveBeenCalledWith('Test', 160, expect.any(Number))
+      expect(context.fillText).toHaveBeenCalledWith('Click or press any key to start', 160, expect.any(Number))
       expect(x1.init).not.toHaveBeenCalled()
 
       // Tab alone does not start the game; another key does
@@ -1108,17 +1110,17 @@ describe('GameEngine', () => {
     it('should draw a subtitle and a logo in the corner on the start screen', () => {
       var x1 = new GameEngine({ startScreen: { title: 'Test', subtitle: '1991 Somebody', logo: { complete: true, naturalWidth: 300, naturalHeight: 200 }, logoHeight: 20 } })
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-      x1.loadAssets.and.callFake((f) => f())
-      x1.loadAudio.and.callFake((f) => f())
-      var context = generateSpyObject(['save', 'fillRect', 'fillText', 'restore', 'drawImage'])
-      x1.bootElement.and.callFake((f) => {
+      x1.loadAssets.mockImplementation((f) => f())
+      x1.loadAudio.mockImplementation((f) => f())
+      var context = spyObject(['save', 'fillRect', 'fillText', 'restore', 'drawImage'])
+      x1.bootElement.mockImplementation((f) => {
         x1.element = { width: 320, height: 200, getContext: () => context, addEventListener: () => {} }
         x1.window = { addEventListener: () => {} }
         f()
       })
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.start()
-      expect(context.fillText).toHaveBeenCalledWith('1991 Somebody', 160, jasmine.any(Number))
+      expect(context.fillText).toHaveBeenCalledWith('1991 Somebody', 160, expect.any(Number))
       // 30 wide (300 x 200 at 20 high), at the bottom right with a 5-pixel margin
       expect(context.drawImage).toHaveBeenCalledWith(x1.startScreen.logo, 285, 175, 30, 20)
     })
@@ -1127,35 +1129,35 @@ describe('GameEngine', () => {
       var x1 = new GameEngine()
       expect(x1.startScreen).toBe(null)
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick', 'showStartScreen'])
-      for (var m of ['loadAssets', 'loadAudio', 'bootElement', 'init']) x1[m].and.callFake((f) => f())
-      spyOn(console, 'debug')
-      spyOn(global, 'setTimeout')
+      for (var m of ['loadAssets', 'loadAudio', 'bootElement', 'init']) x1[m].mockImplementation((f) => f())
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+      vi.spyOn(global, 'setTimeout').mockImplementation(() => {})
       x1.start()
       expect(x1.showStartScreen).not.toHaveBeenCalled()
       expect(x1.init).toHaveBeenCalled()
     })
 
     it('should resume an existing audio context when unlocking', () => {
-      var audio = { state: 'suspended', resume: jasmine.createSpy('resume') }
+      var audio = { state: 'suspended', resume: vi.fn() }
       var x1 = new GameEngine({ audioContext: audio })
       expect(x1.unlockAudio()).toBe(audio)
       expect(audio.resume).toHaveBeenCalled()
     })
 
-    it('should start when init takes no callback, or returns a promise', (done) => {
+    it('should start when init takes no callback, or returns a promise', () => new Promise((done) => {
       var plain = new GameEngine()
       var later = new GameEngine()
       for (var x of [plain, later]) addSpies(x, ['loadAssets', 'loadAudio', 'bootElement', '_tick'])
       for (var y of [plain, later]) {
         // The first frame runs after this spec, with the spies gone, so give it something to draw on
-        y.element = { width: 1, height: 1, getContext: () => generateSpyObject(['save', 'fillRect', 'scale', 'translate', 'restore']) }
-        y.loadAssets.and.callFake((f) => f())
-        y.loadAudio.and.callFake((f) => f())
-        y.bootElement.and.callFake((f) => f())
+        y.element = { width: 1, height: 1, getContext: () => spyObject(['save', 'fillRect', 'scale', 'translate', 'restore']) }
+        y.loadAssets.mockImplementation((f) => f())
+        y.loadAudio.mockImplementation((f) => f())
+        y.bootElement.mockImplementation((f) => f())
       }
       plain.init = function () {}
       later.init = async function () { await Promise.resolve() }
-      spyOn(console, 'debug')
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
       plain.start(() => {
         expect(plain.running).toBe(true)
         later.start(() => {
@@ -1165,7 +1167,7 @@ describe('GameEngine', () => {
           done()
         })
       })
-    })
+    }))
   })
 
   it('should go on after an error in a frame, reporting each different one once', () => {
@@ -1175,7 +1177,7 @@ describe('GameEngine', () => {
     try {
       const errors = []
       const game = new GameEngine({ enableScroll: false, enableZoom: false, onError: (e) => errors.push(e.message) })
-      const context = jasmine.createSpyObj('context', ['save', 'restore', 'scale', 'translate', 'fillRect', 'setTransform'])
+      const context = spyObject('context', ['save', 'restore', 'scale', 'translate', 'fillRect', 'setTransform'])
       game.element = { width: 10, height: 10, getContext: () => context }
       game.running = true
       game.update = () => { throw new Error('broken part') }
@@ -1224,8 +1226,8 @@ describe('GameEngine keys to the top screen', () => {
     const screen = new Screen({})
     screen.key = (e) => { taken.push(e.code); return e.code === 'KeyA' }
     game.showScreen(screen)
-    const a = { code: 'KeyA', preventDefault: jasmine.createSpy('prevent'), stopPropagation: jasmine.createSpy('stop') }
-    const b = { code: 'KeyB', preventDefault: jasmine.createSpy('prevent'), stopPropagation: jasmine.createSpy('stop') }
+    const a = { code: 'KeyA', preventDefault: vi.fn(), stopPropagation: vi.fn() }
+    const b = { code: 'KeyB', preventDefault: vi.fn(), stopPropagation: vi.fn() }
     expect(game.keyToScreen(a)).toBe(true)
     expect(game.keyToScreen(b)).toBe(false)
     expect(taken).toEqual(['KeyA', 'KeyB'])

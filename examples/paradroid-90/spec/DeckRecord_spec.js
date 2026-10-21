@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { DeckRecord } from '../common/DeckRecord.js'
 import { Memory } from '../tools/original/Memory.js'
 import { DeckRecordReader } from '../tools/original/DeckRecordReader.js'

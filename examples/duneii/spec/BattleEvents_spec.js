@@ -1,9 +1,10 @@
+import { describe, it, expect, vi } from 'vitest'
 import { BattleEvents } from '../src/BattleEvents.js'
 import { Interaction } from '../src/Interaction.js'
 import { Selection } from '../src/Selection.js'
 
 describe('BattleEvents', () => {
-  const spy = (...names) => Object.fromEntries(names.map((n) => [n, jasmine.createSpy(n)]))
+  const spy = (...names) => Object.fromEntries(names.map((n) => [n, vi.fn()]))
   const make = (battle = {}) => {
     const parts = {
       top: spy('say'),
@@ -39,7 +40,7 @@ describe('BattleEvents', () => {
     events.event({ name: 'nothing', data: {} })
     expect(parts.top.say).toHaveBeenCalledWith('hello', 1)
     expect(parts.hint.show).toHaveBeenCalledWith('a hint', 9)
-    expect(parts.sounds.play.calls.allArgs()).toEqual([[BattleEvents.COMPLETE], [5]])
+    expect(parts.sounds.play.mock.calls).toEqual([[BattleEvents.COMPLETE], [5]])
     expect(parts.radar.switched).toHaveBeenCalledWith(true)
     expect(parts.unitSprites.blink).toHaveBeenCalledWith(4)
     expect(parts.explosions.start).toHaveBeenCalledWith(2, 10, 20)
@@ -51,14 +52,14 @@ describe('BattleEvents', () => {
     const { parts, events } = make({ seen: (p) => p.x > 0 })
     events.event({ name: 'shot', data: { sound: 7, from: { x: 0, y: 0 } } })
     events.event({ name: 'shot', data: { sound: 7, from: { x: 300, y: 0 } } })
-    expect(parts.sounds.play.calls.allArgs()).toEqual([[7]])
+    expect(parts.sounds.play.mock.calls).toEqual([[7]])
   })
 
   it('should end the mission in a box with no picture, proceeding when it is clicked away', () => {
     const { parts, events } = make()
     events.event({ name: 'won', data: {} })
-    expect(parts.hint.show).toHaveBeenCalledWith('won', -1, jasmine.any(Function))
-    parts.hint.show.calls.mostRecent().args[2]()
+    expect(parts.hint.show).toHaveBeenCalledWith('won', -1, expect.any(Function))
+    parts.hint.show.mock.lastCall[2]()
     expect(parts.orders.send).toHaveBeenCalledWith({ order: 'proceed' })
   })
 
@@ -66,15 +67,15 @@ describe('BattleEvents', () => {
     const yard = { id: 2, type: 8 }
     const { parts, events } = make({ structure: (id) => (id === 2 ? yard : null) })
     parts.selection.units = [5]
-    parts.hints.selected.and.returnValue(true)
+    parts.hints.selected.mockReturnValue(true)
     events.event({ name: 'placed', data: { yard: 2, type: 4 } })
     expect(parts.selection.structure).toEqual(2)
     expect(parts.selection.units).toEqual([])
     expect(parts.interaction.held).toEqual(4)
-    parts.hints.selected.calls.mostRecent().args[1]()
+    parts.hints.selected.mock.lastCall[1]()
     expect(parts.interaction.held).toBeNull()
     // No hint to show: the panel is not held
-    parts.hints.selected.and.returnValue(false)
+    parts.hints.selected.mockReturnValue(false)
     events.event({ name: 'placed', data: { yard: 2, type: 4 } })
     expect(parts.interaction.held).toBeNull()
     events.event({ name: 'placed', data: { yard: 9, type: 4 } })

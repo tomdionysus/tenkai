@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Mobs } from '../tools/original/Mobs.js'
 import { Mob } from '../tools/original/Mob.js'
 import { MobLink } from '../tools/original/MobLink.js'
@@ -16,7 +17,7 @@ describe('Mobs', () => {
   it('should start with its lists empty, the cursor at the list taking turns', () => {
     const m = new Mobs()
     for (const name of Mobs.LISTS) {
-      expect(m[name]).toEqual(jasmine.any(MobLink))
+      expect(m[name]).toEqual(expect.any(MobLink))
       expect(m[name].name).toBe(name)
       expect(m.list(name)).toEqual([])
     }

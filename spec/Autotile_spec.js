@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Autotile from '../lib/Autotile.js'
 
 describe('Autotile', () => {

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Roster from '../lib/Roster.js'
 import Entity from '../lib/Entity.js'
 import Scene from '../lib/Scene.js'

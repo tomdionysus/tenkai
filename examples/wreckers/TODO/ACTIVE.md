@@ -25,8 +25,8 @@ Rules that hold for all of it:
   routine is in `notes/sources/<Class>.md`. `tools/noaddresses.mjs` keeps it so.
 - Fidelity is closed (the user, 2026-10-11: "we're beyond fidelity now"): the game is improved on, not matched, and
   no new comparisons with the original are made. But one player alone must still play the original's game tick for
-  tick, and the recorded traces are the gates after every change: `npx jasmine
-  --config=examples/wreckers/spec/support/jasmine.json` (60 specs); `node tools/stationcheck.mjs
+  tick, and the recorded traces are the gates after every change: `npm test`
+  (the Vitest specs); `node tools/stationcheck.mjs
   build/mc/station-2500.json` and `station-s31.json`; `TRACE=build/mc/move-11.json node tools/movecheck.mjs 11 2000`;
   `node tools/checks/roundtrip.mjs`; `node tools/checks/players.mjs`; the frame scripts played live headless (`node
   tools/frames/live.mjs examples/wreckers/frames/play.json --url ... --shots <dir>`, and `consoles.json`), the whole
@@ -72,7 +72,7 @@ Finished work is recorded in `COMPLETED.md`.
   `sound/effects` and `sound/music` as FLAC), `out/` (ignored, the built bundle), `index.html`, `check.html` (the
   station and movement checks drawn in the browser), the four test pages (`menu.html`, `screens.html`,
   `terminals.html`, `frontend.html`), and `traces`, a link to `build/mc` for `check.html`.
-- `spec/`: 13 Jasmine spec files, 60 specs, of the server's classes and the client's parts; `support/jasmine.json`.
+- `spec/`: the Vitest specs of the server's classes and the client's parts, with `vitest.config.ts` in the folder.
 - `frames/`: the frame scripts (`play.json`, `consoles.json`, `two.json`, `podflight.json`, `lifts.json`,
   `outside.json`, `death.json`...) that `tools/frames/live.mjs` plays against a running server, and their
   `.baseline.json` from before the fidelity line was drawn (kept, not compared).
@@ -105,8 +105,7 @@ Finished work is recorded in `COMPLETED.md`.
 - The Amiga kit the tools import was `tools/amiga`; the tools and the old notes still name it so, as
   `../../tools/amiga` from this folder, and `tools/wreckers.py`, `tools/sources.mjs`, `tools/samecode.mjs`,
   `tools/noaddresses.mjs`, `tools/checks/roundtrip.mjs`, the two probes, `server/index.mjs`,
-  `server/README.md` and `notes/BRIEF.md` still say `examples/wreckers` in their comments. `spec/support/jasmine.json`
-  has `"spec_dir": "examples/wreckers/spec"`, so the specs will not be found from the new place until it is changed.
+  `server/README.md` and `notes/BRIEF.md` still say `examples/wreckers` in their comments. 
   The repository has a `tools/amiga/` folder with the kit's layout (its README still says `examples/wreckers/`).
 - `data/` (graphics, the map, texts and sounds taken from the disk, 48 files and the sound folders) is
   generated from `original/` by the tools and tracked, as every remake's converted assets are (decided 2026-10-21).

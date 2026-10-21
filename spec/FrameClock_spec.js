@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import FrameClock from '../lib/FrameClock.js'
 
 describe('FrameClock', () => {

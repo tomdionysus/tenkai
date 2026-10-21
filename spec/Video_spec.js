@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import Video from '../lib/Video.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 
@@ -8,8 +9,8 @@ function fakeElement () {
     videoWidth: 320,
     videoHeight: 240,
     duration: 10,
-    play: jasmine.createSpy('play').and.returnValue(Promise.resolve()),
-    pause: jasmine.createSpy('pause')
+    play: vi.fn().mockReturnValue(Promise.resolve()),
+    pause: vi.fn()
   }
 }
 
@@ -37,7 +38,7 @@ describe('Video', () => {
     expect(v.playing).toBe(true)
   })
 
-  it('should finish when the movie ends', (done) => {
+  it('should finish when the movie ends', () => new Promise((done) => {
     var el = fakeElement()
     var v = new Video({ src: 'a.mp4', element: el })
     v.play().then(() => {
@@ -45,9 +46,9 @@ describe('Video', () => {
       done()
     })
     el.onended()
-  })
+  }))
 
-  it('should finish when stopped', (done) => {
+  it('should finish when stopped', () => new Promise((done) => {
     var el = fakeElement()
     var v = new Video({ src: 'a.mp4', element: el })
     v.play().then(() => {
@@ -55,14 +56,14 @@ describe('Video', () => {
       done()
     })
     v.stop()
-  })
+  }))
 
-  it('should finish when play is refused', (done) => {
+  it('should finish when play is refused', () => new Promise((done) => {
     var el = fakeElement()
-    el.play.and.returnValue(Promise.reject(new Error('not allowed')))
+    el.play.mockReturnValue(Promise.reject(new Error('not allowed')))
     var v = new Video({ src: 'a.mp4', element: el })
     v.play().then(() => done())
-  })
+  }))
 
   it('should stop at the end of its range', () => {
     var el = fakeElement()
@@ -87,7 +88,7 @@ describe('Video', () => {
   it('should step backwards when reversed, without calling play', () => {
     var el = fakeElement()
     var now = 1000
-    spyOn(Date, 'now').and.callFake(() => now)
+    vi.spyOn(Date, 'now').mockImplementation(() => now)
     var v = new Video({ src: 'a.mp4', element: el, start: 5, end: 1, reverse: true })
     v.play()
     expect(el.play).not.toHaveBeenCalled()

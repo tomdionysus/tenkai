@@ -1,9 +1,10 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Deaths } from '../src/Deaths.js'
 
 describe('Deaths', () => {
   const make = (seen = true) => {
-    const explosions = { start: jasmine.createSpy('start') }
-    const sounds = { play: jasmine.createSpy('play') }
+    const explosions = { start: vi.fn() }
+    const sounds = { play: vi.fn() }
     const deaths = new Deaths({
       explosions,
       sounds,
@@ -36,7 +37,7 @@ describe('Deaths', () => {
   it('should explode a structure over each of its tiles', () => {
     const { explosions, deaths } = make()
     deaths.died({ type: 4, tile: 64 + 3 })
-    expect(explosions.start.calls.allArgs()).toEqual([[14, 3 * 256 + 128, 1 * 256 + 128], [14, 4 * 256 + 128, 1 * 256 + 128]])
+    expect(explosions.start.mock.calls).toEqual([[14, 3 * 256 + 128, 1 * 256 + 128], [14, 4 * 256 + 128, 1 * 256 + 128]])
     deaths.died({ type: 9, tile: 0 })
     expect(explosions.start).toHaveBeenCalledTimes(2)
   })

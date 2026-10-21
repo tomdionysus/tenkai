@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { NumberText } from '../common/NumberText.js'
 
 describe('NumberText', () => {

@@ -1,3 +1,5 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import Scene from '../lib/Scene.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 
@@ -47,10 +49,10 @@ describe('Scene', () => {
     it('should animate child scenes and entities', () => {
       var x1 = new Scene()
       var child = new Scene()
-      var entity = { animate: jasmine.createSpy('animate') }
+      var entity = { animate: vi.fn() }
       x1.addScene('child', child)
       x1.addEntity('entity', entity)
-      spyOn(child, 'animate')
+      vi.spyOn(child, 'animate').mockImplementation(() => {})
 
       x1.animate(16)
 
@@ -64,8 +66,8 @@ describe('Scene', () => {
       var x1 = new Scene()
       var context = new ContextMock2D()
       var order = []
-      spyOn(x1, 'drawScenes').and.callFake(() => order.push('scenes'))
-      spyOn(x1, 'drawEntities').and.callFake(() => order.push('entities'))
+      vi.spyOn(x1, 'drawScenes').mockImplementation(() => order.push('scenes'))
+      vi.spyOn(x1, 'drawEntities').mockImplementation(() => order.push('entities'))
 
       x1.draw(context)
 
@@ -110,7 +112,7 @@ describe('Scene', () => {
 describe('Scene clipping and visible bounds', () => {
   it('should clip to a polygon when given one', () => {
     var scene = new Scene({ clip: [[0, 0], [10, 0], [5, 8]] })
-    var context = jasmine.createSpyObj('context', ['save', 'restore', 'translate', 'scale', 'rotate', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'clip'])
+    var context = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'clip'])
     scene.draw(context)
     expect(context.moveTo).toHaveBeenCalledWith(0, 0)
     expect(context.lineTo).toHaveBeenCalledWith(5, 8)

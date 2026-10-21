@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Sheet from '../lib/Sheet.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 

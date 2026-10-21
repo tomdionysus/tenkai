@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import GameClient from '../lib/GameClient.js'
 
 function socket () {
@@ -15,7 +16,7 @@ describe('GameClient', () => {
 
   it('should join when given its socket, and keep the state it is sent', () => {
     const s = socket()
-    const welcomed = jasmine.createSpy('welcomed')
+    const welcomed = vi.fn()
     const client = new GameClient({ socket: s, name: 'Ann', wish: 'red', onWelcome: welcomed })
     expect(s.sent).toEqual([{ type: 'join', name: 'Ann', wish: 'red' }])
     s.deliver({ type: 'welcome', player: { number: 1 }, tick: 5, state: { a: 1 } })

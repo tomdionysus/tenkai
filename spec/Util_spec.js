@@ -1,3 +1,5 @@
+import { describe, it, expect, vi } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import Util from '../lib/Util.js'
 
 describe('intersects', () => {
@@ -62,13 +64,13 @@ describe('sortBy', () => {
 
 describe('delay', () => {
   it('should sort objects by property', () => {
-    var cb = generateSpyObject(['callback']); var f
+    var cb = spyObject(['callback']); var f
 
-    spyOn(global, 'setTimeout').and.callFake((fn) => { f = fn })
+    vi.spyOn(global, 'setTimeout').mockImplementation((fn) => { f = fn })
 
     Util.delay(cb.callback, 10, 1, 2, 'THREE')
 
-    expect(global.setTimeout).toHaveBeenCalledWith(jasmine.any(Function), 10)
+    expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 10)
 
     f()
 
@@ -78,33 +80,33 @@ describe('delay', () => {
 
 describe('debounce', () => {
   it('should set up functions correctly', () => {
-    var cb = generateSpyObject(['callback']); var f; var ff
+    var cb = spyObject(['callback']); var f; var ff
 
-    spyOn(Util, 'delay').and.callFake((fn, w, t, a) => { ff = fn })
+    vi.spyOn(Util, 'delay').mockImplementation((fn, w, t, a) => { ff = fn })
 
     var fn2 = Util.debounce(cb.callback, 10)
 
-    expect(fn2).toEqual(jasmine.any(Function))
+    expect(fn2).toEqual(expect.any(Function))
 
     fn2()
     ff()
 
-    expect(Util.delay).toHaveBeenCalledWith(jasmine.any(Function), 10, undefined, undefined)
+    expect(Util.delay).toHaveBeenCalledWith(expect.any(Function), 10, undefined, undefined)
   })
 
   it('should not call if cancelled', () => {
-    var cb = generateSpyObject(['callback']); var f; var ff
+    var cb = spyObject(['callback']); var f; var ff
 
-    spyOn(Util, 'delay').and.callFake((fn) => { ff = fn })
+    vi.spyOn(Util, 'delay').mockImplementation((fn) => { ff = fn })
 
     var fn2 = Util.debounce(cb.callback, 10)
 
-    expect(fn2).toEqual(jasmine.any(Function))
+    expect(fn2).toEqual(expect.any(Function))
 
     fn2.cancel()
     fn2()
 
-    expect(Util.delay).toHaveBeenCalledWith(jasmine.any(Function), 10, undefined, undefined)
+    expect(Util.delay).toHaveBeenCalledWith(expect.any(Function), 10, undefined, undefined)
     expect(cb.callback).not.toHaveBeenCalled()
   })
 })

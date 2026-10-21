@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { AssetLoader } from '../src/AssetLoader.js'
 
 describe('AssetLoader', () => {
@@ -43,6 +44,6 @@ describe('AssetLoader', () => {
 
   it('should fail when an asset fails to load', async () => {
     loader.browser.image = () => Promise.reject(new Error('no sheet'))
-    await expectAsync(loader.load()).toBeRejectedWithError('no sheet')
+    await expect(loader.load()).rejects.toThrow('no sheet')
   })
 })

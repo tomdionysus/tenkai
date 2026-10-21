@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Logger from '../lib/Logger.js'
 
 describe('Logger', () => {
@@ -32,14 +33,14 @@ describe('Logger', () => {
   describe('debug', () => {
     it('should call log with correct params', () => {
       x1.logLevel = Logger.Debug
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.debug('ONE', 'TWO', 'THREE')
       expect(x1.log).toHaveBeenCalledWith('DEBUG', ['ONE', 'TWO', 'THREE'])
     })
 
     it('should not call log when log level is Info', () => {
       x1.logLevel = Logger.Info
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.debug('ONE', 'TWO', 'THREE')
       expect(x1.log).not.toHaveBeenCalled()
     })
@@ -48,14 +49,14 @@ describe('Logger', () => {
   describe('info', () => {
     it('should call log with correct params', () => {
       x1.logLevel = Logger.Info
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.info('ONE', 'TWO', 'THREE')
       expect(x1.log).toHaveBeenCalledWith('INFO', ['ONE', 'TWO', 'THREE'])
     })
 
     it('should not call log when log level is Warn', () => {
       x1.logLevel = Logger.Warn
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.info('ONE', 'TWO', 'THREE')
       expect(x1.log).not.toHaveBeenCalled()
     })
@@ -64,14 +65,14 @@ describe('Logger', () => {
   describe('warn', () => {
     it('should call log with correct params', () => {
       x1.logLevel = Logger.Warn
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.warn('ONE', 'TWO', 'THREE')
       expect(x1.log).toHaveBeenCalledWith('WARN', ['ONE', 'TWO', 'THREE'])
     })
 
     it('should not call log when log level is Error', () => {
       x1.logLevel = Logger.Error
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.warn('ONE', 'TWO', 'THREE')
       expect(x1.log).not.toHaveBeenCalled()
     })
@@ -80,7 +81,7 @@ describe('Logger', () => {
   describe('error', () => {
     it('should call log with correct params', () => {
       x1.logLevel = Logger.Error
-      spyOn(x1, 'log')
+      vi.spyOn(x1, 'log').mockImplementation(() => {})
       x1.error('ONE', 'TWO', 'THREE')
       expect(x1.log).toHaveBeenCalledWith('ERROR', ['ONE', 'TWO', 'THREE'])
     })
@@ -88,17 +89,17 @@ describe('Logger', () => {
 
   describe('log', () => {
     it('should console.log output', () => {
-      spyOn(console, 'log')
+      vi.spyOn(console, 'log').mockImplementation(() => {})
       x1.log('TEST', ['ONE %s %s', 'TWO', 'THREE'])
-      expect(console.log).toHaveBeenCalledWith(jasmine.any(String))
+      expect(console.log).toHaveBeenCalledWith(expect.any(String))
     })
 
     it('should console.error output if error', () => {
-      spyOn(console, 'log')
-      spyOn(console, 'error')
+      vi.spyOn(console, 'log').mockImplementation(() => {})
+      vi.spyOn(console, 'error').mockImplementation(() => {})
       x1.log('ERROR', ['ONE %s %s', 'TWO', 'THREE'])
       expect(console.log).not.toHaveBeenCalled()
-      expect(console.error).toHaveBeenCalledWith(jasmine.any(String))
+      expect(console.error).toHaveBeenCalledWith(expect.any(String))
     })
   })
 
@@ -125,12 +126,12 @@ describe('Logger', () => {
   describe('getDefaultLogger', () => {
     it('should create a logger and return it', () => {
       var x = Logger.getDefaultLogger()
-      expect(x).toEqual(jasmine.any(Logger))
+      expect(x).toEqual(expect.any(Logger))
     })
 
     it('should return the same logger', () => {
       var x = Logger.getDefaultLogger()
-      expect(x).toEqual(jasmine.any(Logger))
+      expect(x).toEqual(expect.any(Logger))
       expect(Logger.getDefaultLogger()).toBe(x)
     })
   })

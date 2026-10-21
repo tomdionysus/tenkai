@@ -1,3 +1,5 @@
+import { describe, it, expect, vi } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import IsometricScene from '../lib/IsometricScene.js'
 import IsometricProjection from '../lib/IsometricProjection.js'
 import Scene from '../lib/Scene.js'
@@ -22,7 +24,7 @@ describe('IsometricScene', () => {
     view.place('near', fakeEntity(log, 'near'), 100, 100, 0)
     view.place('far', fakeEntity(log, 'far'), 500, 500, 0)
     view.place('farHigh', fakeEntity(log, 'farHigh'), 500, 500, 50)
-    var context = jasmine.createSpyObj('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
+    var context = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
     view.draw(context)
     expect(log).toEqual(['ground', 'far', 'farHigh', 'near'])
   })
@@ -42,7 +44,7 @@ describe('IsometricScene', () => {
     var view = new IsometricScene({ projection })
     var label = { x: 5, y: 6, draw: () => {} }
     view.addEntity('label', label)
-    view.draw(jasmine.createSpyObj('context', ['save', 'restore', 'translate', 'scale', 'rotate']))
+    view.draw(spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate']))
     expect([label.x, label.y]).toEqual([5, 6])
   })
 
@@ -53,7 +55,7 @@ describe('IsometricScene', () => {
     expect([view.camera.x, view.camera.y]).toEqual([600, 704])
     var w = view.worldAt(120, 96, 896)
     expect([w.x, w.y]).toEqual([1020, 356])
-    var context = jasmine.createSpyObj('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
+    var context = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
     view.draw(context)
     expect(context.translate).toHaveBeenCalledWith(-600, -704)
     // One number rounds both axes
@@ -65,9 +67,9 @@ describe('IsometricScene', () => {
 describe('IsometricScene occluders', () => {
   var projection = new IsometricProjection({ xAxis: [-2, -1], yAxis: [2, -1], origin: [2048, 3072] })
   function context () {
-    var c = jasmine.createSpyObj('context', ['save', 'restore', 'translate', 'scale', 'rotate', 'beginPath', 'rect', 'clip', 'drawImage'])
+    var c = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate', 'beginPath', 'rect', 'clip', 'drawImage'])
     c.log = []
-    c.drawImage.and.callFake((img) => c.log.push(img.name))
+    c.drawImage.mockImplementation((img) => c.log.push(img.name))
     return c
   }
   // An entity 32 by 34, anchored at its bottom left, that logs its drawing
@@ -117,11 +119,11 @@ describe('IsometricScene occluders', () => {
 
   it('should take a live occluder\'s art from its source through its mask, again only when invalidated', () => {
     var view = new IsometricScene({ projection })
-    var ground = { drawContent: jasmine.createSpy('drawContent') }
+    var ground = { drawContent: vi.fn() }
     var mask = { width: 32, height: 16 }
     var a = view.addOccluder({ image: mask, x: 100, y: 50, source: ground })
     var b = view.addOccluder({ image: mask, x: 400, y: 50, source: ground })
-    var drawn = jasmine.createSpyObj('context', ['clearRect', 'save', 'restore', 'translate', 'drawImage'])
+    var drawn = spyObject('context', ['clearRect', 'save', 'restore', 'translate', 'drawImage'])
     var canvas = { getContext: () => drawn }
     var create = document.createElement
     document.createElement = () => canvas
@@ -131,13 +133,13 @@ describe('IsometricScene occluders', () => {
       expect(ground.drawContent).toHaveBeenCalledWith(drawn)
       expect(drawn.drawImage).toHaveBeenCalledWith(mask, 0, 0, 32, 16, 0, 0, 32, 16)
       view.occluderArt(a)
-      expect(ground.drawContent.calls.count()).toEqual(1)
+      expect(ground.drawContent.mock.calls.length).toEqual(1)
       view.occluderArt(b)
-      ground.drawContent.calls.reset()
+      ground.drawContent.mockClear()
       view.invalidateOccluders(110, 60, 4, 4)
       expect([a.dirty, b.dirty]).toEqual([true, false])
       view.occluderArt(a)
-      expect(ground.drawContent.calls.count()).toEqual(1)
+      expect(ground.drawContent.mock.calls.length).toEqual(1)
     } finally {
       document.createElement = create
     }

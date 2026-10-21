@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { TextCursor } from '../common/TextCursor.js'
 import { TextReader } from '../common/TextReader.js'
 import { Texts } from '../common/Texts.js'
@@ -77,7 +78,7 @@ describe('TextCursor', () => {
     cursor.quietly(() => cursor.print(text(0x41, 0)))
     expect(letters[0].drawn).toBe(true)
     expect(cursor.quiet).toBe(false)
-    expect(() => cursor.quietly(() => { throw new Error('x') })).toThrowError('x')
+    expect(() => cursor.quietly(() => { throw new Error('x') })).toThrow('x')
     expect(cursor.quiet).toBe(false)
   })
 

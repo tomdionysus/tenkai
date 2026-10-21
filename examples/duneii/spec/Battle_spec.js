@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Battle } from '../src/Battle.js'
 import { GameClient } from '../../../index.js'
 

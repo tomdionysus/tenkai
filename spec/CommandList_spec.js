@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import CommandList from '../lib/CommandList.js'
 
 describe('CommandList', () => {

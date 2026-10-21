@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import ScreenFit from '../lib/ScreenFit.js'
 
 describe('ScreenFit', () => {
@@ -14,7 +15,7 @@ describe('ScreenFit', () => {
   it('should centre by default and put the screen at the top when asked', () => {
     const middle = ScreenFit.fit({ width: 320, height: 200 }, { width: 640, height: 600 })
     expect(middle.scale).toEqual(2)
-    expect(middle).toEqual(jasmine.objectContaining({ x: 0, y: 100, width: 640, height: 400 }))
+    expect(middle).toEqual(expect.objectContaining({ x: 0, y: 100, width: 640, height: 400 }))
     expect(ScreenFit.fit({ width: 320, height: 200 }, { width: 640, height: 600 }, { align: 'top' }).y).toEqual(0)
   })
 

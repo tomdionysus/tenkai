@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import ShadeTable from '../lib/ShadeTable.js'
 import Palette from '../lib/Palette.js'
 
@@ -23,7 +24,7 @@ describe('ShadeTable', () => {
   })
 
   it('should read a table from an image, and palettes from an image with one a row', () => {
-    spyOn(ShadeTable, 'pixels').and.callFake((img) => ({ width: img.width, height: img.height, data: img.rgba }))
+    vi.spyOn(ShadeTable, 'pixels').mockImplementation((img) => ({ width: img.width, height: img.height, data: img.rgba }))
     const table = ShadeTable.fromImage(image(2, 2, new Uint8Array([5, 0, 0, 255, 6, 0, 0, 255, 7, 0, 0, 255, 8, 0, 0, 255])))
     expect(table.rows).toEqual(2)
     expect(table.entries).toEqual(2)

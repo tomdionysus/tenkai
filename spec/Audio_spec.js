@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import Audio from '../lib/Audio.js'
 
 describe('Audio', () => {
@@ -12,8 +13,8 @@ describe('Audio', () => {
     it('should call createElement and appendChild and set options', () => {
       var ele = { appendChild: () => {} }
 
-      spyOn(document, 'createElement').and.returnValue(ele)
-      spyOn(ele, 'appendChild')
+      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      vi.spyOn(ele, 'appendChild').mockImplementation(() => {})
       var x1 = new Audio({
         src: 'SOURCE',
         type: 'TYPE',
@@ -40,12 +41,12 @@ describe('Audio', () => {
   })
 
   describe('play', () => {
-    it('should ignore AbortError from an interrupted play() but report other errors', (done) => {
+    it('should ignore AbortError from an interrupted play() but report other errors', () => new Promise((done) => {
       var x1 = new Audio({})
       var aborted = Promise.reject(Object.assign(new Error('interrupted'), { name: 'AbortError' }))
       var failed = Promise.reject(Object.assign(new Error('not allowed'), { name: 'NotAllowedError' }))
       x1.element = { play: () => aborted }
-      spyOn(console, 'error')
+      vi.spyOn(console, 'error').mockImplementation(() => {})
 
       x1.play()
       x1.element = { play: () => failed }
@@ -53,14 +54,14 @@ describe('Audio', () => {
 
       setTimeout(() => {
         expect(console.error).toHaveBeenCalledTimes(1)
-        expect(console.error.calls.argsFor(0)[1].name).toEqual('NotAllowedError')
+        expect(console.error.mock.calls[0][1].name).toEqual('NotAllowedError')
         done()
       }, 0)
-    })
+    }))
 
     it('should call play on element', () => {
       var ele = { play: () => {} }
-      spyOn(ele, 'play')
+      vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -73,7 +74,7 @@ describe('Audio', () => {
   describe('playRange', () => {
     it('should set properties and call play on element', () => {
       var ele = { play: () => {} }
-      spyOn(ele, 'play')
+      vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -87,7 +88,7 @@ describe('Audio', () => {
 
     it('should use existing properties call play on element', () => {
       var ele = { play: () => {} }
-      spyOn(ele, 'play')
+      vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -101,7 +102,7 @@ describe('Audio', () => {
 
     it('should call play on element when called with defaults', () => {
       var ele = { play: () => {} }
-      spyOn(ele, 'play')
+      vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -114,7 +115,7 @@ describe('Audio', () => {
   describe('pause', () => {
     it('should call pause on element', () => {
       var ele = { pause: () => {} }
-      spyOn(ele, 'pause')
+      vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -127,7 +128,7 @@ describe('Audio', () => {
   describe('stop', () => {
     it('should reset oncanplaythrough and currentTime and call pause on element', () => {
       var ele = { pause: () => {} }
-      spyOn(ele, 'pause')
+      vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -142,18 +143,18 @@ describe('Audio', () => {
   describe('fadeIn', () => {
     it('should set volume and call play on element, then call _fade', () => {
       var ele = { play: () => {} }
-      spyOn(ele, 'play')
+      vi.spyOn(ele, 'play').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
-      spyOn(x1, '_fade').and.callFake(function (v, d, c) { c() })
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
 
       x1.fadeIn()
 
       expect(ele.play).toHaveBeenCalledWith()
       expect(ele.volume).toEqual(0)
 
-      expect(x1._fade).toHaveBeenCalledWith(1, 1000, jasmine.any(Function))
+      expect(x1._fade).toHaveBeenCalledWith(1, 1000, expect.any(Function))
     })
 
     it('should call supplied callback ', () => {
@@ -162,9 +163,9 @@ describe('Audio', () => {
       x1.element = ele
 
       var cb = { cb: () => {} }
-      spyOn(cb, 'cb')
+      vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
-      spyOn(x1, '_fade').and.callFake(function (v, d, c) { c() })
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
 
       x1.fadeIn(200, cb.cb)
 
@@ -175,35 +176,35 @@ describe('Audio', () => {
   describe('fadeOut', () => {
     it('should set volume and call play on element, then call _fade', () => {
       var x1 = new Audio()
-      spyOn(x1, '_fade')
+      vi.spyOn(x1, '_fade').mockImplementation(() => {})
 
       x1.fadeOut()
 
-      expect(x1._fade).toHaveBeenCalledWith(0, 1000, jasmine.any(Function))
+      expect(x1._fade).toHaveBeenCalledWith(0, 1000, expect.any(Function))
     })
 
     it('should call _fade and pause', () => {
       var x1 = new Audio()
-      spyOn(x1, '_fade').and.callFake(function (v, d, c) { c() })
-      spyOn(x1, 'pause')
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
+      vi.spyOn(x1, 'pause').mockImplementation(() => {})
 
       x1.fadeOut()
 
-      expect(x1._fade).toHaveBeenCalledWith(0, 1000, jasmine.any(Function))
+      expect(x1._fade).toHaveBeenCalledWith(0, 1000, expect.any(Function))
       expect(x1.pause).toHaveBeenCalledWith()
     })
 
     it('should call _fade and pause and callback', () => {
       var x1 = new Audio()
-      spyOn(x1, '_fade').and.callFake(function (v, d, c) { c() })
-      spyOn(x1, 'pause')
+      vi.spyOn(x1, '_fade').mockImplementation(function (v, d, c) { c() })
+      vi.spyOn(x1, 'pause').mockImplementation(() => {})
 
       var cb = { cb: () => {} }
-      spyOn(cb, 'cb')
+      vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
       x1.fadeOut(500, cb.cb)
 
-      expect(x1._fade).toHaveBeenCalledWith(0, 500, jasmine.any(Function))
+      expect(x1._fade).toHaveBeenCalledWith(0, 500, expect.any(Function))
       expect(x1.pause).toHaveBeenCalledWith()
     })
   })
@@ -212,14 +213,14 @@ describe('Audio', () => {
     it('should call setTimeout with fn', () => {
       var callback = { cb: () => {} }; var fn
       var ele = { pause: () => {}, duration: 3 }
-      spyOn(callback, 'cb')
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(callback, 'cb').mockImplementation(() => {})
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       var x1 = new Audio()
       x1.element = ele
 
       x1._fade(1, 1000, callback.cb)
-      expect(global.setTimeout).toHaveBeenCalledWith(jasmine.any(Function), 10)
+      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 10)
 
       fn()
     })
@@ -227,8 +228,8 @@ describe('Audio', () => {
     it('should call clearTimeout if _fadeTimeout is already set', () => {
       var callback = { cb: () => {} }; var fn
       var ele = { pause: () => {}, duration: 3 }
-      spyOn(callback, 'cb')
-      spyOn(global, 'clearTimeout')
+      vi.spyOn(callback, 'cb').mockImplementation(() => {})
+      vi.spyOn(global, 'clearTimeout').mockImplementation(() => {})
 
       var x1 = new Audio(); var ftf = () => {}
       x1._fadeTimeout = ftf
@@ -241,8 +242,8 @@ describe('Audio', () => {
     it('should call callback if value is reached by increasing', () => {
       var callback = { cb: () => {} }; var fn
       var ele = { pause: () => {}, duration: 3, volume: 1 }
-      spyOn(callback, 'cb')
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(callback, 'cb').mockImplementation(() => {})
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       var x1 = new Audio()
       x1.element = ele
@@ -258,8 +259,8 @@ describe('Audio', () => {
     it('should call callback if value is reached by deceasing', () => {
       var callback = { cb: () => {} }; var fn
       var ele = { pause: () => {}, duration: 3, volume: 2 }
-      spyOn(callback, 'cb')
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(callback, 'cb').mockImplementation(() => {})
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       var x1 = new Audio()
       x1.element = ele
@@ -275,7 +276,7 @@ describe('Audio', () => {
     it('should not call callback if value is reached and callback is undefined', () => {
       var ele = { pause: () => {}, duration: 3, volume: 2 }
       var fn
-      spyOn(global, 'setTimeout').and.callFake((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
 
       var x1 = new Audio()
       x1.element = ele
@@ -292,7 +293,7 @@ describe('Audio', () => {
   describe('_oncanplaythrough', () => {
     it('should call function in _callonloaded', () => {
       var callback = { cb: () => {} }
-      spyOn(callback, 'cb')
+      vi.spyOn(callback, 'cb').mockImplementation(() => {})
 
       var x1 = new Audio()
 
@@ -342,7 +343,7 @@ describe('Audio', () => {
   describe('_ontimeupdate', () => {
     it('should call pause if element currentTime is greater than endTime and not looped', () => {
       var ele = { pause: () => {}, currentTime: 3 }
-      spyOn(ele, 'pause')
+      vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -355,7 +356,7 @@ describe('Audio', () => {
 
     it('should not call pause and reset currentTime if element currentTime is greater than endTime and loop', () => {
       var ele = { pause: () => {}, currentTime: 3 }
-      spyOn(ele, 'pause')
+      vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele
@@ -384,7 +385,7 @@ describe('Audio', () => {
 
     it('should do nothing if currentTime is not greater than endTime and loop', () => {
       var ele = { pause: () => {}, currentTime: 2 }
-      spyOn(ele, 'pause')
+      vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
       x1.element = ele

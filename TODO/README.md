@@ -63,13 +63,13 @@ it as `../amiga-tools` (`../../tools/amiga` from a game).
 
 ## State
 
-- The engine is 0.4.0 plus what the remakes have added since on `main` (untagged); 603 specs pass (`npx jasmine`;
-  never `npm test`, which uploads coverage).
+- The engine is 0.4.0 plus what the remakes have added since on `main` (untagged); its specs pass
+  (`npm test`, Vitest).
 - `lib/` is one class a file, `docs/api/` a page for each exported one and `docs/README.md` the index;
   `lib/server/` and `docs/api/server.md` are the server kit.
 - Eleven games in `examples/` in the standard layout, every one with a start screen; `node tools/smoke.mjs` loads
   them all headless and reports page errors.
-- npm has 0.1.2; the Travis and Coveralls files are dead (no CI).
+- npm has 0.1.2; there is no CI.
 
 ## Picking up
 

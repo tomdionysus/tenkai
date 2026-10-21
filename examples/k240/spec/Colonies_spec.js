@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { GameData } from '../common/GameData.js'
 import { K240Game } from '../server/game/K240Game.js'

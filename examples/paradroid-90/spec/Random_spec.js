@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Random } from '../common/Random.js'
 
 describe('Random', () => {

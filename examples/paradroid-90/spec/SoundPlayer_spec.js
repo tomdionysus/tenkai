@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { SoundVoices } from '../../../index.js'
 import { SoundPlayer } from '../src/SoundPlayer.js'
 

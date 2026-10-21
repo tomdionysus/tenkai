@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import Page from '../lib/Page.js'
 
 describe('Page', () => {
@@ -5,7 +6,7 @@ describe('Page', () => {
     const w = {
       document: { title: 'doc' },
       performance: { now: () => 1500 },
-      location: { hostname: 'host', search: '?original', reload: jasmine.createSpy('reload') },
+      location: { hostname: 'host', search: '?original', reload: vi.fn() },
       fetch: (path) => Promise.resolve(path === 'good.json' ? { ok: true, json: () => Promise.resolve({ v: 1 }) } : { ok: false, status: 404 })
     }
     w.Image = class {
@@ -39,9 +40,9 @@ describe('Page', () => {
   it('should load JSON and images by path, rejecting what cannot be read', async () => {
     const page = new Page({ window: window() })
     expect(await page.json('good.json')).toEqual({ v: 1 })
-    await expectAsync(page.json('bad.json')).toBeRejectedWithError('bad.json: 404')
+    await expect(page.json('bad.json')).rejects.toThrow('bad.json: 404')
     expect(await page.image('good.png')).toBeDefined()
-    await expectAsync(page.image('bad.png')).toBeRejectedWithError('could not load bad.png')
+    await expect(page.image('bad.png')).rejects.toThrow('could not load bad.png')
   })
 
   // A window whose document makes elements that record what is done to them
@@ -49,12 +50,12 @@ describe('Page', () => {
     const w = window()
     w.made = []
     w.document.createElement = (tag) => {
-      const e = { tag, click: jasmine.createSpy('click') }
+      const e = { tag, click: vi.fn() }
       w.made.push(e)
       return e
     }
     w.Blob = class { constructor (parts, options) { this.parts = parts; this.options = options } }
-    w.URL = { createObjectURL: (blob) => 'blob:' + blob.parts[0].length, revokeObjectURL: jasmine.createSpy('revoke') }
+    w.URL = { createObjectURL: (blob) => 'blob:' + blob.parts[0].length, revokeObjectURL: vi.fn() }
     w.setTimeout = (fn) => fn()
     return w
   }
@@ -87,7 +88,7 @@ describe('Page', () => {
     const again = w.made[1]
     again.files = [{ name: 'save.txt', text: () => Promise.resolve('nope') }]
     again.onchange()
-    await expectAsync(bad).toBeRejectedWithError('save.txt: not JSON')
+    await expect(bad).rejects.toThrow('save.txt: not JSON')
   })
 })
 

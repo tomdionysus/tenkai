@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { BitReader } from '../tools/original/BitReader.js'
 import { Memory } from '../tools/original/Memory.js'
 

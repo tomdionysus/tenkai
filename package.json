@@ -10,7 +10,8 @@
   },
   "scripts": {
     "start": "node index.js",
-    "test": "c8 --reporter=lcov --exclude=spec jasmine && c8 report --reporter=text-lcov | coveralls",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage --project tenkai",
     "gendocs": "node node_modules/jsdoc/jsdoc.js lib lib/jsdoc README.md -c .jsdoc.json -d build/jsdoc",
     "example:1945": "esbuild examples/1945/src/main.js --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
     "example:arkanoid": "esbuild examples/arkanoid/src/main.js --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
@@ -23,11 +24,7 @@
   "devDependencies": {
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^5.0.5",
-    "c8": "^12.0.0",
-    "coveralls": "^3.1.0",
     "esbuild": "^0.28.2",
-    "eslint": "^5.16.0",
-    "jasmine": "^7.0.0",
     "jsdoc": "^3.6.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

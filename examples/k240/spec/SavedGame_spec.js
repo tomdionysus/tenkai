@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import fs from 'fs'
 import { GameData } from '../common/GameData.js'
 import { K240Game } from '../server/game/K240Game.js'
@@ -118,7 +119,7 @@ describe('A saved game', () => {
         const two = second.world.save()
         if (JSON.stringify(one) !== JSON.stringify(two)) {
           expect(two).toEqual(one)
-          fail('the games parted by day ' + first.world.clock.days)
+          expect.unreachable('the games parted by day ' + first.world.clock.days)
           break
         }
       }

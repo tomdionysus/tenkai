@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { Random } from '../common/Random.js'
 import { RandomEvents } from '../server/game/RandomEvents.js'

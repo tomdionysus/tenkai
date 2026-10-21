@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import HasEntitiesMixin from '../lib/HasEntitiesMixin.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 
@@ -36,7 +37,7 @@ describe('HasEntitiesMixin', () => {
       var oldcontainer = { removeEntity: () => {} }
       var ent = { entity: 'ENTITY', name: 'OLDNAME', parent: oldcontainer }
 
-      spyOn(oldcontainer, 'removeEntity')
+      vi.spyOn(oldcontainer, 'removeEntity').mockImplementation(() => {})
 
       x1.addEntity('NAME', ent)
 
@@ -146,7 +147,7 @@ describe('HasEntitiesMixin', () => {
 
     it('should pass the context to each entity', () => {
       var ent = { z: 0, draw: () => {} }
-      spyOn(ent, 'draw')
+      vi.spyOn(ent, 'draw').mockImplementation(() => {})
       x1._entities = { A: ent }
 
       x1.drawEntities(context)

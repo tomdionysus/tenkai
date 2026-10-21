@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { CircuitMaker } from '../common/CircuitMaker.js'
 import { Transfer } from '../common/Transfer.js'
 import { LEFT, RIGHT, VALUES, ROW } from '../common/TransferBoard.js'

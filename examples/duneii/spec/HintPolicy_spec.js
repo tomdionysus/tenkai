@@ -1,9 +1,10 @@
+import { describe, it, expect, vi } from 'vitest'
 import { HintPolicy } from '../src/HintPolicy.js'
 
 describe('HintPolicy', () => {
   const make = (shown = []) => {
-    const hint = { show: jasmine.createSpy('show') }
-    const orders = { send: jasmine.createSpy('send') }
+    const hint = { show: vi.fn() }
+    const orders = { send: vi.fn() }
     const hints = new HintPolicy({
       hint,
       orders,

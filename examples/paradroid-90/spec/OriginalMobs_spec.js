@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import { OriginalMobs } from '../tools/original/OriginalMobs.js'
 import { MobLayout } from '../tools/original/MobLayout.js'
@@ -54,7 +55,7 @@ describe('OriginalMobs', () => {
     const mobs = reader.read()
     const list = mobs.list('objects')
     expect(list.length).toBe(2)
-    expect(list[0]).toEqual(jasmine.any(Mob))
+    expect(list[0]).toEqual(expect.any(Mob))
     expect(list[0].kind).toBe(7)
     expect(list[0].next).toBe(list[1])
     expect(list[0].parent).toBe(list[1])
@@ -65,7 +66,7 @@ describe('OriginalMobs', () => {
   it('should keep an address that names no record as a number and a furniture group\'s as the group', () => {
     const [a, b] = reader.read().list('objects')
     expect(a.linked).toBe(0x12346)
-    expect(b.parent).toEqual(jasmine.any(FurnitureGroup))
+    expect(b.parent).toEqual(expect.any(FurnitureGroup))
     expect(b.parent.index).toBe(2)
   })
 

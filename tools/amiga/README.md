@@ -179,8 +179,8 @@ before; inject scripted input through the game's own input routine.
 ## Remake classes (js/)
 
 JavaScript classes a remake uses at run time on the original's art, moved out of Tenkai (a game engine) on
-2026-10-12. Each is an ES module with one default-exported class; specs in `spec/` (from the Tenkai repository root:
-`npx jasmine --config=tools/amiga/spec/support/jasmine.json`).
+2026-10-12. Each is an ES module with one default-exported class; specs in `spec/` (Vitest: `npm test` from the Tenkai repository root runs them with the rest, or
+`node_modules/.bin/vitest run --project amiga`).
 
 | Class | |
 |---|---|

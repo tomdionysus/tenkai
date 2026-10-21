@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import MouseLook from '../lib/MouseLook.js'
 
 describe('MouseLook', () => {
@@ -9,10 +10,10 @@ describe('MouseLook', () => {
       hasFocus: () => true,
       addEventListener: (type, fn) => { listeners[type] = fn },
       removeEventListener: (type) => { delete listeners[type] },
-      exitPointerLock: jasmine.createSpy('exitPointerLock')
+      exitPointerLock: vi.fn()
     }
     const win = { addEventListener: (type, fn) => { listeners['window:' + type] = fn }, removeEventListener: () => {} }
-    const canvas = { style: {}, requestPointerLock: jasmine.createSpy('requestPointerLock').and.callFake(() => { doc.pointerLockElement = canvas; listeners.pointerlockchange() }) }
+    const canvas = { style: {}, requestPointerLock: vi.fn().mockImplementation(() => { doc.pointerLockElement = canvas; listeners.pointerlockchange() }) }
     const fire = (type, e = {}) => listeners[type](Object.assign({ target: canvas, preventDefault: () => {} }, e))
     return { doc, win, canvas, fire, listeners }
   }
@@ -71,7 +72,7 @@ describe('MouseLook', () => {
 
   it('should ask for the pointer on the element that is shown', () => {
     const { doc, win, canvas, fire } = page()
-    const other = { style: { visibility: 'hidden' }, requestPointerLock: jasmine.createSpy('other') }
+    const other = { style: { visibility: 'hidden' }, requestPointerLock: vi.fn() }
     const mouse = new MouseLook({ elements: [other, canvas], document: doc, window: win })
     fire('mousedown', { button: 0, target: other })
     expect(other.requestPointerLock).not.toHaveBeenCalled()

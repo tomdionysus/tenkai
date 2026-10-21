@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Names } from '../common/Names.js'
 
 describe('Names', () => {
@@ -26,16 +27,16 @@ describe('Names', () => {
   })
 
   it('should throw for a place it does not know', () => {
-    expect(() => names.at('nowhere')).toThrowError('no place named nowhere')
+    expect(() => names.at('nowhere')).toThrow('no place named nowhere')
   })
 
   it('should throw for a field it does not know', () => {
-    expect(() => names.field('z')).toThrowError('no field named z')
+    expect(() => names.field('z')).toThrow('no field named z')
   })
 
   it('should throw for a field of a record it does not know', () => {
-    expect(() => names.in('player', 'lives')).toThrowError('no field lives in player')
-    expect(() => names.in('enemy', 'energy')).toThrowError('no field energy in enemy')
+    expect(() => names.in('player', 'lives')).toThrow('no field lives in player')
+    expect(() => names.in('enemy', 'energy')).toThrow('no field energy in enemy')
   })
 
   it('should take data with no sections', () => {

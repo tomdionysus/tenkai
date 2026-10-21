@@ -29,7 +29,7 @@ Every game in `examples/` is laid out the same way, so that one is read like ano
 | `data/` | the converted assets the game loads, made from the original by the tools: tracked, so a clone runs without the original |
 | `assets/` | what the remake's authors made or gathered: the cover art, hand-cut pieces, rips |
 | `tools/` | the extraction, data and check tools |
-| `spec/` | the jasmine specs, with `spec/support/jasmine.json` run from the game's folder |
+| `spec/` | the Vitest specs, with `vitest.config.ts` in the game's folder; `npm test` there runs them, and `npm test` at the repository root runs every game's with the library's |
 | `TODO/` | `ACTIVE.md` and `COMPLETED.md` |
 | `notes/`, `formats/`, `fidelity/`, `frames/` | as a game needs them: findings about the original, readers of its formats, the checks against it, recorded frames |
 | `original/`, `build/`, `listings/`, `reference/`, `dist/` | git-ignored: the original's own files, what is unpacked from them, disassemblies, third-party references, and the built page |

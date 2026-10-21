@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Minimap from '../lib/Minimap.js'
 import IndexedSurface from '../lib/IndexedSurface.js'
 

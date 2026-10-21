@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import NameEntry from '../lib/NameEntry.js'
 
 describe('NameEntry', () => {

@@ -6,6 +6,6 @@
   "scripts": {
     "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
     "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8047",
-    "test": "../../node_modules/.bin/jasmine --config=spec/support/jasmine.json"
+    "test": "../../node_modules/.bin/vitest run"
   }
 }

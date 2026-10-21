@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import IndexedSurface from '../lib/IndexedSurface.js'
 import IndexedPictures from '../lib/IndexedPictures.js'
 import HeadlessCanvas from '../lib/HeadlessCanvas.js'

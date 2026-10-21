@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import Asset from '../lib/Asset.js'
 
 describe('Asset', () => {
@@ -12,7 +13,7 @@ describe('Asset', () => {
     it('should call createElement', () => {
       var ele = { }
 
-      spyOn(document, 'createElement').and.returnValue(ele)
+      vi.spyOn(document, 'createElement').mockReturnValue(ele)
       var x1 = new Asset({ src: 'SOURCE' })
 
       x1.load()
@@ -25,8 +26,8 @@ describe('Asset', () => {
     it('should call callback', () => {
       var ele = { }
       var cb = { cb: () => {} }
-      spyOn(document, 'createElement').and.returnValue(ele)
-      spyOn(cb, 'cb')
+      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
       var x1 = new Asset({ src: 'SOURCE' })
 
@@ -39,8 +40,8 @@ describe('Asset', () => {
     it('should call callback with error', () => {
       var ele = { }
       var cb = { cb: () => {} }
-      spyOn(document, 'createElement').and.returnValue(ele)
-      spyOn(cb, 'cb')
+      vi.spyOn(document, 'createElement').mockReturnValue(ele)
+      vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
       var x1 = new Asset({ src: 'SOURCE' })
 

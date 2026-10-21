@@ -39,7 +39,7 @@ Finished work is recorded in `COMPLETED.md`.
   `Logger`); `server/index.mjs` puts them together; `index.html` the page; `dist/` the bundle (ignored).
 - `data/`: JSON for layout and the original's tables, PNG sheets in `pictures/`, FLAC in `sounds/`, and
   `start/` (chip.bin, slow.bin: the original's memory at its title, which the exporters read).
-- `spec/`: Jasmine specs for the shared classes, the game (`spec/game`) and the original's readers.
+- `spec/`: Vitest specs for the shared classes, the game (`spec/game`) and the original's readers.
 - `tools/`: `image.mjs` (the program image), `coverage.mjs`, `coverage-plan.mjs`, `hotspots.mjs`, `scripts.mjs`
   (an object script listed), `original-commands.sh` and `original-play.sh` (the way in), `names.txt`;
   `tools/export/` the exporters; `tools/original/` the readers of the original's memory (the first remake's models,

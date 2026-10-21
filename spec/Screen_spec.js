@@ -1,3 +1,5 @@
+import { describe, it, expect, vi } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import GameEngine from '../lib/GameEngine.js'
 import Screen from '../lib/Screen.js'
 import Hotspots from '../lib/Hotspots.js'
@@ -19,7 +21,7 @@ describe('Screen', () => {
     const plain = new Screen()
     expect(plain.click(1, 2)).toBe(false)
     expect(() => plain.update(0.1, null)).not.toThrow()
-    const s = new Screen({ click: () => true, update: jasmine.createSpy('update') })
+    const s = new Screen({ click: () => true, update: vi.fn() })
     expect(s.click(1, 2)).toBe(true)
     s.update(0.1, 'input')
     expect(s.update).toHaveBeenCalledWith(0.1, 'input')
@@ -58,7 +60,7 @@ describe('Screen', () => {
     const game = engine()
     const seen = []
     // (the engine's events are delivered later: its trigger is watched instead)
-    spyOn(game, 'trigger').and.callFake((name) => { if (name === 'mousedown') seen.push('game') })
+    vi.spyOn(game, 'trigger').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
     const below = new Screen({ click: () => { seen.push('below'); return true } })
     const top = new Screen({ click: (x, y) => { seen.push('top ' + x + ',' + y); return x > 10 } })
     game.showScreen(below)
@@ -85,7 +87,7 @@ describe('Screen', () => {
     expect(order).toEqual(['game', 'shown'])
     game.element.width = 10
     game.element.height = 10
-    const context = jasmine.createSpyObj('context', ['save', 'restore', 'scale', 'translate', 'fillRect'])
+    const context = spyObject('context', ['save', 'restore', 'scale', 'translate', 'fillRect'])
     game.drawOver = () => order.push('over')
     game.drawTop = () => order.push('top')
     game.showScreen(new Screen({ under: true, background: () => order.push('under') }))
@@ -177,7 +179,7 @@ describe('Screen', () => {
   it('should let a click fall through to the game where through() says', () => {
     const game = engine()
     const seen = []
-    spyOn(game, 'trigger').and.callFake((name) => { if (name === 'mousedown') seen.push('game') })
+    vi.spyOn(game, 'trigger').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
     const screen = new Screen({ through: (x, y) => y > 100, click: () => { seen.push('screen'); return true } })
     game.showScreen(screen)
     expect(screen.covers(10, 50)).toBe(true)

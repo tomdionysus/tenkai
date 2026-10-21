@@ -28,9 +28,9 @@ library does. Library behaviour should not change in this phase.
 
 ## Tests
 
-- [ ] Replace Jasmine 2.8 + nyc with Vitest (built-in v8 coverage). The specs
-      are Jasmine-style `describe` / `it` / `expect`; most of the migration is
-      `spyOn` -> `vi.spyOn` and matcher renames.
+- [x] Vitest with v8 coverage: `npm test` runs the library's, the Amiga tools' and every game's specs
+      (`vitest.config.ts` at the root and in each game's folder); `npm run coverage` the library's with
+      coverage.
 - [ ] Use Vitest browser mode (Playwright provider) for anything touching the
       canvas or DOM events. Mocked contexts are why the Phase 0 boot bug was
       invisible to 191 passing tests.
@@ -38,7 +38,7 @@ library does. Library behaviour should not change in this phase.
 
 ## Lint and format
 
-- [ ] Replace ESLint 5 with ESLint 9 flat config using `neostandard` (the
+- [ ] A linter: ESLint 9 flat config using `neostandard` (the
       maintained successor to `standard`, matching the existing JS Standard
       style). Alternatively Biome for lint + format in one tool.
 - [ ] Normalise indentation: JSDoc blocks currently use tabs inside
@@ -46,12 +46,11 @@ library does. Library behaviour should not change in this phase.
 
 ## CI
 
-- [ ] Remove `.travis.yml` and `.coveralls.yml`.
+- [x] No Travis or Coveralls files.
 - [ ] GitHub Actions workflow: install, lint, typecheck, test (Node 24 for
       tooling; browser tests in Chromium, Firefox, WebKit via Playwright).
-- [ ] Coverage: either upload to Coveralls/Codecov from Actions or just publish
-      the summary in the job output. Drop `coveralls` from the `test` script so
-      local `npm test` does not try to upload.
+- [ ] Coverage: either upload to Codecov from Actions or just publish the
+      summary in the job output.
 - [ ] Dependabot or Renovate for the dev dependencies.
 
 ## Docs build

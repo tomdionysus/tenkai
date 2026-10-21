@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Trails from '../lib/Trails.js'
 import GameClient from '../lib/GameClient.js'
 

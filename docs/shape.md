@@ -113,7 +113,7 @@ game needs them at run time.
 
 ## 8. The checks
 
-- **`spec/`**: jasmine specs of the parts and the rules, run with `npm test` from the game's folder.
+- **`spec/`**: Vitest specs of the parts and the rules, run with `npm test` from the game's folder.
 - **`tools/checks/`**: the page run headless in Node ([HeadlessCanvas](api/HeadlessCanvas.md), `GameEngine.attach`)
   and several clients on one server (`LocalSocket`): every screen opened, every button pressed, a soak of
   minutes of play.

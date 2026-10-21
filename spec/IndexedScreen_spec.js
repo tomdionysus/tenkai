@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import IndexedScreen from '../lib/IndexedScreen.js'
 import Palette from '../lib/Palette.js'
 import HeadlessCanvas from '../lib/HeadlessCanvas.js'

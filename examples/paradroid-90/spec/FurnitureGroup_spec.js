@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { FurnitureGroup } from '../tools/original/FurnitureGroup.js'
 
 describe('FurnitureGroup', () => {

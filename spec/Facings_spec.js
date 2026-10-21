@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Facings from '../lib/Facings.js'
 
 describe('Facings', () => {

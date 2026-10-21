@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Font } from '../common/Font.js'
 import { Fonts } from '../common/Fonts.js'
 
@@ -10,7 +11,7 @@ describe('Fonts', () => {
   })
 
   it('should refuse a name with no font', () => {
-    expect(() => fonts().of('NONE')).toThrowError(/no font named NONE/)
+    expect(() => fonts().of('NONE')).toThrow(/no font named NONE/)
   })
 
   it('should give null for a name not in the list, where asked so', () => {

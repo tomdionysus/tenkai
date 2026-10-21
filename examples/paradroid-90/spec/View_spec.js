@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { View } from '../tools/original/View.js'
 
 describe('View', () => {

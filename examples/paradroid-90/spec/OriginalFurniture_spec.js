@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import fs from 'fs'
 import { OriginalFurniture } from '../tools/original/OriginalFurniture.js'
 import { Memory } from '../tools/original/Memory.js'

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import fs from 'fs'
 import { MobLayout } from '../tools/original/MobLayout.js'
 
@@ -20,7 +21,7 @@ describe('MobLayout', () => {
 
   it('should know the references', () => {
     expect(MobLayout.REFERENCES).toEqual({ 0: 'next', 4: 'bandNext', 12: 'parent', 152: 'linked' })
-    expect(layout.field('parent').reference).toBeTrue()
+    expect(layout.field('parent').reference).toBe(true)
     expect(layout.blank().parent).toBeUndefined()
   })
 

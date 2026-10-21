@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { ClipBox } from '../common/ClipBox.js'
 import { Memory } from '../tools/original/Memory.js'
 import { ClipBoxReader } from '../tools/original/ClipBoxReader.js'

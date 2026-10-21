@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Bcd } from '../common/Bcd.js'
 
 describe('Bcd', () => {

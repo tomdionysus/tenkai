@@ -62,7 +62,7 @@ npm run build                                     # dist/main.js
 node server/index.mjs 8071 127.0.0.1          # http://127.0.0.1:8071/ (npm start serves 8070; the checks use 8071-8075)
 npm test                                        # the specs
 npx standard src/ common/ server/game/ server/ tools/
-npx standard --env jasmine spec/
+npx standard spec/
 ```
 
 The page at `?original` shows the 320 x 200 screen at scale 1 from the corner. `/status` on the server's port
@@ -137,7 +137,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `tools/`: the extraction, data and check tools
-- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `spec/`: the Vitest specs, run by `npm test` from this folder (`vitest.config.ts`)
 - `notes/`: findings about the original
 - `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
 - `original/`: the original's own files (git-ignored: your own copy goes here)

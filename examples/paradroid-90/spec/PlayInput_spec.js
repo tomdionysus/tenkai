@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { PlayInput } from '../src/PlayInput.js'
 
 // The engine's keyboard: what is held down, what was pressed this step, and the stick's two axes

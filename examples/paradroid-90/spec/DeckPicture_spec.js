@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { IndexedSurface, IndexedSheet } from '../../../index.js'
 import { DeckPicture } from '../src/DeckPicture.js'
 
@@ -42,7 +43,7 @@ describe('DeckPicture', () => {
   it('should not redraw a cell that has not changed', () => {
     const p = picture()
     p.update(0, { 1: [12, 12] })
-    spyOn(p, 'cell').and.callThrough()
+    vi.spyOn(p, 'cell')
     p.update(0, { 1: [12, 12] })
     expect(p.cell).not.toHaveBeenCalled()
     p.update(0, { 1: [13, 13] })

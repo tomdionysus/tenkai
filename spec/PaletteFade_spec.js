@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import PaletteFade from '../lib/PaletteFade.js'
 import Palette from '../lib/Palette.js'
 import IndexedSurface from '../lib/IndexedSurface.js'

@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { IndexedSurface } from '../../../index.js'
 import { PanelPainter } from '../src/PanelPainter.js'
 
@@ -93,7 +94,7 @@ describe('PanelPainter', () => {
 
     it('should leave out columns the table names no shown sprite for', () => {
       steps.push({ column: 18, glyph: 2, over: false })
-      expect(painter.columns(0, 0, 0).every((c) => c[0][0] === 0)).toBeTrue()
+      expect(painter.columns(0, 0, 0).every((c) => c[0][0] === 0)).toBe(true)
     })
   })
 })

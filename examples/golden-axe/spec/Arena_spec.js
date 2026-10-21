@@ -1,11 +1,12 @@
+import { describe, it, expect, vi } from 'vitest'
 import { Arena } from '../src/Arena.js'
 
 describe('Arena', () => {
   const setUp = () => {
     const sound = { played: [], play (name) { this.played.push(name) } }
     const camera = { x: 100, offscreen: (x, m) => x < 100 - m || x > 420 + m }
-    const floor = { clamp: jasmine.createSpy('clamp') }
-    const arena = new Arena({ floor, camera, sound, random: () => 0.5, onGameOver: jasmine.createSpy('gameOver') })
+    const floor = { clamp: vi.fn() }
+    const arena = new Arena({ floor, camera, sound, random: () => 0.5, onGameOver: vi.fn() })
     arena.player = { team: 'player', x: 200, update () {}, remove () {} }
     return { arena, sound, floor }
   }

@@ -1,8 +1,10 @@
+import { describe, it, expect, vi } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import WebGLScene from '../lib/WebGLScene.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 
 function fakeGL () {
-  return jasmine.createSpyObj('gl', ['viewport', 'clear', 'createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'getShaderInfoLog', 'createProgram', 'attachShader', 'linkProgram', 'getProgramParameter', 'getProgramInfoLog'])
+  return spyObject('gl', ['viewport', 'clear', 'createShader', 'shaderSource', 'compileShader', 'getShaderParameter', 'getShaderInfoLog', 'createProgram', 'attachShader', 'linkProgram', 'getProgramParameter', 'getProgramInfoLog'])
 }
 function fakeCanvas (gl) {
   return () => ({ width: 0, height: 0, style: {}, parentNode: null, getContext: (type) => type === 'webgl2' ? gl : null })
@@ -26,8 +28,8 @@ describe('WebGLScene', () => {
     var order = []
     var scene = new WebGLScene({ width: 320, height: 200, createCanvas: fakeCanvas(gl), render: (g) => order.push(g === gl ? 'render' : 'wrong') })
     var context = new ContextMock2D()
-    context.drawImage.and.callFake(() => order.push('canvas'))
-    spyOn(scene, 'drawScenes').and.callFake(() => order.push('scenes'))
+    context.drawImage.mockImplementation(() => order.push('canvas'))
+    vi.spyOn(scene, 'drawScenes').mockImplementation(() => order.push('scenes'))
     scene.draw(context)
     expect(order).toEqual(['render', 'canvas', 'scenes'])
     expect(context.drawImage).toHaveBeenCalledWith(scene.canvas, 0, 0)
@@ -44,7 +46,7 @@ describe('WebGLScene', () => {
 
   it('should call resized when its size changes', () => {
     var scene = new WebGLScene({ width: 10, height: 10, createCanvas: fakeCanvas(fakeGL()) })
-    spyOn(scene, 'resized')
+    vi.spyOn(scene, 'resized').mockImplementation(() => {})
     scene.resize(64, 48)
     expect(scene.resized).toHaveBeenCalledWith(64, 48)
     expect(scene.width).toEqual(64)
@@ -52,7 +54,7 @@ describe('WebGLScene', () => {
 
   it('should draw only its children without WebGL', () => {
     var scene = new WebGLScene({ width: 10, height: 10, createCanvas: fakeCanvas(null) })
-    var render = spyOn(scene, 'render')
+    var render = vi.spyOn(scene, 'render').mockImplementation(() => {})
     var context = new ContextMock2D()
     scene.draw(context)
     expect(scene.gl).toBe(null)
@@ -62,7 +64,7 @@ describe('WebGLScene', () => {
 
   it('should present itself on the page over the game\'s canvas, hiding it, and withdraw again', () => {
     var gl = fakeGL()
-    var render = jasmine.createSpy('render')
+    var render = vi.fn()
     var scene = new WebGLScene({ createCanvas: fakeCanvas(gl), render })
     var page = fakePage()
     scene.present(page)
@@ -82,13 +84,13 @@ describe('WebGLScene', () => {
     var gl = fakeGL()
     gl.VERTEX_SHADER = 1
     gl.FRAGMENT_SHADER = 2
-    gl.createShader.and.callFake((t) => ({ t }))
-    gl.getShaderParameter.and.callFake((s) => s.t === 1)
-    gl.getShaderInfoLog.and.returnValue('bad')
-    expect(() => WebGLScene.program(gl, 'v', 'f')).toThrowError('fragment shader: bad')
-    gl.getShaderParameter.and.returnValue(true)
-    gl.getProgramParameter.and.returnValue(true)
-    gl.createProgram.and.returnValue('p')
+    gl.createShader.mockImplementation((t) => ({ t }))
+    gl.getShaderParameter.mockImplementation((s) => s.t === 1)
+    gl.getShaderInfoLog.mockReturnValue('bad')
+    expect(() => WebGLScene.program(gl, 'v', 'f')).toThrow('fragment shader: bad')
+    gl.getShaderParameter.mockReturnValue(true)
+    gl.getProgramParameter.mockReturnValue(true)
+    gl.createProgram.mockReturnValue('p')
     expect(WebGLScene.program(gl, 'v', 'f')).toEqual('p')
   })
 })

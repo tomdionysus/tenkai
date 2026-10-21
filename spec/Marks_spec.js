@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Marks from '../lib/Marks.js'
 import Palette from '../lib/Palette.js'
 

@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeAll } from 'vitest'
 import fs from 'fs'
 import { ShipData } from '../common/ShipData.js'
 import { ShipRecord } from '../common/ShipRecord.js'
@@ -13,7 +14,7 @@ describe('ShipData', () => {
   })
 
   it('should give the ship\'s record by its place', () => {
-    expect(ship.record(record.at)).toEqual(jasmine.any(ShipRecord))
+    expect(ship.record(record.at)).toEqual(expect.any(ShipRecord))
     expect(ship.record(record.at).values()).toEqual(record)
   })
 

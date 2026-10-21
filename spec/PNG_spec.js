@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import zlib from 'zlib'
 import PNG from '../lib/PNG.js'
 

@@ -100,7 +100,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `tools/`: the extraction, data and check tools
-- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `spec/`: the Vitest specs, run by `npm test` from this folder (`vitest.config.ts`)
 - `notes/`: findings about the original
 - `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done)
 - `original/`: the original's own files (git-ignored: your own copy goes here)

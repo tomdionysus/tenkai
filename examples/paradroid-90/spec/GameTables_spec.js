@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { GameTables } from '../common/GameTables.js'
 import { Animation } from '../common/Animation.js'
@@ -27,12 +28,12 @@ describe('GameTables', () => {
 
   it('should give a small table by its name', () => {
     const t = tables().table('alertColours')
-    expect(t).toEqual(jasmine.any(Table))
+    expect(t).toEqual(expect.any(Table))
     expect(t.entry(1)).toBe(0x200)
   })
 
   it('should refuse a table it was not given', () => {
-    expect(() => tables().table('nothing')).toThrowError('no table named nothing')
+    expect(() => tables().table('nothing')).toThrow('no table named nothing')
   })
 
   it('should hold the robot classes, by their place 46 a class', () => {
@@ -55,7 +56,7 @@ describe('GameTables', () => {
   it('should give a script global by its offset, and refuse one not exported', () => {
     const t = tables()
     expect(t.global(24)).toBe(0x1234)
-    expect(() => t.global(28)).toThrowError('no script global exported at 28')
+    expect(() => t.global(28)).toThrow('no script global exported at 28')
   })
 
   it('should hold the things named by place, each by its hex place', () => {
@@ -68,14 +69,14 @@ describe('GameTables', () => {
 
   it('should make each animation list by its name, and refuse a name not exported', () => {
     const a = tables().animations.of('droidMaterialising')
-    expect(a).toEqual(jasmine.any(Animation))
+    expect(a).toEqual(expect.any(Animation))
     expect(a.name).toBe('droidMaterialising')
     expect(a.entry(1)).toEqual({ restart: true })
-    expect(() => tables().animations.of('dancing')).toThrowError('no animation list exported named dancing')
+    expect(() => tables().animations.of('dancing')).toThrow('no animation list exported named dancing')
   })
 
   it('should refuse a place with nothing exported', () => {
-    expect(() => tables().clips.of(0x1300)).toThrowError('no clip box exported at 1300')
+    expect(() => tables().clips.of(0x1300)).toThrow('no clip box exported at 1300')
   })
 
   it('should read the whole export', () => {

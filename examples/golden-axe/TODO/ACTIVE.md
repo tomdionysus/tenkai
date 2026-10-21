@@ -36,7 +36,7 @@ Finished work is recorded in `COMPLETED.md`.
   `CharacterSheets`, `Fonts.js` (four BitmapFonts on one sheet) and `Sound.js` (effects and music on SoundManager).
 - `data/`: `stages.json` (the two rounds' floor bands, events and waves), `enemies.json` (the enemy types, variants
   and attacks), `heroes.json` (the three heroes' numbers and attacks).
-- `spec/`: seven Jasmine spec files (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves) and `support/jasmine.json`.
+- `spec/`: seven Vitest spec files (Arena, Enemy, Fighter, Floor, Player, Spawner, Waves), with `vitest.config.ts` in the folder.
 - `tools/`: `build_atlases.py`, which cuts the ripped sheets in `assets/` into regular-grid atlases in `build/`.
 - `assets/`: the rips (sprite sheets, `music/`, `sfx/`), each folder with a `SOURCES.txt` naming where each file
   came from. Copyrighted; see the rules.
@@ -55,8 +55,7 @@ Finished work is recorded in `COMPLETED.md`.
   belong to that repository, not to Tenkai's.
 - 2026-10-15: the state was written up. Nothing has been done to the game since.
 - 2026-10-21: the folder moved from `local/golden-axe` into `examples/golden-axe` of the Tenkai repository, where
-  it is untracked. Left over from the move, to be fixed before anything is run from here: `spec/support/jasmine.json`
-  still names `local/golden-axe/spec` as its `spec_dir`;
+  it is untracked. Left over from the move, to be fixed before anything is run from here:
   `assets/sfx/SOURCES.txt` points at `../../sounds.js` for the sound mapping, which is `src/Sound.js`.
 - Spec counts disagree between the old notes (23 in the state, 26 in the plan); the seven spec files hold 33 `it`
   blocks today.
@@ -115,8 +114,8 @@ Whatever the engine lacks for these goes in a gaps file, as the Monkey Island 2 
 - [ ] H2 The three test pages of the other remakes have no counterpart here.
 - [ ] H3 The 37 Genesis sound effects are mapped to events from their spectrograms, not by ear: check them in the
       sound test (T on the title) and change the numbers in `src/Sound.js`.
-- [ ] H4 The leftovers of the move from `local/golden-axe` (see "Where it stands"): the jasmine config's
-      `spec_dir` (done 2026-10-21) and the sfx SOURCES note. (`assets/` stays tracked: the remake's converted
+- [ ] H4 The leftovers of the move from `local/golden-axe` (see "Where it stands"): the sfx SOURCES
+      note. (`assets/` stays tracked: the remake's converted
       assets are kept in the repository; only originals are not.)
 
 ## Open decisions

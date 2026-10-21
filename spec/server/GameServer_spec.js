@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach } from 'vitest'
 import { GameClient, GameState, Place } from '../../index.js'
 import { GameServer, LocalSocket } from '../../server.js'
 
@@ -129,7 +130,7 @@ describe('GameServer, GameClient and LocalSocket', () => {
     expect(socket.readyState).toEqual(LocalSocket.CLOSED)
   })
 
-  it('should deliver on a new task by default', (done) => {
+  it('should deliver on a new task by default', () => new Promise((done) => {
     const { server } = game()
     const socket = new LocalSocket(server)
     const client = new GameClient({ socket, name: 'a' })
@@ -138,5 +139,5 @@ describe('GameServer, GameClient and LocalSocket', () => {
       expect(client.player.number).toEqual(1)
       done()
     }
-  })
+  }))
 })

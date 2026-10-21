@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Widgets } from '../src/Widgets.js'
 import { Layout } from '../src/Layout.js'
 

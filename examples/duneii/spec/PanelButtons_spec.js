@@ -1,3 +1,4 @@
+import { describe, it, expect, vi } from 'vitest'
 import { PanelButtons } from '../src/PanelButtons.js'
 import { Interaction } from '../src/Interaction.js'
 import { Selection } from '../src/Selection.js'
@@ -12,10 +13,10 @@ describe('PanelButtons', () => {
     const parts = {
       widgets: { rect: () => ({ x: 0, y: 0, width: 10, height: 10 }) },
       selection: new Selection(),
-      orders: { send: jasmine.createSpy('send') },
+      orders: { send: vi.fn() },
       interaction: new Interaction(),
       battle,
-      factory: { show: jasmine.createSpy('show') },
+      factory: { show: vi.fn() },
       units,
       structures,
       actions,

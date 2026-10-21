@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import Cursor from '../lib/Cursor.js'
 import ContextMock2D from './mocks/ContextMock2D.js'
 

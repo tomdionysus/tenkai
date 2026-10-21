@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Furniture } from '../tools/original/Furniture.js'
 import { FurnitureGroup } from '../tools/original/FurnitureGroup.js'
 
@@ -10,7 +11,7 @@ describe('Furniture', () => {
     const f = make()
     expect(f.groups.length).toBe(4)
     f.groups.forEach((g, i) => {
-      expect(g).toEqual(jasmine.any(FurnitureGroup))
+      expect(g).toEqual(expect.any(FurnitureGroup))
       expect(g.index).toBe(i)
     })
   })

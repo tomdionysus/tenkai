@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import PixelRegions from '../js/PixelRegions.js'
 
 describe('PixelRegions', () => {

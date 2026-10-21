@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { Operation } from '../tools/original/Operation.js'
 
 describe('Operation', () => {
@@ -20,7 +21,7 @@ describe('Operation', () => {
   })
 
   it('should throw for a name with no operation', () => {
-    expect(() => Operation.numbers('fly')).toThrowError('no operation named fly')
+    expect(() => Operation.numbers('fly')).toThrow('no operation named fly')
   })
 
   it('should give every number below COUNT a name that maps back to it', () => {

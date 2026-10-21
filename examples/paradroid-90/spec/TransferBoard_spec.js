@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { TransferBoard, OWNERS, VALUES, LEFT, RIGHT, ROW } from '../common/TransferBoard.js'
 
 describe('TransferBoard', () => {
@@ -63,12 +64,12 @@ describe('TransferBoard', () => {
 
   it('should throw for a place off the board', () => {
     const b = new TransferBoard()
-    expect(() => b.cell(140)).toThrowError(/off the transfer board at cell 140/)
-    expect(() => b.cell(-1)).toThrowError(/off the transfer board/)
-    expect(() => b.signedCell(140)).toThrowError(/off the transfer board/)
-    expect(() => b.setCell(140, 0)).toThrowError(/off the transfer board/)
-    expect(() => b.signal(-1)).toThrowError(/off the transfer board/)
-    expect(() => b.setSignal(140, 0)).toThrowError(/off the transfer board/)
+    expect(() => b.cell(140)).toThrow(/off the transfer board at cell 140/)
+    expect(() => b.cell(-1)).toThrow(/off the transfer board/)
+    expect(() => b.signedCell(140)).toThrow(/off the transfer board/)
+    expect(() => b.setCell(140, 0)).toThrow(/off the transfer board/)
+    expect(() => b.signal(-1)).toThrow(/off the transfer board/)
+    expect(() => b.setSignal(140, 0)).toThrow(/off the transfer board/)
     expect(() => b.cell(139)).not.toThrow()
   })
 

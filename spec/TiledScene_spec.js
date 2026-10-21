@@ -1,3 +1,5 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { spyObject } from './helpers/spies.js'
 import TiledScene from '../lib/TiledScene.js'
 import Sheet from '../lib/Sheet.js'
 import Entity from '../lib/Entity.js'
@@ -40,7 +42,7 @@ describe('TiledScene', () => {
       x1.scale = 6
       x1.rotate = 7
       x1.layers = { 1: {} }
-      spyOn(x1, '_drawLayer')
+      vi.spyOn(x1, '_drawLayer').mockImplementation(() => {})
 
       x1.draw(context)
 
@@ -61,9 +63,9 @@ describe('TiledScene', () => {
       x1.addScene('a', scene(1))
       x1.addScene('b', scene(2))
       x1.addScene('c', scene(-1))
-      spyOn(x1, 'drawScenes').and.callThrough()
+      vi.spyOn(x1, 'drawScenes')
       var drawLayer = x1._drawLayer.bind(x1)
-      spyOn(x1, '_drawLayer').and.callFake((ctx, z) => { order.push('layer' + z); drawLayer(ctx, z) })
+      vi.spyOn(x1, '_drawLayer').mockImplementation((ctx, z) => { order.push('layer' + z); drawLayer(ctx, z) })
 
       x1.draw(context)
 
@@ -115,7 +117,7 @@ describe('TiledScene', () => {
 
     it('should draw the subscenes for the layer', () => {
       x1.layers = { 1: [] }
-      spyOn(x1, 'drawScenes')
+      vi.spyOn(x1, 'drawScenes').mockImplementation(() => {})
 
       x1._drawLayer(context, 1)
 
@@ -148,7 +150,7 @@ describe('TiledScene', () => {
       })
       context = new ContextMock2D()
       drawn = []
-      context.drawImage.and.callFake((img, sx, sy, sw, sh, dx, dy) => drawn.push(sx + ',' + sy + '@' + dx + ',' + dy))
+      context.drawImage.mockImplementation((img, sx, sy, sw, sh, dx, dy) => drawn.push(sx + ',' + sy + '@' + dx + ',' + dy))
     })
 
     function catAt (y, elevation = 0) {
@@ -235,17 +237,17 @@ describe('TiledScene', () => {
 
 describe('TiledScene culling', () => {
   it('should draw only the cells that can be seen', () => {
-    var sheet = { tileWidth: 10, tileHeight: 10, draw: jasmine.createSpy('draw'), info: () => ({}) }
+    var sheet = { tileWidth: 10, tileHeight: 10, draw: vi.fn(), info: () => ({}) }
     var row = []
     for (var i = 0; i < 100; i++) row.push([0, 0])
     var layers = [[row, row, row, row, row]]
     var scene = new TiledScene({ sheet, layers })
-    var context = jasmine.createSpyObj('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
+    var context = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
     context.canvas = { width: 30, height: 20 }
     context.getTransform = () => ({ a: 1, b: 0, c: 0, d: 1, e: -500, f: 0 })
     scene.draw(context)
     // Columns 50 to 52, rows 0 and 1
-    expect(sheet.draw.calls.count()).toEqual(6)
+    expect(sheet.draw.mock.calls.length).toEqual(6)
     expect(sheet.draw).toHaveBeenCalledWith(context, [0, 0], 500, 0)
   })
 })

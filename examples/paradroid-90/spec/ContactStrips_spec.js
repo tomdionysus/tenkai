@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { ContactStrips } from '../tools/original/ContactStrips.js'
 
 describe('ContactStrips', () => {
@@ -33,9 +34,9 @@ describe('ContactStrips', () => {
 
   it('should throw for a place off a strip', () => {
     const c = new ContactStrips()
-    expect(() => c.mask(c.across, 112 * 4)).toThrowError(/off the contact strip at 448/)
-    expect(() => c.or(c.down, 400 * 4, 1)).toThrowError(/off the contact strip/)
-    expect(() => c.and(c.down, -4, 1)).toThrowError(/off the contact strip/)
+    expect(() => c.mask(c.across, 112 * 4)).toThrow(/off the contact strip at 448/)
+    expect(() => c.or(c.down, 400 * 4, 1)).toThrow(/off the contact strip/)
+    expect(() => c.and(c.down, -4, 1)).toThrow(/off the contact strip/)
     expect(() => c.mask(c.across, 111 * 4)).not.toThrow()
   })
 

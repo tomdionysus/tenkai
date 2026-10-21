@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest'
 import { RobotClasses } from '../common/RobotClasses.js'
 import { RobotClass } from '../common/RobotClass.js'
 
@@ -9,7 +10,7 @@ describe('RobotClasses', () => {
 
   it('should give a class\'s fields at its offset, 46 a class', () => {
     const c = classes().of(0x2e)
-    expect(c).toEqual(jasmine.any(RobotClass))
+    expect(c).toEqual(expect.any(RobotClass))
     expect(c.frameAdd).toBe(0x33)
     expect(c.speed).toBe(0x0500)
     expect(c.body).toBe(0x00abcdef)
@@ -25,13 +26,13 @@ describe('RobotClasses', () => {
   it('should take the offset as a signed word, refusing one before the table', () => {
     const all = classes()
     expect(all.of(0x1002e)).toBe(all.of(0x2e))
-    expect(() => all.of(0xffd2)).toThrowError('no robot class at -46')
+    expect(() => all.of(0xffd2)).toThrow('no robot class at -46')
   })
 
   it('should refuse an offset between classes or past the last', () => {
     const all = classes()
-    expect(() => all.of(0x10)).toThrowError('no robot class at 16')
-    expect(() => all.of(0x5c)).toThrowError('no robot class at 92')
+    expect(() => all.of(0x10)).toThrow('no robot class at 16')
+    expect(() => all.of(0x5c)).toThrow('no robot class at 92')
   })
 
   it('should give the first class as the droid\'s', () => {
