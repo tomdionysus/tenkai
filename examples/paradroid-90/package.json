@@ -5,7 +5,7 @@
   "description": "Paradroid 90 (Graftgold, Amiga, 1990) remade on Tenkai: a Node server and the page as its client",
   "scripts": {
     "build": "../../node_modules/.bin/esbuild src/main.js --bundle --format=esm --outfile=dist/main.js",
-    "start": "node server/index.mjs",
+    "start": "../../node_modules/.bin/tsx server/index.mjs",
     "test": "../../node_modules/.bin/jasmine --config=spec/support/jasmine.json"
   }
 }

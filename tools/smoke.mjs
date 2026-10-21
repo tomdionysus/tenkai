@@ -12,7 +12,9 @@ import path from 'path'
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname)
 const args = process.argv.slice(2)
 const OUT = args[0] && !args[0].match(/^[a-z0-9-]+$/) ? args.shift() : fs.mkdtempSync(path.join(os.tmpdir(), 'tenkai-smoke-'))
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/chromium', '/usr/bin/google-chrome'].find((p) => fs.existsSync(p))
+// The first of a game's files that exists: its TypeScript, else its JavaScript
+const first = (dir, names) => names.map((n) => path.join(dir, n)).find((p) => fs.existsSync(path.join(ROOT, p)))
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 // Samples the page's largest canvas: its size and how many colours a sparse grid of its pixels has
 const SAMPLE = `(() => {
@@ -27,26 +29,26 @@ const SAMPLE = `(() => {
   for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2])
   return c.width + 'x' + c.height + ', ' + seen.size + ' colours sampled'
 })()`
-// [name, folder, the client's entry for esbuild to serve] or [name, folder, null, how to start its own server (the
+// [name, folder] for a game esbuild serves from its src/main, or [name, folder, how to start its own server (the
 // game's page comes from it: PORT is put in; built first with its npm build)]
 const games = [
-  ['1945', 'examples/1945', 'examples/1945/src/main.js'],
-  ['arkanoid', 'examples/arkanoid', 'examples/arkanoid/src/main.js'],
-  ['tim', 'examples/tim-the-enchanter', 'examples/tim-the-enchanter/src/main.js'],
-  ['golden-axe', 'examples/golden-axe', 'examples/golden-axe/src/main.js'],
-  ['myst', 'examples/myst', 'examples/myst/src/main.js'],
-  ['monkey2', 'examples/monkey2', 'examples/monkey2/src/main.js'],
-  ['blood', 'examples/blood', null, { cmd: ['node', 'server/index.mjs'], env: { PORT: 'PORT' } }],
-  ['duneii', 'examples/duneii', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }],
-  ['k240', 'examples/k240', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }],
-  ['paradroid-90', 'examples/paradroid-90', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }],
-  ['wreckers', 'examples/wreckers', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }]
+  ['1945', 'examples/1945'],
+  ['arkanoid', 'examples/arkanoid'],
+  ['tim', 'examples/tim-the-enchanter'],
+  ['golden-axe', 'examples/golden-axe'],
+  ['myst', 'examples/myst'],
+  ['monkey2', 'examples/monkey2'],
+  ['blood', 'examples/blood', { args: [], env: { PORT: 'PORT' } }],
+  ['duneii', 'examples/duneii', { args: ['PORT', '127.0.0.1'] }],
+  ['k240', 'examples/k240', { args: ['PORT', '127.0.0.1'] }],
+  ['paradroid-90', 'examples/paradroid-90', { args: ['PORT', '127.0.0.1'] }],
+  ['wreckers', 'examples/wreckers', { args: ['PORT', '127.0.0.1'] }]
 ]
 const only = args
 fs.mkdirSync(OUT, { recursive: true })
 console.log('screenshots in ' + OUT)
 let port = 8600
-for (const [name, dir, entry, serve] of games) {
+for (const [name, dir, serve] of games) {
   if (only.length && !only.includes(name)) continue
   port++
   let esb
@@ -57,8 +59,9 @@ for (const [name, dir, entry, serve] of games) {
     const put = (v) => String(v).replace('PORT', String(port))
     const env = Object.assign({}, process.env)
     for (const [k, v] of Object.entries(serve.env || {})) env[k] = put(v)
-    esb = spawn(serve.cmd[0], serve.cmd.slice(1).map(put), { cwd: path.join(ROOT, dir), env, stdio: ['pipe', 'ignore', 'ignore'] })
-  } else esb = spawn(path.join(ROOT, 'node_modules/.bin/esbuild'), [entry, '--bundle', '--outfile=' + dir + '/dist/main.js', '--servedir=' + dir, '--serve=127.0.0.1:' + port], { cwd: ROOT, stdio: ['pipe', 'ignore', 'ignore'] })
+    const server = path.relative(dir, first(dir, ['server/index.ts', 'server/index.mjs']))
+    esb = spawn(path.join(ROOT, 'node_modules/.bin/tsx'), [server, ...serve.args.map(put)], { cwd: path.join(ROOT, dir), env, stdio: ['pipe', 'ignore', 'ignore'] })
+  } else esb = spawn(path.join(ROOT, 'node_modules/.bin/esbuild'), [first(dir, ['src/main.ts', 'src/main.js']), '--bundle', '--outfile=' + dir + '/dist/main.js', '--servedir=' + dir, '--serve=127.0.0.1:' + port], { cwd: ROOT, stdio: ['pipe', 'ignore', 'ignore'] })
   const cport = 9500 + Math.floor(Math.random() * 90)
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-'))
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + cport, '--user-data-dir=' + profile, '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--window-size=1280,800', 'about:blank'], { stdio: 'ignore' })

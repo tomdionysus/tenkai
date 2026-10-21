@@ -21,7 +21,7 @@ const members = (cls) => {
 
 const files = []
 for (const d of process.argv.slice(2)) {
-  for (const f of fs.readdirSync(d, { recursive: true })) if (/\.m?js$/.test(f) && !/node_modules|\bdist\b/.test(f)) files.push(path.join(d, f))
+  for (const f of fs.readdirSync(d, { recursive: true })) if (/\.m?[jt]s$/.test(f) && !/node_modules|\bdist\b/.test(f)) files.push(path.join(d, f))
 }
 // Each class with its base and the fields its own body assigns (the body: from its head to the next class or the end)
 const classes = new Map()
