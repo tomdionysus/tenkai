@@ -1,4 +1,4 @@
-import { GameEngine, Entity, Scene } from '../../../index.js'
+import { GameEngine, Entity, Scene, Page } from '../../../index.js'
 import sheets from './sprites.js'
 import Actor from './actor.js'
 import { Ocean, Hud } from './scenes.js'
@@ -10,8 +10,9 @@ const PLAYER_SHOT_SPEED = 720
 const ENEMY_SHOT_SPEED = 230
 
 const rand = (min, max) => min + Math.random() * (max - min)
-const randInt = (n) => Math.floor(Math.random() * n)
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+// Where the browser keeps the high score
+const HIGH_SCORE = 'tenkai-1945-high-score'
 
 /**
  * 1945: a vertically scrolling shoot-em-up. Fly a P-38 over the Pacific, shoot down fighters and bombers, sink
@@ -34,10 +35,11 @@ class Game1945 extends GameEngine {
       }
     }, options))
     this.addAsset('sprites', 'assets/sprite.png')
+    this.page = options.page
 
     this.nextId = 0
     this.score = 0
-    this.highScore = loadHighScore()
+    this.highScore = Number(this.page.stored(HIGH_SCORE, 0)) || 0
     this.health = 100
     this.weaponLevel = 0
   }
@@ -105,7 +107,7 @@ class Game1945 extends GameEngine {
   endGame () {
     if (this.score > this.highScore) {
       this.highScore = this.score
-      saveHighScore(this.score)
+      this.page.store(HIGH_SCORE, this.score)
     }
     this.setMode(this.gameOverMode)
   }
@@ -254,8 +256,8 @@ class Game1945 extends GameEngine {
 
   // A line of five small fighters following a curved path
   spawnSquadron () {
-    var livery = randInt(4)
-    var pattern = ['column', 'fromLeft', 'fromRight'][randInt(3)]
+    var livery = this.page.random(0, 3)
+    var pattern = ['column', 'fromLeft', 'fromRight'][this.page.random(0, 2)]
     var x0 = rand(90, this.width - 90)
     var y0 = rand(90, 260)
     var path = {
@@ -460,8 +462,8 @@ class Game1945 extends GameEngine {
       y,
       vy: OCEAN_SPEED,
       scale: rand(1.4, 2.6),
-      angle: randInt(4) * Math.PI / 2,
-      tile: [randInt(3), 0]
+      angle: this.page.random(0, 3) * Math.PI / 2,
+      tile: [this.page.random(0, 2), 0]
     }))
   }
 
@@ -546,20 +548,6 @@ class GameOver {
   }
 }
 
-function loadHighScore () {
-  try {
-    return parseInt(window.localStorage.getItem('tenkai-1945-high-score'), 10) || 0
-  } catch (e) {
-    return 0
-  }
-}
-
-function saveHighScore (score) {
-  try {
-    window.localStorage.setItem('tenkai-1945-high-score', String(score))
-  } catch (e) {}
-}
-
-var game = new Game1945({ targetId: 'game' })
+var game = new Game1945({ targetId: 'game', page: new Page({ window }) })
 game.start()
 window.game = game

@@ -1,9 +1,7 @@
 # 1945
 
-A vertically scrolling shoot-em-up built with Tenkai, after
-[1945](https://github.com/tomdionysus/1945). The original was a multiplayer, free-roaming
-game with a Node server. This is a single-player arcade take on the same idea, written from
-scratch against the Tenkai API. Only the sprite sheet (`assets/sprite.png`) is reused.
+A vertically scrolling shoot-em-up on Tenkai: a single-player arcade game whose sprite sheet
+(`assets/sprite.png`) is from [1945](https://github.com/tomdionysus/1945).
 
 ## Run
 
@@ -33,20 +31,23 @@ Then open http://localhost:8045.
 ## What it shows
 
 - The engine's start screen (`startScreen`), which waits for a click or key so sound may play
-- `GameEngine` subclass with `init()` for setup and `update(dt)` for game logic
+- A `GameEngine` subclass with `init()` for setup and `update(dt)` for game logic
 - Scenes as draw layers: ocean, ships, aircraft, HUD (`Scene` z order)
-- Custom `Scene.draw()` for a procedural background (`Ocean`) and HUD text (`Hud`)
-- `Entity` with `tileOffsetX`, `tileOffsetY` and `tileSpacing` to use regions of a sprite sheet with borders
-  between tiles (`sprites.js`)
-- Looping and one-shot animations with `addAnimation` / `animateStart` and `onStop`
+- A scene's `background` and `foreground` for a procedural background (`Ocean`) and HUD text (`Hud`)
+- One image, many `Sheet`s: each a region of the sprite sheet with its offset, tile size and spacing
+  (`sprites.js`), with its clips given as a row's `count` or `columns`, or as `frames` where a frame has its own
+  delay
+- Looping and one-shot clips with `play`, and a clip's end callback removing an explosion
 - Child entities: hit-flash silhouettes drawn over their parent aircraft
+- `Page` for the browser's storage (the high score) and random numbers
+- Modes: title, playing, game over; timers with `after`
 
 ## Files
 
-- `main.js`: the game (states, spawning, weapons, collisions)
-- `actor.js`: a game object wrapping an `Entity`, positioned and rotated about its centre
-- `scenes.js`: the `Ocean` and `Hud` scenes
-- `sprites.js`: sprite sheet regions
+- `src/main.js`: the game (modes, spawning, weapons, collisions)
+- `src/actor.js`: a game object wrapping an `Entity`, positioned and rotated about its centre
+- `src/scenes.js`: the `Ocean` and `Hud` scenes
+- `src/sprites.js`: the sprite sheet's regions as sheets, with their clips
 
 ## Layout
 

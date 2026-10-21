@@ -1,12 +1,7 @@
 # Tim the Enchanter
 
-Gallagher the cat explores a dungeon room, one tile at a time. There is also a map editor, which edits
-the room in place.
-
-This is a 2018 prototype brought up to date. The original ran on an early version of Tenkai's ideas,
-with its own engine classes, a Node server to deliver the map, and a separate editor page. This version
-keeps the room, the cat, the flickering torch, the walls and exits, and the editor, but it is written
-against the current Tenkai API, runs as a static page, and puts the editor in the same page as the game.
+Gallagher the cat explores a dungeon room, one tile at a time, behind the furniture and up onto it, with a
+flickering torch, walls and exits. A map editor in the same page edits the room in place.
 
 ## Run
 
@@ -33,7 +28,7 @@ Then open http://localhost:8048.
 | X | | Revert to the original map |
 
 In the editor, solid cells are tinted red and exits are outlined in green. To change the map for good,
-save it with Z and paste the JSON from the console into `map.json`.
+save it with Z and paste the JSON from the console into `data/map.json`.
 
 ## What it shows
 
@@ -42,16 +37,17 @@ save it with Z and paste the JSON from the console into `map.json`.
   the bed and the tables, with no drawing code of his own.
 - A tileset described as data (`assets/tileset_dungeon.json`): which tiles are flat and which upright, how
   high each is, which row its object stands in, which are solid, and the furniture as whole objects.
-- A map that is plain data (`map.json`), with solidity coming from the tiles.
+- A map that is plain data (`data/map.json`), with solidity coming from the tiles; the editor's copy kept in
+  the browser's storage through `Page`.
 - Grid movement with smooth steps between cells, driven by `update(dt)` and `input.latest(...)`.
 - Clips from a character sheet anchored at the feet, and a torch clip from the tileset.
 - Modes: playing and editing.
 
 ## Files
 
-- `main.js`: the game, Gallagher and walking.
-- `editor.js`: the map editor, a mode.
-- `map.json`: the room, converted from the original's map data.
+- `src/main.js`: the game, Gallagher and walking.
+- `src/editor.js`: the map editor, a mode.
+- `data/map.json`: the room.
 - `assets/tileset_dungeon.json`: what each tile of the dungeon tileset is.
 
 ## Layout
@@ -80,5 +76,4 @@ The game, its design and the map are by Tom Cully. The art is open assets, used 
   [Updated Cat & Dog Sprites](https://www.rpgmakercentral.com/topic/24679-updated-cat-dog-sprites) on
   RPG Maker Central.
 
-`assets/animals.png` and `assets/tileset_world.png` came over from the original project for what lies
-beyond the room's doors. Nothing uses them yet.
+`assets/animals.png` and `assets/tileset_world.png` are not used by the game.

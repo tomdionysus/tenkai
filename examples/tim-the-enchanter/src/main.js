@@ -1,4 +1,4 @@
-import { GameEngine, TiledScene, Entity, Sheet } from '../../../index.js'
+import { GameEngine, TiledScene, Entity, Sheet, Page } from '../../../index.js'
 import ORIGINAL_MAP from '../data/map.json' with { type: 'json' }
 import TILESET from '../assets/tileset_dungeon.json' with { type: 'json' }
 import Editor from './editor.js'
@@ -33,6 +33,7 @@ class TimTheEnchanter extends GameEngine {
     }, options))
     this.addAsset('dungeon', 'assets/tileset_dungeon.png')
     this.addAsset('gallagher', 'assets/gallagher.png')
+    this.page = options.page
     this.message = null
   }
 
@@ -54,7 +55,7 @@ class TimTheEnchanter extends GameEngine {
 
     this.play = new Play(this)
     this.editor = new Editor(this)
-    this.loadMap(savedMap() || copy(ORIGINAL_MAP))
+    this.loadMap(this.page.stored(SAVE_KEY) || copy(ORIGINAL_MAP))
     this.setMode(this.play)
 
     this.on('mousedown', () => { if (this.mode.click) this.mode.click(this.mouseX, this.mouseY) })
@@ -91,12 +92,12 @@ class TimTheEnchanter extends GameEngine {
   }
 
   saveMap () {
-    try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(this.map)) } catch (e) {}
+    this.page.store(SAVE_KEY, this.map)
     console.log(JSON.stringify(this.map))
   }
 
   revertMap () {
-    try { window.localStorage.removeItem(SAVE_KEY) } catch (e) {}
+    this.page.store(SAVE_KEY, undefined)
     this.loadMap(copy(ORIGINAL_MAP))
   }
 
@@ -251,19 +252,10 @@ class Play {
   }
 }
 
-function savedMap () {
-  try {
-    var saved = window.localStorage.getItem(SAVE_KEY)
-    return saved ? JSON.parse(saved) : null
-  } catch (e) {
-    return null
-  }
-}
-
 function copy (o) {
   return JSON.parse(JSON.stringify(o))
 }
 
-var game = new TimTheEnchanter({ targetId: 'game' })
+var game = new TimTheEnchanter({ targetId: 'game', page: new Page({ window }) })
 game.start()
 window.game = game
