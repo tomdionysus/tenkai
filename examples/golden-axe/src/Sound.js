@@ -1,9 +1,8 @@
 /**
  * Golden Axe's sounds on Tenkai's SoundManager: effects by name, overlapping, and music streamed.
  *
- * The effects are 37 unnamed WAVs ripped from the Genesis version; the arcade samples are not available.
- * Which file plays for which event was chosen from spectrograms, not by ear. Use the sound test
- * (T on the title screen) to check, and change the numbers here.
+ * The effects are the Genesis version's 37 numbered WAVs; EFFECTS says which plays for which event. The sound
+ * test (T on the title screen) plays them by number.
  */
 import { SoundManager } from '../../../index.js'
 
@@ -28,8 +27,9 @@ const EFFECT_COUNT = 37
 const MUSIC_VOLUME = 0.6
 
 export class Sound extends SoundManager {
-  constructor () {
-    super({ base: 'assets/' })
+  /** @param {object} options `context`: the engine's AudioContext (optional) */
+  constructor ({ context } = {}) {
+    super({ base: 'assets/', context })
   }
 
   /** The effects by name, each the number of its file. */

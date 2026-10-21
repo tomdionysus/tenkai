@@ -45,9 +45,12 @@ export class StageFactory {
    */
   make (def, hero, carry, { onNextRound, onGameOver }) {
     const numbers = this.heroes[hero]
+    // The stage's picture on the world scene
     const world = this.world
-    world.image = this.asset(def.image).element
-    world.imageSize = [def.width, def.height]
+    world.asset = this.asset(def.image)
+    world.width = def.width
+    world.height = def.height
+    world.visible = true
     this.setFar(def.far)
     const floor = new Floor(def, this.view.width)
     // The arcade's camera: the hero 150 ahead of the left edge, two pixels a step, forward only, held at an

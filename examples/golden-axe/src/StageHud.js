@@ -5,14 +5,12 @@ export class StageHud {
   /**
    * @param {object} parts
    * @param {Fonts} parts.fonts
-   * @param {HTMLImageElement} parts.pots The items sheet (the pot is its first cell)
-   * @param {object} parts.potsMeta The items atlas: `anchorX`, `cellHeight`
+   * @param {PictureAtlas} parts.pots The pot picture, `pot`
    * @param {{width: number, height: number}} parts.view The screen's size
    */
-  constructor ({ fonts, pots, potsMeta, view }) {
+  constructor ({ fonts, pots, view }) {
     this.fonts = fonts
     this.pots = pots
-    this.potsMeta = potsMeta
     this.view = view
   }
 
@@ -31,11 +29,8 @@ export class StageHud {
       context.fillRect(0, 0, SCREEN_W, SCREEN_H)
     }
     // Magic pots along the top, as in the arcade
-    const meta = this.potsMeta
     f.draw(context, 'MAGIC', 8, 6, 'orange')
-    for (let i = 0; i < p.pots; i++) {
-      context.drawImage(this.pots, meta.anchorX - 7, 4, 14, meta.cellHeight - 4, 50 + i * 12, 0, 14, meta.cellHeight - 4)
-    }
+    for (let i = 0; i < p.pots; i++) this.pots.draw(context, 'pot', 50 + i * 12, 0)
     // Player panel along the bottom: name, life bars after it, lives and score
     const bars = 6 + f.blue.measure(view.name).width + 4
     const lives = bars + p.maxBars * 14 + 4

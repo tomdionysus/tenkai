@@ -15,7 +15,7 @@ export class Stage {
    * @param {Camera} parts.camera
    * @param {Player} parts.player
    * @param {Alex} parts.alex The intro's Alex, or null
-   * @param {Scene} parts.world The world scene (placed under the camera, frozen by the hit-stop)
+   * @param {BackgroundScene} parts.world The world scene: the stage's picture (placed under the camera, frozen by the hit-stop)
    * @param {BackgroundScene} parts.far The far strip (scrolled at its fraction)
    * @param {Input} parts.input Start skips the intro
    * @param {object} parts.music `stop()`: the round clear's silence
@@ -119,10 +119,10 @@ export class Stage {
     }
   }
 
-  /** Everything off the world scene, the far strip hidden. */
+  /** Everything off the world scene, the world and the far strip hidden. */
   destroy () {
     this.arena.removeAll()
-    this.world.image = null
+    this.world.visible = false
     this.far.visible = false
   }
 }

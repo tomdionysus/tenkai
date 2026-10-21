@@ -27,7 +27,6 @@ export class TitleScreen {
   update () {
     this.timer++
     if (this.input.pressed('start')) {
-      this.sound.resume()
       this.sound.playTrack('coin', false)
       this.flow.select()
     } else if (this.input.pressed('test')) {

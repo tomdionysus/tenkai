@@ -14,7 +14,7 @@ const MUSIC = ['coin', 'player-select', 'wilderness', 'battlefield', 'thief', 'o
 export class Flow {
   /**
    * @param {object} parts
-   * @param {object} parts.engine `setMode(mode)`, `after(seconds, fn)`: the engine
+   * @param {object} parts.engine `setMode(mode)`, `mode`, `after(seconds, fn)`: the engine
    * @param {{width: number, height: number}} parts.view The screen's size
    * @param {object[]} parts.stages The rounds' layouts (data/stages.json)
    * @param {StageFactory} parts.stageFactory
@@ -38,7 +38,6 @@ export class Flow {
     this.sound = sound
     this.round = 0
     this.hero = 'ax'
-    this.current = null
   }
 
   // What every screen is given
@@ -47,12 +46,11 @@ export class Flow {
   }
 
   show (screen) {
-    this.current = screen
     this.engine.setMode(screen)
   }
 
   /** Whether a screen is the one showing (a delayed tune only if it still is). */
-  isCurrent (screen) { return this.current === screen }
+  isCurrent (screen) { return this.engine.mode === screen }
 
   after (seconds, fn) { this.engine.after(seconds, fn) }
 
