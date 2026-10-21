@@ -1,4 +1,4 @@
-# The front end's data for the remake (src/title.js, src/ending.js; notes/frontend.md), from the
+# The front end's data for the remake (src/Title.ts, src/Ending.ts; notes/frontend.md), from the
 # disk image, build/game.bin and the remake's own tiles; no emulation:
 #   python3 -I tools/frontend_data.py
 # Writes into data/:
@@ -14,7 +14,7 @@
 #   frontend-tiles.png    data/tiles.png as indices (the table's background)
 # The pictures are palette indices, not colours, because the original fades and flashes its palettes and ORs
 # bitplanes together: each PNG is 8-bit grey with grey = index x 17 (0 black ... 15 white), so a viewer shows
-# it and the remake reads the index back as grey / 17 (src/indexed.js).
+# it and the remake reads the index back as grey / 17 (src/FrontendAssets.ts).
 import json
 import os
 import struct

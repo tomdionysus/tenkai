@@ -1,4 +1,4 @@
-# The map and information screens' data for the remake (src/screens.js), from tools/screens.py's export
+# The map and information screens' data for the remake (src/Screens.ts), from tools/screens.py's export
 # (build/screens/export) and the main program (build/game.bin, loaded at $7DC):
 #
 #   python3 tools/screens_data.py

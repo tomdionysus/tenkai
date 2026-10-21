@@ -1,12 +1,12 @@
 # Wreckers' game server
 
-The game runs only here, under Node (`server/index.mjs`); every page is a client of it through Tenkai's
+The game runs only here, under Node (`server/index.ts`); every page is a client of it through Tenkai's
 `GameClient` (Tenkai is a client-side framework). The classes it is built from are Tenkai's server kit
 (`tenkai/server`, `docs/api/server.md`; its specs in the repository's `spec/server/`).
 
 ## How it is put together
 
-`server/index.mjs` is the composition root and nothing else: it builds each part and gives it what it needs.
+`server/index.ts` is the composition root and nothing else: it builds each part and gives it what it needs.
 
 ```
 Logger ──────────────┬──────────────┬──────────────┐
@@ -33,7 +33,7 @@ Built to run for days:
 - **Liveness**: a ping every 15 s; a client silent for 45 s is closed, so its player leaves and the officer is free.
 - **Errors** in a tick or a message are logged and the game goes on; nothing is kept for a connection once it closes.
 - **`/status`** reports the players, the tick, the clock's times, the connections, the memory and the uptime.
-- **The soak check** (`node --expose-gc tools/checks/soak.mjs [minutes]`) plays three clients for minutes of game
+- **The soak check** (`node --expose-gc --import tsx tools/checks/soak.ts [minutes]`) plays three clients for minutes of game
   time and prints the tick cost, what is sent and the heap every 500 ticks: the heap stays flat (about 9 MB over
   20 minutes); what is sent grows with the aliens.
 

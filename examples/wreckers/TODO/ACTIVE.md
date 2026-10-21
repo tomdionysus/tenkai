@@ -5,7 +5,7 @@ David Whittaker) is an isometric Amiga game: the crew of space station Beacon 04
 ten programmable droids, against the plasmodian spores eating through the hull, inside with weapons and outside in
 spacesuits with jetpacks, while the station's systems are kept from self-destruct. The remake was reverse engineered
 from the original's own 68000 code and data (disassembled, and run in the emulated Amiga of the Amiga kit) and built
-on Tenkai: the game runs in a Node server (`server/index.mjs`, on Tenkai's server kit), and the page is
+on Tenkai: the game runs in a Node server (`server/index.ts`, on Tenkai's server kit), and the page is
 a Tenkai client that draws what the server sends and sends what its player holds and does. Up to three players, one
 per officer, play at once.
 
@@ -22,18 +22,18 @@ Rules that hold for all of it:
 - One class per file, named after it; no free functions beyond trivial private helpers; no god classes;
   collaborators given to a class, never reached for; a switch over one value, not an if chain.
 - No address of the original in `src`: a rule's comment says what the rule is; the link to the original's
-  routine is in `notes/sources/<Class>.md`. `tools/noaddresses.mjs` keeps it so.
+  routine is in `notes/sources/<Class>.md`. `tools/noaddresses.ts` keeps it so.
 - Fidelity is closed (the user, 2026-10-11: "we're beyond fidelity now"): the game is improved on, not matched, and
   no new comparisons with the original are made. But one player alone must still play the original's game tick for
   tick, and the recorded traces are the gates after every change: `npm test`
-  (the Vitest specs); `node tools/stationcheck.mjs
-  build/mc/station-2500.json` and `station-s31.json`; `TRACE=build/mc/move-11.json node tools/movecheck.mjs 11 2000`;
-  `node tools/checks/roundtrip.mjs`; `node tools/checks/players.mjs`; the frame scripts played live headless (`node
-  tools/frames/live.mjs examples/wreckers/frames/play.json --url ... --shots <dir>`, and `consoles.json`), the whole
+  (the Vitest specs); `npx tsx tools/stationcheck.ts
+  build/mc/station-2500.json` and `station-s31.json`; `TRACE=build/mc/move-11.json npx tsx tools/movecheck.ts 11 2000`;
+  `npx tsx tools/checks/roundtrip.ts`; `npx tsx tools/checks/players.ts`; the frame scripts played live headless (`npx tsx
+  tools/frames/live.ts examples/wreckers/frames/play.json --url ... --shots <dir>`, and `consoles.json`), the whole
   output read for `page error`; a lint with `standard` run from inside `examples/wreckers`; the four test pages loaded
   without errors; then the game in a visible tab. Not the frame baselines in `frames/*.baseline.json` (the user,
   2026-10-12: "we're beyond that").
-- Testing uses a private server (`node server/index.mjs 8054 127.0.0.1`), never the user's own on 8053.
+- Testing uses a private server (`npx tsx server/index.ts 8054 127.0.0.1`), never the user's own on 8053.
 - What the user reports seeing is taken as correct and investigated as reported.
 
 Finished work is recorded in `COMPLETED.md`.
@@ -62,19 +62,19 @@ Finished work is recorded in `COMPLETED.md`.
   `notes/sources/<Class>.md`, the links from each class's rules to the original's routines and tables.
 - `tools/`: the export, capture and tracing tools for this game (Python on the Amiga kit: `play.py`, `export.py`,
   `sounds.py`, `screens*.py`, `terminals_*.py`, `battlepod*.py`, `frontend_*.py`, `stationtrace.py`,
-  `movetrace.py`...; Node: `remake_assets.mjs`, `stationcheck.mjs`, `movecheck.mjs`, `noaddresses.mjs`,
-  `samecode.mjs`, `sources.mjs`, the probes), `tools/checks/` (`station.js`, `move.js`, `roundtrip.mjs`,
-  `players.mjs`, `second-player.mjs`, `soak.mjs`), and `names.txt`, the names given to the original's addresses.
-- ``: the game. `server.mjs` (the composition root under Node), `server/` (`GameServer`, `TickClock`,
+  `movetrace.py`...; Node: `remake_assets.ts`, `stationcheck.ts`, `movecheck.ts`, `noaddresses.ts`,
+  `samecode.ts`, `sources.ts`, the probes), `tools/checks/` (`station.ts`, `move.ts`, `roundtrip.ts`,
+  `players.ts`, `second-player.ts`, `soak.ts`), and `names.txt`, the names given to the original's addresses.
+- ``: the game. `server/index.ts` (the composition root under Node), `server/` (`GameServer`, `TickClock`,
   `WebSocketServer`, `WebSocketConnection`, `StaticFiles`, `StatusReport`, `Logger`, `LocalSocket`, and a README of
   how they fit), `src/` (the game's classes the server runs, `Sector`, `Station` and its agents, and the client's,
-  `Wreckers.js`, `ClientAssembly` and its ports and parts), `data/` (the 22 JSON tables, the pictures as PNG, and
+  `Wreckers.ts`, `ClientAssembly` and its ports and parts), `data/` (the 22 JSON tables, the pictures as PNG, and
   `sound/effects` and `sound/music` as FLAC), `out/` (ignored, the built bundle), `index.html`, `check.html` (the
   station and movement checks drawn in the browser), the four test pages (`menu.html`, `screens.html`,
   `terminals.html`, `frontend.html`), and `traces`, a link to `build/mc` for `check.html`.
 - `spec/`: the Vitest specs of the server's classes and the client's parts, with `vitest.config.ts` in the folder.
 - `frames/`: the frame scripts (`play.json`, `consoles.json`, `two.json`, `podflight.json`, `lifts.json`,
-  `outside.json`, `death.json`...) that `tools/frames/live.mjs` plays against a running server, and their
+  `outside.json`, `death.json`...) that `tools/frames/live.ts` plays against a running server, and their
   `.baseline.json` from before the fidelity line was drawn (kept, not compared).
 - `TODO/`: this plan and `COMPLETED.md`.
 
@@ -93,9 +93,9 @@ Finished work is recorded in `COMPLETED.md`.
   that evening.
 - 2026-10-14: taken up again for Tenkai 0.4.0 (the `Page`, `Input` keys, `Hotspots` by box), a third pass that gave
   the engine `FrameClock`, `Ticker`, `Page.download` and `pickJson`, `Screen.shown` and `through`,
-  `IsometricScene.glide` and `Palette.map`, and the client rebuilt as objects (`Wreckers.js` from 1,190 lines to
+  `IsometricScene.glide` and `Palette.map`, and the client rebuilt as objects (`Wreckers.ts` from 1,190 lines to
   330; `ClientAssembly`, six ports and eleven parts, 60 specs). The gates above all held at the end of it.
-- The playable game today: three players over `server/index.mjs`, each page a client with no game rules in it;
+- The playable game today: three players over `server/index.ts`, each page a client with no game rules in it;
   every screen that filled the original's frame is a Tenkai `Screen` over the live game; the commander screen is the
   lobby; one player alone plays the original's game tick for tick. No pause, no saving, no high score table.
 - Unclear or disagreeing in the old files, to check in a tab: `LOCAL-ONLY.md` (2026-10-14) says the menu's RS, RL,
@@ -103,8 +103,8 @@ Finished work is recorded in `COMPLETED.md`.
   the menu's dead buttons are gone (only NEW and quit left) and pause with them, and that the score is gone. The
   README's controls follow `LOCAL-ONLY.md`, the later of the two, except P, which is left out as pause is gone.
 - The Amiga kit the tools import was `tools/amiga`; the tools and the old notes still name it so, as
-  `../../tools/amiga` from this folder, and `tools/wreckers.py`, `tools/sources.mjs`, `tools/samecode.mjs`,
-  `tools/noaddresses.mjs`, `tools/checks/roundtrip.mjs`, the two probes, `server/index.mjs`,
+  `../../tools/amiga` from this folder, and `tools/wreckers.py`, `tools/sources.ts`, `tools/samecode.ts`,
+  `tools/noaddresses.ts`, `tools/checks/roundtrip.ts`, the two probes, `server/index.ts`,
   `server/README.md` and `notes/BRIEF.md` still say `examples/wreckers` in their comments. 
   The repository has a `tools/amiga/` folder with the kit's layout (its README still says `examples/wreckers/`).
 - `data/` (graphics, the map, texts and sounds taken from the disk, 48 files and the sound folders) is
@@ -133,23 +133,23 @@ Finished work is recorded in `COMPLETED.md`.
       `inPod`, `droids`; the tick the station's parts and the officers' phase calls), not the whole station; the
       magic numbers of each class named as it becomes an agent (state numbers such as `0x0a`-`0x11`, flag bits,
       packed encodings unpacked into fields).
-- [ ] A4 Each server class loading its own data file (a static `files` list or `load(loader)`): `server/index.mjs`
+- [ ] A4 Each server class loading its own data file (a static `files` list or `load(loader)`): `server/index.ts`
       still reads the 12 tables (`world`, `officer`, `shots`, `lifts`, `aliens`, `messages`, `officers`, `droids`,
       `outside`, `battlepod`, `screens`, `terminals`) and hands them to `Sector`; a station's own data (map, world,
       occluders, entry points) loaded per station, so a second station can have different data.
 - [ ] A5 The data files' keys renamed to game names (`aliens.json`'s `table`, `zombie`, `e`, `f` and the rest): the
-      export tools (`tools/*.py`, `tools/remake_assets.mjs`) changed to write them and re-run against the
+      export tools (`tools/*.py`, `tools/remake_assets.ts`) changed to write them and re-run against the
       emulator's captures, since the files are regenerated from the disk and never edited by hand. Until then the
       classes read the keys as they are.
-- [ ] A6 The snapshot check (`tools/checks/snapshot.js`, not written): a `Sector` with one station run scripted in
+- [ ] A6 The snapshot check (`tools/checks/snapshot.ts`, not written): a `Sector` with one station run scripted in
       Node equals the browser's after the same commands; a sector with two stations of the same data and different
       seeds (each station's `Random` seeded from the sector's seed and the station's number) ticks both, and each
-      station's snapshot equals that station run alone. `tools/checks/roundtrip.mjs` covers one station today.
+      station's snapshot equals that station run alone. `tools/checks/roundtrip.ts` covers one station today.
 - [ ] A7 `window.game` kept only as a debugging handle (the frame scripts' hooks `game.act`, `game.screens`,
       `game.console`, `game.zone`, `game.factoryOpen`, `game.ticker`, `game.archive`, `game.scanner`,
       `game.topScreen` still use it).
 - [ ] A8 A test that drives two or three browser windows at once against the Node server (today: `frames/two.json`
-      played with `tools/checks/second-player.mjs` as the other player, and `tools/checks/players.mjs` with four
+      played with `tools/checks/second-player.ts` as the other player, and `tools/checks/players.ts` with four
       clients on one sector in Node).
 - [ ] A9 A second station: the structure allows it (the sector ticks its stations in a fixed order; moving an officer
       between stations is a sector operation at an entry point, with no caller yet). What it is and how officers
@@ -171,7 +171,7 @@ Finished work is recorded in `COMPLETED.md`.
 - [ ] T5 Left as they are on 2026-10-14, to revisit only if they get in the way: the screens' pointer (the engine's
       `mouseX` is current whether or not a screen is on top, `Screen.pointer` only while it is); `OutsideClear` (an
       RGBA flood with a dark threshold, not `clearEdges`' one colour); the view's shake (a count from the server,
-      not a pattern); `check.js` and the four test pages as scripts (they are from before the fullscreen window and
+      not a pattern); `check.ts` and the four test pages as scripts (they are from before the fullscreen window and
       the split HUD: they show that the screens' modules load and draw, not how the game looks).
 
 ### Improvements beyond the original

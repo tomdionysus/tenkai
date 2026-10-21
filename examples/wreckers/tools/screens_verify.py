@@ -1,12 +1,12 @@
 # Pictures of the map screen (mode 1) and the information screen (mode 2) from the emulator, each with the
-# game's state as the drawing read it, for checking the remake's drawing (src/screens.js) pixel for pixel:
+# game's state as the drawing read it, for checking the remake's drawing (src/Screens.ts) pixel for pixel:
 #
 #   ../../tools/amiga/.venv/bin/python -I tools/screens_verify.py      # writes build/screens/verify/*.json
 #
 # Each picture: the state at the start of the overlay (F_A4B0; the speech block $12424, the generator's seed
 # $D71A and the bars $1027C before this tick's F_12608, F_D704 and F_FF8A), the pointer as F_B758 read it, the
 # screen's lines 0-134 as palette numbers (base64, 320 a line). screens.html?verify runs the check
-# (tools/screens_probe.mjs drives it headless).
+# (tools/screens_probe.ts drives it headless).
 import sys, os, json, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

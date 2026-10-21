@@ -6,7 +6,7 @@ attacked by plasmodian spores: three officers and up to ten programmable droids 
 vacuum attachment, and outside in spacesuits with jetpacks as they eat through the hull, while the station's
 systems are kept from self-destruct, across two decks joined by an elevator and shuttles. The original's graphics,
 map, sounds, music, texts and rules were recovered by disassembling its program and running it in an emulated
-Amiga; the remake's game runs in a Node server (`server/index.mjs`, Wreckers' own code), and the page is a Tenkai
+Amiga; the remake's game runs in a Node server (`server/index.ts`, Wreckers' own code), and the page is a Tenkai
 client that draws what the server sends. Up to three players, one per officer, play at once.
 
 ## The original's data stays out of the repository
@@ -39,7 +39,7 @@ a `.venv` with capstone, the native Musashi build, its self-test), then from `ex
 ../../tools/amiga/.venv/bin/python -I tools/sounds.py effects
 ../../tools/amiga/.venv/bin/python -I tools/sounds.py music
 ../../tools/amiga/.venv/bin/python -I tools/hum_retunes.py              # the Battlepod's retuned hums (after sounds.py effects)
-node tools/remake_assets.mjs                                             # HUD pieces, fonts, texts, sounds (FLAC: needs flac)
+npx tsx tools/remake_assets.ts                                           # HUD pieces, fonts, texts, sounds (FLAC: needs flac)
 ../../tools/amiga/.venv/bin/python -I tools/screens.py                      # map and information screens: export, reference shots
 python3 -I tools/screens_data.py                                         # ... into data (screens.json, screens-*.png)
 ```
@@ -56,7 +56,7 @@ gives both. From this folder, build the page, then start the server:
 
 ```
 npm run build                                     # dist/: the page and the test pages
-npm start                                         # or: node server/index.mjs 8053 0.0.0.0, for other machines
+npm start                                         # or: npx tsx server/index.ts 8053 0.0.0.0, for other machines
 ```
 
 Open http://127.0.0.1:8053 (up to three players, each in a browser of their own), click the start screen (the
@@ -71,11 +71,11 @@ While working on the client, esbuild can serve it with rebuilds on every load (t
 once, for ws://127.0.0.1:8053/game):
 
 ```
-../../node_modules/.bin/esbuild src/main.js src/check.js --bundle --format=esm --outdir=dist --servedir=. --serve=127.0.0.1:8052
+../../node_modules/.bin/esbuild src/main.ts src/check.ts --bundle --format=esm --outdir=dist --servedir=. --serve=127.0.0.1:8052
 ```
 
 The four test pages (`menu.html`, `screens.html`, `terminals.html`, `frontend.html`; their scripts are the
-`*-test.js` entries beside `main.js`) are served that way too, not by the game server. They show that the screens'
+`*-test.ts` entries beside `main.ts`) are served that way too, not by the game server. They show that the screens'
 modules load and draw at the original's size and frame, not how the game looks in its window.
 
 ## Checks
@@ -85,12 +85,12 @@ game tick for tick. From `examples/wreckers`:
 
 ```
 npm test                                                                  # the specs
-node tools/stationcheck.mjs build/mc/station-2500.json                  # the whole station standing still
-node tools/stationcheck.mjs build/mc/station-s31.json                   # the station with the officer walking
-TRACE=build/mc/move-11.json node tools/movecheck.mjs 11 2000            # movement under random commands, seed 11
-node tools/checks/roundtrip.mjs                                         # a station restored through JSON runs on identically
-node tools/checks/players.mjs                                           # four clients on one sector, in Node
-node --expose-gc tools/checks/soak.mjs [minutes]                        # three clients for minutes of game time: tick cost, bytes, heap
+npx tsx tools/stationcheck.ts build/mc/station-2500.json                # the whole station standing still
+npx tsx tools/stationcheck.ts build/mc/station-s31.json                 # the station with the officer walking
+TRACE=build/mc/move-11.json npx tsx tools/movecheck.ts 11 2000          # movement under random commands, seed 11
+npx tsx tools/checks/roundtrip.ts                                       # a station restored through JSON runs on identically
+npx tsx tools/checks/players.ts                                         # four clients on one sector, in Node
+node --expose-gc --import tsx tools/checks/soak.ts [minutes]          # three clients for minutes of game time: tick cost, bytes, heap
 ```
 
 Each check reports the first tick where the remake differs; `WATCH`, `MAPS`, `HITS` and `DEBUG` in the environment
@@ -100,12 +100,12 @@ drawing the original's characters and the remake's on the map as they go: `check
 reads the traces through `traces`, a link to `build/mc` (`ln -s ../build/mc traces`); `?only=station-s31`
 runs some, `?speed=1` runs slowly.
 
-The frame scripts in `frames/` are played live against a running server from the repository root (`node
-tools/frames/live.mjs examples/wreckers/frames/play.json --url http://127.0.0.1:8054/?notitle --shots <dir>`, and
+The frame scripts in `frames/` are played live against a running server from the repository root (`npx tsx
+tools/frames/live.ts examples/wreckers/frames/play.json --url http://127.0.0.1:8054/?notitle --shots <dir>`, and
 `consoles.json`), the whole output read for `page error`; a lint with `standard` is run from inside `examples/wreckers`.
-Testing uses a server of its own (`node server/index.mjs 8054 127.0.0.1`), not the one serving play on 8053. The map and
+Testing uses a server of its own (`npx tsx server/index.ts 8054 127.0.0.1`), not the one serving play on 8053. The map and
 information screens are checked against the emulator's pictures with `tools/screens_verify.py` and
-`tools/screens_probe.mjs` (the `screens-test.js` entry built first), the menu and scanner with `tools/menu_scanner_*`.
+`tools/screens_probe.ts` (the `screens-test.ts` entry built first), the menu and scanner with `tools/menu_scanner_*`.
 
 ## Controls
 
@@ -161,7 +161,7 @@ Differences from the original, on purpose:
 
 ## How it is put together
 
-- `server/index.mjs`: the composition root under Node, on Tenkai's server kit (`tenkai/server`: `GameServer`,
+- `server/index.ts`: the composition root under Node, on Tenkai's server kit (`tenkai/server`: `GameServer`,
   `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`, `LocalSocket` for the Node checks);
   `server/README.md` says how they fit and the server's limits.
 - `common/`: the game's classes the server runs and the page restores (`Sector`, the game: its stations, players and
@@ -169,7 +169,7 @@ Differences from the original, on purpose:
   `AlienWaves`, `StationSystems`, `Lifts`, `DroidLift`, `Doors`, `Bulbs`, `Factory`, `Shots`, `Outside`, `Battlepod`,
   `Speech`, each with `snapshot` and `restore`; `Mover` on Tenkai's `Motion` and `IsometricWorld` used as a library;
   `Random`, the original's generator).
-- `src/`: the client (`Wreckers.js`, the `GameEngine` subclass; `ClientAssembly`, the composition root on Tenkai's
+- `src/`: the client (`Wreckers.ts`, the `GameEngine` subclass; `ClientAssembly`, the composition root on Tenkai's
   `Assembly`, which finds and joins the server; the ports `Orders`, `PlayerView`, `StatusText`, `FactoryDesk`,
   `ScreenModePort`, `CommanderLobby`; the parts
   `FrontEnd`, `PlayInput`, `SeatScreens`, `StationEvents`, `ViewCamera`, `StationGround`, `StarField`,
@@ -179,7 +179,7 @@ Differences from the original, on purpose:
 - `data/`: 22 JSON tables and the pictures and sounds, generated as above.
 - `tools/`: the export, capture and tracing tools, `tools/checks/` the Node checks.
 - `spec/`: the Vitest specs of the server's classes and the client's parts.
-- `frames/`: the frame scripts for `tools/frames/live.mjs` and their baselines (not compared: the play is the server's).
+- `frames/`: the frame scripts for `tools/frames/live.ts` and their baselines (not compared: the play is the server's).
 - `notes/`: the reverse-engineering notes; `TODO/`: the plan (`ACTIVE.md`) and the record (`COMPLETED.md`).
 
 ## Layout
@@ -188,8 +188,8 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
-- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.mjs` is its entry, the game's rules beneath it
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
+- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.ts` is its entry, the game's rules beneath it
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `tools/`: the extraction, data and check tools

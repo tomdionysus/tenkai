@@ -1,5 +1,5 @@
 # Trace the original's station tick by tick with no input, for comparison with the remake
-# (tools/stationcheck.mjs): the random seed, the wave clock, the spores in flight, every live alien and droid
+# (tools/stationcheck.ts): the random seed, the wave clock, the spores in flight, every live alien and droid
 # entity, the alien records on screen, the system levels and the bulbs, as each pass of the main loop ($0896)
 # begins (so entry t is the state after t ticks). Entry 0 is also the starting state the remake loads.
 # With --seed the officer is moved by the random command runs of tools/movetrace.py instead of standing still;

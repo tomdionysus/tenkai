@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Wreckers (Audiogenic, Amiga, 1991) remade on Tenkai: a Node server and the page as its client",
   "scripts": {
-    "build": "../../node_modules/.bin/esbuild src/main.js src/check.js src/frontend-test.js src/menu-test.js src/screens-test.js src/terminals-test.js --bundle --format=esm --outdir=dist",
-    "start": "../../node_modules/.bin/tsx server/index.mjs",
+    "build": "../../node_modules/.bin/esbuild src/main.ts src/check.ts src/frontend-test.ts src/menu-test.ts src/screens-test.ts src/terminals-test.ts --bundle --format=esm --outdir=dist",
+    "start": "../../node_modules/.bin/tsx server/index.ts",
     "test": "../../node_modules/.bin/vitest run"
   }
 }

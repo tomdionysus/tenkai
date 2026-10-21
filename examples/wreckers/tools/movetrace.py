@@ -1,5 +1,5 @@
 # Trace the original's movement tick by tick under a seeded random command sequence, for comparison with the
-# remake (tools/movecheck.mjs). Each logic tick is a call of F_1D72, and the
+# remake (tools/movecheck.ts). Each logic tick is a call of F_1D72, and the
 # officer's state after the previous tick is recorded. The command comes in through the game's own input path:
 # the routine that turns the joystick into a direction (F_0CC8) is replaced by one returning the scripted
 # command, and input runs before movement in every tick, as in the remake.

@@ -1,4 +1,4 @@
-# The officer dossier's data for the remake (src/Dossier.js), from tools/dossier.py's capture and
+# The officer dossier's data for the remake (src/Dossier.ts), from tools/dossier.py's capture and
 # build/game.bin:
 #   (palettes A and B from build/dossier/palettes.json, read in mode 9)
 #   data/dossier.json   the text layouts per officer, the frame lines (F_1EAA0's list $1EB96 as lines in

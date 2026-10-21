@@ -1,4 +1,4 @@
-# The HUD's droid slots 1-3 under their faces (src/slots.js): data/hud.png was captured with the
+# The HUD's droid slots 1-3 under their faces (src/Slots.ts): data/hud.png was captured with the
 # three starting droids' faces in slots 1-3, but the original draws a face through its mask (colour 0 shows the
 # screen beneath), so the remake needs the pod as it is under a face. Where a face's pixel is colour 0 the
 # original's screen (build/shots/ui-play.png, a frame of play with droids 1-3 of models 1-3) shows that pod;

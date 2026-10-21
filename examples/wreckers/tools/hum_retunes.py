@@ -10,7 +10,7 @@ Each one is rendered through the driver run alone in the emulator, as tools/soun
 caller starts effect 9 on channel 2 and writes the byte at once (as the game does in the frame it starts the
 effect), and channel 2 is captured, checked against the model (sounds.model_effect with that reset period) and
 mixed. The WAVs go to build/sound/effects/09-<byte>.wav and their entries into build/sound/sounds.json with ids
-'9/<byte>' (for node tools/remake_assets.mjs to carry into data). Run after `sounds.py effects`, which
+'9/<byte>' (for npx tsx tools/remake_assets.ts to carry into data). Run after `sounds.py effects`, which
 rewrites sounds.json without them.
 
     ../../tools/amiga/.venv/bin/python -I tools/hum_retunes.py            # 0d and 0e (the Battlepod)
