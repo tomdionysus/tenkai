@@ -1,0 +1,94 @@
+{
+ "seed": 1,
+ "end": 9600,
+ "events": [
+  {
+   "jiffy": 180,
+   "type": "key",
+   "code": 13
+  },
+  {
+   "jiffy": 360,
+   "type": "key",
+   "code": 49
+  },
+  {
+   "jiffy": 420,
+   "type": "key",
+   "code": 50
+  },
+  {
+   "jiffy": 480,
+   "type": "key",
+   "code": 51
+  },
+  {
+   "jiffy": 540,
+   "type": "key",
+   "code": 52
+  },
+  {
+   "jiffy": 600,
+   "type": "key",
+   "code": 13
+  },
+  {
+   "jiffy": 840,
+   "type": "click",
+   "x": 26,
+   "y": 62,
+   "button": 0
+  },
+  {
+   "jiffy": 1200,
+   "type": "key",
+   "code": 27
+  },
+  {
+   "jiffy": 3600,
+   "type": "key",
+   "code": 27
+  },
+  {
+   "jiffy": 6000,
+   "type": "key",
+   "code": 27
+  },
+  {
+   "jiffy": 6600,
+   "type": "key",
+   "code": 27
+  },
+  {
+   "jiffy": 7200,
+   "type": "key",
+   "code": 27
+  },
+  {
+   "jiffy": 7800,
+   "type": "key",
+   "code": 27
+  },
+  {
+   "jiffy": 8400,
+   "type": "click",
+   "x": 120,
+   "y": 100,
+   "button": 0
+  },
+  {
+   "jiffy": 9000,
+   "type": "click",
+   "x": 90,
+   "y": 170,
+   "button": 0
+  },
+  {
+   "jiffy": 9120,
+   "type": "click",
+   "x": 255,
+   "y": 20,
+   "button": 0
+  }
+ ]
+}

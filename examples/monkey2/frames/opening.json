@@ -1,0 +1,90 @@
+{
+  "url": "http://127.0.0.1:8050/",
+  "seed": 1,
+  "frames": 9650,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        300,
+        200
+      ]
+    },
+    {
+      "frame": 230,
+      "key": "Enter"
+    },
+    {
+      "frame": 410,
+      "key": "Digit1"
+    },
+    {
+      "frame": 470,
+      "key": "Digit2"
+    },
+    {
+      "frame": 530,
+      "key": "Digit3"
+    },
+    {
+      "frame": 590,
+      "key": "Digit4"
+    },
+    {
+      "frame": 650,
+      "key": "Enter"
+    },
+    {
+      "frame": 890,
+      "click": [
+        79,
+        187
+      ]
+    },
+    {
+      "frame": 1250,
+      "key": "Escape"
+    },
+    {
+      "frame": 3650,
+      "key": "Escape"
+    },
+    {
+      "frame": 6050,
+      "key": "Escape"
+    },
+    {
+      "frame": 6650,
+      "key": "Escape"
+    },
+    {
+      "frame": 7250,
+      "key": "Escape"
+    },
+    {
+      "frame": 7850,
+      "key": "Escape"
+    },
+    {
+      "frame": 8450,
+      "click": [
+        361,
+        301
+      ]
+    },
+    {
+      "frame": 9050,
+      "click": [
+        271,
+        511
+      ]
+    },
+    {
+      "frame": 9170,
+      "click": [
+        766,
+        61
+      ]
+    }
+  ]
+}
