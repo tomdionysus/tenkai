@@ -1160,16 +1160,14 @@ class Engine {
     var name = this.findVirtScreen(rect.top)
     if (!name) return
     var vs = this.screens[name]
-    var bottom = Math.min(rect.bottom, vs.top + vs.height)
-    for (var y = rect.top; y < bottom; y++) {
-      for (var x = Math.max(0, rect.left); x < Math.min(SCREEN_W, rect.right); x++) {
-        if (name === 'main' && this.currentRoom !== 0) {
-          this.mainOverlay.pixels[y * SCREEN_W + x] = -1
-          if (this.charset.hasMask) this.textOverlay.pixels[y * SCREEN_W + x] = -1
-        } else {
-          this.screenBuf.pixels[y * SCREEN_W + x] = color
-        }
-      }
+    var x = Math.max(0, rect.left)
+    var w = Math.min(SCREEN_W, rect.right) - x
+    var h = Math.min(rect.bottom, vs.top + vs.height) - rect.top
+    if (name === 'main' && this.currentRoom !== 0) {
+      this.mainOverlay.fill(x, rect.top, w, h, -1)
+      if (this.charset.hasMask) this.textOverlay.fill(x, rect.top, w, h, -1)
+    } else {
+      this.screenBuf.fill(x, rect.top, w, h, color)
     }
   }
 
@@ -1185,12 +1183,7 @@ class Engine {
     x2 = Math.min(SCREEN_W, x2)
     y = Math.max(vs.top, y)
     y2 = Math.min(vs.top + vs.height, y2)
-    for (var yy = y; yy < y2; yy++) {
-      for (var xx = x; xx < x2; xx++) {
-        if (name === 'main') this.mainOverlay.pixels[yy * SCREEN_W + xx] = color
-        else this.screenBuf.pixels[yy * SCREEN_W + xx] = color
-      }
-    }
+    ;(name === 'main' ? this.mainOverlay : this.screenBuf).fill(x, y, x2 - x, y2 - y, color)
   }
 
   // ---- Camera ----

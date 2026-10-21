@@ -1,3 +1,4 @@
+import { IndexedSurface } from '../../../index.js'
 /**
  * The game's data from the export (tools/export.js): JSON, and PNGs whose grey values are palette indices,
  * costume colours or z-plane bits. It gives the engine the same models as OriginalData, built from those files.
@@ -70,15 +71,15 @@ class ExportedData {
   charset (n) {
     var json = this.files['charsets/' + n + '.json']
     if (!json) return null
-    var sheet = this.files['charsets/' + n + '.png']
+    var png = this.files['charsets/' + n + '.png']
+    var sheet = new IndexedSurface({ width: png.width, height: png.height, pixels: png.data })
     var glyphs = {}
     for (var code in json.glyphs) {
       var g = json.glyphs[code]
-      var pixels = new Uint8Array(g.width * g.height)
-      for (var y = 0; y < g.height; y++) {
-        for (var x = 0; x < g.width; x++) pixels[y * g.width + x] = sheet.data[(g.y + y) * sheet.width + g.x + x]
-      }
-      glyphs[code] = { width: g.width, height: g.height, offsX: g.offsX, offsY: g.offsY, pixels }
+      // Each glyph cut out of the sheet onto its own opaque surface, which the charset draws from
+      var surface = new IndexedSurface({ width: g.width, height: g.height })
+      surface.blit(sheet, { sx: g.x, sy: g.y, w: g.width, h: g.height })
+      glyphs[code] = { width: g.width, height: g.height, offsX: g.offsX, offsY: g.offsY, pixels: surface.pixels, surface }
     }
     return { height: json.height, colorMap: json.colorMap, glyphs }
   }

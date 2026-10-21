@@ -3,21 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Monkey Island 2</title>
+  <title>Monkey Island 2 - Tenkai</title>
   <style>
-    :root { color-scheme: dark; }
-    html, body { margin: 0; background: #000; color: #bbb; font: 14px/1.5 system-ui, sans-serif; }
-    main { display: grid; justify-items: center; gap: 12px; padding: 16px; }
-    canvas { display: block; width: min(960px, 100%); height: auto; aspect-ratio: 8 / 5; image-rendering: pixelated; cursor: none; }
-    p { margin: 0; max-width: 960px; color: #888; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* The 320x200 screen at three times its size, scaled to fit the window with hard pixel edges */
+    canvas.gamescreen {
+      display: block;
+      height: min(100vh, 62.5vw);
+      width: auto;
+      aspect-ratio: 8 / 5;
+      image-rendering: pixelated;
+      cursor: none;
+    }
   </style>
 </head>
 <body>
-<main>
   <div id="game" width="960" height="600"></div>
-  <p>Monkey Island 2 on Tenkai, a local SCUMM adapter. Click to play. Escape skips a cutscene, full stop skips a line,
-    and Enter and Tab stand in for the mouse buttons.</p>
-</main>
-<script src="dist/main.js"></script>
+  <script src="dist/main.js"></script>
 </body>
 </html>

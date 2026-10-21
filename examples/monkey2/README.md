@@ -10,8 +10,7 @@ frame for frame.
 
 The game is not in this repository. `build/` holds the files unpacked from the GOG install, the converted audio,
 the export and the generated scripts, all copyrighted; `reference/` holds ScummVM's SCUMM engine sources (GPL),
-kept only to read the formats. Both are git-ignored (as `original/` and `listings/` would be) and must never be
-committed or published; nothing derived from the game leaves this machine.
+read for the formats. Both are git-ignored and must never be committed or published.
 
 ## Extracting the data
 
@@ -87,7 +86,8 @@ All of it plays through Tenkai's `SoundManager` (layered handles, channels, a vo
 - `src/data.js`, `src/data-exported.js`: the engine's models from the SCUMM files or from the export;
   `src/png.js` decodes the export's PNGs exactly
 - `src/midi.js`, `src/sound.js`: iMUSE timing and the Special Edition's recordings
-- `src/main.js`: the Tenkai host: a 60 Hz step per jiffy, the screen scaled to the canvas, mouse and keys
+- `src/main.js`: the Tenkai host: a 60 Hz step per jiffy, the screen scaled to the canvas, mouse and keys, the
+  page's files and storage through Tenkai's `Page`
 - `tools/`: `pak.py`, `scumm.py`, `xwb.py`, `xsb.py`, `audio.py` read the GOG files; `descumm.js` and `gen/`
   decompile and generate the scripts; `export.js` and `png.js` write the data; `harness.js`, `fuzz.js` and
   `baseline.js` prove fidelity; `run.js` and `rooms.js` run headless
@@ -100,9 +100,9 @@ All of it plays through Tenkai's `SoundManager` (layered handles, channels, a vo
   recording and 24 seeded random-play runs.
 - The data out of SCUMM's formats: images as palette indices (colour cycling and fades need them), masks as bits,
   the rest as JSON.
-- On Tenkai so far: indexed colour (`Palette`, `IndexedSurface`, `IndexedScene`) and sound (`SoundManager`).
-  Still SCUMM underneath: the engine, the scripts' one-for-one calls and numbered variables, costumes, walk
-  boxes and song timing in SCUMM's shapes. The plan in `TODO/ACTIVE.md` takes it the rest of the way.
+- On Tenkai: the page (`Page`), indexed colour (`Palette`, `IndexedSurface`, `IndexedScene`) and sound
+  (`SoundManager`). SCUMM underneath: the engine, the scripts' one-for-one calls and numbered variables, costumes,
+  walk boxes and song timing in SCUMM's shapes. What is open is in `TODO/ACTIVE.md`.
 - Not done: saving and loading, the F5 menu, pausing. Screen transition effects, the flashlight lighting mode and
   some palette effects are approximated.
 

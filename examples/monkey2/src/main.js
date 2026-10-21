@@ -3,7 +3,7 @@
  * which is SCUMM's jiffy, scales the 320 by 200 screen up to the canvas, and turns the mouse into game
  * coordinates; the engine does the rest.
  */
-import { GameEngine, IndexedScene, IndexedSurface, SoundManager } from '../../../index.js'
+import { GameEngine, IndexedScene, IndexedSurface, Page, SoundManager } from '../../../index.js'
 import { OriginalData } from './data.js'
 import { ExportedData } from './data-exported.js'
 import { decodePNG } from './png.js'
@@ -24,6 +24,7 @@ class MonkeyIsland2 extends GameEngine {
       // Tenkai's start screen: the click browsers need before sound can play
       startScreen: { title: 'Monkey Island 2', year: 1991, publisher: 'LucasArts', cover: 'assets/cover.jpg' }
     }, options))
+    this.page = options.page
     this.vm = null
     this.status = 'Loading the game files...'
   }
@@ -31,19 +32,17 @@ class MonkeyIsland2 extends GameEngine {
   async init () {
     // The game as JavaScript and standard files: generated scripts on the exported data. With ?original in the
     // address, the SCUMM interpreter runs the original files instead, for comparison.
-    var original = /[?&]original\b/.test(window.location.search)
-    var started = window.performance.now()
-    var data = original ? await loadOriginal() : await ExportedData.load(browserRead('build/game/data/'))
-    console.log('[monkey2] ' + (original ? 'original files' : 'exported data') + ' loaded in ' + Math.round(window.performance.now() - started) + ' ms')
-    var manifest = null
-    try {
-      var response = await window.fetch('build/audio/manifest.json')
-      if (response.ok) manifest = await response.json()
-    } catch (e) {}
+    var page = this.page
+    var original = /[?&]original\b/.test(page.search)
+    var started = page.now()
+    var data = original ? await loadOriginal(page) : await ExportedData.load(browserRead(page, 'build/game/data/'))
+    console.log('[monkey2] ' + (original ? 'original files' : 'exported data') + ' loaded in ' + Math.round(page.now() - started) + ' ms')
+    var manifest = await page.json('build/audio/manifest.json').catch(() => null)
     this.audio = new SoundOutput(new SoundManager({ base: 'build/audio/', context: this.audioContext }))
     this.vm = new Engine(data, {
       log: (m) => console.log('[scumm] ' + m),
-      storage: localStorageStore(),
+      // The game's settings file between sessions, in the browser's storage
+      storage: { get: (key) => page.stored(key), set: (key, value) => { page.store(key, value) } },
       sound: new Sound(manifest, this.audio)
     })
     if (!original) {
@@ -56,9 +55,9 @@ class MonkeyIsland2 extends GameEngine {
     this.addScene('screen', this.screen)
 
     this.on('mousemove', () => this.vm.setMouse(this.mouseX, this.mouseY))
-    this.on('mousedown', (game, e) => {
+    this.on('mousedown', () => {
       this.vm.setMouse(this.mouseX, this.mouseY)
-      this.vm.click(e.button === 2 ? 1 : 0)
+      this.vm.click(this.mouseButton === 2 ? 1 : 0)
     })
     this.element.addEventListener('contextmenu', (e) => e.preventDefault())
     window.addEventListener('keydown', (e) => {
@@ -93,9 +92,7 @@ class MonkeyIsland2 extends GameEngine {
     if (!cursor) return
     var s = this.cursor.surface
     s.clear()
-    for (var row = 0; row < 16; row++) {
-      for (var col = 0; col < 16; col++) if (cursor.bits[row] & (1 << (15 - col))) s.set(col, row, cursor.color)
-    }
+    s.bits(cursor.bits, 0, 0, cursor.color, 16)
     this.cursor.x = vm.mouse.x - cursor.hotspot[0]
     this.cursor.y = vm.mouse.y - cursor.hotspot[1]
   }
@@ -173,9 +170,9 @@ function stopAll (map, id) {
   }
 }
 
-async function loadOriginal () {
+async function loadOriginal (page) {
   var [index, data] = await Promise.all(['build/classic/monkey2.000', 'build/classic/monkey2.001'].map(async (url) => {
-    var response = await window.fetch(url)
+    var response = await page.window.fetch(url)
     if (!response.ok) throw new Error('Could not load ' + url)
     return response.arrayBuffer()
   }))
@@ -187,11 +184,11 @@ async function loadOriginal () {
  * exactly as stored. The PNGs are decoded here rather than by the browser's image pipeline, which would
  * convert colours and is slow for hundreds of images on the main thread.
  */
-function browserRead (base) {
+function browserRead (page, base) {
   return async (path) => {
-    var response = await window.fetch(base + path)
+    if (!path.endsWith('.png')) return page.json(base + path)
+    var response = await page.window.fetch(base + path)
     if (!response.ok) throw new Error('Could not load ' + path)
-    if (!path.endsWith('.png')) return response.json()
     return decodePNG(new Uint8Array(await response.arrayBuffer()), inflate)
   }
 }
@@ -216,18 +213,6 @@ function scummKey (e) {
   return e.key.length === 1 ? e.key.charCodeAt(0) : 0
 }
 
-// Where the game keeps its settings file between sessions
-function localStorageStore () {
-  return {
-    get (key) {
-      try { return JSON.parse(window.localStorage.getItem(key)) } catch (e) { return null }
-    },
-    set (key, value) {
-      try { window.localStorage.setItem(key, JSON.stringify(value)) } catch (e) {}
-    }
-  }
-}
-
-var game = new MonkeyIsland2({ targetId: 'game' })
+var game = new MonkeyIsland2({ targetId: 'game', page: new Page({ window }) })
 game.start()
 window.game = game
