@@ -28,3 +28,6 @@ npcs.png  https://www.spriters-resource.com/media/assets/270/272972.png
 select-screen.png  https://www.spriters-resource.com/media/assets/101/103905.png
 title.png  https://adb.arcadeitalia.net/media/mame.current/titles/goldnaxe.png
            (Arcade Database: the MAME title-screen capture for the goldnaxe ROM set, 320x224, lossless)
+
+The character sheets, magic-bottle.png, npcs.png, select-screen.png and map.png are cut into assets/frames/ (a PNG a
+frame) and not kept whole.

@@ -10,9 +10,10 @@ the arcade, not the arcade's own.
 ## The assets
 
 Sega's sprites, music and sound effects are copyrighted; they are fan rips for private, local use and are not to
-be published, packaged or deployed. `assets/` holds the rips: the sheets, `music/` and `sfx/`, each folder with a
-`SOURCES.txt` naming where every file came from, and the cover art. `data/` holds the sprite atlases cut from the
-sheets by `tools/build_atlases.py`, `font.png` and `logo.png`.
+be published, packaged or deployed. `assets/` holds the rips: the backgrounds, the title, the font, `frames/` (the
+character sheets cut a frame a file), `music/` and `sfx/`, with `SOURCES.txt` naming where every file came from, and
+the cover art. `data/` holds the sprite atlases packed from the frames by `tools/build_atlases.py`, `font.png` and
+`logo.png`.
 
 Sources: sprites from The Spriters Resource (https://www.spriters-resource.com/arcade/goldenaxe/), the title
 screen from the Arcade Database's MAME capture (https://adb.arcadeitalia.net/?mame=goldnaxe), music from KHInsider
@@ -31,14 +32,16 @@ npm test             # the specs
 
 Open http://127.0.0.1:8047. Add `?round=2` to start at Turtle Village.
 
-The sprite atlases in `data/` are generated from the ripped sheets in `assets/` by `tools/build_atlases.py`, which
-cuts each sheet's irregularly placed frames (some on a magenta background with text labels) into one regular grid
-per character, one row an animation, one column a frame, every frame anchored on its feet or, for standing and
-walking, under the shoulders; the walk rows' loop-closing frames are left out. It needs Pillow, numpy and scipy:
+Every frame of the ripped character sheets is a PNG of its own in `assets/frames/<sheet>/NNN.png` (the screen pieces in
+`assets/frames/ui/`). `tools/animations.json` lists each character's animations as frame numbers of its folder: `N`,
+`[N, 'mirror']` for a frame drawn facing the other way, `[N, dx, dy]` to move it from where its feet put it.
+`tools/build_atlases.py` packs them into one grid per character, one row an animation, one column a frame, every
+frame anchored on its feet or, for standing and moving, under the shoulders. To change an animation, edit its
+numbers and run the builder (a second; it needs Pillow and numpy):
 
 ```
 cd examples/golden-axe
-python3 -m venv .venv && .venv/bin/pip install pillow numpy scipy
+python3 -m venv .venv && .venv/bin/pip install pillow numpy
 .venv/bin/python tools/build_atlases.py
 ```
 

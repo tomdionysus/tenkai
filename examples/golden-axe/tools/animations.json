@@ -1,0 +1,746 @@
+{
+ "ax": {
+  "frames": "ax-battler",
+  "facesLeft": true,
+  "anims": {
+   "idle": [
+    500
+   ],
+   "walk": [
+    500,
+    501,
+    502,
+    503,
+    504
+   ],
+   "walkUp": [
+    505,
+    506,
+    507,
+    508,
+    509
+   ],
+   "run": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515
+   ],
+   "attack1": [
+    516,
+    517
+   ],
+   "attack2": [
+    518,
+    519
+   ],
+   "attack3": [
+    520,
+    521
+   ],
+   "runAttack": [
+    522
+   ],
+   "backAttack": [
+    523
+   ],
+   "jump": [
+    524,
+    525
+   ],
+   "jumpAttack": [
+    526
+   ],
+   "hurt": [
+    527,
+    528
+   ],
+   "knockdown": [
+    529,
+    530,
+    531,
+    532,
+    533
+   ],
+   "lie": [
+    534
+   ],
+   "rise": [
+    535,
+    536
+   ],
+   "magic": [
+    537,
+    538,
+    539,
+    540,
+    541
+   ],
+   "victory": [
+    542,
+    543
+   ]
+  }
+ },
+ "gilius": {
+  "frames": "gilius-thunderhead",
+  "facesLeft": true,
+  "anims": {
+   "idle": [
+    500
+   ],
+   "walk": [
+    500,
+    501,
+    502,
+    503,
+    504
+   ],
+   "walkUp": [
+    505,
+    506,
+    507,
+    508,
+    509
+   ],
+   "run": [
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+   ],
+   "attack1": [
+    7,
+    10
+   ],
+   "attack2": [
+    8,
+    11
+   ],
+   "attack3": [
+    9,
+    12
+   ],
+   "runAttack": [
+    48,
+    49,
+    50,
+    51,
+    [
+     52,
+     "mirror"
+    ],
+    [
+     53,
+     "mirror"
+    ]
+   ],
+   "backAttack": [
+    14
+   ],
+   "jump": [
+    43,
+    44
+   ],
+   "jumpAttack": [
+    46
+   ],
+   "hurt": [
+    54,
+    55
+   ],
+   "knockdown": [
+    52,
+    59,
+    60,
+    61,
+    63
+   ],
+   "lie": [
+    62
+   ],
+   "rise": [
+    64,
+    57
+   ],
+   "magic": [
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "victory": [
+    510,
+    511
+   ]
+  }
+ },
+ "tyris": {
+  "frames": "tyris-flare",
+  "facesLeft": true,
+  "anims": {
+   "idle": [
+    500
+   ],
+   "walk": [
+    500,
+    501,
+    502,
+    503,
+    504
+   ],
+   "walkUp": [
+    505,
+    506,
+    507,
+    508,
+    509
+   ],
+   "run": [
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+   ],
+   "attack1": [
+    7,
+    9
+   ],
+   "attack2": [
+    8,
+    10
+   ],
+   "attack3": [
+    14,
+    25
+   ],
+   "runAttack": [
+    16
+   ],
+   "backAttack": [
+    23
+   ],
+   "jump": [
+    47,
+    48
+   ],
+   "jumpAttack": [
+    31
+   ],
+   "hurt": [
+    62,
+    63
+   ],
+   "knockdown": [
+    66,
+    68,
+    69,
+    70,
+    74
+   ],
+   "lie": [
+    71
+   ],
+   "rise": [
+    73,
+    64
+   ],
+   "magic": [
+    40,
+    41,
+    43,
+    44,
+    45
+   ],
+   "victory": [
+    510,
+    511
+   ]
+  }
+ },
+ "heninger": {
+  "frames": "heninger",
+  "facesLeft": false,
+  "anims": {
+   "idle": [
+    0,
+    1
+   ],
+   "walk": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "walkUp": [
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "run": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "runAttack": [
+    20
+   ],
+   "jumpAttack": [
+    24,
+    25
+   ],
+   "land": [
+    26
+   ],
+   "attack1": [
+    47,
+    48
+   ],
+   "attack2": [
+    53,
+    54
+   ],
+   "attack3": [
+    56,
+    57
+   ],
+   "hurt": [
+    28,
+    29
+   ],
+   "knockdown": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "lie": [
+    39
+   ],
+   "dead": [
+    500
+   ],
+   "rise": [
+    40,
+    41
+   ]
+  }
+ },
+ "longmoan": {
+  "frames": "longmoan",
+  "facesLeft": false,
+  "anims": {
+   "idle": [
+    0,
+    1
+   ],
+   "walk": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "walkUp": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "run": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "runAttack": [
+    20
+   ],
+   "jumpAttack": [
+    24,
+    25
+   ],
+   "land": [
+    27
+   ],
+   "attack1": [
+    47,
+    49
+   ],
+   "attack2": [
+    57,
+    58
+   ],
+   "attack3": [
+    73,
+    74
+   ],
+   "hurt": [
+    29,
+    30
+   ],
+   "knockdown": [
+    33,
+    34,
+    35,
+    36,
+    39,
+    40
+   ],
+   "lie": [
+    41
+   ],
+   "dead": [
+    43
+   ],
+   "rise": [
+    42
+   ]
+  }
+ },
+ "badbrother": {
+  "frames": "bad-brother",
+  "facesLeft": false,
+  "anims": {
+   "idle": [
+    0,
+    1
+   ],
+   "walk": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "walkUp": [
+    6,
+    7,
+    8,
+    9
+   ],
+   "run": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "runAttack": [
+    16
+   ],
+   "attack1": [
+    36,
+    37,
+    39
+   ],
+   "attack2": [
+    40,
+    41,
+    42
+   ],
+   "attack3": [
+    52,
+    53,
+    54
+   ],
+   "hurt": [
+    18,
+    19
+   ],
+   "knockdown": [
+    21,
+    500,
+    23,
+    27,
+    28
+   ],
+   "lie": [
+    29
+   ],
+   "dead": [
+    30
+   ],
+   "rise": [
+    31,
+    32
+   ]
+  }
+ },
+ "strobaya": {
+  "frames": "strobaya",
+  "facesLeft": false,
+  "anims": {
+   "idle": [
+    0,
+    1
+   ],
+   "walk": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "walkUp": [
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "run": [
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "runAttack": [
+    20
+   ],
+   "jumpAttack": [
+    23,
+    24
+   ],
+   "land": [
+    25
+   ],
+   "attack1": [
+    42,
+    43
+   ],
+   "attack2": [
+    44,
+    46
+   ],
+   "attack3": [
+    51,
+    52
+   ],
+   "hurt": [
+    26,
+    28
+   ],
+   "knockdown": [
+    30,
+    31,
+    32,
+    33,
+    35,
+    36
+   ],
+   "lie": [
+    37
+   ],
+   "dead": [
+    38
+   ],
+   "rise": [
+    39,
+    40
+   ]
+  }
+ },
+ "skeleton": {
+  "frames": "skeleton",
+  "facesLeft": false,
+  "anims": {
+   "idle": [
+    0
+   ],
+   "walk": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "walkUp": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "run": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "runAttack": [
+    18
+   ],
+   "jumpAttack": [
+    20,
+    22
+   ],
+   "land": [
+    24
+   ],
+   "attack1": [
+    41,
+    42
+   ],
+   "attack2": [
+    46,
+    47
+   ],
+   "attack3": [
+    52,
+    53
+   ],
+   "hurt": [
+    27,
+    28
+   ],
+   "knockdown": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ],
+   "lie": [
+    37
+   ],
+   "dead": [
+    38
+   ],
+   "rise": [
+    39,
+    40
+   ]
+  }
+ },
+ "alex": {
+  "frames": "npcs",
+  "facesLeft": true,
+  "anims": {
+   "walk": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "collapse": [
+    7,
+    8,
+    9
+   ],
+   "lie": [
+    10
+   ]
+  }
+ },
+ "thief": {
+  "frames": "npcs",
+  "facesLeft": true,
+  "anims": {
+   "run": [
+    41,
+    42,
+    43,
+    44,
+    45
+   ],
+   "flee": [
+    56,
+    57,
+    58,
+    59,
+    60
+   ],
+   "sleep": [
+    61,
+    62
+   ],
+   "hit": [
+    63,
+    65
+   ],
+   "fall": [
+    68,
+    70
+   ]
+  }
+ },
+ "villagers": {
+  "frames": "npcs",
+  "facesLeft": true,
+  "anims": {
+   "woman": [
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "man": [
+    16,
+    17,
+    18,
+    19,
+    20
+   ]
+  }
+ },
+ "items": {
+  "frames": "magic-bottle",
+  "facesLeft": false,
+  "anims": {
+   "pot": [
+    500,
+    501,
+    502
+   ]
+  }
+ },
+ "meat": {
+  "frames": "npcs",
+  "facesLeft": false,
+  "anims": {
+   "meat": [
+    66
+   ]
+  }
+ },
+ "ui": [
+  "throne",
+  "selectTitle",
+  "skeleton",
+  "gilius",
+  "ax",
+  "tyris",
+  "map",
+  "mapRoute"
+ ]
+}
