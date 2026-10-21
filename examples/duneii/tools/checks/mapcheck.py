@@ -101,7 +101,7 @@ def main():
     iconmap = open(os.path.join(ROOT, 'build', 'disks', '3', 'ICON.MAP'), 'rb').read()
     seeds = {('seed %d' % int(a)): int(a) for a in sys.argv[1:]} or ScenarioSeeds(os.path.join(ROOT, 'build', 'disks', '4')).all()
     unique = sorted(set(seeds.values()))
-    js = subprocess.run(['node', os.path.join(HERE, 'mapgen.mjs')] + [str(s) for s in unique], capture_output=True, text=True, check=True)
+    js = subprocess.run([os.path.join(HERE, '../../../../node_modules/.bin/tsx'), os.path.join(HERE, 'mapgen.ts')] + [str(s) for s in unique], capture_output=True, text=True, check=True)
     remake = json.loads(js.stdout)
     original = OriginalMaps(image, 0x1088, iconmap)
     bad = 0

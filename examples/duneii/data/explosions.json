@@ -1,5 +1,5 @@
 {
- "note": "From tools/export-explosions.mjs: the explosion types' command lists, the Amiga program's own (its table at $3de70; OpenDUNE's lists with the Amiga's sound ids). Timeouts in GUI ticks.",
+ "note": "From tools/export-explosions.ts: the explosion types' command lists, the Amiga program's own (its table at $3de70; OpenDUNE's lists with the Amiga's sound ids). Timeouts in GUI ticks.",
  "types": [
   [
    [

@@ -2,7 +2,7 @@
 
 Dune II: The Building of a Dynasty (Westwood Studios / Virgin Games, Amiga, 1993) remade on Tenkai from the
 original's own code and data. The game runs in a Node server (`common`, plain classes with no drawing, no DOM
-and no timers of their own, ticked at the original's 50 a second by `server/index.mjs`); the browser page
+and no timers of their own, ticked at the original's 50 a second by `server/index.ts`); the browser page
 (`src`, on Tenkai) draws the state and sends orders. It must play exactly like the original, checked
 against the original running in the Amiga kit's emulator; resizable screens are the one difference allowed from
 the start, and the whole is laid out so allied, PvP or mixed multiplayer can follow. Started 2026-10-13.
@@ -24,7 +24,7 @@ Rules that hold for all of it:
 - Tenkai is a client-side framework and an engine, not a remake kit: mechanisms move into `lib/` (each with specs
   and API docs, the other games checked after), decisions and data stay with the game; extend rather than change.
   `GameState` and `Place` stay in the game's server code for that reason.
-- Pixels are checked by eye and side by side (`tools/checks/screenshot.mjs` against `reference/`), not by baseline
+- Pixels are checked by eye and side by side (`tools/checks/screenshot.ts` against `reference/`), not by baseline
   gating (the user). The specs are of decisions, not pictures.
 - Order of work (the user, 2026-10-13): a faithful remake checked against the original; archive that version (a
   standalone snapshot, as `~/devroot/Wreckers2026` was); then a 1080p-capable display and networked multiplayer.
@@ -49,17 +49,17 @@ Finished work is recorded in `COMPLETED.md`; the findings about the original are
 - `tools/`: this game's exporters and checks. `unpack.py` (the program unpacked by running its own decruncher),
   `export.py` (palette, tiles, shapes, pictures, animations, fonts, strings into `data`), `export_tables.py`
   (the program's unit, structure, house, action and landscape tables), `export_widgets.py` (the play screen's
-  widget table at $40668), `scenario.py` (the tokenised scenarios), `export-sound.mjs`, `export-explosions.mjs`,
-  `bake-factory.mjs`, `emc-list.mjs`, `emurun.py` (the original under the kit's AmigaOS shim); `checks/` the gates
-  (`build-check.mjs`, `battle.mjs`, `screenshot.mjs`, `fog-compare.mjs`, `original-play.sh`, `original-trace.mjs`,
-  `original-refinery.mjs`, `original-mentat.sh`, `original-campaign.mjs`, `compare-trace.mjs`, `mapcheck.py`,
-  `mapgen.mjs`, the `monte-*.mjs` scripts).
+  widget table at $40668), `scenario.py` (the tokenised scenarios), `export-sound.ts`, `export-explosions.ts`,
+  `bake-factory.ts`, `emc-list.ts`, `emurun.py` (the original under the kit's AmigaOS shim); `checks/` the gates
+  (`build-check.ts`, `battle.ts`, `screenshot.ts`, `fog-compare.ts`, `original-play.sh`, `original-trace.ts`,
+  `original-refinery.ts`, `original-mentat.sh`, `original-campaign.ts`, `compare-trace.ts`, `mapcheck.py`,
+  `mapgen.ts`, the `monte-*.ts` scripts).
 - `data/`: the exported data the remake loads (PNG in the game palette, JSON tables, strings, scripts,
   scenarios, sounds).
-- `common/`: the game logic, shared by the server and the checks. `server/`: the Node server's parts
-  (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`, `GameSaves`,
-  `SaveSlots`). `server/index.mjs` puts them together. `src/`: the Tenkai page (built into
-  `dist/main.js`, git-ignored); `index.html` the page.
+- `common/`: the game logic, shared by the server and the checks (`common/types.ts`: the data files, the state
+  sent, the orders and events). `server/`: the Node server's parts (`GameServer`, `TickClock`, `WebSocketServer`,
+  `StaticFiles`, `StatusReport`, `Logger`, `GameSaves`, `SaveSlots`). `server/index.ts` puts them together. `src/`:
+  the Tenkai page (built into `dist/main.js`, git-ignored); `index.html` the page.
 - `spec/`: the client's Vitest specs, with `vitest.config.ts` in the folder.
 - `TODO/`: this plan and `COMPLETED.md`.
 
@@ -87,35 +87,34 @@ As of 2026-10-14 (the last date in the old plans):
   this checkout, so that reference is not at hand; the decision it records (the user: never merge it) stands.
 - The tools find the Amiga kit at `../../tools/amiga` (and the shell scripts at `tools/amiga/native/a500`),
   which no longer exists; the kit is now `tools/amiga` at the repository root (`../../tools/amiga` from here).
-  Every script that imports the kit (`unpack.py`, `export.py`, `emurun.py`, `emc-list.mjs`, `export-sound.mjs`,
-  `checks/mapcheck.py`, `fog-compare.mjs`, `original-refinery.mjs`, `original-play.sh`, `original-mentat.sh`,
-  `original-commands.sh`) needs its path changed before it runs again. The usage comments still say
-  `node examples/duneii/...`.
+  Every script that imports the kit (`unpack.py`, `export.py`, `emurun.py`, `emc-list.ts`, `export-sound.ts`,
+  `checks/mapcheck.py`, `fog-compare.ts`, `original-refinery.ts`, `original-play.sh`, `original-mentat.sh`,
+  `original-commands.sh`) needs its path changed before it runs again.
 - The fog at 40 s: 50 tiles uncovered in both, 5 only in the original (the diagonal neighbours of infantry, whose
   sight is 1), which neither the Amiga's fog routine ($10b7e, the rounded distance $2182a) nor OpenDUNE's would
   uncover as read: unexplained.
 
 ### Running it
 
-- Build the client: `npx esbuild src/main.js --bundle --format=esm --outfile=dist/main.js` from
+- Build the client: `npx esbuild src/main.ts --bundle --format=esm --outfile=dist/main.js` from
   `examples/duneii`.
-- The user's game is on 8060 (`node server/index.mjs 8060 127.0.0.1 --resume <save>`; restart it only for a
-  client build); test servers on private ports (8061, 8064, 8065). A scenario: `node server/index.mjs 8064
+- The user's game is on 8060 (`npx tsx server/index.ts 8060 127.0.0.1 --resume <save>`; restart it only for a
+  client build); test servers on private ports (8061, 8064, 8065). A scenario: `npx tsx server/index.ts 8064
   127.0.0.1 SCENA004`.
 - Gates after every change: `npm test` (the Vitest specs);
-  `node tools/checks/build-check.mjs` ("compared 23 differing 0"); `tools/checks/battle.mjs`; the round trip on
-  SCENA004 and SCENA007; `tools/checks/screenshot.mjs <out.png> --url http://127.0.0.1:8064/ --wait 5` headless
+  `npx tsx tools/checks/build-check.ts` ("compared 23 differing 0"); `tools/checks/battle.ts`; the round trip on
+  SCENA004 and SCENA007; `tools/checks/screenshot.ts <out.png> --url http://127.0.0.1:8064/ --wait 5` headless
   (it always kills its Chrome and has a time limit); then the page in a visible tab on the private port against
   the same save as before the change.
 - The original in the kit's emulator: `tools/checks/original-play.sh` boots to Atreides mission 1,
-  `original-trace.mjs` logs the battle's records, `original-refinery.mjs` scripts a game to a docked harvester,
-  `fog-compare.mjs` sets the emulator's map beside the remake's; captures in `reference/`.
+  `original-trace.ts` logs the battle's records, `original-refinery.ts` scripts a game to a docked harvester,
+  `fog-compare.ts` sets the emulator's map beside the remake's; captures in `reference/`.
 
 ## Open, in the order to take them
 
 ### Fidelity left on what exists
 
-- [ ] The harvester's leaving time against `original-refinery.mjs` (it moves off the pad at once now, as the
+- [ ] The harvester's leaving time against `original-refinery.ts` (it moves off the pad at once now, as the
       original's; whether it also leaves too soon is unchecked).
 - [ ] Bullets that fly: the original flies a bullet that bursts where the target was; the remake's shots land at
       once.

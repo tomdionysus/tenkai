@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prints the a500 commands that take the original from boot to the play screen of Atreides mission 1 (the disk
 # changer told every volume, the cracker menu answered, the intro let play, Play a Game, Atreides, Yes, Proceed),
-# ending with the battle just begun and the pointer at (182, 179). Used by original-play.sh and original-trace.mjs.
+# ending with the battle just begun and the pointer at (182, 179). Used by original-play.sh and original-trace.ts.
 #
 #   sh examples/duneii/tools/checks/original-commands.sh | tools/amiga/native/a500/a500 <rom> DUNE2-1.ADF DUNE2-2.ADF
 #

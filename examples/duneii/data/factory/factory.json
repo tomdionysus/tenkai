@@ -1,5 +1,5 @@
 {
- "note": "Baked from the original in the emulator (reference/factory); tools/bake-factory.mjs",
+ "note": "Baked from the original in the emulator (reference/factory); tools/bake-factory.ts",
  "palettes": [
   {
    "from": 0,

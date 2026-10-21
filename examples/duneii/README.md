@@ -24,9 +24,9 @@ for i in 1 2 3 4 5; do ../../tools/amiga/.venv/bin/python -I ../../tools/amiga/t
 ../../tools/amiga/.venv/bin/python -I tools/export.py                                   # data: palette, tiles, shapes, pictures, animations, fonts, strings
 ../../tools/amiga/.venv/bin/python -I tools/export_tables.py                            # the program's unit, structure, house, action and landscape tables
 ../../tools/amiga/.venv/bin/python -I tools/export_widgets.py                           # the play screen's widget table
-node tools/export-sound.mjs                                                          # data/sound: DUNEGAME.ENG's effects and speech as WAV
-node tools/export-explosions.mjs                                                     # data/explosions.json
-node tools/bake-factory.mjs                                                          # data/factory from reference/factory
+npx tsx tools/export-sound.ts                                                        # data/sound: DUNEGAME.ENG's effects and speech as WAV
+npx tsx tools/export-explosions.ts                                                   # data/explosions.json
+npx tsx tools/bake-factory.ts                                                        # data/factory from reference/factory
 ```
 
 The tools import the Amiga kit from `tools/amiga` at the repository root (`../../tools/amiga` from here), which has
@@ -41,7 +41,7 @@ What each format is and how it is decoded is in `notes/formats.md`; the program'
 ```
 cd examples/duneii
 npm run build                                     # dist/main.js
-node server/index.mjs 8060 127.0.0.1                 # http://127.0.0.1:8060/
+npx tsx server/index.ts 8060 127.0.0.1               # http://127.0.0.1:8060/
 ```
 
 The server takes a port, a host and a start: a scenario such as `SCENA001` starts in its battle, `MAPA2W` (house
@@ -50,9 +50,9 @@ letter, mission, W or L) opens on the map of Dune after a win, and nothing opens
 (SIGINT, SIGTERM) and on SIGUSR2, so a restart with newer code keeps the game. The page connects to the server on
 port 8060 at its own host; the same port serves the page and a `/status` page.
 
-Checks: `npm test` runs the client's specs; `node tools/checks/build-check.mjs`
-compares building with the original's log ("compared 23 differing 0"); `node tools/checks/battle.mjs [scenario]
-[seconds]` runs a battle headless; `node tools/checks/screenshot.mjs <out.png> --url http://127.0.0.1:8064/`
+Checks: `npm test` runs the client's specs; `npx tsx tools/checks/build-check.ts`
+compares building with the original's log ("compared 23 differing 0"); `npx tsx tools/checks/battle.ts [scenario]
+[seconds]` runs a battle headless; `npx tsx tools/checks/screenshot.ts <out.png> --url http://127.0.0.1:8064/`
 shots the page at `?original` (320 x 200, scale 1) to set beside the emulator's captures in `reference/`.
 
 ## Controls
@@ -72,7 +72,7 @@ is used, not a drawn one, and there is no edge scrolling.
   and production loops, BUILD.EMC on the script machine, structure animations, power and storage, unit movement,
   harvesting and spice, the refinery, friendly fire, win and lose, impacts and craters, remains and tracks, the
   campaign, computer players seated at every house no person plays, houses on teams, saves in named slots.
-- `server/`: the Node server's parts; `server/index.mjs` puts them together.
+- `server/`: the Node server's parts; `server/index.ts` puts them together.
 - `src/`: the Tenkai page, objects with injected collaborators built by `ClientAssembly`; the map a
   `TiledScene` with `Shroud`, units, structures and explosions as entities in `Roster`s, the panels an
   `IndexedScene`, the windows `IndexedScreen`s with `Buttons`, the Mentats, the herald, the Bene Gesserit, the map of
@@ -95,8 +95,8 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
-- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.mjs` is its entry, the game's rules beneath it
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
+- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.ts` is its entry, the game's rules beneath it
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `tools/`: the extraction, data and check tools

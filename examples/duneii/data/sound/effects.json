@@ -1,5 +1,5 @@
 {
- "note": "From tools/export-sound.mjs (notes/sound.md): instruments of DUNEGAME.ENG by program (WAV at the rate note 60 plays; attack and loop in samples), the program's effects by the Amiga's own id (rate relative to the WAV), phrases (ids played as a row of parts), and the in-game ambient track's notes.",
+ "note": "From tools/export-sound.ts (notes/sound.md): instruments of DUNEGAME.ENG by program (WAV at the rate note 60 plays; attack and loop in samples), the program's effects by the Amiga's own id (rate relative to the WAV), phrases (ids played as a row of parts), and the in-game ambient track's notes.",
  "instruments": {
   "0": {
    "file": "prog00.wav",
