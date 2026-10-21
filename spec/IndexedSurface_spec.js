@@ -163,3 +163,30 @@ describe('IndexedSurface', () => {
     expect(Array.from(s.pixels)).toEqual([5, 6, 3, 4, 1, 2])
   })
 })
+
+describe('IndexedSurface corners, remap in a rectangle, opaque numbers', () => {
+  it('should draw the outline with the top and left last when asked', () => {
+    const s = new IndexedSurface({ width: 3, height: 3 })
+    s.outline(0, 0, 3, 3, 1, 2)
+    expect(Array.from(s.pixels)).toEqual([1, 1, 2, 1, 0, 2, 2, 2, 2])
+    s.outline(0, 0, 3, 3, 1, 2, { corners: 'first' })
+    expect(Array.from(s.pixels)).toEqual([1, 1, 1, 1, 0, 2, 1, 2, 2])
+  })
+
+  it('should remap only inside a rectangle', () => {
+    const s = new IndexedSurface({ width: 3, height: 2 })
+    s.fill(0, 0, 3, 2, 1)
+    s.remap({ 1: 5 }, { x: 1, y: 0, width: 5, height: 1 })
+    expect(Array.from(s.pixels)).toEqual([1, 5, 5, 1, 1, 1])
+  })
+
+  it('should read every pixel as a number for an opaque surface', () => {
+    const image = { width: 2, height: 1 }
+    const createCanvas = () => ({ getContext: () => ({ drawImage () {}, getImageData: () => ({ data: new Uint8ClampedArray([34, 0, 0, 0, 68, 0, 0, 255]) }) }) })
+    const t = IndexedSurface.fromNumbers(image, { scale: 17, createCanvas })
+    expect(Array.from(t.pixels)).toEqual([-1, 4])
+    const o = IndexedSurface.fromNumbers(image, { scale: 17, createCanvas, transparent: false })
+    expect(o.transparent).toBe(false)
+    expect(Array.from(o.pixels)).toEqual([2, 4])
+  })
+})

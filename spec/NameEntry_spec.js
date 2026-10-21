@@ -38,3 +38,22 @@ describe('NameEntry', () => {
     expect(entry.text).toEqual('aB1?')
   })
 })
+
+describe('NameEntry from the key', () => {
+  it('should type the event\'s own character when asked', () => {
+    const e = new NameEntry({ fromKey: true, upper: false })
+    e.begin()
+    e.key('Digit1', '!')
+    e.key('KeyA', 'a')
+    e.key('Period', 'é')
+    expect(e.text).toBe('!aé')
+    const u = new NameEntry({ fromKey: true })
+    u.begin()
+    u.key('KeyA', 'a')
+    expect(u.text).toBe('A')
+    const d = new NameEntry()
+    d.begin()
+    d.key('Digit1', '!')
+    expect(d.text).toBe('1')
+  })
+})

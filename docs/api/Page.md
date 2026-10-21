@@ -27,6 +27,8 @@ const original = /[?&]original\b/.test(page.search)
 | `hostname`, `search` | the page's host name and query string |
 | `json(path)` | a JSON file by path, parsed; rejects with the path and status when it cannot be read |
 | `image(path)` | an image by path, loaded |
+| `stored(key, fallback)` | a value kept in the browser's storage under a key (as JSON), or the fallback (default null) when there is none or storage is refused: a setting, a high score, a map being edited |
+| `store(key, value)` | keeps a value there, or removes it with `undefined`; whether it was kept |
 | `download(name, data, type)` | `data` (written as JSON, or a string as it is) offered to the player as a file to save, named `name`: a saved game |
 | `pickJson()` | the browser's file picker for a JSON file: resolves with what it holds, rejects when it is not JSON; a picker closed without a choice never settles |
 

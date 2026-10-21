@@ -1,17 +1,17 @@
 import GameClient from '../lib/GameClient.js'
 
-describe('GameClient', () => {
-  // A socket with the WebSocket's surface, open from the start, that records what is sent
-  function socket () {
-    const listeners = {}
-    return {
-      readyState: 1,
-      sent: [],
-      addEventListener: (name, fn) => { listeners[name] = fn },
-      send (text) { this.sent.push(JSON.parse(text)) },
-      deliver: (message) => listeners.message({ data: JSON.stringify(message) })
-    }
+function socket () {
+  const listeners = {}
+  return {
+    readyState: 1,
+    sent: [],
+    addEventListener: (name, fn) => { listeners[name] = fn },
+    send (text) { this.sent.push(JSON.parse(text)) },
+    deliver: (message) => listeners.message({ data: JSON.stringify(message) })
   }
+}
+
+describe('GameClient', () => {
 
   it('should join when given its socket, and keep the state it is sent', () => {
     const s = socket()
@@ -39,5 +39,18 @@ describe('GameClient', () => {
     expect(s.sent).toEqual([{ type: 'join', name: 'Ann' }])
     s.deliver({ type: 'welcome', player: { number: 2 }, tick: 0, state: { b: 2 } })
     expect(client.state).toEqual({ b: 2 })
+  })
+})
+
+describe('GameClient sequence', () => {
+  it('should number each change of input when asked', () => {
+    const s = socket()
+    const client = new GameClient({ socket: s, name: 'Ann', sequence: true })
+    s.deliver({ type: 'welcome', player: { number: 1, name: 'Ann' }, tick: 0, state: {} })
+    client.input({ up: true })
+    client.input({ up: true })
+    client.input({ up: false })
+    const inputs = s.sent.filter((m) => m.type === 'input').map((m) => m.input)
+    expect(inputs).toEqual([{ up: true, seq: 1 }, { up: false, seq: 2 }])
   })
 })

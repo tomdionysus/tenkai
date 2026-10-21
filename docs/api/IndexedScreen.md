@@ -22,7 +22,7 @@ class Funds extends IndexedScreen {
 
 | Member | |
 |---|---|
-| `new IndexedScreen({ palette, transparent, createCanvas, ...screen options })` | the surface is the screen's `width` x `height`; `transparent` default false; `createCanvas` for its scene |
+| `new IndexedScreen({ palette, transparent, regions, createCanvas, ...screen options })` | the surface is the screen's `width` x `height`; `transparent` default false; `regions` and `createCanvas` for its scene, as IndexedScene's |
 | `surface`, `picture` | the surface it paints; the scene showing it |
 | `palette` | the palette it is shown through, changeable at any time |
 | `paint(surface)` | what it shows, painted before each drawing; override it |

@@ -23,6 +23,7 @@ cursor.draw(context, game.mouseX, game.mouseY, hotspots.cursorAt(game.mouseX, ga
 | Property | Meaning |
 |----------|---------|
 | `hidden` | Set to `true` to draw nothing, for example during a cut-scene. |
+| `hides` | How many `hide()` calls are not yet matched by `show()`; nothing is drawn while it is over 0, so nested cut-scenes each hide and show it without one showing it too soon. |
 | `cursors` | The defined cursors, by id. |
 
 ## Methods

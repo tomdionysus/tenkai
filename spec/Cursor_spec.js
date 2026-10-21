@@ -22,3 +22,18 @@ describe('Cursor', () => {
     expect(context.drawImage).not.toHaveBeenCalled()
   })
 })
+
+describe('Cursor hide and show', () => {
+  it('should stay hidden until shown as many times as hidden', () => {
+    const c = new Cursor()
+    c.define('a', { width: 1, height: 1 })
+    const ctx = new ContextMock2D()
+    c.hide(); c.hide(); c.show()
+    c.draw(ctx, 1, 1, 'a')
+    expect(ctx.drawImage).not.toHaveBeenCalled()
+    c.show(); c.show()
+    expect(c.hides).toBe(0)
+    c.draw(ctx, 1, 1, 'a')
+    expect(ctx.drawImage).toHaveBeenCalled()
+  })
+})

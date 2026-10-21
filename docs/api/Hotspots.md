@@ -67,6 +67,11 @@ Feed mouse input to the hotspots. A press records the hotspot under the mouse. M
 hotspot, and the release goes to it as well. Each method returns whatever the handler returns, so an async
 handler's promise can be awaited.
 
+### `held(spot, x, y)` / `letGo()`
+
+Whether a hotspot is the one pressed and the point is still over it, for a button drawn pushed in while it is;
+and the pressed hotspot let go without a release, for a screen that closes over it.
+
 ### `setGroup(group, on)` / `groupOn(group)`
 
 Switch a group of hotspots on or off together, as a screen's buttons while it shows; every group is on until

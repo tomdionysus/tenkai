@@ -35,3 +35,15 @@ describe('Typewriter', () => {
     expect(typing.done(5)).toBe(true)
   })
 })
+
+describe('Typewriter wait', () => {
+  it('should wait so many steps before the first letter', () => {
+    const t = new Typewriter({ every: 2, wait: 3 })
+    const out = []
+    for (let i = 0; i < 9; i++) { t.tick('ab'); out.push(t.typed) }
+    expect(out).toEqual([0, 0, 0, 0, 1, 1, 2, 2, 2])
+    t.reset()
+    t.tick('ab')
+    expect(t.typed).toBe(0)
+  })
+})

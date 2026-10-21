@@ -50,10 +50,12 @@ nothing.
 
 A line one pixel wide, `length` pixels from (x, y) to the right, or down when `vertical`, clipped to the surface.
 
-### outline(x, y, w, h, color, color2)
+### outline(x, y, w, h, color, color2, options)
 
 A rectangle's edges, one pixel wide, clipped to the surface: the top and left in `color`, the bottom and right in
 `color2`, which is `color` unless given (a bevel's light and dark sides; a panel's box is `fill` then `outline`).
+The bottom and right are drawn last, so the top-right and bottom-left corners are in `color2`; with
+`{ corners: 'first' }` the top and left are drawn last and those corners are in `color` (Westwood's bevels).
 
 ### bits(rows, x, y, color, width)
 
@@ -61,10 +63,11 @@ A one-bit picture, such as a font's glyph, drawn ink only: each of `rows` is a n
 first, are drawn in `color`; the other pixels are left alone, or drawn in `paper` when one is given (a solid
 cell, as some fonts are drawn). `width` is the bits a row (default 8): `bits(rows, x, y, color, width, paper)`.
 
-### remap(table)
+### remap(table, rect)
 
 Every pixel's number mapped through a table (an array, or a function of the number), transparent pixels left:
-palette tricks such as darkening a picture by clearing a bit, or swapping two colours. Returns the surface.
+palette tricks such as darkening a picture by clearing a bit, or swapping two colours. Only inside `rect`
+(`{ x, y, width, height }`) when one is given. Returns the surface.
 
 ### IndexedSurface.table(from, to, size)
 
@@ -79,8 +82,8 @@ colours, a gauge's graphic); `regions` give ranges of rows their own palettes, a
 ### IndexedSurface.fromNumbers(image, options)
 
 A picture whose pixels are palette numbers written as grey (`scale`, default 8, levels a number), transparent where
-its alpha is under 128: how a game's tools can export pictures for an indexed renderer without a palette, keeping
-two entries of the same colour apart.
+its alpha is under 128 (or opaque, every pixel's number, with `transparent: false`): how a game's tools can export
+pictures for an indexed renderer without a palette, keeping two entries of the same colour apart.
 
 ### IndexedSurface.fromImage(image, palette, options)
 

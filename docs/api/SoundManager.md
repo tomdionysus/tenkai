@@ -100,6 +100,8 @@ The handle has:
 - `seek(seconds)`: restart every layer at that time. Looping layers wrap round; a layer that does not loop
   and is shorter than that stays silent. For keeping recorded music in step with a game that skips ahead.
 - `volume` and `rate`, which can be set; a new rate applies at once.
+- `elapsed`: seconds into the sound by the audio clock, from where it was started or last sought (at the rate
+  set), for a sound that must take up where another left off.
 
 ```js
 // Music in layers: the intro plays once, the drums loop under it

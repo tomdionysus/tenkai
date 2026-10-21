@@ -85,6 +85,11 @@ that must follow the palette, such as a remapping table with `Palette.rotateRema
 Set entries from levels, red, green and blue for each in turn, from 0 to `max` (default 15, the Amiga's 4
 bits a component: a level is 17 of 0-255), from entry `start` (default 0). Returns the palette.
 
+### levels(max)
+
+The colours as levels the other way: red, green and blue of each entry in turn, each 0 to `max` (default 15),
+the nearest; `Palette.fromCSS(colours).levels()` reads an Amiga's or VGA's levels out of CSS colours.
+
 ### clone()
 
 A copy of the colours (not the cycles), to change for a variant: a character's colours, a frozen grey.

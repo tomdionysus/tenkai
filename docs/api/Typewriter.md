@@ -21,7 +21,7 @@ typing.all(welcome + advert)
 
 | Member | |
 |---|---|
-| `new Typewriter({ every, letter })` | `every` steps between letters (default 1); `letter(ch, index)` called as each comes out (`ch` is `''` when `tick` is given a count) |
+| `new Typewriter({ every, wait, letter })` | `every` steps between letters (default 1); `wait` steps before the first, beyond `every` (default 0); `letter(ch, index)` called as each comes out (`ch` is `''` when `tick` is given a count) |
 | `tick(text)` | one step: the next letter out when due; `text` the whole text being typed, or its length; returns whether all of it is out |
 | `shown(text, before)` | the part of a text let out, `before` the letters typed before it (default 0) |
 | `all(text)`, `done(text)`, `reset()` | the rest at once; whether all is out; back to nothing out |

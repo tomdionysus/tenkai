@@ -90,3 +90,20 @@ describe('Page', () => {
     await expectAsync(bad).toBeRejectedWithError('save.txt: not JSON')
   })
 })
+
+describe('Page storage', () => {
+  it('should keep values as JSON and give the fallback without them or without storage', () => {
+    const kept = {}
+    const w = { localStorage: { getItem: (k) => kept[k] === undefined ? null : kept[k], setItem: (k, v) => { kept[k] = v }, removeItem: (k) => { delete kept[k] } } }
+    const page = new Page({ window: w })
+    expect(page.stored('score', 0)).toBe(0)
+    expect(page.store('score', { best: 12 })).toBe(true)
+    expect(kept.score).toBe('{"best":12}')
+    expect(page.stored('score')).toEqual({ best: 12 })
+    page.store('score', undefined)
+    expect(page.stored('score')).toBe(null)
+    const none = new Page({ window: { get localStorage () { throw new Error('refused') } } })
+    expect(none.stored('score', 7)).toBe(7)
+    expect(none.store('score', 1)).toBe(false)
+  })
+})

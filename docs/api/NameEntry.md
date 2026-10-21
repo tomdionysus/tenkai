@@ -21,7 +21,7 @@ draw(entry.text + cursor)
 
 | Member | |
 |---|---|
-| `new NameEntry({ longest, signs, upper, allowed })` | `longest` (default 15); `signs` by key code, the character besides letters, digits and space (default `NameEntry.SIGNS`, a US keyboard's); `upper` letters in capitals (default true); `allowed` a RegExp for what the event's `key` may add when the code gives nothing |
+| `new NameEntry({ longest, signs, upper, allowed, fromKey })` | `longest` (default 15); `signs` by key code, the character besides letters, digits and space (default `NameEntry.SIGNS`, a US keyboard's); `upper` letters in capitals (default true); `allowed` a RegExp for what the event's `key` may add when the code gives nothing; `fromKey` types the event's `key` itself whenever it is one character (the browser's layout and shift, so Shift+1 is '!'), the code only for what has none |
 | `begin(text)`, `end()`, `active` | typing begun with a text (default empty), ended; whether it is on |
 | `key(code, key)` | a key: `'typed'` when the text changed, `'done'` on Enter, `'cancelled'` on Escape, else null; nothing while not begun |
 | `character(code, key)` | the character a key types, or null |

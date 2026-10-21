@@ -26,3 +26,11 @@ describe('IndexedScreen', () => {
     expect(w.picture.palette).toBe(other)
   })
 })
+
+describe('IndexedScreen regions', () => {
+  it('should give its scene the regions', () => {
+    const regions = [{ from: 0, to: 8, palette: new Palette({ size: 2 }) }]
+    const screen = new IndexedScreen({ width: 8, height: 8, palette: new Palette({ size: 2 }), regions, createCanvas: () => new HeadlessCanvas() })
+    expect(screen.picture.regions).toBe(regions)
+  })
+})

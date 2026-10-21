@@ -313,3 +313,20 @@ describe('SoundManager positional sound', () => {
     expect(SoundManager.positional(listener, { x: 0, y: 0 }).pan).toEqual(0)
   })
 })
+
+describe('SoundManager handle elapsed', () => {
+  it('should count seconds into the sound from where it was started or sought', async () => {
+    const ctx = fakeContext()
+    const sounds = new SoundManager({ context: ctx })
+    spyOn(sounds, 'load').and.returnValue(Promise.resolve({ duration: 10 }))
+    const h = sounds.play('a.wav', { offset: 2 })
+    expect(h.elapsed).toBe(0)
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
+    ctx.currentTime += 1.02
+    expect(h.elapsed).toBeCloseTo(3, 5)
+    ctx.currentTime = 5
+    h.seek(1)
+    ctx.currentTime += 0.52
+    expect(h.elapsed).toBeCloseTo(1.5, 5)
+  })
+})

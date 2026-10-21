@@ -84,3 +84,11 @@ describe('Palette', () => {
     expect(table).toEqual([0, 1, 2, 3, 1, 4])
   })
 })
+
+describe('Palette levels', () => {
+  it('should give the colours back as levels', () => {
+    const p = new Palette({ size: 2 }).setLevels([15, 0, 7, 1, 2, 3])
+    expect(p.levels()).toEqual([15, 0, 7, 1, 2, 3])
+    expect(p.levels(255)).toEqual([255, 0, 119, 17, 34, 51])
+  })
+})

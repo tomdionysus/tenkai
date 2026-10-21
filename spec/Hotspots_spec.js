@@ -103,3 +103,18 @@ describe('Hotspots', () => {
     expect(spots.at(5, 5)).toBeNull()
   })
 })
+
+describe('Hotspots held and let go', () => {
+  it('should say a hotspot is held while pressed and under the point, and let it go', () => {
+    const h = new Hotspots()
+    const a = h.add({ box: { x: 0, y: 0, width: 10, height: 10 } })
+    const b = h.add({ box: { x: 20, y: 0, width: 10, height: 10 } })
+    h.mouseDown(5, 5)
+    expect(h.held(a, 5, 5)).toBe(true)
+    expect(h.held(a, 25, 5)).toBe(false)
+    expect(h.held(b, 25, 5)).toBe(false)
+    h.letGo()
+    expect(h.pressed).toBe(null)
+    expect(h.held(a, 5, 5)).toBe(false)
+  })
+})
