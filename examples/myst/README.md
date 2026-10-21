@@ -26,7 +26,7 @@ the movies converted from QuickTime to MP4.
 
 ## Build and run
 
-From the repository root:
+From this folder:
 
 ```
 npm start                                         # builds and serves the page at http://127.0.0.1:8049/ (from this folder)
