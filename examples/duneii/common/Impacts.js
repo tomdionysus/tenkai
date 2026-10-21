@@ -3,7 +3,7 @@
 // four); every unit within a tile takes the damage halved for each quarter tile away; a structure on the tile takes
 // it all; and a burst whose explosion damages tiles takes the spice there down a step and leaves a crater (a new one
 // of two at random, or a deeper one) on ground that craters; a spice bloom under a burst that checks for one (nearly
-// all do) bursts. Shots land at once until bullets fly (TODO/ACTIVE/03h).
+// all do) bursts. Shots land at once; the original flies a bullet (TODO/ACTIVE.md).
 
 import { TileMath } from './TileMath.js'
 

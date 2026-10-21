@@ -74,7 +74,7 @@ export class ClientAssembly extends Assembly {
   }
 
   // The screen shake, a GUI tick a step: the PC's pattern (Explosion_Func_ScreenShake: two frames still, two a row up)
-  // made stronger at the user's word (2026-10-13): two rows up, three times (the Amiga's own not checked yet)
+  // stronger here: two rows up, three times (the Amiga's own pattern is not checked)
   static get SHAKE () { return [[0, 0], [0, 0], [0, -2], [0, -2], [0, 0], [0, 0], [0, -2], [0, -2], [0, 0], [0, 0], [0, -2], [0, -2]] }
   static get MAP_SIZE () { return 64 }
 
@@ -90,7 +90,7 @@ export class ClientAssembly extends Assembly {
     const { units, structures, iconMap } = tables
     const dune = strings.dune
     const layout = new Layout()
-    const display = new Display({ window: browser.window, changed: () => engine.fit() })
+    const display = new Display({ page: browser, changed: () => engine.fit() })
     const client = new GameClient({ name: 'player', tickTime: 1 / 20 })
     const battle = new Battle({ client })
     const interaction = new Interaction()

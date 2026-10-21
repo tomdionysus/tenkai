@@ -37,12 +37,11 @@ export class ProductionPanel {
     const ir = w.rect(Widgets.ITEM_PICTURE)
     art.button(frame, ir)
     if (s.upgrading) {
-      const lines = (this.strings[ProductionPanel.UPGRADING_DONE] || '').replace('%d%%', (100 - s.upgradeTimeLeft) + '%').split('\r')
-      lines.forEach((line, k) => art.left(frame, line, ir.x + 2, ir.y + ir.height - 19 + k * ProductionPanel.LINE))
+      art.lines(frame, (this.strings[ProductionPanel.UPGRADING_DONE] || '').replace('%d%%', (100 - s.upgradeTimeLeft) + '%'), ir.x + 2, ir.y + ir.height - 19, ProductionPanel.LINE)
       return
     }
     this.sprites.draw(frame, item.spriteId, ir.x + 2, ir.y + 2)
-    art.outline(frame, ir.x + 2, ir.y + 2, 32, 24, PanelArt.LIGHT)
+    frame.outline(ir.x + 2, ir.y + 2, 32, 24, PanelArt.LIGHT)
     if (s.type === ProductionPanel.CONSTRUCTION_YARD) art.footprint(frame, ir.x + 37, ir.y + 5, item.size[0], item.size[1])
     const status = this.buttons.status(s)
     const text = status === ProductionPanel.DONE ? this.strings[status].replace('%d%%', this.buttons.percent(s) + '%') : this.strings[status]

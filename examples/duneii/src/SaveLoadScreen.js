@@ -8,6 +8,7 @@
 // ModalScreen as big as the play screen, its rows and Cancel WindowButtons; it holds a one-person game, as the
 // Options window does (HoldPolicy).
 
+import { NameEntry } from '../../../index.js'
 import { ModalScreen } from './ModalScreen.js'
 import { WindowButtons } from './WindowButtons.js'
 
@@ -93,7 +94,9 @@ export class SaveLoadScreen extends ModalScreen {
       this.orders.send({ order: 'load', slot: row.slot })
       this.close()
     } else if (!this.typing || this.typing.slot !== row.slot) {
-      this.typing = { slot: row.slot, text: row.name || '' }
+      // The name typed as the browser gives the keys (any character, the shift as it says), up to the original's length
+      this.typing = { slot: row.slot, entry: new NameEntry({ longest: SaveLoadScreen.NAME, upper: false, fromKey: true }) }
+      this.typing.entry.begin(row.name || '')
       if (this.document) this.document.addEventListener('keydown', this.typed, true)
     }
   }
@@ -103,19 +106,14 @@ export class SaveLoadScreen extends ModalScreen {
     if (!this.typing) return
     e.preventDefault()
     e.stopPropagation()
-    switch (e.key) {
-      case 'Enter':
-        this.orders.send({ order: 'save', slot: this.typing.slot, name: this.typing.text })
+    switch (this.typing.entry.key(e.code, e.key)) {
+      case 'done':
+        this.orders.send({ order: 'save', slot: this.typing.slot, name: this.typing.entry.text })
         this.close()
         break
-      case 'Escape':
+      case 'cancelled':
         this.stopTyping()
         break
-      case 'Backspace':
-        this.typing.text = this.typing.text.slice(0, -1)
-        break
-      default:
-        if (e.key.length === 1 && this.typing.text.length < SaveLoadScreen.NAME) this.typing.text += e.key
     }
   }
 
@@ -127,7 +125,7 @@ export class SaveLoadScreen extends ModalScreen {
   /** A row's words: the name being typed with its blinking cursor, [ EMPTY SLOT ], or the game's name. */
   wordsOf (row) {
     const strings = this.strings
-    if (this.typing && this.typing.slot === row.slot) return this.typing.text + ((Math.floor(this.browser.now() / SaveLoadScreen.BLINK_MS) & 1) ? '_' : '')
+    if (this.typing && this.typing.slot === row.slot) return this.typing.entry.text + ((Math.floor(this.browser.now() / SaveLoadScreen.BLINK_MS) & 1) ? '_' : '')
     return row.name === null ? strings[SaveLoadScreen.EMPTY_SLOT] || '' : row.name
   }
 

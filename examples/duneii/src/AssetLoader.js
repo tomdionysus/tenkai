@@ -1,4 +1,4 @@
-// What the page draws with, loaded once (03j's assets by role): the pictures (Pictures), the tables (Tables), the
+// What the page draws with, loaded once, by role: the pictures (Pictures), the tables (Tables), the
 // texts (Strings), the screens between battles' art (CampaignArt), the factory window's (FactoryArt) and the store
 // of pictures loaded when wanted (PictureStore). All pictures are palette numbers (the exporter's .index.png
 // files, read with Tenkai's IndexedSurface.fromNumbers; the house frames, in the game palette's own colours, with

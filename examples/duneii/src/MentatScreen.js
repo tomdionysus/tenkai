@@ -99,7 +99,9 @@ export class MentatScreen extends ModalScreen {
     this.face.tick(this.speech.finished ? MentatSpeech.STILL : this.speech.mode, p.x, p.y)
   }
 
-  paint (frame, pointer) {
+  paint (frame) {
+    // The pointer in the screen's own coordinates (from the moves the engine passes the Screen)
+    const pointer = this.pointer
     frame.clear(0)
     const t = this.talk
     if (!t) return
@@ -120,7 +122,7 @@ export class MentatScreen extends ModalScreen {
     MentatScreen.BUTTONS.forEach((b, i) => {
       const name = t.buttons[i]
       const spot = this.spots[i]
-      const down = spot && this.hotspots.pressed === spot && this.hotspots.at(pointer.x, pointer.y) === spot
+      const down = spot && this.hotspots.held(spot, pointer.x, pointer.y)
       frame.blit(this.buttons.get(MentatScreen.SHAPES[name] + (down ? 1 : 0)), { dx: b.x, dy: b.y })
     })
   }

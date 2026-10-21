@@ -11,7 +11,7 @@ Writes hunks.bin (the unpacked hunks 1-8 from their load address on, ready for r
 address, size and memory type).
 """
 import json, os, struct, sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'amiga-tools', 'tools'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools', 'amiga', 'tools'))
 import kitpath  # noqa: F401
 from amiga import Amiga
 

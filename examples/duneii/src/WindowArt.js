@@ -36,18 +36,18 @@ export class WindowArt {
     return this.font.measure(words, WindowArt.SPACING)
   }
 
-  /** Words whose letters' top row is at y, from x. */
-  write (frame, words, x, y) {
-    this.font.draw(frame, words, x, y - WindowArt.FONT_TOP, { colours: { 1: WindowArt.INK, 31: WindowArt.SHADOW }, spacing: WindowArt.SPACING })
+  /** Words whose letters' top row is at y, from x (or ending at x, or centred on it, by `align`). */
+  write (frame, words, x, y, align = undefined) {
+    this.font.draw(frame, words, x, y - WindowArt.FONT_TOP, { colours: { 1: WindowArt.INK, 31: WindowArt.SHADOW }, spacing: WindowArt.SPACING, align })
   }
 
-  /** Words centred on x as the original centres: from x less half their width less 2, rounded down. */
+  /** Words centred on x as the original centres: a pixel right of the font's centring (half the width less 2). */
   centre (frame, words, x, y) {
-    this.write(frame, words, x - ((this.measure(words) - 2) >> 1), y)
+    this.write(frame, words, x + 1, y, 'center')
   }
 
   /** Words ending at x. */
   right (frame, words, x, y) {
-    this.write(frame, words, x - this.measure(words), y)
+    this.write(frame, words, x, y, 'right')
   }
 }

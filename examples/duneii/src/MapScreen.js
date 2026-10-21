@@ -41,9 +41,9 @@ export class MapScreen extends ModalScreen {
   // The map's area on the screen, and where a region's piece is placed from (REGION?.INI's PIECES are from here)
   static get AREA () { return { x: 8, y: 24, width: 304, height: 120 } }
   // The planet's colours after the map's (32-63): the Amiga's 32 can't hold both, and the map dissolves in over the
-  // planet (the original's way of showing both not yet checked)
+  // planet (the original's way of showing both is not checked)
   static get PLANET () { return IndexedSurface.table([...Array(31).keys()].map((i) => i + 1), [...Array(31).keys()].map((i) => i + 33)) }
-  // The strip's text colour: black (the PC's 12 is the Amiga strip's own colour; the original's not yet checked)
+  // The strip's text colour: black (the PC's 12 is the Amiga strip's own colour; the original's is not checked)
   static get INK () { return 0 }
   // The text strip: 14 lines at (64, 165), 192 wide, the text 3 lines down
   static get STRIP () { return { x: 64, y: 165, width: 192, height: 14, text: 3 } }

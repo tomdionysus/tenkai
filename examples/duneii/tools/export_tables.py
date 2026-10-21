@@ -163,7 +163,7 @@ class Tables:
 NOTES = {
     'units': 'Unit info table at $3ee00 (27 entries of 92 bytes), keyed by unit type. Words 0-25 are the object info '
              'shared with structures: stringIdAbbrev, name (pointer), stringIdFull, wsa (pointer), objectFlags (raw '
-             'bit field, not yet decoded), spawnChance, hitpoints, fogUncoverRadius, spriteId, buildCredits, buildTime, '
+             'bit field, not decoded), spawnChance, hitpoints, fogUncoverRadius, spriteId, buildCredits, buildTime, '
              'availableCampaign, structuresRequired (32-bit mask of structure types), sortPriority/upgradeLevelRequired '
              '(bytes), actionsPlayer[4] (action numbers), available, hintStringId, priorityBuild, priorityTarget, '
              'availableHouse (bit mask of houses, high byte). Words 26-45: indexStart, indexEnd (unit pool range), '

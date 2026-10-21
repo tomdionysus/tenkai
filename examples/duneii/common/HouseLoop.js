@@ -3,7 +3,7 @@
 // house last worked on (the last structure's) are held to its storage (the player's to the larger of storage and
 // the credits it started with, with a message); every 900 the house tick (the player's warnings, power and most hit
 // points, the attack timers, a harvester for a house with none); every 10800 power maintenance, powerUsage / 32 + 1 credits. Starport deliveries,
-// reinforcements and the missile countdown are the units' part, still to come.
+// reinforcements and the missile countdown are the units' part, not in the remake.
 
 export class HouseLoop {
   /**

@@ -29,15 +29,11 @@ node tools/export-explosions.mjs                                                
 node tools/bake-factory.mjs                                                          # data/factory from reference/factory
 ```
 
-These paths are as the tools were written, when the Amiga kit lived beside this folder as `../../tools/amiga`. That
-folder no longer exists: the kit is now `tools/amiga` at the repository root (`../../tools/amiga` from here, with
-its own `.venv` made by its README's setup), and the scripts that import it (`tools/unpack.py`, `export.py`,
-`emurun.py`, `emc-list.mjs`, `export-sound.mjs`, and `checks/mapcheck.py`, `fog-compare.mjs`,
-`original-refinery.mjs`, `original-play.sh`, `original-mentat.sh`, `original-commands.sh`) still point at the old
-place and need that path changed before they run. The emulator checks also need a Kickstart 1.3 ROM (the user's
-own, at `~/Amiga/Kickstart 1.3.rom`) and the kit's `native/a500` built.
+The tools import the Amiga kit from `tools/amiga` at the repository root (`../../tools/amiga` from here), which has
+its own `.venv` made by its README's setup. The emulator checks also need a Kickstart 1.3 ROM (your own, at
+`~/Amiga/Kickstart 1.3.rom`) and the kit's `native/a500` built.
 
-What each format is and how it was decoded is in `notes/formats.md`; the program's tables and their addresses in
+What each format is and how it is decoded is in `notes/formats.md`; the program's tables and their addresses in
 `notes/program.md`.
 
 ## Build and run
@@ -79,9 +75,9 @@ is used, not a drawn one, and there is no edge scrolling.
 - `server/`: the Node server's parts; `server/index.mjs` puts them together.
 - `src/`: the Tenkai page, objects with injected collaborators built by `ClientAssembly`; the map a
   `TiledScene` with `Shroud`, units, structures and explosions as entities in `Roster`s, the panels an
-  `IndexedScene`, the windows `Screen`s with `Buttons`, the Mentats, the herald, the Bene Gesserit, the map of
+  `IndexedScene`, the windows `IndexedScreen`s with `Buttons`, the Mentats, the herald, the Bene Gesserit, the map of
   Dune. Pixel for pixel with the original where a capture exists; the map of Dune follows OpenDUNE where none does.
-- `data/`: the exported data; `notes/`: what was found about the original; `tools/`: the exporters and
+- `data/`: the exported data; `notes/`: findings about the original; `tools/`: the exporters and
   checks; `spec/`: the client's specs; `TODO/`: the plan (`ACTIVE.md`) and the record (`COMPLETED.md`).
 
 ## Where it differs from the original
@@ -89,9 +85,9 @@ is used, not a drawn one, and there is no edge scrolling.
 - Resizable screens: in a battle the play screen fills the window at the chosen zoom (the map the whole width, the
   sidebar laid over it); between battles the original's 320 x 200 is centred. The map's zoom and right-button
   drag, the box selection of several units, and letting go of a selection on empty ground are the remake's own.
-- Still the remake's own, not yet the original's: the route finder (A*), unit behaviour (`UnitBrain` in place of
+- The remake's own rather than the original's: the route finder (A*), unit behaviour (`UnitBrain` in place of
   UNIT.EMC), turrets, the team AI, and shots that land at once where the original flies a bullet. The intro and
-  finale, the score, the Hall of Fame and the music are not there yet. `TODO/ACTIVE.md` has the list.
+  finale, the score, the Hall of Fame and the music are not in the remake. `TODO/ACTIVE.md` has the list.
 
 ## Layout
 
@@ -106,7 +102,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `tools/`: the extraction, data and check tools
 - `spec/`: the jasmine specs, run by `npm test` from this folder
 - `notes/`: findings about the original
-- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done)
 - `original/`: the original's own files (git-ignored: your own copy goes here)
 - `build/`: what is unpacked or captured from the original on the way (git-ignored)
 - `listings/`: disassembly listings of the original's program (git-ignored)
@@ -115,5 +111,5 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 ## Credits
 
-Dune II is © 1993 Westwood Studios and Virgin Games; its data comes from the user's own disks and is not
+Dune II is © 1993 Westwood Studios and Virgin Games; its data comes from your own disks and is not
 distributed here. OpenDUNE served as the guide to the PC code base the Amiga program shares.

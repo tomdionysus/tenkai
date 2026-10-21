@@ -8,7 +8,7 @@
 // guarding an area that has gone more than ten tiles from where it began goes back there; with no target it looks
 // again after 60 game ticks. One lying in ambush waits (looking every 60-120 game ticks) until a person's house sees it, then
 // hunts (the script's ambush loop: Hunt, the script begun again). Hurt below half its hit points it dies (Unit_Damage), in a burst of spice five tiles round
-// (the remake's, as the user remembers the original). The Fremen's own are never its prey (the remake's: the
+// (the remake's). The Fremen's own are never its prey (the remake's: the
 // original's worm is the Fremen's, and eats only another house's). When a house a person plays first sees a worm,
 // Wormsign! with the worm's roar, and once a game the sandworm hint (Unit_HouseUnitCount_Add: again after the house's sandworm timer, 8
 // house ticks).

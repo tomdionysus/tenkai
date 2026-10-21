@@ -5,7 +5,7 @@
 // the mouse wheel turns the map's own zoom up and down (the panels stay as they are), and the right button held down
 // drags the map. The engine steps 50 times a second, the original's GUI ticks (its vertical blank). The panels are an
 // IndexedScene over the map's scenes; the pointer is the system's own, a crosshair while an order waits for its
-// target. Its parts are built by the ClientAssembly it is given (03j); it owns only the window's fitting, the
+// target. Its parts are built by the ClientAssembly it is given; it owns only the window's fitting, the
 // map's wheel and drag, and the steps and drawing passed on.
 
 import { GameEngine, IndexedScene, IndexedSurface } from '../../../index.js'

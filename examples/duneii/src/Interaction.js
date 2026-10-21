@@ -1,4 +1,4 @@
-// The page's own state of what the player is doing on the map, owned in one place (03j): the yard whose finished
+// The page's own state of what the player is doing on the map, owned in one place: the yard whose finished
 // structure is being placed, the order (an action number) waiting for its target on the map, the structure type
 // whose placing panel stays up while the yard's hint shows (and where it was put), and the box being dragged round
 // units. The sidebar, the cursor and the marks ask this; the map's clicks change it.

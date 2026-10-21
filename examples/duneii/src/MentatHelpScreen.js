@@ -10,6 +10,7 @@
 // page up and down, Enter or space to open, Escape, E or N for Exit. A ModalScreen as big as the original's screen;
 // it holds a one-person game, as the original does, and never a game of several.
 
+import { Typewriter } from '../../../index.js'
 import { ModalScreen } from './ModalScreen.js'
 import { MentatFace } from './MentatFace.js'
 import { MentatSpeech } from './MentatSpeech.js'
@@ -71,7 +72,8 @@ export class MentatHelpScreen extends ModalScreen {
   static get UP () { return { x: 296, y: 64, shape: 10 } }
   static get DOWN () { return { x: 296, y: 144, shape: 12 } }
   static get EXIT () { return { x: 200, y: 168, shape: MentatScreen.SHAPES.exit } }
-  static get DETAILS () { return { x: 133, y: 51, line: 8, first: 30, every: 15 } }
+  // The details come out a line a tick after the first, which waits 30 ticks (so, a Typewriter: 15 of waiting beyond its 16)
+  static get DETAILS () { return { x: 133, y: 51, line: 8, wait: 15, every: 16 } }
   // The fonts draw their letters a column left of where the original puts them
   static get FONT_LEFT () { return 1 }
 
@@ -151,7 +153,7 @@ export class MentatHelpScreen extends ModalScreen {
     const colours = this.mentat.colours.slice()
     if (picture && picture.colours) for (let i = 1; i < 16; i++) colours[i] = picture.colours[i]
     this.colour(colours)
-    this.subject = { picture: picture ? picture.surface : null, details: page.details || [], shown: 0, due: MentatHelpScreen.DETAILS.first }
+    this.subject = { picture: picture ? picture.surface : null, details: page.details || [], shown: 0, typing: new Typewriter({ every: MentatHelpScreen.DETAILS.every, wait: MentatHelpScreen.DETAILS.wait }) }
     this.speech = new MentatSpeech({ text: page.text, font: this.messageFont })
     this.ticks = 0
   }
@@ -199,11 +201,9 @@ export class MentatHelpScreen extends ModalScreen {
       return
     }
     if (s.shown < s.details.length) {
-      if (this.clicked) s.shown = s.details.length
-      else if (this.ticks > s.due) {
-        s.due = this.ticks + MentatHelpScreen.DETAILS.every
-        s.shown++
-      }
+      if (this.clicked) s.typing.all(s.details.length)
+      else s.typing.tick(s.details.length)
+      s.shown = s.typing.typed
       this.clicked = false
       this.speechFrom = this.ticks
     } else {
@@ -220,11 +220,13 @@ export class MentatHelpScreen extends ModalScreen {
 
   /** A button's shape, pressed while held on it. */
   button (frame, b, spot, pointer) {
-    const down = this.hotspots.pressed === spot && this.hotspots.at(pointer.x, pointer.y) === spot
+    const down = this.hotspots.held(spot, pointer.x, pointer.y)
     frame.blit(this.buttons.get(b.shape + (down ? 1 : 0)), { dx: b.x, dy: b.y })
   }
 
-  paint (frame, pointer) {
+  paint (frame) {
+    // The pointer in the screen's own coordinates (from the moves the engine passes the Screen)
+    const pointer = this.pointer
     frame.clear(0)
     if (!this.list) return
     frame.blit(this.mentat.background, { dx: 0, dy: 0 })

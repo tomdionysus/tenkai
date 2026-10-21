@@ -26,7 +26,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
-KIT = os.path.join(ROOT, '..', 'amiga-tools', 'tools')
+KIT = os.path.join(ROOT, '..', '..', 'tools', 'amiga', 'tools')
 sys.path.insert(0, KIT)
 sys.path.insert(0, os.path.join(KIT, 'westwood'))
 sys.path.insert(0, HERE)
@@ -179,7 +179,7 @@ class Exporter:
             self.write_json(self.path('shapes', base + '.json'), {
                 'file': name, 'palette': palette_name, 'frames': frames,
                 'transparency': 'masked shapes: clear where the mask is clear; unmasked shapes: colour 0 is clear '
-                                '(assumed from how the pictures look; not yet checked in the program)'})
+                                '(assumed from how the pictures look; not checked in the program)'})
 
     def pictures(self):
         names = self.disks.names('*.CPS') + ['SCREENA.ENG', 'SCREENH.ENG', 'SCREENO.ENG', 'TITLE.ENG', 'HERALD.ENG',

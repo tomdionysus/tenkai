@@ -82,10 +82,10 @@ export class PanelPainter {
     art.text(frame, mixed ? units.length + ' ' + PanelPainter.UNITS : this.buttons.nameOf(info), ox + 32, oy + 1)
     const pr = w.rect(Widgets.PICTURE)
     // A structure's picture in a black outline under a raised edge; a unit's in a white frame (as the original)
-    if (!unit) art.outline(frame, pr.x - 1, pr.y - 1, pr.width + 2, pr.height + 2, PanelArt.OUTLINE)
+    if (!unit) frame.outline(pr.x - 1, pr.y - 1, pr.width + 2, pr.height + 2, PanelArt.OUTLINE)
     if (group) frame.blit(this.group.get(this.colours.of(unit.house)), { dx: pr.x, dy: pr.y })
     else this.sprites.draw(frame, info.spriteId, pr.x, pr.y)
-    if (unit) art.outline(frame, pr.x, pr.y, pr.width, pr.height, PanelArt.LIGHT)
+    if (unit) frame.outline(pr.x, pr.y, pr.width, pr.height, PanelArt.LIGHT)
     else art.bevel(frame, pr.x, pr.y, pr.width, pr.height)
     // A group's health is all its units' together
     const hp = group ? units.reduce((t, u) => t + u.hp, 0) : thing.hp

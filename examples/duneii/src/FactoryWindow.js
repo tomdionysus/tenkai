@@ -8,9 +8,8 @@
 // its picture in greys (and its icon in the strip, in sixteen true greys added after the strip band's own colours),
 // NEED STRUCTURE UPGRADE and the upgrade's cost (half the structure's, when it can be upgraded
 // now at full hit points) or Repair structure first, in red; Build This does nothing for it (the panel's Upgrade
-// button upgrades). A ModalScreen (a Tenkai Screen centred over the play screen)
-// the size of the original's screen. The game goes on while it shows (the user's choice, 2026-10-13: the original
-// stops its timer, which would stop every player's game).
+// button upgrades). A ModalScreen (a Tenkai IndexedScreen centred over the play screen) the size of the original's
+// screen. The game goes on while it shows (the original stops its timer, which would stop every player's game).
 //
 // A starport's window is CHOAM's (OpenDUNE's starport mode): its items are the units in stock (out of stock ones in
 // greys, OUT OF STOCK), at today's prices, each with the number picked (Qty in the caption). + picks one more while
@@ -209,7 +208,9 @@ export class FactoryWindow extends ModalScreen {
     return '#' + h + h + h
   }
 
-  paint (frame, pointer) {
+  paint (frame) {
+    // The pointer in the screen's own coordinates (from the moves the engine passes the Screen)
+    const pointer = this.pointer
     const art = this.art
     frame.clear(0)
     frame.blit(this.background, { dx: 0, dy: 0 })
@@ -262,7 +263,7 @@ export class FactoryWindow extends ModalScreen {
       }
     }
     // A button held down while the pointer is still over it
-    const held = (name) => this.hotspots.pressed === this.spots[name] && this.hotspots.at(pointer.x, pointer.y) === this.spots[name]
+    const held = (name) => this.hotspots.held(this.spots[name], pointer.x, pointer.y)
     if (this.starport) {
       const strings = this.strings
       const send = art.buttons.buildthis

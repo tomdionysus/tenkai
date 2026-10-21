@@ -2,10 +2,9 @@
 // data/explosions.json): each a Tenkai CommandList from its type (a shot's impact, a vehicle's or a structure's
 // death), one command a pass of the Amiga's explosion loop, a pass every 3 GUI ticks (50 a second), waiting out its
 // timeouts on the GUI ticks (measured in the emulator: small impacts 13-35 GUI ticks there, 23 on average, as the
-// loop slows under load, about 23 here; type 2 43 there, about 49 here: the user's choice, longer than a pass
-// every 2): show a sprite, wait, wait a
+// loop slows under load, about 23 here; type 2 43 there, about 49 here): show a sprite, wait, wait a
 // random time, move up (smoke rising), play its sound (`voice`: heard where the player has seen), shake the screen
-// (`shake`), or stop. Tile damage and blooms are the server's or not yet done. Shown, with the server's bullets in
+// (`shake`), or stop. Tile damage and blooms are the server's or not done. Shown, with the server's bullets in
 // flight, as Tenkai entities (kept by a Roster) over the units in the map's scene of things, centred on their
 // positions. Only the page's: what happens to the battle is the server's.
 
@@ -37,7 +36,7 @@ export class Explosions {
     this.made = 0
   }
 
-  // GUI ticks between passes of the explosion loop (the original's under load; the user, 2026-10-13: longer)
+  // GUI ticks between passes of the explosion loop (the original's under load)
   static get BIG () { return 15 }
   static get PASS () { return 3 }
   // The unit table's display mode of a rocket
@@ -45,7 +44,7 @@ export class Explosions {
   static get MAX () { return 32 }
   static get Z () { return 2 }
 
-  // What the explosion commands do; those that are the server's, or not yet done, do nothing
+  // What the explosion commands do; those that are the server's, or not done, do nothing
   static get HANDLERS () {
     const nothing = () => {}
     return {

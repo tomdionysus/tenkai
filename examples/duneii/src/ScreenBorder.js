@@ -1,11 +1,12 @@
 // A frame round one of the original's full screens (the Mentat's) where the window is larger than it: the remake's,
 // in the style of the play screen's buttons, gold raised round a recessed edge, six pixels: a dark outline, a light
 // top and left over a shadowed bottom and right, two of gold, the inner edge lit the other way, and a dark line
-// against the picture. A see-through Tenkai Screen just under the screen it frames, following it as it is centred.
+// against the picture. A see-through Tenkai IndexedScreen just under the screen it frames, following it as it is
+// centred.
 
-import { Screen, IndexedScene, IndexedSurface, Palette } from '../../../index.js'
+import { IndexedScreen, Palette } from '../../../index.js'
 
-export class ScreenBorder extends Screen {
+export class ScreenBorder extends IndexedScreen {
   /**
    * @param {object} options
    * @param {GameEngine} options.engine
@@ -14,12 +15,9 @@ export class ScreenBorder extends Screen {
    */
   constructor ({ engine, width, height }) {
     const b = ScreenBorder.WIDTH
-    super({ width: width + 2 * b, height: height + 2 * b })
+    super({ width: width + 2 * b, height: height + 2 * b, transparent: true, palette: Palette.fromCSS(ScreenBorder.COLOURS) })
     this.engine = engine
     this.target = null
-    this.surface = new IndexedSurface({ width: width + 2 * b, height: height + 2 * b, transparent: true })
-    this.addScene('picture', new IndexedScene({ surface: this.surface, palette: Palette.fromCSS(ScreenBorder.COLOURS) }))
-    this.paint()
   }
 
   static get WIDTH () { return 6 }
@@ -32,8 +30,7 @@ export class ScreenBorder extends Screen {
   static get SHADOW () { return 5 }
 
   /** The rings, each a rectangle's edges a pixel in from the last: top and left in one colour, bottom and right in another. */
-  paint () {
-    const s = this.surface
+  paint (s) {
     const w = s.width
     const h = s.height
     const B = ScreenBorder

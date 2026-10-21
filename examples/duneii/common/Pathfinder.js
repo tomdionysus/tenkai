@@ -1,4 +1,4 @@
-// A route between two tiles for a unit, as a list of tiles to step through. For now an A* search over the eight
+// A route between two tiles for a unit, as a list of tiles to step through. An A* search over the eight
 // directions (diagonals cost 3 to the straight steps' 2). A diagonal step between two closed tiles (a gap at the
 // corner of two walls, say) is not taken: the unit would pass through them (the remake's; the original scores only
 // the tile entered: OpenDUNE's Unit_GetTileEnterScore). The original's own route finder replaces it at the fidelity

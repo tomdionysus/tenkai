@@ -11,22 +11,21 @@
 export class Display {
   /**
    * @param {object} options
-   * @param {Window} options.window
+   * @param {Page} options.page The page's globals (the window, and the zooms kept in the browser)
    * @param {function} options.changed Called when the zoom changes (to lay the screen out again)
    */
-  constructor ({ window, changed = () => {} }) {
-    this.window = window
-    this.document = window.document
+  constructor ({ page, changed = () => {} }) {
+    this.page = page
+    this.window = page.window
+    this.document = page.window.document
     this.changed = changed
     this.chosen = Display.DEFAULT
     /** The map's screen pixels to a map pixel, or null to follow the screen's zoom */
     this.mapChosen = null
-    try {
-      const kept = parseInt(window.localStorage.getItem(Display.KEY), 10)
-      if (kept >= 1) this.chosen = kept
-      const map = parseInt(window.localStorage.getItem(Display.MAP_KEY), 10)
-      if (map >= 1) this.mapChosen = map
-    } catch (e) {}
+    const kept = parseInt(page.stored(Display.KEY, 0), 10)
+    if (kept >= 1) this.chosen = kept
+    const map = parseInt(page.stored(Display.MAP_KEY, 0), 10)
+    if (map >= 1) this.mapChosen = map
   }
 
   static get KEY () { return 'dune2-zoom' }
@@ -82,9 +81,7 @@ export class Display {
     const next = Math.max(Math.min(least, zoom), Math.min(zoom, now + step))
     if (next === now) return false
     this.mapChosen = next
-    try {
-      this.window.localStorage.setItem(Display.MAP_KEY, String(next))
-    } catch (e) {}
+    this.page.store(Display.MAP_KEY, next)
     this.changed()
     return true
   }
@@ -92,9 +89,7 @@ export class Display {
   /** A zoom chosen, kept in the browser, and the screen laid out for it. */
   choose (zoom) {
     this.chosen = zoom
-    try {
-      this.window.localStorage.setItem(Display.KEY, String(zoom))
-    } catch (e) {}
+    this.page.store(Display.KEY, zoom)
     this.changed()
   }
 

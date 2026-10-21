@@ -2,7 +2,7 @@
 // campaign is all there is (the house choice, the Mentat's briefings, the map); its members' orders go to it, and
 // the briefing's Proceed builds the mission's battle, where they play the house the scenario gives a human brain.
 // What each player is sent is the campaign, and the battle's state with only what their house has seen of the other
-// houses' units and structures. One campaign for now (the original's single player, or several players of one
+// houses' units and structures. One campaign (the original's single player, or several players of one
 // house); campaigns meeting in one battle are for PvP. A single player's battle is a game of several players under
 // the hood: every house no person plays gets a computer player (makeComputer), seated as a player is, seeing what a
 // page of its house is sent and sending the same orders, so the game never asks who drives a house.

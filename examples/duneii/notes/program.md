@@ -58,7 +58,7 @@ zeros.
 | Movement names | $40094 | 6 pointers | Foot, Tracked, Harvester, Wheeled, Winged, Slither |
 
 Units and structures share the object info (26 words; see the `fields` note in units.json). The bit fields
-(objectFlags, unitFlags) are exported raw: SAS/C's bit order still to be confirmed against code that tests them.
+(objectFlags, unitFlags) are exported raw: SAS/C's bit order is not confirmed against code that tests them.
 Structures carry three pointers to animation scripts (not decoded).
 
 Landscape info: stringId, word1, then 6 movement speed bytes (one per movement type), then 9 words. Named as the

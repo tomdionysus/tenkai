@@ -12,7 +12,7 @@ import glob, json, os, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
-sys.path.insert(0, os.path.join(ROOT, '..', 'amiga-tools', 'tools'))
+sys.path.insert(0, os.path.join(ROOT, '..', '..', 'tools', 'amiga', 'tools'))
 import kitpath  # noqa: F401,E402
 from amiga import Amiga  # noqa: E402
 

@@ -3,6 +3,8 @@
 // letters with a dark shadow, the health bar with its three markers, and the dotted grid a structure's footprint
 // shows on. Colours are the play palette's.
 
+import { IndexedText } from '../../../index.js'
+
 export class PanelArt {
   static get FILL () { return 4 }
   static get LIGHT () { return 28 }
@@ -20,12 +22,9 @@ export class PanelArt {
     this.font = font
   }
 
-  /** A raised box's edges around x, y, w x h (its inside left as it is). */
+  /** A raised box's edges around x, y, w x h (its inside left as it is): the light top and left over the dark. */
   bevel (frame, x, y, w, h) {
-    frame.fill(x + 1, y + h - 1, w - 1, 1, PanelArt.DARK)
-    frame.fill(x + w - 1, y + 1, 1, h - 1, PanelArt.DARK)
-    frame.fill(x, y, w, 1, PanelArt.LIGHT)
-    frame.fill(x, y, 1, h, PanelArt.LIGHT)
+    frame.outline(x, y, w, h, PanelArt.LIGHT, PanelArt.DARK, { corners: 'first' })
   }
 
   /** A raised box, filled. */
@@ -34,14 +33,9 @@ export class PanelArt {
     this.bevel(frame, x, y, w, h)
   }
 
-  /** A one-pixel rectangle's edges. */
-  outline (frame, x, y, w, h, colour) {
-    frame.outline(x, y, w, h, colour)
-  }
-
   /** A button: a raised box in a black outline, in a widget's rectangle. */
   button (frame, r) {
-    this.outline(frame, r.x - 1, r.y - 1, r.width + 2, r.height + 2, PanelArt.OUTLINE)
+    frame.outline(r.x - 1, r.y - 1, r.width + 2, r.height + 2, PanelArt.OUTLINE)
     this.box(frame, r.x, r.y, r.width, r.height)
   }
 
@@ -67,7 +61,12 @@ export class PanelArt {
 
   /** Text ending at x (its letters' top row at y + 1), as a number set to the right; `ink` its colour. */
   right (frame, text, x, y, ink = PanelArt.INK) {
-    this.left(frame, text, x - this.font.measure(text.toUpperCase()), y, ink)
+    this.font.draw(frame, text.toUpperCase(), x, y, { colours: { 1: ink, 31: PanelArt.SHADOW }, align: 'right' })
+  }
+
+  /** Lines of text (broken at the original's carriage returns) from x, `line` pixels apart. */
+  lines (frame, text, x, y, line, ink = PanelArt.INK) {
+    new IndexedText({ font: this.font, lineHeight: line }).draw(frame, String(text).toUpperCase().replace(/\r/g, '\n'), x, y, { colours: { 1: ink, 31: PanelArt.SHADOW } })
   }
 
   /**

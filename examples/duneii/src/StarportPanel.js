@@ -25,6 +25,6 @@ export class StarportPanel {
     const ir = this.widgets.rect(Widgets.ITEM_PICTURE)
     const o = s.options || {}
     const text = o.pending ? (this.strings[StarportPanel.FRIGATE_ARRIVAL] || '').replace('%d', o.timeLeft) : this.strings[StarportPanel.FRIGATE_AWAITING] || ''
-    text.split('\r').forEach((line, k) => this.art.left(frame, line, ir.x + 2, ir.y + 2 + k * StarportPanel.LINE))
+    this.art.lines(frame, text, ir.x + 2, ir.y + 2, StarportPanel.LINE)
   }
 }

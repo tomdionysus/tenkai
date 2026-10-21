@@ -1,13 +1,13 @@
-// A screen over the play screen that holds the game while it shows (the factory window, a hint; the Mentat's and
-// the options' screens to come): a Tenkai Screen on the engine's stack, modal, its buttons pressed, dragged and
-// released in its own coordinates, centred on the screen, with its own IndexedSurface shown through its own palettes
-// by an IndexedScene inside it. The game is paused (the original stops its timer) while it shows. A subclass paints
-// its content (paint) and may give its palettes.
+// A screen over the play screen that holds the game while it shows (the factory window, a hint, the Mentat's and the
+// options' screens): a Tenkai Screen on the engine's stack, modal, its buttons pressed, dragged and
+// released in its own coordinates, centred on the screen, painted in palette numbers through its own palettes (a
+// Tenkai IndexedScreen). The game is paused (the original stops its timer) while it shows. A subclass paints its
+// content (paint) and may give its palettes.
 
-import { Screen, IndexedScene, IndexedSurface, Hotspots, Palette, PaletteFade } from '../../../index.js'
+import { IndexedScreen, Hotspots, Palette, PaletteFade } from '../../../index.js'
 import { ScreenBorder } from './ScreenBorder.js'
 
-export class ModalScreen extends Screen {
+export class ModalScreen extends IndexedScreen {
   /**
    * @param {object} options
    * @param {GameEngine} options.engine The engine whose screen stack it goes on
@@ -25,15 +25,13 @@ export class ModalScreen extends Screen {
    * @param {boolean} options.border Framed (ScreenBorder) where the window is larger (default false)
    */
   constructor ({ engine, layout, orders, width, height, transparent = false, palettes, why = 'window', holds = true, policy = null, border = false }) {
-    super({ hotspots: new Hotspots(), release: true, modal: true, width, height })
+    super({ hotspots: new Hotspots(), release: true, modal: true, width, height, transparent, palette: palettes.palette, regions: palettes.regions })
     this.engine = engine
     this.layout = layout
     this.orders = orders
     this.why = why
     this.holds = holds
     this.policy = policy
-    this.surface = new IndexedSurface({ width, height, transparent })
-    this.picture = this.addScene('picture', new IndexedScene({ surface: this.surface, palette: palettes.palette, regions: palettes.regions }))
     this._open = false
     this.border = border ? new ScreenBorder({ engine, width, height }) : null
   }
@@ -71,26 +69,17 @@ export class ModalScreen extends Screen {
     this.colours = colours
     this.picture.palette = Palette.fromCSS(colours)
     this.picture.regions = []
-    this.fade = from ? new PaletteFade({ from: ModalScreen.levels(from), to: ModalScreen.levels(colours), every, steps: 16 }) : null
+    this.fade = from ? new PaletteFade({ from: Palette.fromCSS(from).levels(), to: Palette.fromCSS(colours).levels(), every, steps: 16 }) : null
     if (this.fade) this.fade.apply(this.picture.palette)
   }
 
-  /** CSS colours (#rrggbb) as the Amiga's levels, 0-15 a component. */
-  static levels (colours) {
-    const out = []
-    for (const c of colours) for (let k = 1; k < 7; k += 2) out.push(Math.round(parseInt(c.slice(k, k + 2), 16) / 17))
-    return out
-  }
-
-  /** Its content drawn and its palettes set, then shown as the Screen draws (the IndexedScene inside it). */
+  /** Its palettes set and its content painted (the IndexedScreen's paint), then shown as the Screen draws. */
   draw (context) {
     // Centred again, as the screen may have been laid out again (the zoom changed, the window resized)
     this.centre(this.layout.width, this.layout.height)
     if (this.fade && !this.fade.done) {
       if (this.fade.tick()) this.fade.apply(this.picture.palette)
     }
-    // The pointer in the screen's own coordinates (the Screen's, from the moves the engine passes it)
-    this.paint(this.surface, this.pointer)
     const bands = this.palettes()
     if (bands) {
       this.picture.palette = bands[0].palette
@@ -98,9 +87,6 @@ export class ModalScreen extends Screen {
     }
     super.draw(context)
   }
-
-  /** Draws the content on its surface (override). */
-  paint (surface, pointer) {}
 
   /** Its palettes by bands of lines, the first from line 0; null keeps the ones it was made with (override). */
   palettes () {

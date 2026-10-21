@@ -38,8 +38,7 @@ export class PalacePanel {
     if (s.missileUntil) {
       const clock = this.battle.state.clock
       const left = Math.max(0, Math.ceil((s.missileUntil - ((clock && clock.timer) || 0)) / PalacePanel.TICKS_A_SECOND))
-      const lines = (this.strings[PalacePanel.PICK_TARGET] || '').replace('%d', left).split('\r')
-      lines.forEach((line, k) => art.left(frame, line, ir.x + 2, ir.y + 2 + k * PalacePanel.LINE))
+      art.lines(frame, (this.strings[PalacePanel.PICK_TARGET] || '').replace('%d', left), ir.x + 2, ir.y + 2, PalacePanel.LINE)
       return
     }
     if (s.countDown) return
@@ -48,7 +47,7 @@ export class PalacePanel {
     const picture = PalacePanel.WEAPON_PICTURES[weapon]
     if (picture) {
       this.sprites.draw(frame, picture, ir.x + 2, ir.y + 2)
-      art.outline(frame, ir.x + 2, ir.y + 2, 32, 24, PanelArt.LIGHT)
+      frame.outline(ir.x + 2, ir.y + 2, 32, 24, PanelArt.LIGHT)
     }
     art.label(frame, this.strings[PalacePanel.SPECIAL + weapon] || '', w.rect(Widgets.NAME), w.rect(Widgets.ITEM_STATUS))
   }

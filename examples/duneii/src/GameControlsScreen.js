@@ -1,8 +1,8 @@
 // The Options window's Game controls, in the Amiga original's window (captured in the emulator): the Options box at
 // (40, 48), 240 wide, the title centred at line 55, a row every 17 lines from line 70, each its name ending at x 182
 // and its setting in a raised button 80 x 15 at x 192 (from 4 in and 3 down), and Previous 136 x 15 at (136, 158)
-// going back to the Options window. Clicking a setting changes it. The remake's rows, for now in place of the
-// original's (music, sounds, game speed, hints, auto scroll: still to do): Full screen is ON or OFF, and Zoom, the
+// going back to the Options window. Clicking a setting changes it. The remake's rows in place of the
+// original's (music, sounds, game speed, hints, auto scroll, which the remake has not): Full screen is ON or OFF, and Zoom, the
 // screen's pixels to a game pixel (Display); the box closes up for the rows it has not. A see-through ModalScreen
 // as big as the original's screen, its settings and Previous WindowButtons; it holds a one-person game as the
 // Options window does (HoldPolicy).

@@ -85,16 +85,9 @@ export class HintBox extends ModalScreen {
     const w = HintBox.WIDTH
     const h = HintBox.LINE * Math.max(hint.lines.length, 3) + 18
     frame.fill(x, y, w, h, HintBox.FILL)
-    // Raised: light top and left, dark bottom and right
-    frame.fill(x, y, w, 1, HintBox.LIGHT)
-    frame.fill(x, y, 1, h, HintBox.LIGHT)
-    frame.fill(x + 1, y + h - 1, w - 1, 1, HintBox.DARK)
-    frame.fill(x + w - 1, y + 1, 1, h - 1, HintBox.DARK)
-    // Sunken inside: dark top and left, light bottom and right
-    frame.fill(x + 4, y + 4, w - 8, 1, HintBox.DARK)
-    frame.fill(x + 4, y + 4, 1, h - 8, HintBox.DARK)
-    frame.fill(x + 5, y + h - 5, w - 9, 1, HintBox.LIGHT)
-    frame.fill(x + w - 5, y + 5, 1, h - 9, HintBox.LIGHT)
+    // Raised (light top and left over dark bottom and right), with a sunken edge inside
+    frame.outline(x, y, w, h, HintBox.LIGHT, HintBox.DARK, { corners: 'first' })
+    frame.outline(x + 4, y + 4, w - 8, h - 8, HintBox.DARK, HintBox.LIGHT, { corners: 'first' })
     if (hint.sprite >= 0 && hint.sprite !== 0xffff) this.sprites.draw(frame, hint.sprite, x + 7, y + 8)
     const font = this.messageFont
     hint.lines.forEach((line, i) => {

@@ -1,6 +1,6 @@
 # The battle logic: matching the original, tick for tick
 
-How the remake's battle is being brought to the original's, and what the traces have shown so far.
+How the remake's battle is compared with the original's, tick for tick, and what the comparison shows.
 
 ## Traces
 
@@ -13,11 +13,11 @@ sits $1d8 lower than the unpacked image puts it, so listing addresses from $449a
 The game timer ($45784, g_timerGame) counts 50 a second (a frame each) and starts about 240 frames after Proceed is
 clicked. Compare on it, not on frames.
 
-## What matched at the start (2026-10-13)
+## What matches
 
 All 17 units of SCENA001 in type, house, position (to the 1/256 tile), facing and action.
 
-## The first divergence
+## Where the remake diverges
 
 The three Harkonnen soldiers on Hunt (action 11): the original holds them still for about 200 ticks, then turns them
 gradually (facing 64 to 242 over about 50 ticks), then moves them; the third never moves. The remake moves all three
@@ -26,7 +26,7 @@ enemy target it waits (General_Delay 120), then Unit_FindBestTarget(0), Unit_Set
 third finds no target and waits forever. The remake's UnitBrain is a hand-written approximation; the original's
 behaviour is the scripts'.
 
-## Monte Carlo (2026-10-13)
+## Monte Carlo comparison
 
 `tools/checks/monte-original.mjs` boots the original's mission 1 in the a500 once a run, pokes a new seed into the
 random generator ($45508, bytes 1-3) at the battle's start and lets the battle play itself (no orders), sampling
@@ -46,7 +46,7 @@ Baseline (build/monte/a1: 12 runs each, 180 s, mission 1, nobody playing):
 
 The outcome is the original's; its timing is a minute early. The original's runs barely differ from seed to seed: the
 opening is the scripts' timing (Hunt's waits, then a slow approach), not chance. The remake's units act at once
-(UnitBrain's Hunt). Next: UNIT.EMC run for every unit (step 2-3 of the plan below), measured the same way.
+(UnitBrain's Hunt). UNIT.EMC run for every unit (steps 2-3 of the plan below) is what closes the gap, measured the same way.
 
 ## The plan
 
@@ -75,5 +75,5 @@ OpenDUNE's GUI_SplitText rule at 170 pixels (the letter that reaches the limit s
 
 Still different: the original drops the final full stop of the yard's hint (the string has it; the windtrap's keeps
 its own), and its blitter leaves two stray pixels left of the first row of a picture (hint at (8, 83), panel at
-(256, 51)). The just-built animation (foundation set 1, then the idle list) is not yet checked: the captures' hint
-was never clicked away.
+(256, 51)). The just-built animation (foundation set 1, then the idle list) is not checked: the captures' hint
+is never clicked away.

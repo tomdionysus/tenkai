@@ -128,26 +128,20 @@ the in-game "music": started at game start when music is on ($6e2e: select track
 playing program 19 (the only looped instrument: 5890 + 11564 bytes) with a loop marker, so an ambient loop
 rather than a tune (to confirm by ear). PC-style in-game music does not exist in this version.
 
-## Extraction plan
+## Extraction
 
-A Node tool, reusable for any Westwood Amiga MXTX file, in `tools/amiga/tools/westwood/mxtx.mjs` (Westwood
-readers already live in `tools/westwood/`; Node per the kit's direction), with a thin Dune II exporter in
-`examples/duneii/tools/` (or a step in `export.py`'s Node successor):
+`tools/export-sound.mjs` reads DUNEGAME.ENG through the kit's `MxtxFile` and writes, with its `WavWriter`, every
+instrument (effects and speech) as `data/sound/prog<NN>.wav` at the rate its note 60 plays at, and the program's
+effect table ($3b200: note, program, duration, velocity per id) with its spoken phrases ($3b364) as
+`data/sound/effects.json`, each effect's rate relative to its WAV (`2^((note-60)/12)`; every effect is note 60 but
+ids 1-5), and the in-game ambient track (19): its looped instrument's notes and loop. The client plays the WAVs
+through Web Audio at those rates.
 
-1. `MxtxFile` (class): parse the header, tracks (events) and instruments as above. Prototype tested: exact
-   file-end match on 4 files.
-2. `WavWriter` (class): 8-bit (or 16-bit) mono PCM WAV. Write each instrument's chunk 0 at its note-60 rate
-   (`clock / period(60, tune)`), with `smpl` loop points when loopLength > 0. Output
-   `data/sound/<file>/prog<NN>.wav`.
-3. Dune II side: read the table at $3b200 and the phrase rows at $3b364 from `hunks.bin` and write
-   `data/sound/effects.json`: per id {program, note, playbackRate = 2^((note-60)/12), duration, phrase}.
-   The client plays the WAV with Web Audio `playbackRate` (all effects are note 60 except ids 1-5).
-4. Music (intro, finale, in-game track 19): either a small JS MX sequencer in the client (notes ->
-   playbackRate, controller 7 volume, pitch bend, loop markers, 4 voices) or an offline Node renderer that mixes
-   the tracks to WAV/OGG. The renderer is the simpler first step; tempo/tick rate still to be pinned down
-   (VBlank driven: 256000 / VBlankFrequency at $529c, tempo word from the header).
-5. Verification: the kit's a500 emulator has no Paula audio yet (custom.c handles no AUDx registers); adding
-   AUDxLC/LEN/PER/VOL/DAT logging to native/a500 custom.c gives a capture for comparing periods and volumes.
+The music (intro, finale) is not rendered: it needs either a small MX sequencer in the client (notes to playback
+rates, controller 7 volume, pitch bend, loop markers, 4 voices) or an offline renderer mixing the tracks to WAV; the
+tempo and tick rate (VBlank driven: 256000 / VBlankFrequency at $529c, the tempo word from the header) are to be
+pinned down first. The kit's a500 emulator has no Paula audio (custom.c handles no AUDx registers), so periods and
+volumes cannot be captured from it for comparison.
 
 ## Open questions
 

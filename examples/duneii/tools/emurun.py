@@ -6,8 +6,8 @@ the five extracted disks (build/disks/1..5) as the volumes DuneII_1: to DuneII_5
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
-sys.path.insert(0, os.path.join(ROOT, '..', 'amiga-tools', 'tools'))
-sys.path.insert(0, os.path.join(ROOT, '..', 'amiga-tools', 'tools', 'emu'))
+sys.path.insert(0, os.path.join(ROOT, '..', '..', 'tools', 'amiga', 'tools'))
+sys.path.insert(0, os.path.join(ROOT, '..', '..', 'tools', 'amiga', 'tools', 'emu'))
 import kitpath  # noqa
 from amiga import Amiga  # noqa
 from amigaos import AmigaOS  # noqa
