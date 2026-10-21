@@ -33,7 +33,7 @@ export class MentatHelpScreen extends ModalScreen {
    * @param {Orders} options.orders
    * @param {object} options.topics MENTAT?.ENG by house letter: { topics }
    * @param {HoldPolicy} options.policy Whether it holds the game (one person's)
-   * @param {Page} options.browser Where keys are heard while it shows, and the face's random
+   * @param {Page} options.browser The face's random
    */
   constructor ({ engine, layout, orders, policy, browser, palette, mentats, buttons, font, messageFont, strings, texts, topics, store }) {
     super({ engine, layout, orders, width: 320, height: 200, palettes: { palette, regions: [] }, why: 'mentat', border: true, policy })
@@ -46,12 +46,10 @@ export class MentatHelpScreen extends ModalScreen {
     this.topics = topics
     this.store = store
     this.browser = browser
-    this.document = browser.document
     this.list = null
     this.subject = null
     this.ticks = 0
     this.clicked = false
-    this.typed = (e) => this.key(e)
     this.addSpots()
   }
 
@@ -115,12 +113,10 @@ export class MentatHelpScreen extends ModalScreen {
     this.subject = null
     this.dragging = null
     this.colour(this.mentat.colours.slice())
-    if (this.document) this.document.addEventListener('keydown', this.typed, true)
     this.show()
   }
 
   close () {
-    if (this.document) this.document.removeEventListener('keydown', this.typed, true)
     super.close()
   }
 
@@ -159,7 +155,7 @@ export class MentatHelpScreen extends ModalScreen {
   }
 
   key (e) {
-    if (!this.open) return
+    if (!this.open) return false
     const k = e.key
     let used = true
     switch (k) {
@@ -180,9 +176,7 @@ export class MentatHelpScreen extends ModalScreen {
       case 'N': this.exit(); break
       default: used = false
     }
-    if (!used) return
-    e.preventDefault()
-    e.stopPropagation()
+    return used
   }
 
   /** A press anywhere while the Mentat speaks goes on: the details all at once, or the next sentence. */

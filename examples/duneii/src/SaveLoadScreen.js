@@ -22,7 +22,7 @@ export class SaveLoadScreen extends ModalScreen {
    * @param {object} options.palettes The play screen's palettes
    * @param {Battle} options.battle The saved games, [{ slot, name }]
    * @param {HoldPolicy} options.policy
-   * @param {Page} options.browser Where typing is heard while a name is being typed, and the clock
+   * @param {Page} options.browser The clock, for the cursor's blink
    * @param {WindowArt} options.art
    */
   constructor ({ engine, layout, strings, orders, palettes, battle, policy, browser, art }) {
@@ -30,12 +30,10 @@ export class SaveLoadScreen extends ModalScreen {
     this.strings = strings
     this.battle = battle
     this.browser = browser
-    this.document = browser.document
     this.art = art
     this.buttons = new WindowButtons({ hotspots: this.hotspots, art, strings })
     this.saving = false
     this.typing = null
-    this.typed = (e) => this.key(e)
   }
 
   // DUNE.ENG
@@ -97,15 +95,12 @@ export class SaveLoadScreen extends ModalScreen {
       // The name typed as the browser gives the keys (any character, the shift as it says), up to the original's length
       this.typing = { slot: row.slot, entry: new NameEntry({ longest: SaveLoadScreen.NAME, upper: false, fromKey: true }) }
       this.typing.entry.begin(row.name || '')
-      if (this.document) this.document.addEventListener('keydown', this.typed, true)
     }
   }
 
-  /** A key while a name is typed: letters added, Backspace, Enter saves, Escape stops. */
+  /** A key while a name is typed (the engine's, as the top screen): letters added, Backspace, Enter saves, Escape stops. */
   key (e) {
-    if (!this.typing) return
-    e.preventDefault()
-    e.stopPropagation()
+    if (!this.typing) return false
     switch (this.typing.entry.key(e.code, e.key)) {
       case 'done':
         this.orders.send({ order: 'save', slot: this.typing.slot, name: this.typing.entry.text })
@@ -115,11 +110,11 @@ export class SaveLoadScreen extends ModalScreen {
         this.stopTyping()
         break
     }
+    return true
   }
 
   stopTyping () {
     this.typing = null
-    if (this.document) this.document.removeEventListener('keydown', this.typed, true)
   }
 
   /** A row's words: the name being typed with its blinking cursor, [ EMPTY SLOT ], or the game's name. */

@@ -221,6 +221,11 @@ Takes a screen off the stack.
 
 ### `topScreen`
 
+### `keyToScreen(event)`
+
+A key event given to the top screen's `key(event)`; the engine gives it every `keydown` of the window before the
+keyboard samples it. Returns whether the screen took it (it then stops the event).
+
 The top visible screen, or null. `screenStack` lists them all, bottom first.
 
 ## Timers

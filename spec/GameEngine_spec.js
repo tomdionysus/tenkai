@@ -1216,3 +1216,22 @@ describe('GameEngine each and series', () => {
   })
 
 })
+
+describe('GameEngine keys to the top screen', () => {
+  it('should give a key to the top screen and stop it when taken', () => {
+    const game = new GameEngine({ enableScroll: false, enableZoom: false })
+    const taken = []
+    const screen = new Screen({})
+    screen.key = (e) => { taken.push(e.code); return e.code === 'KeyA' }
+    game.showScreen(screen)
+    const a = { code: 'KeyA', preventDefault: jasmine.createSpy('prevent'), stopPropagation: jasmine.createSpy('stop') }
+    const b = { code: 'KeyB', preventDefault: jasmine.createSpy('prevent'), stopPropagation: jasmine.createSpy('stop') }
+    expect(game.keyToScreen(a)).toBe(true)
+    expect(game.keyToScreen(b)).toBe(false)
+    expect(taken).toEqual(['KeyA', 'KeyB'])
+    expect(a.preventDefault).toHaveBeenCalled()
+    expect(b.preventDefault).not.toHaveBeenCalled()
+    game.hideScreen(screen)
+    expect(game.keyToScreen(a)).toBe(false)
+  })
+})

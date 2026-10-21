@@ -63,3 +63,8 @@ Returns whether the screen took the click (default false: the game sees it).
 ### `update(dt, input)`
 
 One step while the screen shows (default nothing).
+
+### `key(event)`
+
+A key pressed while this is the top screen (the engine gives it the window's `keydown` first): return true to take
+it, which keeps it from the keyboard's sampling and the browser (a name typed into the screen); default none.
