@@ -14,8 +14,8 @@ Rules that hold for all of it:
   from it: the program image, dumps, counts, shots, the reference build), `listings/` (the disassembly) and
   `reference/` (captures, if made) are git-ignored and must never be committed or published.
 - No 68k addresses or constants in ``: provenance lives in `notes/` and the exporters; the kit's address lint
-  (`AddressLint.mjs`) checks it. One class per file, named after it; collaborators injected; one composition root
-  per side (`ClientAssembly`, `server/index.mjs`).
+  (`AddressLint.ts`) checks it. One class per file, named after it; collaborators injected; one composition root
+  per side (`ClientAssembly`, `server/index.ts`).
 - Tenkai is client-only by decision: the server uses none of it; the game's logic is the game's own.
 - The remake is checked against the original running in the kit's A500 emulator through scripted plays
   (`tools/checks/plays/*.json`, the stick read by read with checkpoints) and against the retired scripts build
@@ -36,11 +36,11 @@ Finished work is recorded in `COMPLETED.md`.
 - `src/`: the client on Tenkai (`ParadroidClient`, `ClientAssembly`, `PictureSheets`, `CellPainter`,
   `DeckPicture`, `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PlayScreen`, `PlayInput`, `SoundPlayer`).
 - `server/`: the Node pieces (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`,
-  `Logger`); `server/index.mjs` puts them together; `index.html` the page; `dist/` the bundle (ignored).
+  `Logger`); `server/index.ts` puts them together; `index.html` the page; `dist/` the bundle (ignored).
 - `data/`: JSON for layout and the original's tables, PNG sheets in `pictures/`, FLAC in `sounds/`, and
   `start/` (chip.bin, slow.bin: the original's memory at its title, which the exporters read).
 - `spec/`: Vitest specs for the shared classes, the game (`spec/game`) and the original's readers.
-- `tools/`: `image.mjs` (the program image), `coverage.mjs`, `coverage-plan.mjs`, `hotspots.mjs`, `scripts.mjs`
+- `tools/`: `image.ts` (the program image), `coverage.ts`, `coverage-plan.ts`, `hotspots.ts`, `scripts.ts`
   (an object script listed), `original-commands.sh` and `original-play.sh` (the way in), `names.txt`;
   `tools/export/` the exporters; `tools/original/` the readers of the original's memory (the first remake's models,
   kept for the checks and the exporters); `tools/checks/` the plays and the comparison tools.
@@ -60,11 +60,11 @@ Finished work is recorded in `COMPLETED.md`.
   run.
 - The folder was a nested git repository (`examples/paradroid-90`) with the tags `scripts-final`, `1.0.0` and
   `original`; it is now a folder of the main repository and its `.git` is gone. The reference build is still on
-  disk at `build/scripts-build` (ignored); `tools/checks/ScriptsBuild.mjs` still says to make it with
+  disk at `build/scripts-build` (ignored); `tools/checks/ScriptsBuild.ts` still says to make it with
   `git worktree add --detach build/scripts-build scripts-final`, which the main repository may not be able to do.
   Whether those tags survive is not known from the folder.
-- The tools find the kit at `../../tools/amiga` (`tools/checks/OriginalGame.mjs`, `original-play.sh`,
-  `tools/export/frames.py`, `tools/export/sounds.mjs`); no such folder exists beside `examples/paradroid-90`. The
+- The tools find the kit at `../../tools/amiga` (`tools/checks/OriginalGame.ts`, `original-play.sh`,
+  `tools/export/frames.py`, `tools/export/sounds.ts`); no such folder exists beside `examples/paradroid-90`. The
   kit appears to be at the repository's `tools/amiga` now; the paths are not updated.
 - `data/` (the exported pictures and sounds, about 18 MB) is tracked, as every remake's converted assets
   are; its `start/chip.bin` and `slow.bin` (512 KB each, the original's memory at its title) are git-ignored and
@@ -76,8 +76,8 @@ Finished work is recorded in `COMPLETED.md`.
 
 - [ ] Run `tools/checks/gates.sh` first (a few minutes; `build/scripts-build` must exist): expected all green but
       `raiders`' six known checkpoints and the title's words at read 34.
-- [ ] Fix the tools' kit paths (`../../tools/amiga` in `OriginalGame.mjs`, `original-play.sh`, `frames.py`,
-      `sounds.mjs`) to wherever the kit now lives, and decide how the reference build is made now that the nested
+- [ ] Fix the tools' kit paths (`../../tools/amiga` in `OriginalGame.ts`, `original-play.sh`, `frames.py`,
+      `sounds.ts`) to wherever the kit now lives, and decide how the reference build is made now that the nested
       repository's tags are gone.
 - [ ] The transfer game's verdict: a game won 4 rows to 3 was called lost (seen in play, 2026-10-21; the right side's
       won play agrees with the original to read 412, and the sum of the rows' owners is symmetric). Watch for it;
@@ -94,9 +94,9 @@ Finished work is recorded in `COMPLETED.md`.
       is away. Decide.
 - [ ] Two furniture kinds are not identified on screen (the explosive fixture, SH type 4, and the touch light, ST
       type 24): no play reaches one; the emulator will show them when one does.
-- [ ] `GAME=scripts plays.mjs` no longer draws furnished cells (the scripts build sends overlay places, the client
-      wants numbers; `looks.mjs` numbers them, `plays.mjs` does not). Either number them there or drop the mode.
-- [ ] The title is not compared by `looks.mjs` (its words changed on purpose): compare it with the words masked, or
+- [ ] `GAME=scripts plays.ts` no longer draws furnished cells (the scripts build sends overlay places, the client
+      wants numbers; `looks.ts` numbers them, `plays.ts` does not). Either number them there or drop the mode.
+- [ ] The title is not compared by `looks.ts` (its words changed on purpose): compare it with the words masked, or
       record the decision.
 - [ ] The title's splash picture is not on the cracked disk the remake is made from: nothing to do unless another
       image turns up.

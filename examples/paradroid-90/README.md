@@ -12,7 +12,7 @@ the original's rate), and the browser is a Tenkai client that draws what the ser
 stick. The decks, tiles, frames, fonts, palettes, texts, robot classes, weapons, sounds and tunes are the original's,
 exported from its memory under the kit's A500 emulator; the game's behaviour is decoded from the original's object
 scripts and is checked against the original running in that emulator, play by play, and against a reference build
-that runs those scripts through an interpreter (`tools/checks/ScriptsBuild.mjs`), read by read.
+that runs those scripts through an interpreter (`tools/checks/ScriptsBuild.ts`), read by read.
 
 ## The original's data stays out of the repository
 
@@ -32,25 +32,25 @@ The tools drive the kit's A500 emulator: the repository's `tools/amiga` (its `na
 - `sh tools/original-play.sh <out-dir>`: boots the original to the first deck (the cracker's intro clicked away at
   frame 900, fire on the title at 2,400, play by 2,900: `tools/original-commands.sh`) and saves a shot, the per-line
   palettes and chip and slow memory.
-- `node tools/image.mjs`: the program image as it stands after the executable has relocated itself to `$1000`
+- `npx tsx tools/image.ts`: the program image as it stands after the executable has relocated itself to `$1000`
   (`build/image.bin`), for the listing and the deck exporter.
-- `node tools/export/decks.mjs`: `decks.json`, `tiles.json`, `deck-palettes.json` from the image.
-- `node tools/export/start.mjs`: the original booted to the start of its title, its chip and slow memory saved as
+- `npx tsx tools/export/decks.ts`: `decks.json`, `tiles.json`, `deck-palettes.json` from the image.
+- `npx tsx tools/export/start.ts`: the original booted to the start of its title, its chip and slow memory saved as
   `data/start/chip.bin` and `slow.bin`; everything else is read from these.
 - `python -I tools/export/frames.py <chip.bin> <palette.json> <out dir>`: the 406 object frames from the table at
   `$3B416`.
-- `node tools/export/scripts.mjs`: the object scripts walked from the game's roots into `scripts.json`.
-- `node tools/export/data.mjs`: `tables.json` (the small tables, robot classes, weapons, the sine table, contact
+- `npx tsx tools/export/scripts.ts`: the object scripts walked from the game's roots into `scripts.json`.
+- `npx tsx tools/export/data.ts`: `tables.json` (the small tables, robot classes, weapons, the sine table, contact
   boxes, clip boxes, bar frames, animation lists, furniture groups, palettes) and `texts.json`.
-- `node tools/export/state.mjs`: `start.json`, where the game stands at the start of its title.
-- `tools/export/fonts.mjs`, `panel.mjs`, `ship.mjs`, `stars.mjs`, `effects.mjs`: the rest of the JSON.
-- `node tools/export/pictures.mjs`: the PNG sheets in `data/pictures/` (frames, tiles, overlays, fonts, the
+- `npx tsx tools/export/state.ts`: `start.json`, where the game stands at the start of its title.
+- `tools/export/fonts.ts`, `panel.ts`, `ship.ts`, `stars.ts`, `effects.ts`: the rest of the JSON.
+- `npx tsx tools/export/pictures.ts`: the PNG sheets in `data/pictures/` (frames, tiles, overlays, fonts, the
   panel). Run it after any of the exporters above.
-- `node tools/export/sounds.mjs`: each effect and tune played alone through the original's driver, Paula logged and
+- `npx tsx tools/export/sounds.ts`: each effect and tune played alone through the original's driver, Paula logged and
   mixed through the kit's model, encoded with the `flac` tool into `data/sounds/`.
 
-Also in `tools/`: `coverage.mjs` and `coverage-plan.mjs` (coverage of the original for the listing),
-`hotspots.mjs` (where the original spends its time), `scripts.mjs` (an object script listed from the image),
+Also in `tools/`: `coverage.ts` and `coverage-plan.ts` (coverage of the original for the listing),
+`hotspots.ts` (where the original spends its time), `scripts.ts` (an object script listed from the image),
 `names.txt`; `tools/original/` the readers of the original's memory.
 
 ## Build, run, test
@@ -59,10 +59,9 @@ From `examples/paradroid-90`:
 
 ```
 npm run build                                     # dist/main.js
-node server/index.mjs 8071 127.0.0.1          # http://127.0.0.1:8071/ (npm start serves 8070; the checks use 8071-8075)
+npx tsx server/index.ts 8071 127.0.0.1          # http://127.0.0.1:8071/ (npm start serves 8070; the checks use 8071-8075)
 npm test                                        # the specs
-npx standard src/ common/ server/game/ server/ tools/
-npx standard spec/
+npx tsc -p .                                     # the type check (tsconfig.json)
 ```
 
 The page at `?original` shows the 320 x 200 screen at scale 1 from the corner. `/status` on the server's port
@@ -73,15 +72,15 @@ original's object scripts through an interpreter and agrees with the original on
 `scripts-final` of the game's former repository, kept as the bundle named in `TODO/README.md`, cloned there with
 `git clone -b scripts-final <the bundle> build/scripts-build`):
 
-- `node tools/checks/plays.mjs [play ...]`: every play in `tools/checks/plays/*.json` run on the emulator and the
+- `npx tsx tools/checks/plays.ts [play ...]`: every play in `tools/checks/plays/*.json` run on the emulator and the
   remake, what the player could see and the screens compared at each checkpoint; `DRY=1` the remake alone,
   `GAME=scripts` the reference instead. Screens and diffs in `build/plays/<play>/`.
-- `node tools/checks/versus.mjs <play>`, `looks.mjs <play>`, `sounds.mjs <play>`: the facts and random draws, the
+- `npx tsx tools/checks/versus.ts <play>`, `looks.ts <play>`, `sounds.ts <play>`: the facts and random draws, the
   screens pixel for pixel, the sound, against the reference at every read.
-- `node tools/checks/crew.mjs crew-two`: two players, the ship of a piece at every read.
+- `npx tsx tools/checks/crew.ts crew-two`: two players, the ship of a piece at every read.
 - `tools/checks/gates.sh`: all of them and the specs; logs in `build/gates/`. Green but for `raiders`' six known
   checkpoints (a materialising raider's leftover facing in the original, not copied).
-- `node tools/checks/explore.mjs <name> <route> [reads] [hunt|take|stand|transmit]` and `hunt.mjs` make new plays.
+- `npx tsx tools/checks/explore.ts <name> <route> [reads] [hunt|take|stand|transmit]` and `hunt.ts` make new plays.
 
 ## Controls
 
@@ -107,7 +106,7 @@ still enters transfer mode (lifts, consoles, the probe). P pauses (the original'
   `SoundVoices`: `ClientAssembly` the one composition root, `PictureSheets`, `CellPainter`, `DeckPicture`,
   `ObjectPainter`, `LetterPainter`, `PanelPainter`, `PanelLayout`, `PlayScreen` (its palettes from the original's
   $RGB colours through `Palette.setLevels`), `PlayInput`, `SoundPlayer`.
-- `server/index.mjs`: the composition root on Tenkai's server kit (`tenkai/server`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`).
+- `server/index.ts`: the composition root on Tenkai's server kit (`tenkai/server`: `GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `Logger`).
 - `notes/`: the reverse engineering (the program, the decks, the graphics). `TODO/`: the plan (`ACTIVE.md`) and
   the record of what was found (`COMPLETED.md`).
 
@@ -132,8 +131,8 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
-- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.mjs` is its entry, the game's rules beneath it
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
+- `server/`: the game's server on Node (Tenkai only as a library, if at all); `server/index.ts` is its entry, the game's rules beneath it
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `tools/`: the extraction, data and check tools

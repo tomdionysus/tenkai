@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/paradroid-90.tsbuildinfo" },
+  "include": ["src", "common", "server", "tools", "spec", "vitest.config.ts"],
+  "exclude": ["build", "dist", "node_modules", "original", "reference", "listings"]
+}
