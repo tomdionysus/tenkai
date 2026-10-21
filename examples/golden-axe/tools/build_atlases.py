@@ -1,8 +1,9 @@
 """
-Builds the sprite atlases from the cut frames: each character's animations, listed in tools/animations.json as
-frame numbers of its folder in assets/frames/, aligned on the feet (the anchor) and packed one row an animation,
-one column a frame, into data/<character>.png; the screen pieces of assets/frames/ui/ stacked into data/ui.png;
-the font and the logo with their backgrounds taken out; every place in data/atlases.json.
+Builds the sprite sheet from the cut frames: every frame the characters' animations use (tools/animations.json, frame
+numbers of each character's folder in assets/frames/) and the screen pieces of assets/frames/ui/, packed into one
+picture, data/sprites.png; data/atlases.json gives each frame's rectangle and where it is drawn from the character's
+feet, each character's animations as lists of frame indexes, and the screen pieces' rectangles. The font and the
+logo, their backgrounds taken out, are pictures of their own.
 
 A frame in an animation is:
     N                   assets/frames/<folder>/NNN.png
@@ -12,7 +13,7 @@ A frame in an animation is:
 
 Usage (needs Pillow and numpy):
     python3 -m venv .venv && .venv/bin/pip install pillow numpy
-    .venv/bin/python tools/build_atlases.py [character ...]
+    .venv/bin/python tools/build_atlases.py
 """
 import json
 import os
@@ -58,7 +59,10 @@ def frame_of(folder, ref):
     return a, dx, dy
 
 
-def build(name, spec):
+def place(name, spec):
+    """A character's frames placed on their feet as in a grid of equal cells (the cell wide enough for every frame
+    either side of a shared, centred anchor): each frame with its offset from the anchor, `(pixels, ox, oy)`, by
+    animation; and the cell's size and anchor."""
     anims = {}
     for anim, refs in spec['anims'].items():
         frames = []
@@ -67,40 +71,67 @@ def build(name, spec):
             ax, ay = anchor(frame, anim in TORSO_ANCHORED)
             frames.append((frame, (ax - dx, ay - dy)))
         anims[anim] = frames
-
-    # Cell size: room for every frame either side of a shared, centred anchor
     left = max(ax for fs in anims.values() for f, (ax, ay) in fs)
     right = max(f.shape[1] - ax for fs in anims.values() for f, (ax, ay) in fs)
     up = max(ay for fs in anims.values() for f, (ax, ay) in fs)
     half = int(np.ceil(max(left, right))) + 1
-    cell_w, cell_h = half * 2, int(up) + 2
-    anchor_x, anchor_y = half, int(up)
-
-    cols = max(len(fs) for fs in anims.values())
-    atlas = Image.new('RGBA', (cell_w * cols, cell_h * len(anims)))
-    # Which way the sheet's characters face, so the game can mirror them the right way round
-    meta = {'cellWidth': cell_w, 'cellHeight': cell_h, 'anchorX': anchor_x, 'anchorY': anchor_y,
-            'facesLeft': spec['facesLeft'], 'anims': {}}
-    for row, (anim, frames) in enumerate(anims.items()):
-        for col, (frame, (ax, ay)) in enumerate(frames):
-            px = col * cell_w + int(round(anchor_x - ax))
-            py = row * cell_h + int(anchor_y - ay)
-            atlas.alpha_composite(Image.fromarray(frame), (px, py))
-        meta['anims'][anim] = {'row': row, 'frames': len(frames)}
-    atlas.save(os.path.join(DATA, name + '.png'))
-    return meta
+    cell = (half * 2, int(up) + 2, half, int(up))
+    placed = {anim: [(f, int(round(half - ax)) - half, int(up - ay) - int(up)) for f, (ax, ay) in fs] for anim, fs in anims.items()}
+    return placed, cell
 
 
-def build_ui(names):
-    pieces = [(n, Image.open(os.path.join(FRAMES, 'ui', n + '.png')).convert('RGBA')) for n in names]
-    sheet = Image.new('RGBA', (max(im.width for n, im in pieces), sum(im.height for n, im in pieces)))
-    rects, y = {}, 0
-    for name, im in pieces:
-        sheet.alpha_composite(im, (0, y))
-        rects[name] = [0, y, im.width, im.height]
-        y += im.height
-    sheet.save(os.path.join(DATA, 'ui.png'))
-    return rects
+def pack(pieces, width=1024):
+    """Shelves, tallest first: each piece's top left, by its index."""
+    order = sorted(range(len(pieces)), key=lambda i: -pieces[i].shape[0])
+    at, x, y, shelf = {}, 0, 0, 0
+    for i in order:
+        h, w = pieces[i].shape[:2]
+        if x + w > width:
+            x, y, shelf = 0, y + shelf + 1, 0
+        at[i] = (x, y)
+        x += w + 1
+        shelf = max(shelf, h)
+    return at, y + shelf
+
+
+def build(spec):
+    pieces, frames, keys, out = [], [], {}, {'characters': {}, 'ui': {}}
+    for name, cspec in spec.items():
+        if name == 'ui':
+            continue
+        placed, (cw, ch, cx, cy) = place(name, cspec)
+        anims = {}
+        for anim, fs in placed.items():
+            idx = []
+            for frame, ox, oy in fs:
+                key = (frame.tobytes(), frame.shape, ox, oy)
+                if key not in keys:
+                    keys[key] = len(frames)
+                    pieces.append(frame)
+                    frames.append([len(pieces) - 1, ox, oy])
+                idx.append(keys[key])
+            anims[anim] = idx
+        out['characters'][name] = {'facesLeft': cspec['facesLeft'], 'anims': anims}
+        if name == 'items':
+            # The HUD's magic pot: the first pot frame in its cell, cropped as the arcade's panel shows it
+            frame, ox, oy = placed['pot'][0]
+            cellpic = np.zeros((ch, cw, 4), np.uint8)
+            cellpic[cy + oy:cy + oy + frame.shape[0], cx + ox:cx + ox + frame.shape[1]] = frame
+            pieces.append(cellpic[4:ch, cx - 7:cx + 7].copy())
+            out['ui']['pot'] = len(pieces) - 1
+    for n in spec['ui']:
+        pieces.append(np.array(Image.open(os.path.join(FRAMES, 'ui', n + '.png')).convert('RGBA')))
+        out['ui'][n] = len(pieces) - 1
+    at, height = pack(pieces)
+    width = max(at[i][0] + p.shape[1] for i, p in enumerate(pieces))
+    sheet = Image.new('RGBA', (width, height))
+    for i, p in enumerate(pieces):
+        sheet.paste(Image.fromarray(p), at[i])
+    sheet.save(os.path.join(DATA, 'sprites.png'))
+    rect = lambda i: [at[i][0], at[i][1], pieces[i].shape[1], pieces[i].shape[0]]
+    out['frames'] = [rect(p) + [ox, oy] for p, ox, oy in frames]
+    out['ui'] = {n: rect(i) for n, i in out['ui'].items()}
+    return out, len(pieces), (width, height)
 
 
 # The arcade fonts, with the sheet's cell backgrounds and grid lines made transparent
@@ -130,26 +161,14 @@ def build_logo():
 
 def main():
     os.makedirs(DATA, exist_ok=True)
-    only = sys.argv[1:]
     spec = json.load(open(ANIMATIONS))
-    out_path = os.path.join(DATA, 'atlases.json')
-    meta = json.load(open(out_path)) if only and os.path.exists(out_path) else {}
-    for name, cspec in spec.items():
-        if name == 'ui' or (only and name not in only):
-            continue
-        meta[name] = build(name, cspec)
-        m = meta[name]
-        print('%-10s cell %dx%d, %d animations' % (name, m['cellWidth'], m['cellHeight'], len(m['anims'])))
-    if not only or 'font' in only:
-        build_font()
-        build_logo()
-        print('font, logo')
-    if not only or 'ui' in only:
-        meta['ui'] = build_ui(spec['ui'])
-        print('ui         %d pieces' % len(meta['ui']))
+    meta, n, size = build(spec)
+    build_font()
+    build_logo()
     # A version for the page's picture URLs, so a rebuilt sheet is never shown through a cached one
     meta['version'] = int(time.time())
-    json.dump(meta, open(out_path, 'w'), indent=1)
+    json.dump(meta, open(os.path.join(DATA, 'atlases.json'), 'w'), indent=1)
+    print('data/sprites.png: %d pieces, %dx%d; %d characters' % (n, size[0], size[1], len(meta['characters'])))
 
 
 if __name__ == '__main__':

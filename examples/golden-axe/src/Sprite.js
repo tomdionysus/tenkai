@@ -1,7 +1,7 @@
 import { Entity } from '../../../index.js'
 
 /**
- * A character on screen: a Tenkai Entity showing a cell of a character atlas (see tools/build_atlases.py),
+ * A character on screen: a Tenkai Entity showing a frame of the packed sprite sheet (see tools/build_atlases.py),
  * whose sheet is anchored at the feet. Animations count frames in game steps, like the arcade board, and
  * Tenkai advances them with the game's fixed step, so they stay in sync with attacks and pause with the
  * battlefield during a hit-stop. Made by CharacterSheets.

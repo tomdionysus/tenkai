@@ -12,7 +12,7 @@ the arcade, not the arcade's own.
 Sega's sprites, music and sound effects are copyrighted; they are fan rips for private, local use and are not to
 be published, packaged or deployed. `assets/` holds the rips: the backgrounds, the title, the font, `frames/` (the
 character sheets cut a frame a file), `music/` and `sfx/`, with `SOURCES.txt` naming where every file came from, and
-the cover art. `data/` holds the sprite atlases packed from the frames by `tools/build_atlases.py`, `font.png` and
+the cover art. `data/` holds the sprite sheet packed from the frames by `tools/build_atlases.py`, `font.png` and
 `logo.png`.
 
 Sources: sprites from The Spriters Resource (https://www.spriters-resource.com/arcade/goldenaxe/), the title
@@ -35,8 +35,10 @@ Open http://127.0.0.1:8047. Add `?round=2` to start at Turtle Village.
 Every frame of the ripped character sheets is a PNG of its own in `assets/frames/<sheet>/NNN.png` (the screen pieces in
 `assets/frames/ui/`). `tools/animations.json` lists each character's animations as frame numbers of its folder: `N`,
 `[N, 'mirror']` for a frame drawn facing the other way, `[N, dx, dy]` to move it from where its feet put it.
-`tools/build_atlases.py` packs them into one grid per character, one row an animation, one column a frame, every
-frame anchored on its feet or, for standing and moving, under the shoulders. To change an animation, edit its
+`tools/build_atlases.py` packs every frame they use, and the screen pieces, into one picture, `data/sprites.png`;
+`data/atlases.json` gives each frame's rectangle and its offset from the character's feet (or, standing and moving,
+from under the shoulders), and each animation as a list of frame indexes. The game draws a frame by its rectangle
+(`src/CharacterSheets.js`). To change an animation, edit its
 numbers and run the builder (a second; it needs Pillow and numpy):
 
 ```
@@ -45,7 +47,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy
 .venv/bin/python tools/build_atlases.py
 ```
 
-It writes `data/<character>.png` and `data/atlases.json`, whose `version` the page fetches the sheets by.
+It writes `data/sprites.png` and `data/atlases.json`, whose `version` the page fetches the sheet by.
 
 Checks, from the repository root: `node tools/smoke.mjs` (every game loaded in headless Chrome) and
 `node tools/frames/frames.mjs check examples/golden-axe/frames/play.json` (a scripted play compared frame for

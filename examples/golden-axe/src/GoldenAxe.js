@@ -38,9 +38,8 @@ export class GoldenAxe extends GameEngine {
     }, options))
     this.page = options.page
     this.random = options.random || (() => this.page.fraction())
-    // Every atlas of data/atlases.json has its picture beside it, fetched by the build's version so a rebuilt
-    // sheet is never shown through a cached one
-    for (const a of Object.keys(atlases)) if (typeof atlases[a] === 'object') this.addAsset(a, 'data/' + a + '.png?v=' + atlases.version)
+    // The packed sprite sheet, fetched by the build's version so a rebuilt sheet is never shown through a cached one
+    this.addAsset('sprites', 'data/sprites.png?v=' + atlases.version)
     this.addAsset('level1', 'assets/level-1.png')
     this.addAsset('level2', 'assets/level-2.png')
     this.addAsset('font', 'data/font.png')
