@@ -289,3 +289,16 @@ describe('server Logger', () => {
     expect(lines[1]).toContain('2 more like the next')
   })
 })
+
+describe('GameServer input hook', () => {
+  it('should give a state with input each message as it arrives, and keep it for the ticks', () => {
+    const seen = []
+    const state = { ticks: 0, players: [], join: () => ({ number: 1, name: 'a' }), view: () => ({}), input: (player, fields) => seen.push([player.number, fields]) }
+    const server = new GameServer({ state })
+    const c = server.connect(() => true)
+    server.receive(c, JSON.stringify({ type: 'join', name: 'a' }))
+    server.receive(c, JSON.stringify({ type: 'input', input: { fire: true } }))
+    expect(seen).toEqual([[1, { fire: true }]])
+    expect(c.input).toEqual({ fire: true })
+  })
+})

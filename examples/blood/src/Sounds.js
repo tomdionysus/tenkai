@@ -22,7 +22,7 @@ export default class Sounds {
       pan = heard.pan
       if (volume <= 0.01) return
     }
-    const rate = (s.pitch || 65536) / 65536 * (1 + ((Math.random() * 2 - 1) * (s.pitchRange || 0)) / 65536)
+    const rate = (s.pitch || 65536) / 65536 * (1 + ((this.game.page.fraction() * 2 - 1) * (s.pitchRange || 0)) / 65536)
     this.manager.play('data/' + s.file, { channel: 'effects', volume: volume * 0.7, rate, pan })
   }
 }

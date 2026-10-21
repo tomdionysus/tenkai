@@ -15,12 +15,12 @@ export default class Hud {
     this.messages = []
     this.overlay = new Overlay(game.indexes.tiles)
     this.qavs = null
-    fetch('data/qavs.json').then((r) => r.json()).then((q) => { this.qavs = q })
+    game.page.json('data/qavs.json').then((q) => { this.qavs = q })
   }
 
   say (text) {
     if (!text) return
-    this.messages.push({ text, until: performance.now() + 4000 })
+    this.messages.push({ text, until: this.game.page.now() + 4000 })
     if (this.messages.length > 4) this.messages.shift()
   }
 
@@ -94,7 +94,7 @@ export default class Hud {
   status (you) {
     const O = this.overlay
     O.draw(2201, 34, 187)
-    if (you.health >= 16 || (performance.now() & 512) || you.health === 0) O.number(pad(you.health), 2190, 8, 183)
+    if (you.health >= 16 || (this.game.page.now() & 512) || you.health === 0) O.number(pad(you.health), 2190, 8, 183)
     const ammoType = [-1, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9][you.weapon]
     if (ammoType >= 0) O.number(pad(ammoType === 6 ? you.ammo[ammoType] / 10 : you.ammo[ammoType]), 2240, 42, 183)
     O.draw(2173, 284, 187)
@@ -141,7 +141,7 @@ export default class Hud {
 
   /** The messages, newest last, in Blood's small font */
   text () {
-    const now = performance.now()
+    const now = this.game.page.now()
     this.messages = this.messages.filter((m) => m.until > now)
     this.messages.forEach((m, i) => this.overlay.text(m.text, 2, 2 + i * 8, 0))
   }

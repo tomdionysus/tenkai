@@ -146,4 +146,4 @@ game needs them at run time.
 | Dune II | IndexedScene, TiledScene, IndexedSprites, Minimap, Shroud | Screen, MessageQueue, MessageLine | SoundBoard | the kit |
 | K240 | IndexedScene, IndexedPictures, IndexedText | Screen, IndexedScreen, Hotspots, Buttons, Typewriter, NameEntry | SoundBoard | the kit |
 | Wreckers | IsometricScene, IndexedScene, Trails | Screen, Ticker | SoundManager, SoundVoices | the kit |
-| Blood | WebGLScene, QuadBatch, ShadeTable, ScreenFit, MouseLook | | SoundManager (positional) | its own, in the kit's protocol |
+| Blood | WebGLScene, QuadBatch, ShadeTable, ScreenFit, MouseLook | | SoundManager (positional) | the kit |

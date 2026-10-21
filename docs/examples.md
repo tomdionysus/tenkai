@@ -196,8 +196,8 @@ walks through a small one built from the same classes.
 
 ## Blood
 
-`examples/blood/`, a remake of Blood (Monolith, 1997) from the shareware's own files, as a client and a server: a
-Node server runs the game (no Tenkai in it) and the browser draws it. See its [README](../examples/blood/README.md);
+`examples/blood/`, a remake of Blood (Monolith, 1997) from the shareware's own files, as a client and a server on
+[the server kit](api/server.md): a Node server runs the game and the browser draws it. See its [README](../examples/blood/README.md);
 the shareware itself is not in the repository, only the data built from it for the client.
 
 **The view.** `BuildView` extends [WebGLScene](api/WebGLScene.md): the map's sectors and walls as triangles, the

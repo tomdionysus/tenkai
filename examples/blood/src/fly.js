@@ -1,11 +1,12 @@
 // A fly-through of a map with no server: the view alone, to check the drawing against the original's.
 //   fly.html?map=e1m1&x=..&y=..&z=..&ang=..&horiz=..
 // Arrows turn and move, A and Z rise and fall, Page Up and Page Down look up and down.
-import { GameEngine } from '../../../index.js'
+import { GameEngine, Page } from '../../../index.js'
 import BuildView from './view/BuildView.js'
-import { json, addImages, image } from './data.js'
+import { addImages, image } from './data.js'
 
-const params = new URLSearchParams(window.location.search)
+const page = new Page({ window })
+const params = new URLSearchParams(page.search)
 
 class Fly extends GameEngine {
   constructor (tiles, palettes) {
@@ -18,17 +19,17 @@ class Fly extends GameEngine {
 
   async init () {
     const name = params.get('map') || 'e1m1'
-    const map = await json('data/maps/' + name + '.json')
+    const map = await page.json('data/maps/' + name + '.json')
     this.view = this.addScene('view', new BuildView({ tiles: this.tilesIndex, palettes: this.palettesIndex, image: image(this) }))
     this.view.setMap(map)
-    this.view.setVoxels(await json('data/voxels.json'))
+    this.view.setVoxels(await page.json('data/voxels.json'))
     const s = map.start
     this.view.eye = {
       x: Number(params.get('x') || s.x), y: Number(params.get('y') || s.y), z: Number(params.get('z') || (map.sectors[s.sector].floorz - 0x2600)),
       ang: Number(params.get('ang') || s.ang), horiz: Number(params.get('horiz') || 100)
     }
     // A state saved by the server's game (fidelity/views.mjs): its moved sectors and walls, its sprites, its eye
-    if (params.get('state')) await this.loadState(await json(params.get('state')))
+    if (params.get('state')) await this.loadState(await page.json(params.get('state')))
     if (params.get('stretch')) this.view.stretch = Number(params.get('stretch'))
     if (params.get('vis')) this.view.visScale = 1 / Number(params.get('vis'))
     window.fly = this
@@ -57,4 +58,4 @@ class Fly extends GameEngine {
   }
 }
 
-Promise.all([json('data/tiles.json'), json('data/palettes.json')]).then(([tiles, palettes]) => new Fly(tiles, palettes).start())
+Promise.all([page.json('data/tiles.json'), page.json('data/palettes.json')]).then(([tiles, palettes]) => new Fly(tiles, palettes).start())

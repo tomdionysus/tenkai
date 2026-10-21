@@ -1,5 +1,5 @@
-// Writes status/status.json for status.html (the "as it is" page the user watches): the plan, the record's last
-// lines, the recent commits, and the newest pictures given (copied into status/).
+// Writes status/status.json for status.html (the status page): the plan, the record's last lines, the recent
+// commits, and the newest pictures given (copied into status/).
 //   node tools/status.mjs "what is happening now" [image.png caption] ...
 import fs from 'fs'
 import path from 'path'

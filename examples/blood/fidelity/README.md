@@ -34,18 +34,13 @@ node fidelity/montecarlo.mjs 4 360 /tmp/mc                  # 4 runs of 360 rand
 node fidelity/soak.mjs 1800                                   # every map, 1800 ticks each, two skills
 ```
 
-`views.mjs` needs the fly-through served (`python3 -m http.server 8471` in `examples/blood`).
+`views.mjs` needs the folder served whole, with the fly-through and the state files it writes (`python3 -m
+http.server 8471` in `examples/blood`).
 
-## What the traces showed
+## The stored traces
 
-See `../TODO/COMPLETED.md`: the movement's constants (acceleration, drag, the stance's tiles), the sector types'
-numbering, the start's coffin and its room-over-room link, the gate that opens when run into, the random
-generator and the monsters' thinking schedule, the buried zombies' sequences, the thrown TNT and its explosion,
-the gibs, the velocities and the air drag, every random draw in BLOOD000 to tick 351 (the network checksum's,
-the effects', the gibs'). See `../TODO/ACTIVE.md` for what still parts them.
-
-The stored traces: `trace-blood000.json` (the player, BLOOD000, stepped a frame at a time, with its `seed`: the
-random state before the level's set-up, which a stepped trace's first sample is taken too late to hold; `replay.mjs
---seed N` gives one to any trace), `trace-blood000-rng.json` (with the random
-state), `trace-blood000-dudes.json` (with the monsters). Traces of the longer demos are tens of megabytes and are
-kept out of git.
+`trace-blood000.json` is the player through BLOOD000, stepped a frame at a time, with its `seed`: the random state
+before the level's set-up, which a stepped trace's first sample is taken too late to hold (`replay.mjs --seed N`
+gives one to any trace); `trace-blood000-rng.json` has the random state too, `trace-blood000-dudes.json` the
+monsters. Traces of the longer demos are tens of megabytes and are kept out of git. `../TODO/ACTIVE.md` says how
+far each demo matches.

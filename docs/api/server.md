@@ -100,7 +100,7 @@ tick; its next delta is made from the last view it was sent, with the events it 
 |---|---|
 | `new GameServer({ state, log, maxPending, actsPerSecond, now })` | commands a connection may queue (default 64); actions a second (default 30) |
 | `connect(send)` | a new connection; returns it |
-| `receive(connection, text)` | a message from its client |
+| `receive(connection, text)` | a message from its client; an `input` message is kept for the ticks, and given at once to the state's `input(player, fields)` when it has one (a press between two ticks latched) |
 | `disconnect(connection)` | its player leaves |
 | `step()` | one tick: every player's input and due commands to the state, then each client its delta and events |
 | `connections` | |

@@ -269,7 +269,7 @@ export default class Game {
   }
 
   playerTick (p) {
-    // The input a client holds, with the presses it made since the last tick (server/index.mjs latches them)
+    // The input a client holds, with the presses it made since the last tick (Session.input latches them)
     if (p.held) {
       const l = p.latched || {}
       // Blood's key flags (the action, the pack's keys and the like) and its use flags are events, one a press, as

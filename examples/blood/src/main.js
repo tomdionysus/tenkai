@@ -1,10 +1,10 @@
 // Blood remade on Tenkai: the client. It shows Tenkai's start screen, and draws what the server says through a WebGL
 // scene (BuildView). Its parts are built, and the server found and joined, by src/ClientAssembly.js. Its only own
 // state is where the player looks (sent with the keys held); everything else, every step of the game, is the server's.
-import { GameEngine } from '../../../index.js'
+import { GameEngine, Page } from '../../../index.js'
 import World from './net/World.js'
 import ClientAssembly from './ClientAssembly.js'
-import { json, addImages } from './data.js'
+import { addImages } from './data.js'
 
 // (no Ctrl key: with W it is the browser's close-tab, which a page cannot stop)
 const KEYS = {
@@ -24,6 +24,7 @@ export default class BloodClient extends GameEngine {
       startScreen: { title: 'BLOOD', year: 1997, publisher: 'Monolith Productions', cover: 'assets/cover.png' }
     }, options))
     this.indexes = indexes
+    this.page = options.page
     addImages(this, indexes.tiles.pages.length)
     for (let k = 0; k < indexes.tiles.pages.length; k++) this.addAsset('tiles-' + k, 'data/tiles-' + k + '.png')
     this.look = { ang: 0, horiz: 100 }
@@ -48,7 +49,7 @@ export default class BloodClient extends GameEngine {
     if (this.mapName === name) return
     this.mapName = name
     this.playSong(this.client.state.song)
-    const map = await json('data/maps/' + name + '.json')
+    const map = await this.page.json('data/maps/' + name + '.json')
     this.world = new World(map)
     this.view.setMap(map)
   }
@@ -56,7 +57,7 @@ export default class BloodClient extends GameEngine {
   /** The level's song (BLOOD.INI's Song), rendered to MP3 from the original's MIDI */
   async playSong (song) {
     if (!song || !this.sounds) return
-    if (!this.music) this.music = await json('data/music.json').catch(() => ({}))
+    if (!this.music) this.music = await this.page.json('data/music.json').catch(() => ({}))
     const m = this.music[song]
     if (m) this.sounds.manager.playMusic('data/' + m.file, { volume: 0.5 })
   }
@@ -96,10 +97,7 @@ export default class BloodClient extends GameEngine {
     }
     // A script driving the page (the checks in tools/) holds keys by setting `forced`
     if (this.forced) { Object.assign(held, this.forced); if (this.forced.ang !== undefined) this.look.ang = this.forced.ang }
-    // Numbered when it changes: the server says which it has taken (Quake's way, for prediction)
-    const text = JSON.stringify(held)
-    if (text !== this.lastHeld) { this.lastHeld = text; this.inputSeq = (this.inputSeq || 0) + 1 }
-    held.seq = this.inputSeq
+    // (the client numbers each change: the server says which it has taken, for prediction)
     this.client.input(held)
     this.view.clock += dt * 120
   }
@@ -140,7 +138,7 @@ export default class BloodClient extends GameEngine {
     if (!you) return
     const lerp = (a, b) => a + (b - a) * t
     // The view shakes after a shot or a blast, by the server's amount
-    const shake = you.shake ? (Math.random() * 2 - 1) * you.shake / 4 : 0
+    const shake = you.shake ? (this.page.fraction() * 2 - 1) * you.shake / 4 : 0
     // The bob, as the server works it out each tick (Blood's playerProcess), between the last two: the eye moves
     // across by its width and up and down by its height (Blood's view bobbing, both on by default), the weapon by
     // the sway (viewDrawScreen, BLOOD.EXE 0x1d3a2 and 0x1e282)
@@ -162,4 +160,5 @@ export default class BloodClient extends GameEngine {
   }
 }
 
-Promise.all([json('data/tiles.json'), json('data/palettes.json'), json('data/sounds.json')]).then(([tiles, palettes, sounds]) => new BloodClient({ tiles, palettes, sounds }, { assembly: new ClientAssembly({ page: window, indexes: { tiles, palettes, sounds } }) }).start())
+const page = new Page({ window })
+Promise.all([page.json('data/tiles.json'), page.json('data/palettes.json'), page.json('data/sounds.json')]).then(([tiles, palettes, sounds]) => new BloodClient({ tiles, palettes, sounds }, { page, assembly: new ClientAssembly({ page, indexes: { tiles, palettes, sounds } }) }).start())
