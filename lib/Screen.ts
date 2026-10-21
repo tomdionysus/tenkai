@@ -38,11 +38,6 @@ class Screen extends Scene {
   declare height: number
   declare pointer: { x: number, y: number }
   declare _visible: boolean
-  /**
-   * A key event while the screen is on top and visible (see {@link GameEngine#keyToScreen}): true when the screen
-   * took it. A screen that wants keys before the keyboard's sampling defines it.
-   */
-  declare key?: (event: KeyboardEvent) => boolean
 
   /**
    * @param options As a {@link Scene}'s, and:
@@ -150,6 +145,14 @@ class Screen extends Scene {
    * @param input The engine's input, sampled for this step
    */
   update (dt: number, input: Input): void {}
+}
+
+interface Screen {
+  /**
+   * A key event while the screen is on top and visible (see {@link GameEngine#keyToScreen}): true when the screen
+   * took it. A screen that wants keys before the keyboard's sampling defines it, as a method or a field.
+   */
+  key? (event: KeyboardEvent): boolean
 }
 
 /** The options of a {@link Screen}. */
