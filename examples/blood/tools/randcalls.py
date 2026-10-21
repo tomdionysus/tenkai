@@ -66,7 +66,7 @@ for c in calls:
     detail[nm].append(hex(c))
 if sys.argv[1:2] != ['--json']: print('rand at', hex(rand), 'called from', len(calls), 'places;', len(names), 'source names,', len(refs), 'references')
 if len(sys.argv) > 1 and sys.argv[1] == '--json':
-    # every call site (its address) with its source file, for fidelity/randlog.mjs's logs
+    # every call site (its address) with its source file, for fidelity/randlog.ts's logs
     import json
     print(json.dumps({hex(int(a, 16)): n for n, l in detail.items() for a in l}))
 elif len(sys.argv) > 1:

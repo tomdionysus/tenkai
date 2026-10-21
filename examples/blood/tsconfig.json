@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/blood.tsbuildinfo" },
+  "include": ["common", "formats", "server", "src", "fidelity", "tools"],
+  "exclude": ["build", "dist", "node_modules", "original", "reference", "listings"]
+}

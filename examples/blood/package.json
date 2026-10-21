@@ -4,11 +4,11 @@
   "type": "module",
   "description": "Blood (Monolith, 1997) remade: a Node server and a Tenkai client",
   "scripts": {
-    "data": "../../node_modules/.bin/tsx tools/build.mjs && ../../node_modules/.bin/tsx tools/music.cjs",
-    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js && ../../node_modules/.bin/esbuild src/fly.js --bundle --outfile=dist/fly.js",
-    "start": "../../node_modules/.bin/tsx server/index.mjs",
-    "soak": "../../node_modules/.bin/tsx fidelity/soak.mjs",
-    "test": "../../node_modules/.bin/tsx fidelity/soak.mjs 600 e1m1 && ../../node_modules/.bin/tsx fidelity/replay.mjs fidelity/trace-blood000.json --show 0"
+    "data": "../../node_modules/.bin/tsx tools/build.ts && ../../node_modules/.bin/tsx tools/music.ts",
+    "build": "../../node_modules/.bin/esbuild src/main.ts --bundle --minify --outfile=dist/main.js && ../../node_modules/.bin/esbuild src/fly.ts --bundle --outfile=dist/fly.js",
+    "start": "../../node_modules/.bin/tsx server/index.ts",
+    "soak": "../../node_modules/.bin/tsx fidelity/soak.ts",
+    "test": "../../node_modules/.bin/tsx fidelity/soak.ts 600 e1m1 && ../../node_modules/.bin/tsx fidelity/replay.ts fidelity/trace-blood000.json --show 0"
   },
   "dependencies": {
     "earcut": "^3.2.4"

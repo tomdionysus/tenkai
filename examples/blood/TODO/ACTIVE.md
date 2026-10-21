@@ -7,8 +7,8 @@ BLOOD.EXE run headless in js-dos, and is laid out for Quake-style multiplayer.
 
 Rules that hold for all of it:
 
-- Every mechanism is found in the original before it is written: BLOOD.EXE disassembled (`tools/disasm.mjs`), its
-  tables read (`formats/exe.mjs`), the running game probed (`fidelity/probe.mjs`, `trace.mjs` with STEP=1). Wikis
+- Every mechanism is found in the original before it is written: BLOOD.EXE disassembled (`tools/disasm.ts`), its
+  tables read (`formats/exe.ts`), the running game probed (`fidelity/probe.ts`, `trace.ts` with STEP=1). Wikis
   and memories of other source ports only say where to look. Code and commits name the address ported.
 - The client is only a client: the server sends the whole of what can change; the client keeps no state of its own
   beyond the map's fixed shape and the view the player points.

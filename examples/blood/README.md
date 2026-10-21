@@ -16,10 +16,10 @@ originals in `original/` through `formats/`.
 cd examples/blood
 npm install
 python3 tools/shr.py original/blood.exe            # see below: unpacks into original/
-node tools/build.mjs                               # data/: tiles, palettes, maps, sequences, QAVs, sounds as PNG, JSON and WAV
-node tools/music.cjs                               # data/music/: the MIDIs rendered to MP3 (FluidSynth, a GM soundfont)
+npx tsx tools/build.ts                             # data/: tiles, palettes, maps, sequences, QAVs, sounds as PNG, JSON and WAV
+npx tsx tools/music.ts                             # data/music/: the MIDIs rendered to MP3 (FluidSynth, a GM soundfont)
 npm run build                                     # dist/main.js, and dist/fly.js for the fly-through page
-node server/index.mjs                              # http://127.0.0.1:8053/
+npx tsx server/index.ts                            # http://127.0.0.1:8053/
 ```
 
 `tools/shr.py` reads the installer's SHARE.SHR: unpack `blood.exe` (a PKZIP self-extractor) with `unzip` into a
@@ -30,7 +30,8 @@ The server takes `--port` (or the `PORT` environment variable), `--host`, `--map
 (Bloodbath has no monsters unless `--monsters on`), `--difficulty 0-4` (Still Kicking to Extra Crispy; 2 is Lightly
 Broiled) and `--cheats` (a test warp, for the checks in `fidelity/`); `/status` reports the players, the tick and
 the clock. Several players join the same server from their browsers: open the page on another machine at the
-server's address, or give it `?server=ws://host:8053/game`. `npm test` runs the fidelity checks (`fidelity/`).
+server's address, or give it `?server=ws://host:8053/game`. `npm test` runs the fidelity checks (`fidelity/`); the
+types are checked from the repository root by `node_modules/.bin/tsc -p examples/blood`.
 
 ## Controls
 
@@ -45,23 +46,23 @@ C or Ctrl crouches; E or Enter opens and uses; the left button or F fires, the r
   BLOOD.EXE (monsters, hitscans, missiles, pickups).
 - `common/`: the Build engine's queries (clipmove, getzrange, hitscan, cansee, neartag) in Build's integer
   arithmetic, and the sector links; shared by the server and the client.
-- `server/`: the game on Tenkai's server kit (`tenkai/server`, `docs/api/server.md`): `index.mjs` the composition
+- `server/`: the game on Tenkai's server kit (`tenkai/server`, `docs/api/server.md`): `index.ts` the composition
   root (a `TickClock` at 30 ticks a second, `WebSocketServer` at `/game`, `StaticFiles`, `StatusReport`, `Logger`);
-  `game/Session.mjs` the game as a `GameState` (the players by number, the level's `Game`, the next level when one
+  `game/Session.ts` the game as a `GameState` (the players by number, the level's `Game`, the next level when one
   ends, each client's input latched as it arrives); `game/` the level, the player's movement, triggers (Blood's
   channels, busy motions, sliding and turning sectors), sequences, weapons, pickups, combat, missiles, monsters;
-  `net/snapshot.mjs` what each client is told (every sector, wall and sprite, its own status) and
+  `net/snapshot.ts` what each client is told (every sector, wall and sprite, its own status) and
   the kit's `GameServer` runs it, giving `Session.input` each input message as it arrives.
 - `src/`: the client on Tenkai: `ClientAssembly` (an `Assembly`) builds the parts and joins the server through
   `ServerFinder` and `GameClient` (each change of input numbered, acknowledged in the state's `ack`); `BuildView`
   (a `WebGLScene`) draws the map in palette numbers through Blood's shade tables (`ShadeTable`), the whole frame
   presented straight to the page; the status bar, the weapon and the messages are gathered by a `QuadBatch` into
   the same shader in the original's screen placed by `ScreenFit`; the mouse turns through `MouseLook`; sounds come
-  from their places (`SoundManager.positional`) and the music through `SoundManager`; `fly.js` is the fly-through
+  from their places (`SoundManager.positional`) and the music through `SoundManager`; `fly.ts` is the fly-through
   of a map with no server (`fly.html`), for checking the view.
-- `fidelity/`: the original under js-dos's emulator in Node: `trace.mjs` reads its memory as it plays a demo,
-  `replay.mjs` plays the same inputs through the server and compares, `random.mjs` compares the random draws,
-  `montecarlo.mjs` writes demos of random input for the original to play and scores both.
+- `fidelity/`: the original under js-dos's emulator in Node: `trace.ts` reads its memory as it plays a demo,
+  `replay.ts` plays the same inputs through the server and compares, `random.ts` compares the random draws,
+  `montecarlo.ts` writes demos of random input for the original to play and scores both.
 - `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done).
 
 ## Layout
@@ -69,9 +70,10 @@ C or Ctrl crouches; E or Enter opens and uses; the left button or F fires, the r
 The folder follows the examples' standard layout (`docs/examples.md`):
 
 - `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `tsconfig.json`: the type check's settings (the repository's base, over the game's own folders)
 - `index.html`: the page; it loads `dist/main.js`
-- `src/`: the client on Tenkai; `src/main.js` is its entry
-- `server/`: the game's server on Node, on Tenkai's server kit; `server/index.mjs` is its entry, the game's rules beneath it
+- `src/`: the client on Tenkai; `src/main.ts` is its entry
+- `server/`: the game's server on Node, on Tenkai's server kit; `server/index.ts` is its entry, the game's rules beneath it
 - `common/`: what the client and the server both import (no Tenkai, no browser)
 - `data/`: the converted assets the game loads, made by the tools from the original: tracked
 - `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
@@ -82,7 +84,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `original/`: the original's own files (git-ignored: your own copy goes here)
 - `dist/`: the built page (git-ignored)
 - `fly.html`: the fly-through of a map with no server (`dist/fly.js`)
-- `status.html`, `status/`: a status page and the `status.json` that `tools/status.mjs` writes for it
+- `status.html`, `status/`: a status page and the `status.json` that `tools/status.ts` writes for it
 
 ## Credits
 
