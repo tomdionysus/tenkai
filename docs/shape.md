@@ -75,8 +75,8 @@ game:
 |---|---|---|
 | The view | what the game draws every frame | a [Scene](api/Scene.md): [IndexedScene](api/IndexedScene.md) over an [IndexedSurface](api/IndexedSurface.md) for 256-colour games (with [Palette](api/Palette.md), [IndexedSheet](api/IndexedSheet.md), [IndexedTileMap](api/IndexedTileMap.md), [IndexedSprites](api/IndexedSprites.md), [IndexedFont](api/IndexedFont.md)); [TiledScene](api/TiledScene.md) and [Entity](api/Entity.md) with [Sheet](api/Sheet.md) for sprite games; [IsometricScene](api/IsometricScene.md); [BufferedScene](api/BufferedScene.md) with [Video](api/Video.md) for slideshow adventures; [WebGLScene](api/WebGLScene.md) with [QuadBatch](api/QuadBatch.md) and [ShadeTable](api/ShadeTable.md) for early 3D |
 | The painters | the game's own drawing onto the view, one class a thing drawn (`DeckPicture`, `ObjectPainter`, `PanelPainter`, `UnitSprites`, `MapView`) | [IndexedSurface](api/IndexedSurface.md)'s `blit`, `fill`, `bits`, `line`, `outline`; [IndexedText](api/IndexedText.md), [TextBlocks](api/TextBlocks.md), [BitmapFont](api/BitmapFont.md), [PictureAtlas](api/PictureAtlas.md) |
-| The screens | what is shown over the game and takes the clicks first: menus, windows, maps, dialogues; the engine keeps a stack of them | [Screen](api/Screen.md), [IndexedScreen](api/IndexedScreen.md) (painted each frame), with [Hotspots](api/Hotspots.md), [Buttons](api/Buttons.md), [NameEntry](api/NameEntry.md), [MessageQueue](api/MessageQueue.md), [Typewriter](api/Typewriter.md) |
-| The HUD | the status line, counters, the ticker | [MessageLine](api/MessageLine.md), [Ticker](api/Ticker.md), [RollingCounter](api/RollingCounter.md), [Minimap](api/Minimap.md), [Marks](api/Marks.md) |
+| The screens | what is shown over the game and takes the clicks and keys first: menus, windows, maps, dialogues; the engine keeps a stack of them | [Screen](api/Screen.md), [IndexedScreen](api/IndexedScreen.md) (painted each frame), with [Hotspots](api/Hotspots.md), [Buttons](api/Buttons.md), [NameEntry](api/NameEntry.md), [MessageQueue](api/MessageQueue.md), [Typewriter](api/Typewriter.md) |
+| The HUD | the status line, timed messages, counters, the ticker | [MessageLine](api/MessageLine.md), [MessageLog](api/MessageLog.md), [Ticker](api/Ticker.md), [RollingCounter](api/RollingCounter.md), [Minimap](api/Minimap.md), [Marks](api/Marks.md) |
 | The input | the keys and the mouse turned into the player's commands (`PlayInput`) | [Input](api/Input.md), [Hotspots](api/Hotspots.md), [MouseLook](api/MouseLook.md); then `client.input`, `command`, `act` |
 | The sound | effects and music | [SoundManager](api/SoundManager.md) (files, music, positional), [SoundBoard](api/SoundBoard.md) (numbered effects on a few voices), [SoundVoices](api/SoundVoices.md) (a chip's channels) |
 | The motion | where things are between ticks, cameras, shakes | [Trails](api/Trails.md), [Camera](api/Camera.md), [Shake](api/Shake.md), [Motion](api/Motion.md), [FrameClock](api/FrameClock.md), [PaletteFade](api/PaletteFade.md), [Dissolve](api/Dissolve.md) |
@@ -105,7 +105,8 @@ game behind a server is multiplayer-ready.
 
 ## 7. The data
 
-The original's files go in `original/` (never in the repository); `tools/` reads them and writes `data/`: PNG,
+The original's files go in `original/` (never in the repository); `tools/` reads them (Tenkai's [PNG](api/PNG.md)
+for pictures, exactly) and writes `data/`: PNG,
 WAV or MP3, and JSON, which is tracked, so a clone runs without the original. `assets/` holds what the remake's
 authors made: the cover art and hand-cut pieces. `formats/` holds the readers of the original's formats where a
 game needs them at run time.

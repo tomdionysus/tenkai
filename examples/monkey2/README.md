@@ -84,7 +84,7 @@ All of it plays through Tenkai's `SoundManager` (layered handles, channels, a vo
 - `src/opcodes.js`: the v5 instruction set
 - `src/runtime.js`: the operations the generated scripts call; `src/signals.js`: STOP and SKIP thrown through them
 - `src/data.js`, `src/data-exported.js`: the engine's models from the SCUMM files or from the export;
-  `src/png.js` decodes the export's PNGs exactly
+  `src/png.js` decodes the export's PNGs exactly through Tenkai's `PNG`
 - `src/midi.js`, `src/sound.js`: iMUSE timing and the Special Edition's recordings
 - `src/main.js`: the Tenkai host: a 60 Hz step per jiffy, the screen scaled to the canvas, mouse and keys, the
   page's files and storage through Tenkai's `Page`

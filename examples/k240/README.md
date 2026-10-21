@@ -98,7 +98,7 @@ Return.
 - `src/main.js` makes the Page, the `ClientAssembly` and the `K240Client` (the engine) and starts it; the assembly
   builds every part and joins the server (Tenkai's Assembly).
 - `Gui` is what every screen and window shares: the engine, the session with the server, the assets, the painters
-  (`WindowArt`, `TextPainter`, `TextBlock`, `Pictures`), the sounds, the message line, and the belt's time held
+  (`WindowArt`, `TextPainter`, `TextBlock`, `Pictures`), the sounds, the message line (Tenkai's `MessageLog`), and the belt's time held
   while something modal is open (`hold`, `release`).
 - A window is a class in `src/windows/` extending `GameWindow` (a modal Tenkai `IndexedScreen` with its own
   320 x 200 surface), laid out from its descriptor in `data/screens.json` (`windows.<name>`: title, body and bar
