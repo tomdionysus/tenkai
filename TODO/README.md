@@ -10,7 +10,7 @@ gives the engine arrives in `lib/` with a spec and a doc page, and is recorded i
 | Phase | File | State |
 |-------|------|-------|
 | 0 | [00-make-it-run.md](00-make-it-run.md) | Done but for small fixes: the engine boots in a real browser; tests green |
-| 1 | [01-tooling.md](01-tooling.md) | Partly: ESM done; Node engines field, types, Vitest, lint, CI to do |
+| 1 | [01-tooling.md](01-tooling.md) | Partly: ESM, TypeScript, the package build and Vitest done; lint, CI to do |
 | 2 | [02-api-modernisation.md](02-api-modernisation.md) | Partly: Web Audio, Container and events done; promises, dependencies to do |
 | 3 | [03-engine-core.md](03-engine-core.md) | Partly: fixed-step loop, input; camera, HiDPI, pointer events to do |
 | 3a | [03a-animation-redesign.md](03a-animation-redesign.md) | Done: shared clips, game-controlled animation, fixed-step time |
