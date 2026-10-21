@@ -1,30 +1,24 @@
 # Phase 1: Tooling
 
-Goal: the project builds, tests, lints and publishes the way a 2026 JavaScript
+Goal: the project builds, tests, lints and publishes the way a 2026 TypeScript
 library does. Library behaviour should not change in this phase.
 
 ## Runtime and package
 
-- [ ] `engines.node: ">=24"` (current LTS) for development tooling. Add
-      `.nvmrc` / `.node-version`.
-- [x] Convert to ESM: `"type": "module"`, `import` / `export` throughout,
-      `index.js` re-exports with named exports. (Done: `"type": "module"`, ES modules throughout.)
-- [ ] Add an `exports` map in `package.json` (`"."` -> `./index.js`, plus
-      `types`). Add `"files"` so only `lib/`, `index.js` and types are
-      published; `"sideEffects": false`. (Partly: `exports` has `.` and
-      `./lib/*`; no `types`, `files` or `sideEffects` yet.)
-- [ ] Delete `package-lock.json` and regenerate from scratch once dependencies
-      are replaced (the current lockfile is mostly for tools being removed).
+- [x] `engines.node: ">=24"`. (`.nvmrc` / `.node-version` still to add.)
+- [x] ES modules throughout, `"type": "module"`.
+- [x] `exports` map to the built package (`.`, `./server`, `./lib/*` in `dist/`, declarations beside the
+      JavaScript), `"files": ["dist"]`, `"sideEffects": false`; `npm run build` (and `prepack`) compiles it.
+- [x] `package-lock.json` regenerated with the current dependencies.
 
 ## Types
 
-- [ ] Add `tsconfig.json` with `allowJs`, `checkJs`, `strict`, `noEmit` for
-      checking, plus a separate emit config for `declaration` +
-      `emitDeclarationOnly` into `types/`.
-- [ ] Fix the type errors that surface. Expect many in the mixin code; that is
-      a signal for Phase 2, not something to fight here (`// @ts-expect-error`
-      with a TODO is fine for now).
-- [ ] Move `lib/jsdoc/*.js` typedefs into a single `lib/types.js` (or `.d.ts`).
+- [x] TypeScript throughout, `strict`: the library, its specs and tools, and every game.
+      `tsconfig.base.json` holds the shared options (imports name `.ts` files, erasable syntax only,
+      `verbatimModuleSyntax`); the root `tsconfig.json` and one in each game extend it;
+      `tsconfig.build.json` emits the package. `npm run typecheck` checks them all.
+- [x] The shared types in `lib/types.ts`; each class exports its options and records beside it.
+- [ ] Run Node code without tsx once this Node's build strips types itself.
 
 ## Tests
 
@@ -55,15 +49,12 @@ library does. Library behaviour should not change in this phase.
 
 ## Docs build
 
-- [x] Stop committing generated `docs/*.html`, fonts and scripts. `docs/` is
-      now hand-written Markdown only, and `npm run gendocs` writes JSDoc HTML
-      to the ignored `build/jsdoc`.
+- [x] No generated docs in git: `docs/` is hand-written Markdown only.
 - [ ] Build the API docs in CI and deploy to GitHub Pages via
       `actions/deploy-pages`.
 - [x] Keep hand-written docs as Markdown in the repo (`docs/`).
-- [ ] Choose: keep JSDoc (works with current comments) or move to TypeDoc
-      (better output, reads JSDoc in JS files with `allowJs`). TypeDoc is the
-      likely winner once types are generated.
+- [ ] Generated API pages, if wanted beside `docs/api/`: TypeDoc reads the
+      TypeScript and its doc comments.
 
 ## Done when
 
