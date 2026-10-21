@@ -1,0 +1,5 @@
+.venv/
+native/gen/
+native/*.dylib
+__pycache__/
+native/a500/a500

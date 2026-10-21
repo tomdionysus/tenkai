@@ -12,10 +12,25 @@ examples/*/bundle.js
 # Local-only work with third-party copyrighted assets. Never commit, publish or deploy.
 local/
 
-# Blood shareware (examples/blood): the original installer and what it unpacks, and the data built from them
+# Blood shareware (examples/blood): the original installer and what it unpacks (the data built from them for the
+# client, data/, is tracked, as every remake's converted assets are)
 examples/blood/original/
-examples/blood/data/
 examples/blood/**/node_modules/
 examples/blood/fidelity/trace-blood001.json
 examples/blood/fidelity/trace-blood002.json
 examples/blood/fidelity/views/
+
+# The example remakes' original game files (never committed or published): disk images, the originals as shipped,
+# what is unpacked from them, third-party sources and scans kept for reference, and disassembly listings of the
+# originals' programs. The remakes' own converted assets (remake/data/, assets/, blood/data/) are tracked.
+examples/*/original/
+examples/*/build/
+examples/*/reference/
+examples/*/listings/
+examples/*/remake/out/
+examples/*/*.adf
+# Paradroid 90's exporters read the original's memory at its title, 512 KB dumps the kit's emulator makes again
+examples/paradroid-90/remake/data/start/*.bin
+examples/*/.venv/
+examples/**/__pycache__/
+examples/*/*.state

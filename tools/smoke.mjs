@@ -28,9 +28,9 @@ const games = [
   ['1945', 'examples/1945', 'examples/1945/main.js'],
   ['arkanoid', 'examples/arkanoid', 'examples/arkanoid/main.js'],
   ['tim', 'examples/tim-the-enchanter', 'examples/tim-the-enchanter/main.js'],
-  ['golden-axe', 'local/golden-axe', 'local/golden-axe/src/main.js'],
-  ['myst', 'local/myst', 'local/myst/src/main.js'],
-  ['monkey2', 'local/monkey2', 'local/monkey2/src/main.js']
+  ['golden-axe', 'examples/golden-axe', 'examples/golden-axe/src/main.js'],
+  ['myst', 'examples/myst', 'examples/myst/src/main.js'],
+  ['monkey2', 'examples/monkey2', 'examples/monkey2/src/main.js']
 ]
 const only = args
 fs.mkdirSync(OUT, { recursive: true })
