@@ -167,14 +167,14 @@ describe('GameEngine', () => {
     })
   })
 
-  describe('frame', () => {
+  describe('beforeDraw', () => {
     it('should run the steps the time holds, then frame with the time since the last frame, then draw', () => {
       var x1 = new GameEngine()
       x1.running = false
       x1.element = { getContext: () => ({ setTransform: () => {} }) }
       var order = []
       spyOn(x1, 'step').and.callFake(() => order.push('step'))
-      spyOn(x1, 'frame').and.callFake((dt) => order.push('frame ' + dt.toFixed(2)))
+      spyOn(x1, 'beforeDraw').and.callFake((dt) => order.push('frame ' + dt.toFixed(2)))
       spyOn(x1, 'draw').and.callFake(() => order.push('draw'))
       jasmine.clock().install()
       jasmine.clock().mockDate(new Date(1000))
@@ -186,12 +186,12 @@ describe('GameEngine', () => {
       expect(order.slice(2)).toEqual(['step', 'step', 'step', 'frame 0.05', 'draw'])
     })
 
-    it('should give the mode\'s frame the time by default', () => {
+    it('should give the mode\'s beforeDraw the time by default', () => {
       var x1 = new GameEngine()
-      var mode = { frame: jasmine.createSpy('frame') }
+      var mode = { beforeDraw: jasmine.createSpy('beforeDraw') }
       x1.setMode(mode)
-      x1.frame(0.02)
-      expect(mode.frame).toHaveBeenCalledWith(0.02)
+      x1.beforeDraw(0.02)
+      expect(mode.beforeDraw).toHaveBeenCalledWith(0.02)
     })
   })
 

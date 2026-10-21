@@ -11,10 +11,10 @@
     "start": "node index.js",
     "test": "c8 --reporter=lcov --exclude=spec jasmine && c8 report --reporter=text-lcov | coveralls",
     "gendocs": "node node_modules/jsdoc/jsdoc.js lib lib/jsdoc README.md -c .jsdoc.json -d build/jsdoc",
-    "example:1945": "esbuild examples/1945/main.js --bundle --outfile=examples/1945/bundle.js --servedir=examples/1945 --serve=8045",
-    "example:arkanoid": "esbuild examples/arkanoid/main.js --bundle --outfile=examples/arkanoid/bundle.js --servedir=examples/arkanoid --serve=8046",
-    "example:tim": "esbuild examples/tim-the-enchanter/main.js --bundle --outfile=examples/tim-the-enchanter/bundle.js --servedir=examples/tim-the-enchanter --serve=8048",
-    "build:examples": "esbuild examples/1945/main.js examples/arkanoid/main.js examples/tim-the-enchanter/main.js --bundle --minify --outdir=examples --entry-names=[dir]/bundle"
+    "example:1945": "esbuild examples/1945/src/main.js --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
+    "example:arkanoid": "esbuild examples/arkanoid/src/main.js --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
+    "example:tim": "esbuild examples/tim-the-enchanter/src/main.js --bundle --outfile=examples/tim-the-enchanter/dist/main.js --servedir=examples/tim-the-enchanter --serve=8048",
+    "build:examples": "esbuild examples/1945/src/main.js examples/arkanoid/src/main.js examples/tim-the-enchanter/src/main.js --bundle --minify --outdir=examples --entry-names=[dir]/dist/main"
   },
   "author": "Tom Cully <tomhughcully@gmail.com>",
   "license": "GPL-3.0-or-later",

@@ -12,6 +12,35 @@ npm run example:tim        # http://localhost:8048
 esbuild rebuilds on every page load, so you can edit the code and refresh. `npm run build:examples` writes
 minified `bundle.js` files for static hosting.
 
+## The layout of a remake
+
+Every game in `examples/` is laid out the same way, so that one is read like another and the same commands run each:
+
+| | |
+|---|---|
+| `README.md` | what the game is, how to get its data, build, run and test it, controls, what is in it and how it differs from the original, the layout |
+| `package.json` | the scripts, run from the game's folder: `npm run build` (the page into `dist/`), `npm start` (the game's server, or esbuild serving the page), `npm test` (the specs, where there are any), and the data tools where the game has them |
+| `index.html` | the page; it loads `dist/main.js` |
+| `src/` | the client on Tenkai, entered at `src/main.js` |
+| `server/` | the game's server on Node, entered at `server/index.mjs`, with the game's rules beneath it (`server/game/`); Tenkai only as a library there, if at all |
+| `common/` | what the client and the server both import: no Tenkai, no browser |
+| `data/` | the converted assets the game loads, made from the original by the tools: tracked, so a clone runs without the original |
+| `assets/` | what the remake's authors made or gathered: the cover art, hand-cut pieces, rips |
+| `tools/` | the extraction, data and check tools |
+| `spec/` | the jasmine specs, with `spec/support/jasmine.json` run from the game's folder |
+| `TODO/` | `ACTIVE.md` and `COMPLETED.md` |
+| `notes/`, `formats/`, `fidelity/`, `frames/` | as a game needs them: findings about the original, readers of its formats, the checks against it, recorded frames |
+| `original/`, `build/`, `listings/`, `reference/`, `dist/` | git-ignored: the original's own files, what is unpacked from them, disassemblies, third-party references, and the built page |
+
+The start screen is Tenkai's `StartScreen` with the game's cover art from `assets/` where there is one. `node tools/smoke.mjs`
+from the repository root builds and loads every game headless and reports page errors.
+
+The remakes from the originals' own code and data, each with its own README: Blood (`examples/blood`), Dune II
+(`examples/duneii`), Golden Axe (`examples/golden-axe`), K240 (`examples/k240`), Monkey Island 2 (`examples/monkey2`),
+Myst (`examples/myst`), Paradroid 90 (`examples/paradroid-90`) and Wreckers (`examples/wreckers`). Their originals are
+not in the repository; the README says what to put in `original/` and how the tools make `data/` from it, or, for
+Monkey Island 2 and Myst, which run on the extracted data itself, how to extract it into `build/`.
+
 ## Arkanoid
 
 `examples/arkanoid/main.js`, about 190 lines. This is the place to start: a whole game in one file using

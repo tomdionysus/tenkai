@@ -16,30 +16,49 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 // Samples the page's largest canvas: its size and how many colours a sparse grid of its pixels has
 const SAMPLE = `(() => {
-  const cs = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)
+  const cs = [...document.querySelectorAll('canvas')].filter((c) => c.style.visibility !== 'hidden' && c.style.display !== 'none').sort((a, b) => b.width * b.height - a.width * a.height)
   if (!cs.length) return 'no canvas'
   const c = cs[0]
-  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+  // A WebGL canvas (a 3D view presented on the page) read through a 2D copy
+  let ctx = c.getContext('2d')
+  if (!ctx) { const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; ctx = t.getContext('2d'); ctx.drawImage(c, 0, 0) }
+  const d = ctx.getImageData(0, 0, c.width, c.height).data
   const seen = new Set()
   for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2])
   return c.width + 'x' + c.height + ', ' + seen.size + ' colours sampled'
 })()`
+// [name, folder, the client's entry for esbuild to serve] or [name, folder, null, how to start its own server (the
+// game's page comes from it: PORT is put in; built first with its npm build)]
 const games = [
-  ['1945', 'examples/1945', 'examples/1945/main.js'],
-  ['arkanoid', 'examples/arkanoid', 'examples/arkanoid/main.js'],
-  ['tim', 'examples/tim-the-enchanter', 'examples/tim-the-enchanter/main.js'],
+  ['1945', 'examples/1945', 'examples/1945/src/main.js'],
+  ['arkanoid', 'examples/arkanoid', 'examples/arkanoid/src/main.js'],
+  ['tim', 'examples/tim-the-enchanter', 'examples/tim-the-enchanter/src/main.js'],
   ['golden-axe', 'examples/golden-axe', 'examples/golden-axe/src/main.js'],
   ['myst', 'examples/myst', 'examples/myst/src/main.js'],
-  ['monkey2', 'examples/monkey2', 'examples/monkey2/src/main.js']
+  ['monkey2', 'examples/monkey2', 'examples/monkey2/src/main.js'],
+  ['blood', 'examples/blood', null, { cmd: ['node', 'server/index.mjs'], env: { PORT: 'PORT' } }],
+  ['duneii', 'examples/duneii', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }],
+  ['k240', 'examples/k240', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }],
+  ['paradroid-90', 'examples/paradroid-90', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }],
+  ['wreckers', 'examples/wreckers', null, { cmd: ['node', 'server/index.mjs', 'PORT', '127.0.0.1'] }]
 ]
 const only = args
 fs.mkdirSync(OUT, { recursive: true })
 console.log('screenshots in ' + OUT)
 let port = 8600
-for (const [name, dir, entry] of games) {
+for (const [name, dir, entry, serve] of games) {
   if (only.length && !only.includes(name)) continue
   port++
-  const esb = spawn(path.join(ROOT, 'node_modules/.bin/esbuild'), [entry, '--bundle', '--outfile=' + dir + '/bundle.js', '--servedir=' + dir, '--serve=127.0.0.1:' + port], { cwd: ROOT, stdio: ['pipe', 'ignore', 'ignore'] })
+  let esb
+  if (serve) {
+    // The game's own server, its page built first
+    const built = spawn('npm', ['run', 'build'], { cwd: path.join(ROOT, dir), stdio: 'ignore' })
+    await new Promise((resolve) => built.on('exit', resolve))
+    const put = (v) => String(v).replace('PORT', String(port))
+    const env = Object.assign({}, process.env)
+    for (const [k, v] of Object.entries(serve.env || {})) env[k] = put(v)
+    esb = spawn(serve.cmd[0], serve.cmd.slice(1).map(put), { cwd: path.join(ROOT, dir), env, stdio: ['pipe', 'ignore', 'ignore'] })
+  } else esb = spawn(path.join(ROOT, 'node_modules/.bin/esbuild'), [entry, '--bundle', '--outfile=' + dir + '/dist/main.js', '--servedir=' + dir, '--serve=127.0.0.1:' + port], { cwd: ROOT, stdio: ['pipe', 'ignore', 'ignore'] })
   const cport = 9500 + Math.floor(Math.random() * 90)
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-'))
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + cport, '--user-data-dir=' + profile, '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--window-size=1280,800', 'about:blank'], { stdio: 'ignore' })

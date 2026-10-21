@@ -7,7 +7,7 @@ start.sh
 build/
 
 # Example bundles
-examples/*/bundle.js
+examples/*/dist/
 
 # Local-only work with third-party copyrighted assets. Never commit, publish or deploy.
 local/
