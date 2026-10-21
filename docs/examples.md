@@ -35,7 +35,8 @@ Every game in `examples/` is laid out the same way, so that one is read like ano
 | `original/`, `build/`, `listings/`, `reference/`, `dist/` | git-ignored: the original's own files, what is unpacked from them, disassemblies, third-party references, and the built page |
 
 The start screen is Tenkai's `StartScreen` with the game's cover art from `assets/` where there is one. `node tools/smoke.mjs`
-from the repository root builds and loads every game headless and reports page errors.
+from the repository root builds and loads every game headless and reports page errors. `node tools/shadows.mjs examples/*/src` lists any field a game's class assigns that shadows a method or accessor
+of the Tenkai class it extends (a screen's picture kept as `background`, which the scene's draw calls as a method).
 
 The remakes from the originals' own code and data, each with its own README: Blood (`examples/blood`), Dune II
 (`examples/duneii`), Golden Axe (`examples/golden-axe`), K240 (`examples/k240`), Monkey Island 2 (`examples/monkey2`),

@@ -230,7 +230,8 @@ lib/jsdoc/          JSDoc type definitions (Rectangle, Tile, Frame) for the API 
 spec/               Jasmine specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
                     spec/server for the kit
 examples/           the example games and the remakes, each in the standard layout (docs/examples.md)
-tools/              frames (frame baselines), smoke.mjs (every game loaded headless and checked), amiga (the
+tools/              frames (frame baselines), smoke.mjs (every game loaded headless and checked), shadows.mjs
+                    (fields of a game's classes that shadow a Tenkai method), amiga (the
                     Amiga extraction kit)
 docs/               these pages
 TODO/               the plan, and each remake's TODO/ its own

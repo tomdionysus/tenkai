@@ -15,7 +15,6 @@ export class AlienChoiceScreen extends FullScreen {
     super({ gui, picture: 'hologram' })
     this.back = back
     this.race = 1
-    this.palette = null
     this.planets = {}
   }
 
