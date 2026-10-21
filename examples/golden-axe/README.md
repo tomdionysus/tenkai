@@ -12,7 +12,7 @@ the arcade, not the arcade's own.
 Sega's sprites, music and sound effects are not to be committed, published, packaged or deployed. In this folder:
 
 - `build/` holds the sprite atlases cut from the rips, `font.png` and `logo.png`. It is git-ignored (so are
-  `.venv/`, `__pycache__/` and `bundle.js`), as `original/`, `reference/` and `listings/` would be if they were
+  `.venv/`, `__pycache__/` and `dist/`), as `original/`, `reference/` and `listings/` would be if they were
   ever made. Ignored folders hold copyrighted material and must never be committed or published.
 - `assets/` holds the rips themselves: the sheets, `music/` and `sfx/`, each folder with a `SOURCES.txt` naming
   where every file came from. It is copyrighted too and must never be committed or published either. As of
@@ -25,10 +25,10 @@ Resource (https://sounds.spriters-resource.com/sega_genesis/goldenaxe/).
 
 ## Build and run
 
-From the Tenkai root:
+From this folder:
 
 ```
-npx esbuild examples/golden-axe/src/main.js --bundle --outfile=examples/golden-axe/bundle.js --servedir=examples/golden-axe --serve=8047
+npm start                                         # builds and serves the page at http://127.0.0.1:8047/ (from this folder)
 ```
 
 Open http://localhost:8047. Add `?round=2` to start at Turtle Village.
@@ -44,10 +44,9 @@ python3 -m venv .venv && .venv/bin/pip install pillow numpy scipy
 .venv/bin/python tools/build_atlases.py
 ```
 
-It writes `build/<character>.png` and `build/atlases.json`, whose `version` the page fetches the sheets by.
+It writes `data/<character>.png` and `data/atlases.json`, whose `version` the page fetches the sheets by.
 
-Checks, from the Tenkai root: `npx jasmine --config=examples/golden-axe/spec/support/jasmine.json` (the config's
-`spec_dir` still names `local/golden-axe/spec` from before the move and needs changing first); `standard` from
+Checks: `npm test` from this folder runs the specs.
 inside the folder; `node tools/smoke.mjs` (every game loaded in headless Chrome); `frames/play.json` played headless
 by `tools/frames/live.mjs` against a static server of the folder (`python3 -m http.server 8057`).
 
@@ -114,6 +113,21 @@ Axe's bindings and double-tap for running; depth sorting of the fighters by wher
 world scene's `timeScale` set to 0 for a few steps on each blow; the far parallax strip (a `BackgroundScene`
 repeated across over the sky), the magic's earthquake (a `Shake`), the fonts (`BitmapFont`), the UI art
 (`PictureAtlas`), the camera (`Camera`), the page's globals (`Page`).
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `data/`: the converted assets the game loads, made by the tools from the original: tracked
+- `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
+- `tools/`: the extraction, data and check tools
+- `spec/`: the jasmine specs, run by `npm test` from this folder
+- `frames/`: recorded frames the checks compare
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `dist/`: the built page (git-ignored)
 
 ## Credits
 

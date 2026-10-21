@@ -1,4 +1,4 @@
-// The arcade's bitmap fonts (build/font.png, made from assets/font.png with the cell backgrounds removed) as four
+// The arcade's bitmap fonts (data/font.png, made from assets/font.png with the cell backgrounds removed) as four
 // Tenkai BitmapFonts on the one sheet: 16 by 16 glyphs on an 18 pixel pitch in blue and orange, and 8 by 8 on a 9
 // pixel pitch in blue and orange. Glyphs are in ASCII order from space; lower case is drawn as upper case.
 

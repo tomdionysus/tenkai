@@ -16,7 +16,7 @@ export class GameAssembly {
    * @param {GoldenAxe} parts.engine
    * @param {Page} parts.page
    * @param {function} parts.random `random()`: 0 to 1
-   * @param {object} parts.atlases build/atlases.json
+   * @param {object} parts.atlases data/atlases.json
    * @param {object} parts.data `stages`, `enemies`, `heroes` (data/*.json)
    */
   constructor ({ engine, page, random, atlases, data }) {

@@ -1,4 +1,4 @@
-// A Tenkai Sheet for each character atlas of build/atlases.json: cells anchored at the feet, with its animations
+// A Tenkai Sheet for each character atlas of data/atlases.json: cells anchored at the feet, with its animations
 // as clips whose frames last one game step at normal speed (see Sprite.play), and the sprites made from them.
 
 import { Sheet } from '../../../index.js'
@@ -6,7 +6,7 @@ import { Sprite } from './Sprite.js'
 
 export class CharacterSheets {
   /**
-   * @param {object} atlases build/atlases.json
+   * @param {object} atlases data/atlases.json
    * @param {function} asset `asset(name)`: the engine's Asset for an atlas's picture
    */
   constructor (atlases, asset) {

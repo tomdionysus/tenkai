@@ -10,7 +10,7 @@ Usage (needs Pillow, numpy and scipy):
     python3 -m venv .venv && .venv/bin/pip install pillow numpy scipy
     .venv/bin/python tools/build_atlases.py
 
-Writes build/<character>.png and build/atlases.json.
+Writes data/<character>.png and data/atlases.json.
 
 Characters face right on their sheet unless 'faces': 'left' is set.
 
@@ -32,7 +32,7 @@ from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, 'assets')
-BUILD = os.path.join(ROOT, 'build')
+BUILD = os.path.join(ROOT, 'data')
 
 # The sheets' walk rows end with the frame they began with (the loop closed on the sheet); played round that
 # shows the wide stance twice in a row, a limp, so the closing frames are left out below. Ax's run has one frame

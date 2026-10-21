@@ -2,7 +2,7 @@
 // The engine's options and the frame; the parts are built by src/GameAssembly.js and the screens run by src/Flow.js.
 
 import { GameEngine } from '../../../index.js'
-import atlases from '../build/atlases.json' with { type: 'json' }
+import atlases from '../data/atlases.json' with { type: 'json' }
 import stages from '../data/stages.json' with { type: 'json' }
 import enemies from '../data/enemies.json' with { type: 'json' }
 import heroes from '../data/heroes.json' with { type: 'json' }
@@ -38,14 +38,14 @@ export class GoldenAxe extends GameEngine {
     }, options))
     this.page = options.page
     this.random = options.random || (() => this.page.fraction())
-    // Every atlas of build/atlases.json has its picture beside it, fetched by the build's version so a rebuilt
+    // Every atlas of data/atlases.json has its picture beside it, fetched by the build's version so a rebuilt
     // sheet is never shown through a cached one
-    for (const a of Object.keys(atlases)) if (typeof atlases[a] === 'object') this.addAsset(a, 'build/' + a + '.png?v=' + atlases.version)
+    for (const a of Object.keys(atlases)) if (typeof atlases[a] === 'object') this.addAsset(a, 'data/' + a + '.png?v=' + atlases.version)
     this.addAsset('level1', 'assets/level-1.png')
     this.addAsset('level2', 'assets/level-2.png')
-    this.addAsset('font', 'build/font.png')
+    this.addAsset('font', 'data/font.png')
     this.addAsset('title', 'assets/title.png')
-    this.addAsset('logo', 'build/logo.png')
+    this.addAsset('logo', 'data/logo.png')
   }
 
   init (callback) {

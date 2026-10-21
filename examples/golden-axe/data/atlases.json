@@ -1,0 +1,714 @@
+{
+ "ax": {
+  "cellWidth": 140,
+  "cellHeight": 90,
+  "anchorX": 70,
+  "anchorY": 88,
+  "facesLeft": true,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 1
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 5
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "attack1": {
+    "row": 4,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 5,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 6,
+    "frames": 2
+   },
+   "runAttack": {
+    "row": 7,
+    "frames": 1
+   },
+   "backAttack": {
+    "row": 8,
+    "frames": 1
+   },
+   "jump": {
+    "row": 9,
+    "frames": 2
+   },
+   "jumpAttack": {
+    "row": 10,
+    "frames": 1
+   },
+   "hurt": {
+    "row": 11,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 12,
+    "frames": 5
+   },
+   "lie": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 2
+   },
+   "magic": {
+    "row": 15,
+    "frames": 5
+   },
+   "victory": {
+    "row": 16,
+    "frames": 2
+   }
+  }
+ },
+ "gilius": {
+  "cellWidth": 138,
+  "cellHeight": 79,
+  "anchorX": 69,
+  "anchorY": 77,
+  "facesLeft": true,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 1
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 5
+   },
+   "run": {
+    "row": 3,
+    "frames": 5
+   },
+   "attack1": {
+    "row": 4,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 5,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 6,
+    "frames": 2
+   },
+   "runAttack": {
+    "row": 7,
+    "frames": 1
+   },
+   "backAttack": {
+    "row": 8,
+    "frames": 1
+   },
+   "jump": {
+    "row": 9,
+    "frames": 2
+   },
+   "jumpAttack": {
+    "row": 10,
+    "frames": 1
+   },
+   "hurt": {
+    "row": 11,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 12,
+    "frames": 5
+   },
+   "lie": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 2
+   },
+   "magic": {
+    "row": 15,
+    "frames": 5
+   },
+   "victory": {
+    "row": 16,
+    "frames": 2
+   }
+  }
+ },
+ "tyris": {
+  "cellWidth": 126,
+  "cellHeight": 86,
+  "anchorX": 63,
+  "anchorY": 84,
+  "facesLeft": true,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 1
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 5
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "attack1": {
+    "row": 4,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 5,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 6,
+    "frames": 2
+   },
+   "runAttack": {
+    "row": 7,
+    "frames": 1
+   },
+   "backAttack": {
+    "row": 8,
+    "frames": 1
+   },
+   "jump": {
+    "row": 9,
+    "frames": 2
+   },
+   "jumpAttack": {
+    "row": 10,
+    "frames": 1
+   },
+   "hurt": {
+    "row": 11,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 12,
+    "frames": 5
+   },
+   "lie": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 2
+   },
+   "magic": {
+    "row": 15,
+    "frames": 5
+   },
+   "victory": {
+    "row": 16,
+    "frames": 2
+   }
+  }
+ },
+ "heninger": {
+  "cellWidth": 132,
+  "cellHeight": 73,
+  "anchorX": 66,
+  "anchorY": 71,
+  "facesLeft": false,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 2
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 5
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "runAttack": {
+    "row": 4,
+    "frames": 1
+   },
+   "jumpAttack": {
+    "row": 5,
+    "frames": 2
+   },
+   "land": {
+    "row": 6,
+    "frames": 1
+   },
+   "attack1": {
+    "row": 7,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 8,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 9,
+    "frames": 2
+   },
+   "hurt": {
+    "row": 10,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 11,
+    "frames": 6
+   },
+   "lie": {
+    "row": 12,
+    "frames": 1
+   },
+   "dead": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 2
+   }
+  }
+ },
+ "longmoan": {
+  "cellWidth": 92,
+  "cellHeight": 84,
+  "anchorX": 46,
+  "anchorY": 82,
+  "facesLeft": false,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 2
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 6
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "runAttack": {
+    "row": 4,
+    "frames": 1
+   },
+   "jumpAttack": {
+    "row": 5,
+    "frames": 2
+   },
+   "land": {
+    "row": 6,
+    "frames": 1
+   },
+   "attack1": {
+    "row": 7,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 8,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 9,
+    "frames": 2
+   },
+   "hurt": {
+    "row": 10,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 11,
+    "frames": 6
+   },
+   "lie": {
+    "row": 12,
+    "frames": 1
+   },
+   "dead": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 1
+   }
+  }
+ },
+ "badbrother": {
+  "cellWidth": 158,
+  "cellHeight": 120,
+  "anchorX": 79,
+  "anchorY": 118,
+  "facesLeft": false,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 2
+   },
+   "walk": {
+    "row": 1,
+    "frames": 4
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 4
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "runAttack": {
+    "row": 4,
+    "frames": 1
+   },
+   "attack1": {
+    "row": 5,
+    "frames": 3
+   },
+   "attack2": {
+    "row": 6,
+    "frames": 3
+   },
+   "attack3": {
+    "row": 7,
+    "frames": 3
+   },
+   "hurt": {
+    "row": 8,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 9,
+    "frames": 5
+   },
+   "lie": {
+    "row": 10,
+    "frames": 1
+   },
+   "dead": {
+    "row": 11,
+    "frames": 1
+   },
+   "rise": {
+    "row": 12,
+    "frames": 2
+   }
+  }
+ },
+ "strobaya": {
+  "cellWidth": 130,
+  "cellHeight": 74,
+  "anchorX": 65,
+  "anchorY": 72,
+  "facesLeft": false,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 2
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 5
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "runAttack": {
+    "row": 4,
+    "frames": 1
+   },
+   "jumpAttack": {
+    "row": 5,
+    "frames": 2
+   },
+   "land": {
+    "row": 6,
+    "frames": 1
+   },
+   "attack1": {
+    "row": 7,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 8,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 9,
+    "frames": 2
+   },
+   "hurt": {
+    "row": 10,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 11,
+    "frames": 6
+   },
+   "lie": {
+    "row": 12,
+    "frames": 1
+   },
+   "dead": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 2
+   }
+  }
+ },
+ "skeleton": {
+  "cellWidth": 128,
+  "cellHeight": 73,
+  "anchorX": 64,
+  "anchorY": 71,
+  "facesLeft": false,
+  "anims": {
+   "idle": {
+    "row": 0,
+    "frames": 1
+   },
+   "walk": {
+    "row": 1,
+    "frames": 5
+   },
+   "walkUp": {
+    "row": 2,
+    "frames": 6
+   },
+   "run": {
+    "row": 3,
+    "frames": 6
+   },
+   "runAttack": {
+    "row": 4,
+    "frames": 1
+   },
+   "jumpAttack": {
+    "row": 5,
+    "frames": 2
+   },
+   "land": {
+    "row": 6,
+    "frames": 1
+   },
+   "attack1": {
+    "row": 7,
+    "frames": 2
+   },
+   "attack2": {
+    "row": 8,
+    "frames": 2
+   },
+   "attack3": {
+    "row": 9,
+    "frames": 2
+   },
+   "hurt": {
+    "row": 10,
+    "frames": 2
+   },
+   "knockdown": {
+    "row": 11,
+    "frames": 6
+   },
+   "lie": {
+    "row": 12,
+    "frames": 1
+   },
+   "dead": {
+    "row": 13,
+    "frames": 1
+   },
+   "rise": {
+    "row": 14,
+    "frames": 2
+   }
+  }
+ },
+ "alex": {
+  "cellWidth": 92,
+  "cellHeight": 59,
+  "anchorX": 46,
+  "anchorY": 57,
+  "facesLeft": true,
+  "anims": {
+   "walk": {
+    "row": 0,
+    "frames": 7
+   },
+   "collapse": {
+    "row": 1,
+    "frames": 3
+   },
+   "lie": {
+    "row": 2,
+    "frames": 1
+   }
+  }
+ },
+ "thief": {
+  "cellWidth": 58,
+  "cellHeight": 42,
+  "anchorX": 29,
+  "anchorY": 40,
+  "facesLeft": true,
+  "anims": {
+   "run": {
+    "row": 0,
+    "frames": 5
+   },
+   "flee": {
+    "row": 1,
+    "frames": 5
+   },
+   "sleep": {
+    "row": 2,
+    "frames": 2
+   },
+   "hit": {
+    "row": 3,
+    "frames": 2
+   },
+   "fall": {
+    "row": 4,
+    "frames": 2
+   }
+  }
+ },
+ "villagers": {
+  "cellWidth": 42,
+  "cellHeight": 48,
+  "anchorX": 21,
+  "anchorY": 46,
+  "facesLeft": true,
+  "anims": {
+   "woman": {
+    "row": 0,
+    "frames": 5
+   },
+   "man": {
+    "row": 1,
+    "frames": 5
+   }
+  }
+ },
+ "items": {
+  "cellWidth": 26,
+  "cellHeight": 26,
+  "anchorX": 13,
+  "anchorY": 24,
+  "facesLeft": false,
+  "anims": {
+   "pot": {
+    "row": 0,
+    "frames": 3
+   }
+  }
+ },
+ "meat": {
+  "cellWidth": 32,
+  "cellHeight": 13,
+  "anchorX": 16,
+  "anchorY": 11,
+  "facesLeft": false,
+  "anims": {
+   "meat": {
+    "row": 0,
+    "frames": 1
+   }
+  }
+ },
+ "ui": {
+  "throne": [
+   0,
+   0,
+   320,
+   224
+  ],
+  "selectTitle": [
+   0,
+   224,
+   200,
+   33
+  ],
+  "skeleton": [
+   0,
+   257,
+   310,
+   171
+  ],
+  "gilius": [
+   0,
+   428,
+   52,
+   78
+  ],
+  "ax": [
+   0,
+   506,
+   45,
+   83
+  ],
+  "tyris": [
+   0,
+   589,
+   53,
+   82
+  ],
+  "map": [
+   0,
+   671,
+   142,
+   226
+  ],
+  "mapRoute": [
+   0,
+   897,
+   141,
+   226
+  ]
+ },
+ "version": 1792007417
+}
