@@ -1,0 +1,10 @@
+{
+  "name": "tenkai-example-tim-the-enchanter",
+  "private": true,
+  "type": "module",
+  "description": "Tim the Enchanter: a tile-map room with an editor, on Tenkai",
+  "scripts": {
+    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
+    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8048"
+  }
+}

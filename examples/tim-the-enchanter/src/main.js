@@ -1,6 +1,6 @@
-import { GameEngine, TiledScene, Entity, Sheet } from '../../index.js'
-import ORIGINAL_MAP from './map.json' with { type: 'json' }
-import TILESET from './assets/tileset_dungeon.json' with { type: 'json' }
+import { GameEngine, TiledScene, Entity, Sheet } from '../../../index.js'
+import ORIGINAL_MAP from '../data/map.json' with { type: 'json' }
+import TILESET from '../assets/tileset_dungeon.json' with { type: 'json' }
 import Editor from './editor.js'
 
 const TILE = 64

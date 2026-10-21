@@ -12,7 +12,7 @@ against the current Tenkai API, runs as a static page, and puts the editor in th
 
 ```
 npm install
-npm run example:tim
+npm run example:tim                             # from the repository root; or, from this folder, npm start
 ```
 
 Then open http://localhost:8048.
@@ -53,6 +53,19 @@ save it with Z and paste the JSON from the console into `map.json`.
 - `editor.js`: the map editor, a mode.
 - `map.json`: the room, converted from the original's map data.
 - `assets/tileset_dungeon.json`: what each tile of the dungeon tileset is.
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `data/`: the converted assets the game loads, made by the tools from the original: tracked
+- `assets/`: what the remake's authors made or gathered (the cover art, hand-cut pieces, rips): tracked
+- `frames/`: recorded frames the checks compare
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `dist/`: the built page (git-ignored)
 
 ## Credits
 
