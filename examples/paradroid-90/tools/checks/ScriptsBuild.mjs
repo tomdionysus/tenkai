@@ -3,7 +3,7 @@
 // sounds; plays with GAME=scripts). It runs from a checkout of the tag `scripts-final`, with its own data, at
 // build/scripts-build:
 //
-//   git worktree add --detach build/scripts-build scripts-final
+//   git clone -b scripts-final <the paradroid-90 bundle named in TODO/README.md> build/scripts-build
 import fs from 'fs'
 import path from 'path'
 import { OriginalGame } from './OriginalGame.mjs'
@@ -17,7 +17,7 @@ export class ScriptsBuild {
    */
   static async load () {
     if (!fs.existsSync(path.join(WHERE, 'common/Voyage.js'))) {
-      throw new Error('the scripts build is not checked out: git worktree add --detach build/scripts-build scripts-final')
+      throw new Error('the scripts build is not checked out: git clone -b scripts-final <the paradroid-90 bundle> build/scripts-build')
     }
     const src = (name) => import(path.join(WHERE, 'common', name + '.js'))
     const { Voyage } = await src('Voyage')

@@ -68,9 +68,10 @@ npx standard --env jasmine spec/
 The page at `?original` shows the 320 x 200 screen at scale 1 from the corner. `/status` on the server's port
 reports it. Several players join the same server from their browsers.
 
-The checks against the original and the reference build (`build/scripts-build`, a checkout of the tag
-`scripts-final`: a build of the game that runs the original's object scripts through an interpreter and agrees with
-the original on every play; `tools/checks/ScriptsBuild.mjs` says how to check it out):
+The checks against the original and the reference build (`build/scripts-build`: a build of the game that runs the
+original's object scripts through an interpreter and agrees with the original on every play; it is the tag
+`scripts-final` of the game's former repository, kept as the bundle named in `TODO/README.md`, cloned there with
+`git clone -b scripts-final <the bundle> build/scripts-build`):
 
 - `node tools/checks/plays.mjs [play ...]`: every play in `tools/checks/plays/*.json` run on the emulator and the
   remake, what the player could see and the screens compared at each checkpoint; `DRY=1` the remake alone,
