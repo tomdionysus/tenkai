@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Myst - Tenkai</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* The 544x333 Myst view, scaled to fit the window */
+    canvas.gamescreen {
+      display: block;
+      height: min(100vh, 61.2vw);
+      width: auto;
+      aspect-ratio: 544 / 333;
+    }
+  </style>
+</head>
+<body>
+  <div id="game" width="544" height="333"></div>
+  <script src="bundle.js"></script>
+</body>
+</html>

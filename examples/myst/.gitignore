@@ -1,0 +1,4 @@
+bundle.js
+node_modules/
+.venv/
+__pycache__/
