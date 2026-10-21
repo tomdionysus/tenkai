@@ -79,7 +79,9 @@ Finished work is recorded in `COMPLETED.md`.
 - [ ] Fix the tools' kit paths (`../../tools/amiga` in `OriginalGame.mjs`, `original-play.sh`, `frames.py`,
       `sounds.mjs`) to wherever the kit now lives, and decide how the reference build is made now that the nested
       repository's tags are gone.
-- [ ] The transfer game's "Deadlock" after a won game: watch for it; check the lights against the result. Add a
+- [ ] The transfer game's verdict: a game won 4 rows to 3 was called lost (seen in play, 2026-10-21; the right side's
+      won play agrees with the original to read 412, and the sum of the rows' owners is symmetric). Watch for it;
+      log the rows' owners and the player's side at each verdict. Also the "Deadlock" after a won game: check the lights against the result. Add a
       play for the attack that breaks a transfer off (the droid hurt during the "Attempting transfer" message and
       during the game).
 - [ ] After a robot is taken over nothing is checked: the scripts build cannot take a form (its export lacks the

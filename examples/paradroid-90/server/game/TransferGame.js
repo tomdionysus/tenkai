@@ -122,7 +122,10 @@ export class TransferGame {
         v.sounds.sounds(LOST_SOUNDS, 0)
         v.target.energy = 0
         v.target = null
+        // The droid's energy gone: at its next turn its form is lost, or it dies as the 001 (as a wound to nothing)
         this.player.energy = 0
+        this.player.form = 0
+        v.droid.timedOut = true
         yield * flow.message('textLost', LOST_PLACE)
       }
       break
