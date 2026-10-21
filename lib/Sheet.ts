@@ -150,7 +150,7 @@ class Sheet {
    * @param tile [column, row]
    * @param overrides Values that replace the sheet's for one placement (optional)
    */
-  info (tile: TileRef, overrides?: TileInfo): TileInfo & { flat: boolean, elevation: number, stand: number, solid: boolean } {
+  info (tile: TileRef, overrides?: TileInfo | null): TileInfo & { flat: boolean, elevation: number, stand: number, solid: boolean } {
     var d: TileInfo = Object.assign({}, this.tiles[tile[0] + ',' + tile[1]], overrides)
     var flat = d.flat != null ? !!d.flat : (d.stand == null && d.elevation == null)
     return Object.assign(d, { flat, elevation: d.elevation || 0, stand: d.stand || 0, solid: !!d.solid })
