@@ -67,13 +67,13 @@ GILIUS = {
     'idle': [(3, 11, 49, 51)],
     'walk': [(3, 11, 49, 51), (57, 7, 52, 55), (115, 9, 54, 53), (173, 3, 54, 59), (231, 6, 52, 56)],
     'walkUp': [(3, 66, 27, 58), (37, 70, 26, 54), (67, 67, 28, 57), (101, 71, 25, 53), (131, 69, 26, 55)],
-    # The run: the strides with the axe held low (the row above it is an axe-swing sequence)
-    'run': [2, 3, 4, 5, 6],
+    # The run: hunched forward, the axe held low, six strides (the rows with weapon trails are swings)
+    'run': [29, 30, 31, 32, 33, 34],
     'attack1': [7, 10],
     'attack2': [8, 11],
     'attack3': [9, 12],
-    # The run attack is a forward roll, axe out, over and round
-    'runAttack': [48, 49, 50, 51],
+    # The run attack is a forward roll, axe out, over and round, up on one knee with the axe swung
+    'runAttack': [48, 49, 50, 51, 52, 53],
     'backAttack': [14],
     'jump': [43, 44],
     'jumpAttack': [46],

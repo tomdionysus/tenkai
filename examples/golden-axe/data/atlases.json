@@ -97,7 +97,7 @@
    },
    "run": {
     "row": 3,
-    "frames": 5
+    "frames": 6
    },
    "attack1": {
     "row": 4,
@@ -113,7 +113,7 @@
    },
    "runAttack": {
     "row": 7,
-    "frames": 4
+    "frames": 6
    },
    "backAttack": {
     "row": 8,
@@ -710,5 +710,5 @@
    226
   ]
  },
- "version": 1792600871
+ "version": 1792601207
 }
