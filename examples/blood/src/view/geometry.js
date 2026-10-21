@@ -120,7 +120,8 @@ function wall (out, map, s, i, tiles) {
   // Masked middle (cstat 16), in the opening between the two sectors
   if (w.cstat & 16) {
     const refz = w.cstat & 4 ? Math.min(sec.floorz, nsec.floorz) : Math.max(sec.ceilingz, nsec.ceilingz)
-    const flags = MASKED | (w.cstat & 128 ? (w.cstat & 512 ? TRANSLUCENT_MORE : TRANSLUCENT) : 0)
+    // Translucent with cstat 128 alone (glass); a wall with 512 set too (the coffin lids) is drawn solid
+  const flags = MASKED | (w.cstat & 128 && !(w.cstat & 512) ? TRANSLUCENT : 0)
     quad(out, w.x, w.y, w2.x, w2.y, Math.max(cz1, ncz1), Math.max(cz2, ncz2), Math.min(fz1, nfz1), Math.min(fz2, nfz2), w, w.overpicnum, refz, tiles, flags, vis, w.shade, w.pal, xflip)
   } else for (let k = 0; k < 6; k++) pushVertex(out, w.x, w.y, cz1, 0, 0, 0, 0, 0, 0, vis)
 }
