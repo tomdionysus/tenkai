@@ -1,0 +1,121 @@
+# Front end (notes/frontend.md): names for addresses in the main program (build/game.bin at $7DC).
+# The title program's names are at the end, commented out: the title runs at $440-$8598 and its addresses
+# overlap the main program's, so they must not go into a names file applied to listings/game/ (note: the title
+# names already in tools/names.txt, 0440 F_entry, 0864 L_start, 0902 F_waitVBlank, 1086 F_hwInit, 115c
+# F_copperInit, 1186 F_setPlanes, 11ea F_fade, are applied to the main program listing too, where they are wrong:
+# $864, $902, $11EA there are inside the start-up, the main loop and the keyboard interrupt).
+0800 F_mainEntry main program entry: clear variables, load files, power-on snapshot, commander screen
+0878 L_newGame start of every game: F_2503C, music on, F_1F2F2 (commander screen), main loop
+1196 F_keyboardInt level 2 interrupt: raw key -> PC scan code in $1698; feeds F_nameKey while $1fd64 && !$16a9
+15b4 F_nameKey name entry from $1698: Return sets $16a9, Backspace, scan code -> ASCII ($1656) into $1632
+1632 V_nameBuffer typed name / file name (up to 10 + 1 bytes)
+1652 V_namePos cursor position in $1632
+1654 V_nameMax maximum length (6 high score, 10 file name)
+1656 T_scanToAscii 64 bytes: PC scan code -> ASCII for name entry (0 = ignored)
+16a9 V_nameDone Return pressed
+1696 V_mouseButtonFlag $ff when the left button went down, 0 when it went up (F_12A0)
+1697 V_fireButtonFlag $ff when fire went down, 0 when it went up
+1698 V_keyCode PC scan code of the last key event (bit 7 = release)
+0fb0 F_waitFrame wait for the vertical blank flag $38080, clear it
+0fc0 F_waitBeam wait until the beam is between lines $3e and $d0 (not a frame wait)
+d6d0 F_addScore score += d7 (4 BCD digits) into $10281-$10283, only while an officer is alive
+10280 V_score long; BCD score in the low 3 bytes $10281-$10283
+1765e L_endSequence self-destruct / bulb ending: end picture, animation, 3 typed lines, then L_gameOver
+17780 F_endClearScreen clear $70000 (32,000 bytes)
+17792 V_endStep end animation step 0-36 ($25 = done)
+17794 F_endFramePointers build $5d292 from the step records $17986
+177d6 F_endStep draw one animation step: frame blit, re-blit ($fffe) or palette flash ($ffff)
+17986 T_endSteps 37 records of 10 bytes: word0 (>=0 frame / $fffe redraw n / $ffff palette c), x, y, w, h
+17b10 F_endBackground copy the end picture ($3808a, 32,000 bytes) to the back buffer
+17b50 T_endPalette 16 colours of the end sequence
+17b70 V_hidePointer pointer sprites hidden (end sequence)
+12dce V_endTextChar character counter of the end text line (0-47)
+12dd0 F_endText type the end text: 48 passes a line, 3 lines from the list at ($2386a); Z when done
+23868 V_endTextLine end text line 0-2 (3 = done)
+2386a V_endTexts pointer to the 3-string list: $2386e bulb, $2387a self-destruct
+2392c F_fadeInA fade palette A ($1a46) to a0 in 16 steps of 3 frames, copying to palette B
+23952 F_fadeBoth fade palettes A and B to a0 in 16 steps of 4 frames
+23988 F_fadeStep one step: each R, G, B of (a1) moved 1 towards (a0)
+23a34 L_gameOver game over: tune 0, mode 11, fade, high score table, name entry, loop until input, new game
+23b4c L_hiscoreLoop high score screen loop: input, draw, swap, beam wait (F_FC0); about 3 frames a pass
+23b82 F_hiscoreInput key / fire / mouse (not while entering a name): fade, F_25474 (new game)
+23be4 F_hiscoreDraw mode 11 routine: background, name, table
+23bf8 V_hiscoreWaypoint index 0-9 of the background waypoint
+23bfa T_hiscoreWaypoints 9 (x, y) background positions, x in 16-pixel and y in 8-line units
+23c1e V_hiscoreViewX background position x (16-pixel units)
+23c20 V_hiscoreViewY background position y (8-line units)
+23c22 F_hiscoreBackground move the view 1 unit towards the waypoint and draw the station map behind the table
+23ec4 F_hiscoreName copy the typed name into the new entry; on Return finish the entry
+23f7a F_tilesTranspose transpose every 16-byte tile block of $3808a (4 x 4 bytes), for the hiscore background
+23fe8 F_hiscoreColours reset the 8 entry rows' line colours (12 x4, 11 x4, 0, 0)
+24004 F_hiscoreRedrawRow render the new entry's row into the bitmap and its outline mask
+24054 F_hiscoreRender render the 10 text rows into the 1-plane bitmap $5e04c
+24062 F_hiscoreText render d7+1 strings of 19 characters (large font) into a 20-byte-wide bitmap
+240a4 F_hiscoreMaskClear outline mask $5d840 all ones
+240b8 F_hiscoreOutline outline mask: the glyphs widened by 1 pixel each way, inverted
+240fe F_hiscoreTable draw the table (100 or 90 lines) at x 80, y 50 with per-line colours $24470
+2417c F_hiscoreInsert score -> 6 digits; find the place; insert ______ / ranks / score; set $243e2, $243e3
+242e6 T_hiscoreRows 10 rows of 20 bytes: header, 8 entries ($242fa), ENTER NAME ($2439a)
+242fa T_hiscoreEntries 8 entries of 20 bytes: name 6, 2 spaces, ranks 3, 2 spaces, score 6, $ff
+243e2 V_hiscoreQualified the score entered the table
+243e3 V_hiscoreEntering a name is being entered (blocks leaving; draws the ENTER NAME line)
+243e4 V_scoreDigits the score as 6 ASCII digits
+243ea V_hiscoreNamePtr pointer to the new entry's name
+243ee V_hiscorePos row of the new entry 0-7
+24470 T_hiscoreLineColours colour per drawn line: header 10, entries 8 x 10 ($2447a), ENTER NAME 10
+244d4 V_hiscoreScreen screen being drawn ($70000 / $78000)
+24500 F_loadEndPicture game file 2 (sectors 142-181) or the chip copy, unpacked to $3808a
+2453a F_reloadTiles game file 0 (sectors 22-101) unpacked to $3808a
+2540c F_readDirectory read sectors 2-11 of the save disk; error 1 unless $03090109
+25452 V_menuError disk error code: 1 wrong disk, 2 full, 3 not found, 4 write, 5 read, 11 game disk
+25453 V_ramSaved a RAM save exists
+2545a F_powerOnSnapshot snapshot the game state to $65ed2 (at start-up)
+25474 F_newGame restore the power-on snapshot and jmp $878
+254a4 F_ramSave snapshot to $64ad2
+254be F_ramLoad restore $64ad2 (or a new game if none)
+25514 F_snapshot write the game state to a1: $01020304, population, the blocks of $25ec2
+25ec2 T_snapshotBlocks count, then (pointer, length - 1) of each block saved
+25212 F_hiscoreSave write $03090109 + the 160-byte table to sector 500 of the save disk
+251b6 F_hiscoreLoad read sector 500; if marked, copy the table
+25272 F_diskLoad load a named file (sectors 30 + 10n) and restore it
+25308 F_diskSave save a snapshot as a named file
+253a0 F_findFile directory lookup of the name in $1632: d0 = entry, d7 1 found, 0 free entry, -1 full
+246ec F_formatDisk refuse the game disk (sector 122 = $a9cff752), format, write an empty directory
+2475a F_writeDirectory write sectors 2-11
+1f770 F_openGameMenu game control menu: tune 0, mode 6, 30 hotspots, F_1fa22
+1f7ac F_gameMenuFrame mode 6 routine
+1f8ba F_gameMenuButton a menu button (param 0-8): highlight, message, then Y/N, file name or directory
+1f9c2 F_gameMenuYes Y: run the routine in $1face
+1fa1c F_gameMenuNo N / reset
+1fa22 F_gameMenuReset menu state, group $10, labels, message text $37
+1fa9e T_gameMenuRoutines 9 routines: NEW, RS, RL, S, L, F, HS, HL, ?
+1fac2 F_menuNew score 0, then game over (L_23a34)
+1fad2 F_menuDirectory read and list the save disk's directory
+1fd64 V_nameEntry name entry active (high score or file name)
+1fd65 V_confirmActive Y/N keys and buttons active
+# Title program (runs at $440; do not apply to the main program):
+# 0612 F_titleKeyInt level 2: raw key code (bit 7 = up) -> $674
+# 06b4 F_titleVBlank level 3: palette $85b2 -> colours, $7ca2 += 1, music play while $4c8
+# 0726 F_titleShowPicture load + unpack file 0, de-interleave to $78000, fade in to $7cc4
+# 07a0 F_titleLoadMusic file 3 to $140b2, music on
+# 0810 F_titleLoadMain file 2 to $4f480
+# 0812 F_titleLoadFile d0 = file of the table $6f6
+# 0918 F_titleLoadPicture2 file 1, packed copy kept at $85d2
+# 0938 F_titleAnimate the animated title: scroller and logo until a button or key
+# 0986 F_titleDelay busy wait (dbra 6000)
+# 09a6 F_titleLogo the WRECKERS column x 0-31: wipe, then 4 images ping-pong
+# 0a74 F_titleScroller the credits strip in x 32-159, one line a pass
+# 0c96 F_titleScrollFlags line flags $e1b2 from the ranges $c26
+# 0cc8 F_titleSaveColumn save x 32-159 of the picture to $afb2
+# 0d10 F_titleCredits fade to the station picture, type 5 pages
+# 0dee F_titleCreditsPage type / hold / erase the current page
+# 0ef8 F_titleCreditsErase restore the top 65 lines from $afb2
+# 0ffe F_titleShowStation both screens = station picture, fade in to $7ce4
+# 1032 F_titleUnpackStation unpack picture 1 from $85d2
+# 0c26 T_titleScrollRanges 17 x (first line, last line, unused)
+# 0dd2 T_titleCreditPages 6 pointers (5 pages shown)
+# 0ed8 T_titleCreditColours plane bytes: rows 0-3 colour 14, rows 4-7 colour 13
+# 1292 T_titleScrollStrip 219 lines x 64 bytes
+# 4952 T_titleLogo 4 images 32 x 200
+# 7b52 T_titleFont 42 glyphs of 8 bytes
+# 7ca4 T_titleBlack / 7cc4 T_titlePalette / 7ce4 T_stationPalette

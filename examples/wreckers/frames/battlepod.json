@@ -1,0 +1,64 @@
+{
+  "url": "http://127.0.0.1:8052/?test=battlepod",
+  "seed": 1,
+  "frames": 1530,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frame": 120,
+      "key": "Digit1"
+    },
+    {
+      "frame": 230,
+      "key": "ArrowDown",
+      "hold": 60
+    },
+    {
+      "frame": 230,
+      "key": "ArrowLeft",
+      "hold": 60
+    },
+    {
+      "frame": 450,
+      "key": "ArrowDown",
+      "hold": 120
+    },
+    {
+      "frame": 590,
+      "down": "KeyX"
+    },
+    {
+      "frame": 650,
+      "key": "ArrowLeft",
+      "hold": 60
+    },
+    {
+      "frame": 730,
+      "up": "KeyX"
+    },
+    {
+      "frame": 750,
+      "key": "KeyB"
+    },
+    {
+      "frame": 830,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 870,
+      "key": "ArrowUp",
+      "hold": 420
+    },
+    {
+      "frame": 1330,
+      "key": "ArrowRight",
+      "hold": 40
+    }
+  ]
+}

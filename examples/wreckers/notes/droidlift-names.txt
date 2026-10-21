@@ -1,0 +1,18 @@
+a4a4 D_liftQueue elevator queue: $A4A4 head (may board / riding), $A4A5-$A4AF tail of 11 slots; $FF = free
+1bfb4 F_lifts queue maintenance (head kept in states 5/6, tail compacted) then the five cars
+7d70 F_stateLiftQueue state 6 on screen: head or second sends car 0 / moves up / goes for the shaft
+8a5e F_offLiftQueue state 6 off screen: as F_7D70, boards car 0 directly (state 5, zone $22)
+8884 F_offBoarding state $10 off screen (the officer): boards the stop's car if the queue head is empty
+887a D_stopZones zone of each lift stop 0-9: 08 19 04 0B 06 09 15 1C 17 1A
+8b44 F_offRiding state 5 off screen: entity position = the car's
+2a78 F_rectShaftUpper type 30: shaft floor, zone 8: queue head in state 6 boards car 0 at end B
+2a92 F_rectShaftLower type 31: shaft floor, zone 25: queue head in state 6 boards car 0 at end A
+7fd0 F_findRecord record (0-10) of character d1 whose state byte is below $20; a1, eq if found
+9ee6 F_nextZoneRec next zone towards record +2 from record +$24 (d6; $22 = the elevator)
+a04e F_nextZoneEnt next zone towards entity +E from entity +2
+9f3a F_zoneNeighbour nearest neighbour of an occurrence of the zone in the deck list
+8bb8 F_offStepTo off-screen step of 16 towards (a1): X first if target X is larger, else Y first
+30e4 F_eventStepEnd script event 7: clears state bit 6 (collisions back on)
+5ca00 B_playerInElevatorDoor set while the officer is in stop 0/1's rectangle (cleared at the start of F_1D72)
+5ca01 B_playerCalledElevator set after 24 ticks in the elevator doorway; cleared when he boards
+a1d0 D_doorPoints door point per zone 0-33, $22 shaft point (804,770), $23-$2C queue points (784-16k, 784)

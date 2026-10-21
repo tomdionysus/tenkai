@@ -1,0 +1,58 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "prelude": "window.place = function (x, y, z) { game.act({ place: [x, y, z] }); return 'at ' + [x, y, z] + ' zone ' + game.zone }; window.where = function () { return 'zone ' + game.zone + ' at ' + [game.body.x, game.body.y, game.body.z] }",
+  "steps": [
+    {
+      "frames": 30
+    },
+    {
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frames": 90
+    },
+    {
+      "key": "Digit1"
+    },
+    {
+      "frames": 180
+    },
+    {
+      "eval": "place(797, 782, 896)"
+    },
+    {
+      "frames": 20
+    },
+    {
+      "press": [
+        "ArrowLeft"
+      ],
+      "until": "game.body.y <= 781",
+      "max": 60
+    },
+    {
+      "wait": "game.lifts.riding(game.me.k)",
+      "max": 300
+    },
+    {
+      "eval": "'boarded car ' + game.lifts.riding(game.me.k).car"
+    },
+    {
+      "wait": "!game.lifts.riding(game.me.k)",
+      "max": 1200
+    },
+    {
+      "frames": 90
+    },
+    {
+      "eval": "where()"
+    },
+    {
+      "check": "game.body.z === 0"
+    }
+  ]
+}

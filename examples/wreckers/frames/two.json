@@ -1,0 +1,49 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "steps": [
+    {
+      "frames": 30
+    },
+    {
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frames": 120
+    },
+    {
+      "eval": "'player ' + game.number + ', officer 1 taken by ' + game.takenByOther(1)"
+    },
+    {
+      "frames": 60
+    },
+    {
+      "key": "Digit1"
+    },
+    {
+      "frames": 150
+    },
+    {
+      "eval": "'awake: ' + game.station.crew.map((o) => o.k + (o.shown ? ' at ' + [o.body.x, o.body.y] : ' asleep')).join('; ')"
+    },
+    {
+      "press": [
+        "ArrowDown"
+      ],
+      "frames": 40
+    },
+    {
+      "frames": 200
+    },
+    {
+      "eval": "'awake: ' + game.station.crew.map((o) => o.k + (o.shown ? ' at ' + [o.body.x, o.body.y] : ' asleep')).join('; ')"
+    },
+    {
+      "frames": 20
+    }
+  ],
+  "note": "Two players: run node local/wreckers/remake/server.mjs and node local/wreckers/tools/checks/second-player.mjs first, then play this with tools/frames/live.mjs"
+}

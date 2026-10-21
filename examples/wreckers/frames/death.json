@@ -1,0 +1,50 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "frames": 3030,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frame": 120,
+      "key": "Digit1"
+    },
+    {
+      "frame": 230,
+      "eval": "window.game.act({ die: true }), 'died'"
+    },
+    {
+      "frame": 530,
+      "key": "Space"
+    },
+    {
+      "frame": 630,
+      "key": "Digit2"
+    },
+    {
+      "frame": 830,
+      "eval": "window.game.lost(), 'lost'"
+    },
+    {
+      "frame": 2630,
+      "key": "KeyT"
+    },
+    {
+      "frame": 2640,
+      "key": "KeyO"
+    },
+    {
+      "frame": 2650,
+      "key": "KeyM"
+    },
+    {
+      "frame": 2660,
+      "key": "Enter"
+    }
+  ]
+}

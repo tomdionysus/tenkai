@@ -1,0 +1,9 @@
+# Names in the title program (listings/title.asm, run at $440), kept apart from tools/names.txt because the
+# disassembler applies names by address and these addresses mean other things in the main program
+0440 F_entry program entry, at $440 after the copy
+0864 L_start saves chip block address to $8590, sets stack, runs start-up
+1086 F_hwInit stops DMA and interrupts, installs level 2 ($612) and 3 ($6b4) handlers, copper list at $4ca, 4 planes
+115c F_copperInit copper list: bitplane pointers, BPLCON0 4 planes, end
+1186 F_setPlanes bitplane pointers for screen d1 into copper list $4ca (planes $1f40 apart)
+0902 F_waitVBlank waits for the vertical blank handler to set $7ca2
+11ea F_fade 16-step palette fade

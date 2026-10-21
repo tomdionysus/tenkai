@@ -1,0 +1,52 @@
+# Proposed names from the aliens study (notes/aliens.md): <address hex> <name> [note]
+8e16 D_entities 256 x 16-byte entity records (id, state, zone, X, Y, Z, map pos, E, F); 11-13 plasmozombs, 14-255 aliens
+8d9a D_classTables per class: script table, frame table (class 9 alien $355a/$317b0, 10 plasmozomb $34de/$3187c)
+101a4 D_entityClass class per entity id 0-15 ($ff = dead)
+1011c D_entityStats 8 bytes per entity 0-13: three stats and a hurt marker
+18f6a D_damageByClass 4 bytes per class: damage to stats 0, 1, 2 per hit; $18f92 = plasmozomb vulnerability
+8df2 D_attritionByClass 4 bytes per class: (kills aliens flag, m0, m1, m2) for off-screen damage
+5d05a D_zoneAlienCount per zone: 2 per alien entity in state >= 2
+1018c D_systemLevels generator, air, gravity, droid factory (1-208)
+101b6 D_systemZones (zone, message base) for the four systems
+10194 V_selfDestructOn set when aliens are first inside
+1019a V_selfDestructClock frames, seconds, minutes (60 at start)
+302c V_officerDeathTimer loops of the lying script before the dead officer rises as a plasmozomb
+d3b0 F_waveClock spore waves: lull countdown, launches, abort check
+d4cc F_launchSpores during a wave: 1/16 per tick launch a spore into $d786
+d54e F_moveSporesInFlight moves the 64 in-flight spores; landing via F_d594
+d594 F_landSpore one arrival in three becomes alien entity (state 0) at a landing point
+d704 F_random x = rol7((x eor $29c7) + 7), seed $d71a
+d6d0 F_addScore BCD add of d7 to the score at $10281 (only while an officer lives)
+d71c V_waveState >= 0 wave in progress (low byte = side), -1 lull
+d724 V_waveIndex index into the wave table $d726 (lull, count pairs)
+d786 D_sporesInFlight 64 x 4 bytes: side (bit 7 free), direction, x, y
+d886 D_landingTables 4 pointers to 32 landing points of 8 bytes (X, Y, Z, E, F)
+7ff4 F_alienRecordsAI on-screen alien records 11-18: sync to entity, spit check, state AI
+804a D_alienStateTable on-screen alien AI by state (0 fall, 1 hull, 2/3 wander, 4 hunt, 5 die, 6 cleaner)
+8272 F_alienFalling state 0 on screen
+8234 F_alienOnHull state 1 on screen: countdown then sprout script $14
+82d8 F_alienWander states 2/3 on screen: big/small form, random walk, swarm a corpse
+8066 F_alienHunt state 4 on screen: walk at the officer or a droid
+8226 F_alienDying state 5: splat script
+80f2 F_alienToCleaner state 6: drawn into a cleaner droid
+83de F_offscreenTick six off-screen alien updates and one officer/droid update per tick
+8722 F_offscreenAlien one alien entity, state table $8c58
+8c58 D_offscreenAlienStates 0 fall, 1 hull, 2 wander, 3 migrate, 4 hunt, 5 -, 6 -> wander
+876a F_alienSwarmToSystem crowded zone (> 4 aliens): migrate to the area's system zone
+851a F_offscreenAttrition aliens in a zone wear down an off-screen officer/droid
+18a1c F_alienSpitCheck big-form alien in line with officer/droid: face it or spit
+1809c F_projectileHit projectile against characters: aliens die, others take damage
+1826a F_damage subtract class damage from stats; death, shutdown, retreat
+183b2 F_plasmozombBurst dead plasmozomb becomes 8 aliens, 950 points
+18868 F_sprayHull outside: suit spray kills spores in state 1
+2f36 F_makePlasmozomb dead officer rises as a plasmozomb (entity 11 + officer)
+2ff6 F_evOfficerDown event 8: officer lying, death timer 16
+2f22 F_evOfficerDeathTick event 9: count down $302c, then F_2f36
+302e F_evPlasmozombGrab event 10: plasmozomb holds and damages the officer
+30f8 F_evRemove event 6: remove a character (aliens score 25)
+32f2 F_evSporeLanded event 5: alien on the floor, state 2
+fe84 F_countAliens zone counts, start of the self-destruct, ambient noise
+f258 F_systemsWear every 8 ticks: system levels from the alien counts
+ef9e F_selfDestructClock per frame: frames, seconds, minutes
+f3f2 F_selfDestructMessage minutes-to-self-destruct message
+1f62c F_promoteOfficer station cleared: officer rank + 1

@@ -1,0 +1,71 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "prelude": "window.place = function (x, y, z) { game.act({ place: [x, y, z] }); return 'at ' + [x, y, z] + ' zone ' + game.zone }; window.where = function () { return 'zone ' + game.zone + ' at ' + [game.body.x, game.body.y, game.body.z] }",
+  "steps": [
+    {
+      "frames": 30
+    },
+    {
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frames": 90
+    },
+    {
+      "key": "Digit1"
+    },
+    {
+      "frames": 180
+    },
+    {
+      "eval": "place(1025, 796, 896)"
+    },
+    {
+      "frames": 20
+    },
+    {
+      "press": [
+        "ArrowRight"
+      ],
+      "until": "game.outside.active",
+      "max": 200
+    },
+    {
+      "frames": 240
+    },
+    {
+      "eval": "where()"
+    },
+    {
+      "press": [
+        "ArrowUp"
+      ],
+      "frames": 60
+    },
+    {
+      "press": [
+        "KeyX"
+      ],
+      "frames": 60
+    },
+    {
+      "press": [
+        "ArrowLeft"
+      ],
+      "frames": 60
+    },
+    {
+      "frames": 300
+    },
+    {
+      "eval": "where()"
+    },
+    {
+      "check": "game.outside.active"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+# Proposed names from the droids study (notes/droids.md): <address hex> <name> [note]
+77c0 F_charactersAI records 0-10 each tick: combat check, state routine ($78d6), cleaner pull; then the alien records
+782c F_cleanerPull aliens in states 2/3/6 in a working cleaner's zone go to state 6; cleaner command +5
+78aa F_charState state routine from $78d6 by state & $1f, after the +5 delay
+78d6 D_charStates officer/droid state routines (0 move, 1 stand by, 2 retreat, 3 shut down, 4 destroyed, 5 ride, 6 lift queue, 7 being built, 8 float, 9 patient, $a medic, $b to pad, $c recharge, $d-$f officer, $10 board, $11 out of control)
+9e16 F_droidGoTo states 0/2 on screen: walk the zone graph to record +2 (waypoint +3); lift queue; arrival -> state 1
+9ee6 F_nextZone next zone towards the destination from the deck sequences $a16a
+a086 F_droidPatrol state 1 on screen: circle the zone's 4 patrol points; recharge pad in zone 15
+a1d0 D_zoneDoorPoints (X, Y) per zone 0-33, $22 shaft boarding point, $23-$2c elevator queue points
+a284 D_patrolPoints 4 x (X, Y) per zone
+7f26 F_stateShutDown state 3: stop
+7ef8 F_stateDestroyed state 4: animation 8 (spin script, removed by event 6)
+7d20 F_stateBeingBuilt state 7: wait in the factory bay until completed, then walk out
+7c9a F_stateFloating state 8: no gravity, drift and bob; gravity > 32 -> state 1
+7c7e F_statePatient state 9: wait for the medic
+7bca F_stateMedic state $a: walk to the patient, repair +1 per tick to 193
+7c22 F_medicRepair one repair step; done: patient cause 6, both state 1
+7b8e F_stateToPad state $b: walk to the recharge pad $7bc4
+7b1c F_stateRecharge state $c: +2 to each stat per tick until full
+7b6a F_stateOutOfControl state $11: random direction 1/16 per tick
+7bc4 D_rechargePad X 250, Y 858
+7bc8 V_padBusy recharge pad in use
+7fd0 F_findRecord record (records 0-10) holding id d1, or d1 = -1
+840e F_offscreenDroid one entity 0-10 per tick (rotation $74ea): state table $882a, attrition, zone
+882a D_offscreenDroidStates off-screen officer/droid state routines
+8490 F_medicSearchOff off-screen medic finds a damaged droid in its zone
+895e F_medicOff off-screen medic state $a: walk, +8 per update
+8a2e F_patientOff off-screen patient state 9
+890e F_toPadOff off-screen state $b
+892c F_rechargeOff off-screen state $c
+8938 F_floatingOff off-screen state 8: back on the floor when gravity > 32
+8a5e F_liftQueueOff off-screen state 6
+8b44 F_ridingOff off-screen state 5: position = car
+8b76 F_destroyedOff off-screen state 4: entity and class freed
+8884 F_boardOff off-screen state $10
+8bb8 F_stepToward16 off-screen 16-unit step toward (a1)
+9fa2 F_entityGoTo off-screen walk of an entity to zone E through the graph (F waypoint)
+a0f2 F_entityPatrol off-screen patrol of a zone's 4 points
+74ea V_offscreenDroidCursor entity 0-10 updated off screen this tick
+18a96 F_droidCombat combat check of a droid: medic search, cleaner flag, line-of-fire target, turn or fire
+18bd4 F_lineScanPX nearest character along +X within 2 (4 for ids <= 10) of the line
+18c44 F_lineScanMX nearest character along -X
+18cb0 F_lineScanPY nearest character along +Y
+18d20 F_lineScanMY nearest character along -Y
+18df2 D_lineScanOrder per facing: 4 line scans (ahead, two sides, behind)
+18df0 V_scanBehind set for models 4-6: a 4th (behind) line is scanned
+19c18 V_hostileScan set: any character is a target (out of control, aliens)
+19c1a V_scanLast last record index scanned (15 droids, 7 hostile/aliens)
+19c1e V_cleanerWorking a cleaner is working this tick
+1c940 F_factoryTick every 8 ticks while the factory level > $60: build counters, place the droid, completion
+1c9fa F_factoryScreen enter mode 4 (port 1)
+1ca2e F_factoryCommission OK: class = type | $80, stats FF FF FF 04, counter 7, target $1ce5c[type]; rank check for 4-6
+1caac F_modeFactory mode 4 per frame
+1cae8 F_factoryPortState vacant / view mode flags and hotspot group for the port
+1cb42 F_factoryBar progress bar (counter / 2 pixels)
+1cc28 F_factoryPictures face and sprite of the port's or browsed model
+12814 F_factoryTexts command port, type, specification or ACCESS DENIED, status
+1ce5c D_buildTarget build counter target per model 1-8
+1ce66 D_buildCounters per port: counter, target
+1ce9c V_portVacant
+1ce9d V_barLength
+1ce9e V_viewMode browsing types on a vacant port
+1ce9f V_browsedType model 1-8 shown with the arrows
+1cea0 V_typeChosen arrows used
+b914 F_factoryNextType
+b93a F_factoryPrevType
+f5a6 F_droidControl every 4 ticks: factory level 1 -> droids go out of control one by one ($101a2); recovery above 16
+f668 F_applyOutOfControl first ($101a2 >> 5) - 1 droids state $11, the rest back to 1
+101a2 V_outOfControl out-of-control counter (0-360, 32 per droid)
+f748 F_gravityFail gravity <= 24: droids (not cleaners) state 8
+ba28 F_selectSlot slot / map marker click: select droid $b5eb (in mode 4 only the port)
+ba70 F_openMap flush records to entities, mode 1, speech list
+bb12 F_viewDroid V icon: TrackerCam toggle $b5ed
+bb8c F_droidInfo ? icon: mode 2
+bbbe F_programOrders > icon: room picking (group 2)
+bc3e F_orderRoom room click: droid destination E = zone, state 0 (or stand by if already there), cause 1/5
+aec4 F_mapMarkers mode 1: droid markers and their hotspots (33-43)
+b0b0 F_mapHullAliens mode 1: aliens on the hull as dots
+b148 F_modeInfoFrame mode 2 per frame: noise for an empty slot, else face, speech, texts, bars
+12cc4 F_droidInfoTexts number, type, location, orders text by state
+1246c F_buildSpeech speech list for the selected droid: state, stats, cause, aliens, by priority
+12608 F_playSpeech types the current speech line, voice sounds, next line
+12424 V_speechLine current line (-1 = none)
+12426 V_speechCounter typing counter (bit 7 = taking back)
+12428 V_speechList index word, then line numbers, -1 end
+1243a D_speechCandidates 6 (priority, line) pairs
+12455 D_speechStatePriority per state
+12467 D_speechLevelPriority per stat level (value >> 6)
+1244a D_speechCausePriority per cause (stats +3)
+12451 D_speechAlienPriority per alien level
+26250 D_speechGroups text index of each model's 50 lines, [9] the out-of-control lines
+8df2 D_attritionByClass per class: kills aliens off screen, m0, m1, m2
+a4a4 V_liftQueue droid ids waiting for the elevator

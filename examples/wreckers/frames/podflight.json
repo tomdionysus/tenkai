@@ -1,0 +1,20 @@
+{
+  "url": "http://127.0.0.1:8052/?test=battlepod",
+  "seed": 1,
+  "steps": [
+    { "frames": 30 },
+    { "click": [480, 300] },
+    { "frames": 90 },
+    { "key": "Digit1" },
+    { "frames": 150 },
+    { "eval": "'at ' + [game.body.x, game.body.y, game.body.z] + ' zone ' + game.zone" },
+    { "press": ["ArrowLeft"], "until": "game.battlepod.active", "max": 400 },
+    { "eval": "'in the pod: ' + game.battlepod.active + ' bay ' + game.battlepod.bay" },
+    { "press": ["ArrowDown"], "frames": 60 },
+    { "press": ["KeyX", "ArrowLeft"], "frames": 120 },
+    { "eval": "'pod at ' + [game.battlepod.x, game.battlepod.y] + ' firing ' + game.battlepod.fire" },
+    { "press": ["ArrowUp"], "until": "!game.battlepod.active", "max": 900 },
+    { "eval": "'docked: ' + !game.battlepod.active + ' at ' + [game.body.x, game.body.y, game.body.z]" },
+    { "frames": 120 }
+  ]
+}

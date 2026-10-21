@@ -1,0 +1,76 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "prelude": "window.place = function (x, y, z) { game.act({ place: [x, y, z] }); return 'at ' + [x, y, z] + ' zone ' + game.zone }; window.where = function () { return 'zone ' + game.zone + ' at ' + [game.body.x, game.body.y, game.body.z] }; window.fireAt = function (x, y, z, cls) { return !!game.shots.fire(x - 24, y, z, 0, cls) }",
+  "steps": [
+    {
+      "frames": 30
+    },
+    {
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frames": 90
+    },
+    {
+      "key": "Digit1"
+    },
+    {
+      "frames": 180
+    },
+    {
+      "eval": "where() + ' stats ' + game.player.stats"
+    },
+    {
+      "do": "window.before = game.player.stats.slice(0, 3)"
+    },
+    {
+      "eval": "'droid shot fired: ' + fireAt(game.body.x, game.body.y, game.body.z, 1)"
+    },
+    {
+      "wait": "game.player.stats[0] !== before[0]",
+      "max": 60
+    },
+    {
+      "eval": "'officer hit: ' + before + ' -> ' + game.player.stats.slice(0, 3)"
+    },
+    {
+      "check": "before[0] - game.player.stats[0] === game.player.damage[0] && before[1] - game.player.stats[1] === game.player.damage[1] && before[2] - game.player.stats[2] === game.player.damage[2]"
+    },
+    {
+      "frames": 30
+    },
+    {
+      "eval": "place(1208, 712, 896)"
+    },
+    {
+      "wait": "game.droids.list[0].record",
+      "max": 120
+    },
+    {
+      "eval": "(window.dr = game.droids.list[0]) && 'droid ' + dr.id + ' model ' + dr.model + ' at ' + [dr.record.body.x, dr.record.body.y, dr.record.body.z] + ' stats ' + dr.stats.slice(0, 3)"
+    },
+    {
+      "do": "window.dbefore = dr.stats.slice(0, 3)"
+    },
+    {
+      "eval": "'officer shot fired: ' + fireAt(dr.record.body.x, dr.record.body.y, dr.record.body.z, 0)"
+    },
+    {
+      "wait": "dr.stats[0] !== dbefore[0]",
+      "max": 60
+    },
+    {
+      "eval": "'droid hit: ' + dbefore + ' -> ' + dr.stats.slice(0, 3) + ' cause ' + dr.cause"
+    },
+    {
+      "check": "dr.cause === 2"
+    },
+    {
+      "frames": 120
+    }
+  ]
+}

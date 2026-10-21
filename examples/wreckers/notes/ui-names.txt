@@ -1,0 +1,65 @@
+# Proposed names (interface topic): <address hex> <name> [note]
+0ada F_pointerToggle Space / mouse button turn the pointer on (mode 0) or return to play ($FF)
+0d8e F_keyCommands looks up the key in $1698 (PC scan code) in $f3e, runs the action from $f58
+0dbe F_keysAllowed refuses key commands in lifts, modes 8-10; dead officer -> commander selection
+1196 F_keyboardIrq level 2: Amiga raw key -> PC scan code (table $1220) -> $1698
+13e0 F_pointerSprites positions sprites 0 and 1 (the pointer) from $1582/$1584
+147c F_joystickPointer joystick moves the pointer with acceleration up to 6, limits $16a0-$16a6
+1aec F_level3Irq vertical blank: palette $1a46, input, pointer, HUD tickers; copper line 204: palette $1a86
+4ee0 F_modeFrame runs the current mode's routine (table $63e0, mode byte $b5e8)
+6342 F_scoreBoxFrame shows/hides the score box corner ($66ea/$6daa) by mode
+63e0 T_modeRoutines 13 per-frame routines for modes 0-12
+6414 F_clearBackBuffer
+6528 F_clearView clears the 256x128 view area of the back buffer
+649c F_mapScreen mode 1: map picture, droid markers; view-droid when $b5ed
+b5ee F_pointerFrame per frame pointer/click handling
+b698 F_clickHotspots on a new button press runs the hotspot under the pointer
+b6e4 F_hotspotHit hotspot lists $bd2c (12-byte records) / $1f684
+b8b8 T_hotspotActions 23 click actions
+b966 F_openScanner mode 3, cycles battlepods 0-3 ($e0be)
+b9ac F_backToPlay mode $ff
+ba28 F_selectSlot droid slot click / F1-F10: map screen, or factory command port
+bb12 F_toggleViewDroid 'V' icon
+bb8c F_droidInfo '?' icon, mode 2
+bbbe F_programOrders '>' icon, room picking (group 2)
+bc3e F_setDroidDestination room clicked in program orders
+d6d0 F_addScore adds d7 (BCD) to the score $10281
+e050 F_scannerPanel long range scanner animation, 8 steps of 4 frames
+efee F_drawDroidSlots the 10 droid command slot faces
+ef9e F_countdownClock Samson countdown: frames, seconds, minutes; gauge step every 80 s
+f2b2 F_statusLeds status LED columns and the countdown gauge
+f80c F_lifeforcePulse pulse trace, 16 points a frame
+f930 F_lifeforcePath builds the pulse path for the health level
+fc4e F_drawScoreBox score box pieces and digit targets
+fca6 F_scoreRoll odometer roll of the score digits
+fcde F_drawScoreDigits
+10281 V_score 6 BCD digits
+10284 G_scoreDigits 11 digit cells, (mask, digit) per row
+12608 F_droidSpeech types out the selected droid's message (tables $26250)
+12f68 F_drawSmallText small font string at $13244
+12fd6 F_drawSmallGlyph
+13038 F_drawLargeText large font string at $13244, colour d1
+130b0 F_drawLargeGlyph
+13106 F_decodeScreenText string -> glyph codes at $13244 with '*', '+', ',', '-' placeholders
+13216 F_drawRoomName room name under the pointer on the map
+13404 T_asciiToGlyph 96 bytes
+13468 G_fontSmall 42 glyphs of 6 bytes
+13564 G_fontLarge 42 glyphs of 8 bytes
+1e204 F_nextMessage starts the next queued status message
+1e27e F_decodeStatusMessage
+1e2f6 F_postMessage d7 = param << 16 | id; queue $1e6ca
+1e32e F_gameClock H H M M S S at $1e710
+1e396 F_messageArchive mode 12 toggle
+1e3e2 F_archiveMessage keeps the last 7 messages at $5d440
+1e484 F_statusTicker scrolls the message line one pixel a frame
+1e822 F_openTerminal mode 7 (or the promotion, mode 10)
+1ed0e F_officerDossier mode 9
+1ee46 F_selectCommander starts play with the chosen officer
+1ef4c F_returnToPlay fade in, mode $fe
+1f2f2 F_commanderSelect mode 8
+1f770 F_gameControlMenu mode 6
+23a34 L_hiscoreScreen mode 11
+26250 T_speechGroups 10 pointers into $26368
+26278 T_statusMessages 60
+26368 T_screenTexts 568
+26c48 T_words 74 substrings, tokens $80-$c9

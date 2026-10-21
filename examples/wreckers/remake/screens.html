@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wreckers screens</title>
+<style>
+  :root { --bg: #111; --fg: #ddd; --muted: #888; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 13px/1.4 monospace; }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 16px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); margin-bottom: 4px; }
+  canvas { width: 640px; max-width: calc(100vw - 32px); image-rendering: pixelated; display: block; cursor: crosshair; }
+  pre { color: var(--muted); white-space: pre-wrap; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Map screen (mode 1) and droid information screen (mode 2)</h1>
+<div class="screens">
+  <figure><figcaption>Mode 1: the map (click the icons, the markers, '&gt;' then a room)</figcaption><canvas id="map" width="320" height="200"></canvas></figure>
+  <figure><figcaption>Mode 2: the information screen</figcaption><canvas id="info" width="320" height="200"></canvas></figure>
+</div>
+<pre id="log"></pre>
+<script type="module" src="out/screens-test.js"></script>
+</body>
+</html>

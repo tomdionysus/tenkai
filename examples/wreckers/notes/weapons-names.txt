@@ -1,0 +1,30 @@
+17b78 F_fireWeapon shooter a0 fires if its cooldown $18f4a slot is 0 and a projectile entry is free; officer needs $1697
+17d3e F_updateProjectiles each tick: cooldowns down, move the 32 shots at $19c20, hits, lifetime
+17e5a F_projectileZone zone of a shot's candidate position (deck lists $2d60/$2e0a)
+17eb4 F_drawProjectile shot as a scratch character at $26228, frame table $19de0, frame 4*class+dir or burst
+17f3c F_projectileWall shot segment against the zone's shot-stopping rectangles ($17fba by type), burst on the face
+1809c F_projectileHit shot against character records 0..$19c1a (|dx|,|dy|<=4, |dz|<height)
+181fa F_shotDamage hit on an identity <= 13: jelly stun, victim turns to the officer, then F_1826a
+1826a F_damage victim's class row $18f6a: health, stamina, morale; death / shut down / retreat
+1846e F_outsideNozzle outside: projectile entry 0 follows the officer as the spray nozzle
+186e0 F_spray outside: plasmicide spray particles at $18f96, tank $10192
+18868 F_sprayCatch outside: aliens in state 1 in the spray rectangle -> state 5
+2f22 F_becomeJelly death event 9: after $302c script ends the body becomes jelly id 11+commander
+2ff6 F_deathFall death event 8: state $4f, sound $80
+302e F_jellyGrab jelly attack event 10: one hit on the officer
+d6d0 F_addScore BCD d7 added to the score at $10281 while a commander lives
+f8cc F_lifeforce HUD heartbeat level = health/32+1, rebuild trace when it changes
+f930 F_lifeforceTrace builds the trace point list $fa2e for a level
+f80c F_drawLifeforce draws 16 trace points per call, scrolling
+ff8a F_statusBars info panel: health, stamina, morale bars of identity $b5eb
+1011c D_vitals 8 bytes per identity: health, stamina, morale, cause
+101a4 D_classOf class per identity 0-13 (0 officer, 1-8 droid classes, $0a jelly, $ff none)
+18e32 D_shotVelocity 8 units per tick by direction; $18e46 5 per tick (class 3)
+18e5a D_shotSpawn per class (32 bytes) and facing (8): dX, dY, dZ, byte 0, life
+18f4a D_fireCooldown 27 cooldown bytes: ids 0-10, then (id&15)+11
+18f6a D_damageRows 4 bytes per class: health, stamina, morale damage per hit
+19c16 V_officerCooldown fire cooldown of the commander in control
+19c20 D_projectiles 32 x 14 bytes: flags, life, X, Y, Z, screen x, y, zone
+1f73a D_commanderVitals health, stamina, morale, cause per commander (saved)
+1f764 D_commanderTraits damage taken (H, S, M) and fire cooldown per commander
+1f726 V_commanderAlive one word per commander, 0 = dead

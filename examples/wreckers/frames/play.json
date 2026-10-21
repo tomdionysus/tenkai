@@ -1,0 +1,165 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "frames": 2030,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frame": 120,
+      "key": "Digit1"
+    },
+    {
+      "frame": 230,
+      "key": "ArrowLeft",
+      "hold": 60
+    },
+    {
+      "frame": 300,
+      "key": "ArrowUp",
+      "hold": 50
+    },
+    {
+      "frame": 360,
+      "key": "ArrowRight",
+      "hold": 40
+    },
+    {
+      "frame": 410,
+      "down": "KeyX"
+    },
+    {
+      "frame": 450,
+      "up": "KeyX"
+    },
+    {
+      "frame": 480,
+      "key": "Tab"
+    },
+    {
+      "frame": 570,
+      "key": "KeyV"
+    },
+    {
+      "frame": 630,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 670,
+      "key": "F2"
+    },
+    {
+      "frame": 750,
+      "click": [
+        451,
+        181
+      ]
+    },
+    {
+      "frame": 830,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 870,
+      "key": "KeyM"
+    },
+    {
+      "frame": 960,
+      "key": "KeyM"
+    },
+    {
+      "frame": 990,
+      "key": "KeyP"
+    },
+    {
+      "frame": 1050,
+      "key": "KeyP"
+    },
+    {
+      "frame": 1080,
+      "key": "KeyG"
+    },
+    {
+      "frame": 1130,
+      "click": [
+        673,
+        172
+      ]
+    },
+    {
+      "frame": 1170,
+      "key": "KeyY"
+    },
+    {
+      "frame": 1200,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 1230,
+      "key": "KeyB"
+    },
+    {
+      "frame": 1320,
+      "key": "KeyB"
+    },
+    {
+      "frame": 1410,
+      "click": [
+        571,
+        526
+      ]
+    },
+    {
+      "frame": 1500,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 1530,
+      "key": "KeyK"
+    },
+    {
+      "frame": 1560,
+      "key": "ArrowDown",
+      "hold": 60
+    },
+    {
+      "frame": 1650,
+      "key": "KeyL"
+    },
+    {
+      "frame": 1680,
+      "click": [
+        832,
+        475
+      ]
+    },
+    {
+      "frame": 1730,
+      "click": [
+        673,
+        238
+      ]
+    },
+    {
+      "frame": 1770,
+      "key": "KeyN"
+    },
+    {
+      "frame": 1810,
+      "click": [
+        835,
+        49
+      ]
+    },
+    {
+      "frame": 1830,
+      "key": "ArrowUp",
+      "hold": 90
+    }
+  ]
+}

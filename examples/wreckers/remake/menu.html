@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wreckers menu and scanner</title>
+<style>
+  :root { --bg: #111; --fg: #ddd; --muted: #888; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 13px/1.4 monospace; }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 16px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); margin-bottom: 4px; }
+  canvas { width: 640px; max-width: calc(100vw - 32px); image-rendering: pixelated; display: block; cursor: crosshair; }
+  pre { color: var(--muted); white-space: pre-wrap; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Game control menu (mode 6) and battlepod long range scanner (mode 3)</h1>
+<div class="screens">
+  <figure><figcaption>Mode 6: the game control menu (click the buttons; keys S, L, Y, N, G, Q)</figcaption><canvas id="menu" width="320" height="200"></canvas></figure>
+  <figure><figcaption>Mode 3: the scanner (click it, then B for the next battlepod, Q to leave; the panel cycles too)</figcaption><canvas id="scanner" width="320" height="200"></canvas></figure>
+</div>
+<pre id="log"></pre>
+<script type="module" src="out/menu-test.js"></script>
+</body>
+</html>

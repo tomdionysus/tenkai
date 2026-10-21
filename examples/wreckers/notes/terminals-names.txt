@@ -1,0 +1,50 @@
+276c F_rectConsoleY type 17: data terminal console, counts a push when the officer faces +Y (animation 1)
+2770 F_rectConsoleX type 18: data terminal console, counts a push when the officer faces +X (animation 0)
+2772 L_consolePush shared push counting; 8th push -> F_openTerminal
+27ac V_consolePushes push counter shared by all consoles; reset only by a non-counting console call
+27d0 F_clearInput clears $1698, $169A, $1696, $1697 after a desk/console opens a screen
+1696 V_leftButton left mouse button byte, set on a press edge (CIA-A bit 6)
+1697 V_fireButton joystick fire byte, set on a press edge (CIA-A bit 7)
+1e822 F_openTerminal console's 8th push: the letter if pending, else mode 7, tune 0
+1e882 F_terminalBackground mode 7 routine ($63E0): clear view, quit icon, frame lines, desk
+1e89c F_terminalText mode 7 view routine ($AE8E): layout and status text (original symbol loc_draw)
+1e8aa F_terminalStatus status text for the officer's zone via $1EA58 and $1E8DA
+1e8da T_terminalStatusRoutines 9 routines returning the status text number
+1e8fe F_statusInfestation texts 84/85 (zone $8E18 infested?)
+1e916 F_statusBulb texts 62/63/64 (bulb d1)
+1e932 F_statusBattlepodPower texts 65/66 (generator > $18)
+1e942 F_statusAtmosphere texts 67/68 (atmosphere > $60)
+1e9a4 F_statusGravity texts 72/73, patches 0.d0 G
+1e9d8 F_statusFactory texts 75/77/78, patches the droid count
+1ea2a F_statusGenerator texts 79/80 (signed compare: full power reads 80)
+1ea3a F_statusRecharge texts 82/83 (generator > $60)
+1ea4a F_drawTerminalFrame lines from $1EB5C
+1ea58 T_zoneTerminalStatus 34 x (parameter, routine) per zone
+1eb5c T_terminalLines 7 lines of the terminal frame (count, x, y, colour, direction)
+1ecf8 F_copyBadgeBlock 16 x 16 four-plane block to the back buffer
+1e68e F_resetTicker clears the status line ticker state
+12a7a F_drawLetterText letter layout $26DBE and text 104 in the small font
+12ac0 F_drawTerminalHeader layout $26E3E (+ DESTRUCT and MM.SS during the countdown)
+12b18 F_drawStatusText text d0 at (40, 72), colour 12
+12d72 F_drawLayout list of (text, colour, buffer offset), large font
+1cd12 F_drawDeskPicture operator at the desk (4 x 32 x 32 at (96,103)) and scrolling monitor strip
+1cd98 V_monitorRow monitor strip row counter, +1 a call
+1cea2 T_monitorStrip 32 rows x 16 pixels, 4 planes
+1d062 T_deskPieces four 32 x 32 masked pieces
+1db9c F_drawLines line list: count, x, y, colour, direction (bit 7 vertical)
+1fb02 T_signalsSeal 32 x 32 masked seal on the letter
+1fd68 T_badgeWingLeft 16 x 16
+1fde8 T_badgeWingRight 16 x 16
+1fe68 T_rankEmblems 8 x 16 x 16, digit rank + 1
+20268 T_letterPortraits 3 x $1200: 6 strips of 32 x 64, 3 planes
+1f6ce T_portraitStrips 6 x (buffer offset, rows - 1)
+1f6e6 T_letterPalette 16 colours of mode 10
+1f706 T_blackPalette 16 zero colours (fade target)
+1ef4c F_returnToPlay fade out, redraw, two silent ticks, fade in, hum (from the letter and commander selection)
+23952 F_fadeOutBoth fade palettes A and B to a0: 16 steps of 4 frames
+2392c F_fadeInA fade palette A to a0 (B follows): 16 steps of 3 frames
+23988 F_paletteStep move each colour one nibble step towards the target
+239ec F_paletteToHardware palette A into COLOR00-15 and into B
+26dbe T_letterLayout layout list of the promotion letter
+26e3e T_terminalLayout layout list of the data terminal header
+8e18 V_terminalZone zone word of droid record 0: the officer's zone when the terminal opened ('*')

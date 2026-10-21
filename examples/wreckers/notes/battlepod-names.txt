@@ -1,0 +1,47 @@
+# Proposed names (Battlepod topic): <address hex> <name> [note]
+1a828 F_starsInit start-up: 45 stars (angle 8i, radius 4i, speed 8) and 128 unplotted steps
+1a856 F_podBackground hull strip at (32,7) from $1b718, clear rows 23-134; falls through into F_podStars
+1a8da F_podStars 45 stars at $5d332 radiate from (160,71); respawn uses the RNG twice
+1a9c4 F_battlepod per tick while $1b27e: input, tether, spores, pod sprites, beam
+1a9e4 F_podControl joystick table $1b342, clamps, top stop, lockout, turning, dock test
+1aafe F_battlepodDock leave the Battlepod: back to the station at the same bay
+1ab58 F_podTether trail $1b1ec, links 1-9, wobble from $1b2e2
+1ac2c F_podBeam contracting ring arcs while firing; hum retune $4c1f6 = $d/$e; delay loop when not firing
+1ad20 F_podCos Q[90-a] from $1b3bc
+1ad32 F_podSin Q[a] from $1b3bc
+1ad40 F_podBeamDot one beam dot at angle d1, radius $1b288
+1ada4 F_podPlot plot one pixel with colour pattern $1b29e
+1adf6 F_podSpores catch box, pull and catch spores of side $1b27d, draw them
+1b08c F_podDraw nozzle position, commit facing, draw the 12 sprites of $1b1a4
+1b12c F_podSprite masked 16-wide sprite, d1+1 rows; $1b27f/$1b280 skip the left/right word
+1b082 T_sporePullFrame spore frame by pull direction code (10 bytes)
+1b1a4 V_podDrawList 12 x (x, y, frame): anchor, 9 links, body, nozzle
+1b1e0 V_podX pod body x (96-208)
+1b1e2 V_podY pod body y (stops at 22/24, lockout above 96)
+1b1e4 V_podFacingNew new facing (draw entry 10's frame, 8 while drawing)
+1b1e6 V_podNozzleX nozzle sprite x
+1b1e8 V_podNozzleY nozzle sprite y
+1b1ea V_podFacing facing 0-7 (0 down, 2 left, 4 up, 6 right)
+1b1ec V_podTrail 11 (x, y) positions, oldest first
+1b218 T_podBeamArcs by facing, 2 x (angle, step, ysign, xsign)
+1b23c T_podNozzleOffset by facing (dx, dy)
+1b25c T_podBeamOrigin by facing (dx, dy)
+1b27e V_inBattlepod set while the Battlepod screen runs (F_1A9C4)
+1b283 V_podBeamPhase decremented each firing tick, & 7
+1b284 V_podFire fire button copy ($1697)
+1b286 V_podLockout ticks of no input after passing y 96
+1b287 V_podUpHold ticks held exactly up at the top; > 24 stop wobble and face 0, > 56 dock
+1b294 V_podCatchX catch centre x in spore units
+1b296 V_podCatchY catch centre y in spore units
+1b298 V_savedScroll $4ed8/$4eda while flying
+1b29e T_podBeamColours 8 one-pixel plane patterns (colours 14 14 13 13 13 12 12 11)
+1b2e2 T_podWobble triangle wave 0..8..-8, 42 bytes
+1b342 T_podJoystick (dx, dy, facing) by joystick bits 0-15
+1b372 V_podCatchBox x0, x1, y0, y1 this tick
+1b37c T_podCatchBox by facing (x0, x1, y0, y1) relative to the catch centre
+1b3bc T_quarterSine 91 bytes 0-255 (with typing errors at 8, 13-65, 19)
+1b418 D_hullBlock0 32x16 hull strip block (also $1b518, $1b618)
+1b718 T_hullStrip 8 pointers to the hull blocks
+1b738 D_podFrames 9 frames 16x16: 0-7 nozzle by facing, 8 ball
+1bc38 D_sporeFrames 5 frames 16x16: 0-3 pulled, 4 in flight ($1be38)
+5d332 V_stars 45 x (angle, radius, speed)

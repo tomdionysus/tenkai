@@ -1,0 +1,53 @@
+92e alarm self-destruct alarm flag (long, symbol table); F_0932 keeps the siren $0F playing while set
+932 F_soundBackground every frame: siren while alarm, $2F to stop it, restart the hum $16 on channel 2 in play
+1c62 curtune tune last started (0-2) or $FF = effects mode (symbol table)
+1c64 cursound effect id last placed on each channel, 4 bytes; $2F2F2F2F = nothing (symbol table)
+1c68 F_placeEffect d0 = effect id (bit 7 = sample), d1 = channel; refused while a tune plays (symbol place_ef)
+1d71 soundOn the vertical blank handler calls the driver's play entry when set
+1b32 L_vblPlaySound jsr $4C138 from the level 3 handler F_1AEC
+245c0 F_loadSound ld_snd: file table $244D8 entry 3, sectors 624-753 to $4C12A (symbol table)
+7aa6 F_stateDead plays tune 2 (death) once, then back to effects when it ends
+fe84 F_countAliens also the alien noise: $4D41A = min(4 x aliens in zone, 48), sound $23 or $16 on channel 2
+4c12a F_sndInitTune driver entry 0: d0 = tune (0 menus, 1 promotion, 2 death)
+4c138 F_sndPlay driver entry 1: one 50 Hz tick of music and effects
+4c146 F_sndStopAll driver entry 2: all audio DMA off, volumes 0
+4c154 F_sndResume driver entry 3
+4c162 F_sndEffect driver entry 4: d0 = effect, d1 = channel
+4c170 F_sndCutEffects driver entry 5: every effect ends at the next tick
+4c17e F_sndFadeOut driver entry 6: master volume -1 every 3 ticks, then stop
+4c18c sndPlaying driver +$62: a tune is playing
+4c18e sndMasterVolume driver +$64: 0-64
+4c194 sndChannelOwned driver +$6A, 4 bytes: channel taken by an effect, the music writes no registers there
+4c1a4 sndEffectChannels driver +$7A: 4 effect channel records of 40 bytes (copy of the 24-byte record, counters)
+4c1f6 sndHumPitch channel 2 effect record +2: reset period; the game writes its high byte to retune the hum
+4c236 sndEffect3Active channel 3 effect record +$1A: an effect is running on channel 3
+4c240 sndEffect3Period channel 3 effect record +$24/+$26: the period droid chatter varies
+4c244 sndMusicChannels driver +$11A: 4 music channel records of 48 bytes
+4c304 sndSilence pointer to 64 bytes of zeros (rests)
+4c30c sndInstruments music instrument table, 12 bytes: pointer, loop offset or -1, length (words), period multiplier
+4c318 sndSampleTable sampled effects $80-$87, 18 bytes: pointer, -1, length, period, volume, ticks, loop, slide
+4c3a8 sndStartChannel channel of the effect being started (+1: its id)
+4c3aa sndWavePtr pointer to the wave table $4D64E
+4c3be F_sndInitTune_ init tune: track lists, speed, tempo
+4c454 F_sndStop_ stop all
+4c502 F_sndTick music tick: tempo, fade, pulse-width sweep, per-channel sequence, then effects
+4c62c L_sndNextEvent read the next sequence byte of a channel
+4c79c L_sndCommand sequence bytes $80 and up: $E0+ duration, $B0+ instrument, $A0+ envelope, $90+ arpeggio, $80-$8C commands
+4c87c F_sndEndTune command $84 / fade done: everything off
+4c90e sndCommandTable word offsets of the handlers of commands $80-$8C
+4c928 sndNoteTable period x 1024 per note
+4c9b8 sndArpeggios arpeggio tables, word offsets
+4ca0a sndTunes 3 tunes x 10 bytes: speed, tempo, 4 track list offsets
+4cb72 F_sndSetupMusicBank instrument table from the bank, the pulse wave (32 x $C0, 32 x $3F)
+4cbe6 F_sndSetupSamples sampled-effect table from the bank at $4E50A
+4cc36 F_sndStartEffect start effect d0 on channel d1 (bit 7: sample)
+4cdae F_sndDmaWait dbra $80 settle loop
+4cdb8 L_sndEffectsTick the four channels' effects, each tick
+4ce1a F_sndEffectTick one channel: duration, slide/alternation/reset, envelope, period, wave pointer
+4cf16 sndEffectRecords 47 synthesised effects x 24 bytes
+4d37e sndEnvelopes 19 effect volume envelopes, word offsets ($80 loop, $FF hold)
+4d41a alienNoiseLevel envelope 7's volume, set by F_countAliens
+4d474 sndMusicEnvelopes music volume envelopes ($A0+n), word offsets; speed byte before each
+4d5c8 sndBank sample bank: the pulse wave, silence, the wave table, the 8 effect samples
+4d64e sndWaves wave table of the synthesised effects (square, ramp, saw, noise ...)
+4e50a sndEffectSamples 8 samples $80-$87: length.l, rate.w, bytes

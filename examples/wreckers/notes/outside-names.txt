@@ -1,0 +1,42 @@
+0cd8 F_outsideInput outside input pass: drift out ($1D68: Z+2 Y+1 to Z&127=56), lower in ($1D69: Z-4 Y-1 to Z&127=0), else +7 = raw joystick $169A
+1fa8 F_suitMove seqproc for the officer outside: frame by facing, oxygen death, breathing, jetpack, move, map clamp, zone 39/40 swap
+2234 F_jetThrust joystick index ($2224) -> thrflag, sound $20; on even ticks velocity steps 1 towards $23D2[index]
+22ba F_suitTurn facing $5CA04 one 45-degree step towards $22B0[index] (turn table $2330)
+22e6 F_suitBob height byte of suit frames $12-$16 from $2320[counter $231E] (16-tick float)
+2224 T_jetJoyIndex joystick bits (1 up 2 down 4 left 8 right) -> index 0-8
+22b0 T_jetIndexFacing index -> facing 0-7 (0 screen up, clockwise)
+2330 T_suitTurn 8x8: next facing from (current, target)
+23d2 T_jetTargetVel index -> target (vx, vy) words: (0,0) (8,8) (-8,-8) (4,-4) (8,0) (0,-8) (-4,4) (0,8) (-8,0)
+23f6 T_suitFrame facing -> officer frame: 12 93 94 16 15 96 14 13
+231e V_suitBobCount word counter & 15; heights table at $2320
+2370 V_suitDeathCount 96-tick suffocation countdown; frames at $2372[count-1]
+3807c V_tickCount word, +1 per main loop pass (one logic tick); bit 0 of $3807D = odd tick
+4f2a F_cameraOutside scroll y = screen y - 96; scroll x re-targets ($4EDC) at 88 px off, slides 8/16 a tick
+4ff8 F_cameraInside scroll locked to the officer (x - 120 & ~7, y - 96)
+5034 F_cameraShake adds the shake table $502C while $4EDE counts down
+5ffa F_drawStars 128 stars $5CA08 at 1/4 parallax into empty pixels (colour 2 or 14)
+5ca08 V_stars 128 x (x, y) words made by star_ini F_5FC0
+5c9f6 V_outside outside (spacesuit) mode: F_1D72 runs F_1FA8 for the officer
+5c9fa V_airlockCount 16-tick count in the hatch before going out / before the hatch opens on return
+5c9fc V_suitVel vx, vy words (world units a tick)
+5ca04 V_suitFacing 0-7 screen direction (0 up, clockwise)
+f1c8 F_suitDrain every 16 ticks outside: power -3 if a direction is held, oxygen -2; messages 35/36, 38/39
+10191 V_suitOxygen 210 at exit, -2 / 16 ticks, 0 = death
+10192 V_suitSurfactant spray tank, 210 at exit, -1 / 4 ticks of firing
+ae0a F_drawReturnArrow blinking arrow ($B3CC, 2 frames) over the hatch of the airlock left by, position arrdat $AE6E[stop-4]
+a658 F_hideSpores alien records in state 0 moved to (4,4) for the draw unless within 40 of (0,0) / the officer outside
+a6ba F_restoreSpores puts back the positions saved by F_A658
+184d4 F_jetSpawn one jet particle at the officer + $18F1A[facing], moving backwards, 9 ticks
+18562 F_jetParticles 16 jet particles $19996: spawn 1/8 per free slot while thrusting, move, project
+1880c F_sprayLand particle reached the hull (officer Z - 8): stop, set the catch rectangle once a tick, linger +$10
+186b4 T_sprayDirVel (vx, vy) 2-a-tick per facing; also the jet (facing + 4)
+186d4 V_sprayRectSet catch rectangle set this tick
+186d6 V_sprayBudget particles still allowed this tick (7)
+186d8 V_sprayRect catch rectangle X1, X2, Y1, Y2 (empty = $7FFF, 0)
+187cc T_sprayRect catch rectangle offsets per facing (facing 2 is empty: X1 -3 > X2 -8)
+18eda T_nozzle nozzle (dx, dy, dz, flags) per facing for projectile entry 0
+18f1a T_jetOffset jet particle offset (dx, dy, dz) per facing
+157ec T_occOutsideUpper occluders of zone 39: the 3 upper hatches
+1581e T_occOutsideLower occluders of zone 40: the 5 lower hatches
+4e0a T_rectsZone39 re-entry rectangles types 20-22
+4e2a T_rectsZone40 re-entry rectangles types 23-27

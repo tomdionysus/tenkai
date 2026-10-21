@@ -1,0 +1,45 @@
+# Proposed names (map and droid information screens, notes/screens.md): <address hex> <name> [note]
+642e L_viewDroidCamera View Droid: camera snapped to an off-screen droid's map position, or play's camera on its record
+6528 F_clearView mode 2 routine: clears the 256x128 view of the back buffer each tick
+649c F_mapScreen mode 1: copies the plan to the view, F_D5FE, and F_B758 while picking; View Droid via L_642E
+66ea G_cornerWithScoreBox 96x48 top left corner, planes 0-2 (F_6342)
+6daa G_cornerNoScoreBox 96x48 top left corner without the score box, modes 1-8 and 12 (F_6342)
+ae8e T_overlayRoutines per-mode overlay after the view (F_A4B0): mode 1 F_AEC4, mode 2 F_B148
+aec4 F_mapOverlay mode 1 overlay: markers and their hotspots, alien dots, speech, face, icons, room name
+b0b0 F_drawAlienDots entities 15-255 in state 1 as 2x2 dots, colour 10, on the plan
+b148 F_infoOverlay mode 2 overlay: noise for a vacant slot, else speech, face, icons, texts, bars
+b1e8 F_scannerOverlay mode 3 overlay (F_12E2E, icons)
+b1f6 F_drawSlotFace the selected slot's 32x32 face at buffer offset d1 (officer $11E24, droid $10834)
+b22a F_drawMasked32 masked 32x32 picture (16 bytes a line) at buffer offset d1
+b26c G_mapMarkers 11 marker images, 8x8, 4 bytes a line (spacesuit officer, officer, models 1-8, plasmozomb)
+b758 F_highlightRoom picking: the room hotspot under the pointer -> $B5EC, its zone edges flash
+b7ca F_iconStates sets the icon numbers ($C134, $C138) and the '>' / V hotspot groups for the selected slot
+b5ec V_roomUnderPointer zone under the pointer while picking, $FF none
+b5ed V_viewDroid View Droid on
+bc1a F_endPicking hotspot count $2C, group 1, '>' (or 'M') icon back to normal
+bcb6 F_drawIcons the current mode's icon list (table $C0E2): (icon, offset) words, $FFFF end, $FFFE skip
+bd2c D_hotspots count - 1, then 12-byte hotspot records from $BD2E
+beba D_markerHotspots hotspots 33-43, rewritten each tick by F_AEC4 to the markers of entities 0-10
+bf4a D_roomHotspots hotspots 45-78: the 34 rooms on the plan (parameter = zone, group 2)
+c0e2 T_iconLists per mode: icon list pointers
+c130 D_iconList012 icons of modes 0-2: '?' ($C130), '>' ($C134), 'V' ($C138), 'Q'
+c1a4 T_icons 35 icon pictures, 16x16, 128 bytes each
+d5fe F_recolourAliens zones with aliens: plane-3 pixels of the zone rectangle in colour 14, 10 or 9
+d634 F_recolourZone zone rectangle $DC9A + 4a1: pixels with plane 3 set become colour 15 - d2
+d704 F_random d0 = rol16((seed $D71A eor $29C7) + 7, 7)
+dc9a D_planZones 34 zone rectangles on the plan: x/8, width/8 - 1, y, height - 1
+fff8 F_drawBar one 9-line bar at buffer offset d0, length stepped towards the stat / 2 ($1027C)
+ff8a F_drawInfoBars health, power, morale bars at (112, 104), (112, 114), (112, 124)
+10208 D_barColours 3 bars x 16 bytes: plane words for rows 0-2 and rows 3-8
+10238 D_barEndMasks 16 longs: the last group's mask for 0-15 pixels
+1027c V_barShown the three bars' shown lengths
+12424 V_speechLine current speech line (-1 none), $12426 its counter, $12428 the list index
+127f2 F_wrapText puts a line break at the last space before every d0 characters of $13244
+12cc4 F_drawInfoTexts info screen labels and values (lists $26D8A, $26D70), officer version for slot 0
+12d72 F_drawTextList a list of (text, colour, offset) in the large font
+13032 F_drawLargeString13244 F_13038 on the decoded buffer $13244
+13465 V_typingCursor the cursor block after the text (speech only)
+13466 V_smallNibble which half of the byte the next small glyph takes
+16b0 F_copyToScreen waits (F_0FC0), then copies back buffer lines 0-134 to the screen
+26d70 D_infoValues info screen values layout (4 entries)
+26d8a D_infoLabels info screen labels layout (7 entries)

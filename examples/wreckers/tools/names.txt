@@ -1,0 +1,722 @@
+# Names and notes for addresses in the Wreckers program: <address hex> <name> [note]
+# Main program (build/game.bin at $7dc)
+0c46 F_camera scroll = player screen pos - (120, 96), x rounded to 8
+0cc8 F_joyDirection joystick bits -> one of four isometric directions (table $cb8)
+12a0 F_readInput mouse counters -> pointer ($169c, $169e), joystick -> $169a, buttons -> $1696/$1697
+16b0 F_presentView copies the word-interleaved back buffer to the screen planes at $70000
+1d72 F_moveCharacters steps every character's movement script, testing each step
+1f7a F_patchMap writes changed scenery tiles (doors) into the display map from $2954
+23fe F_tryStep applies the candidate position at $5c9ee if the collision tests allow it
+2440 F_project world (X, Y, Z) -> map pixels: x = 2(Y-X+1024), y = 3072-X-Y-Z
+2468 F_unproject map pixels and height -> world X, Y
+2490 F_findZone zone rectangles per deck ($2d60 upper, $2e0a lower) -> record +$24
+24f4 F_collideScenery the zone's typed rectangles ($44ea); type handlers at $2562
+2b2a F_collideCharacters characters block within 4 X/Y and 32 Z
+506e F_drawView draws the 8x9 tile window from the map at $4808a with tiles at $3808a
+51d8 F_drawTileRow32 a row of whole 32-pixel tiles (variants $53ee, $5808, $5c3e draw 24, 16, 8 pixels)
+17b78 F_fireWeapon shooter a0 fires if its cooldown $18f4a slot is 0 and a projectile entry is free; officer needs $1697
+17d3e F_updateProjectiles each tick: cooldowns down, move the 32 shots at $19c20, hits, lifetime
+17e5a F_projectileZone zone of a shot's candidate position (deck lists $2d60/$2e0a)
+17eb4 F_drawProjectile shot as a scratch character at $26228, frame table $19de0, frame 4*class+dir or burst
+17f3c F_projectileWall shot segment against the zone's shot-stopping rectangles ($17fba by type), burst on the face
+1809c F_projectileHit shot against character records 0..$19c1a (|dx|,|dy|<=4, |dz|<height)
+181fa F_shotDamage hit on an identity <= 13: jelly stun, victim turns to the officer, then F_1826a
+1826a F_damage victim's class row $18f6a: health, stamina, morale; death / shut down / retreat
+1846e F_outsideNozzle outside: projectile entry 0 follows the officer as the spray nozzle
+186e0 F_spray outside: plasmicide spray particles at $18f96, tank $10192
+18868 F_sprayCatch outside: aliens in state 1 in the spray rectangle -> state 5
+2f22 F_becomeJelly death event 9: after $302c script ends the body becomes jelly id 11+commander
+2ff6 F_deathFall death event 8: state $4f, sound $80
+302e F_jellyGrab jelly attack event 10: one hit on the officer
+d6d0 F_addScore BCD d7 added to the score at $10281 while a commander lives
+f8cc F_lifeforce HUD heartbeat level = health/32+1, rebuild trace when it changes
+f930 F_lifeforceTrace builds the trace point list $fa2e for a level
+f80c F_drawLifeforce draws 16 trace points per call, scrolling
+ff8a F_statusBars info panel: health, stamina, morale bars of identity $b5eb
+1011c D_vitals 8 bytes per identity: health, stamina, morale, cause
+101a4 D_classOf class per identity 0-13 (0 officer, 1-8 droid classes, $0a jelly, $ff none)
+18e32 D_shotVelocity 8 units per tick by direction; $18e46 5 per tick (class 3)
+18e5a D_shotSpawn per class (32 bytes) and facing (8): dX, dY, dZ, byte 0, life
+18f4a D_fireCooldown 27 cooldown bytes: ids 0-10, then (id&15)+11
+18f6a D_damageRows 4 bytes per class: health, stamina, morale damage per hit
+19c16 V_officerCooldown fire cooldown of the commander in control
+19c20 D_projectiles 32 x 14 bytes: flags, life, X, Y, Z, screen x, y, zone
+1f73a D_commanderVitals health, stamina, morale, cause per commander (saved)
+1f764 D_commanderTraits damage taken (H, S, M) and fire cooldown per commander
+1f726 V_commanderAlive one word per commander, 0 = dead
+2760 D_doorZones zone of each of the 12 bay/airlock door stops (0-3 Battlepod bays, 4-11 airlocks)
+283c F_useDoor centre player on a bay/airlock door rectangle; open the door ($6262) or walk in (anim 8, cmd $81) if open
+2818 F_rectBattlepodDoor type 2: power ($1018C) > $80 -> F_useDoor, else message 6 and wall
+27ec F_rectFactoryDoor type 12: power > $80 -> droid construction screen (F_1C9FA), else message 7 and wall
+274e F_rectAirlock type 19: player -> F_useDoor (blocks); others wall
+27ae F_rectBulbConsole types 13-16: player facing it -> bulb screen (mode 5) for bulb type-13
+297c L_rectLiftStop types 1, 3-11 (stop d5 0-9): door tile, 24-tick wait, then state $D0 when the car is here
+2954 D_liftDoorTiles per lift stop: map offset word, normal tile, tile while waiting
+25e2 F_rectShaftPlayer player may be in the elevator shaft only in states 5 (riding) and 16 (boarding)
+25fe F_rectCryoPod type 28 (set at run time on the open cryo pods): 16 ticks still -> officer into the pod, state $8D
+1f06a F_cryoPods pod tiles and rectangle types (28 open, 0 closed) from the pod occupants $1F730
+1f730 V_podOfficer officer asleep in each of the 3 cryo pods ($FF empty)
+26b6 F_rectReentry types 20-27 (outside zones 39/40): back in only through the airlock left by ($1B27D)
+2a78 F_rectShaftUpper type 30: droid queue head boards car 0 at the upper end; player -> F_rectShaftPlayer
+2a92 F_rectShaftLower type 31: as type 30 at the lower end
+2a76 V_liftWait ticks the player has stood still in a lift doorway
+6262 D_doors 12 door records of 8 bytes: state, step, sequence, map offset, picture
+60b0 F_doorStart start door d0's animation with sequence d1 (0/4 bay open/close, 8/12 hatch open/close)
+60ee F_doorsTick door auto-close (F_doorsAutoClose) and per-tick door animation
+6204 F_doorsAutoClose an open door closes itself after 32 ticks (counters at $61F8)
+614a F_doorPatch writes door picture d1 into the map
+6090 F_doorsInit patch every door's picture into the map
+62c2 D_doorSequences 4 pointers: length, final state, 8 pictures
+62fa D_doorPictures 8 pointers to 1x3 tile patches
+78d6 D_charStates character state handlers by state & $1f
+791e D_liftBoardPoints boarding (X, Y) per lift stop
+7946 D_liftStops per lift stop: car offset, rider record offset, required end ($20 = B), car number
+796e F_stateBoarding state 16: walk to the boarding point, board the car (state $85)
+7d70 F_stateLiftQueue state 6: droid waiting in the elevator queue $A4A4
+7e4a F_stateRiding state 5: rider placed on the car each tick; lift sounds
+7f56 F_walkToward walk toward point (a1) within d3 units, one axis at a time
+1bfb4 F_liftsTick elevator queue upkeep, then every car: follow the player when idle, joystick steering, move, arrive
+1c1c8 F_liftArrive snap car to its end and put the passenger off
+1c32e D_liftPaths per car: step dX dY dZ, end A, end B
+1c388 D_liftRiders per (car, direction): rider offset, zone, ride anim/cmd, arrival anim/cmd
+1c400 D_liftCars 5 lift cars of 16 bytes: +1 flags (bit4 rest, bit5 end/direction, low nibble passenger)
+a4a4 V_liftQueue droids queued for the elevator ($FF = none)
+8468 F_carProject map position of a car
+31d8 F_evDoorInside movement event 2: close the door, then Battlepod or out of the airlock
+3134 F_evAirlockIn movement event 3: re-entry, open the hatch and walk in
+318e F_evAirlockDone movement event 4: back inside, close the hatch
+1b27d V_doorStop the bay/airlock stop last used
+1b27e V_inBattlepod set while the Battlepod screen runs (F_1A9C4)
+1aafe F_battlepodDock leave the Battlepod: back to the station at the same bay
+1018c V_power power level 0-$D0; doors 2 and 12 need more than $80
+1d8c0 F_bulbScreen enter mode 5 for bulb d1
+1d940 F_modeBulb mode 5: bulb stabiliser screen
+1d96c F_drawBulb draws the two Lissajous figures of the current bulb
+1d8fa F_bulbSetFX click: player's X frequency from the pointer
+1d902 F_bulbSetFY click: player's Y frequency from the pointer
+1d862 V_bulb current bulb in mode 5
+1d868 V_bulbState per bulb: unstable flag, heat level
+1d870 D_bulbWaves per bulb: player's and bulb's (phase, frequency) for X and Y
+faf2 F_bulbsTick bulb stability, heat, meltdown, random detuning
+fc2e D_bulbTargets 16 random (fX, fY) targets
+1c9fa F_factoryScreen enter mode 4, droid construction
+1e2f6 F_message queue status line message d7 (low word number, high word parameter)
+# Proposed names from the aliens study (notes/aliens.md): <address hex> <name> [note]
+8e16 D_entities 256 x 16-byte entity records (id, state, zone, X, Y, Z, map pos, E, F); 11-13 plasmozombs, 14-255 aliens
+8d9a D_classTables per class: script table, frame table (class 9 alien $355a/$317b0, 10 plasmozomb $34de/$3187c)
+101a4 D_entityClass class per entity id 0-15 ($ff = dead)
+1011c D_entityStats 8 bytes per entity 0-13: three stats and a hurt marker
+18f6a D_damageByClass 4 bytes per class: damage to stats 0, 1, 2 per hit; $18f92 = plasmozomb vulnerability
+8df2 D_attritionByClass 4 bytes per class: (kills aliens flag, m0, m1, m2) for off-screen damage
+5d05a D_zoneAlienCount per zone: 2 per alien entity in state >= 2
+1018c D_systemLevels generator, air, gravity, droid factory (1-208)
+101b6 D_systemZones (zone, message base) for the four systems
+10194 V_selfDestructOn set when aliens are first inside
+1019a V_selfDestructClock frames, seconds, minutes (60 at start)
+302c V_officerDeathTimer loops of the lying script before the dead officer rises as a plasmozomb
+d3b0 F_waveClock spore waves: lull countdown, launches, abort check
+d4cc F_launchSpores during a wave: 1/16 per tick launch a spore into $d786
+d54e F_moveSporesInFlight moves the 64 in-flight spores; landing via F_d594
+d594 F_landSpore one arrival in three becomes alien entity (state 0) at a landing point
+d704 F_random x = rol7((x eor $29c7) + 7), seed $d71a
+d6d0 F_addScore BCD add of d7 to the score at $10281 (only while an officer lives)
+d71c V_waveState >= 0 wave in progress (low byte = side), -1 lull
+d724 V_waveIndex index into the wave table $d726 (lull, count pairs)
+d786 D_sporesInFlight 64 x 4 bytes: side (bit 7 free), direction, x, y
+d886 D_landingTables 4 pointers to 32 landing points of 8 bytes (X, Y, Z, E, F)
+7ff4 F_alienRecordsAI on-screen alien records 11-18: sync to entity, spit check, state AI
+804a D_alienStateTable on-screen alien AI by state (0 fall, 1 hull, 2/3 wander, 4 hunt, 5 die, 6 cleaner)
+8272 F_alienFalling state 0 on screen
+8234 F_alienOnHull state 1 on screen: countdown then sprout script $14
+82d8 F_alienWander states 2/3 on screen: big/small form, random walk, swarm a corpse
+8066 F_alienHunt state 4 on screen: walk at the officer or a droid
+8226 F_alienDying state 5: splat script
+80f2 F_alienToCleaner state 6: drawn into a cleaner droid
+83de F_offscreenTick six off-screen alien updates and one officer/droid update per tick
+8722 F_offscreenAlien one alien entity, state table $8c58
+8c58 D_offscreenAlienStates 0 fall, 1 hull, 2 wander, 3 migrate, 4 hunt, 5 -, 6 -> wander
+876a F_alienSwarmToSystem crowded zone (> 4 aliens): migrate to the area's system zone
+851a F_offscreenAttrition aliens in a zone wear down an off-screen officer/droid
+18a1c F_alienSpitCheck big-form alien in line with officer/droid: face it or spit
+1809c F_projectileHit projectile against characters: aliens die, others take damage
+1826a F_damage subtract class damage from stats; death, shutdown, retreat
+183b2 F_plasmozombBurst dead plasmozomb becomes 8 aliens, 950 points
+18868 F_sprayHull outside: suit spray kills spores in state 1
+2f36 F_makePlasmozomb dead officer rises as a plasmozomb (entity 11 + officer)
+2ff6 F_evOfficerDown event 8: officer lying, death timer 16
+2f22 F_evOfficerDeathTick event 9: count down $302c, then F_2f36
+302e F_evPlasmozombGrab event 10: plasmozomb holds and damages the officer
+30f8 F_evRemove event 6: remove a character (aliens score 25)
+32f2 F_evSporeLanded event 5: alien on the floor, state 2
+fe84 F_countAliens zone counts, start of the self-destruct, ambient noise
+f258 F_systemsWear every 8 ticks: system levels from the alien counts
+ef9e F_selfDestructClock per frame: frames, seconds, minutes
+f3f2 F_selfDestructMessage minutes-to-self-destruct message
+1f62c F_promoteOfficer station cleared: officer rank + 1
+
+# The original assembler symbols left in the program ($37EEC-$39902, notes/sound.md), where not named above
+70000 dis_scre original symbol (type e0, from the program's own symbol table at $37EEC)
+0800 start original symbol (type a2, from the program's own symbol table at $37EEC)
+0878 restart original symbol (type a2, from the program's own symbol table at $37EEC)
+92e alarm self-destruct alarm flag (long, symbol table); F_0932 keeps the siren $0F playing while set (original symbol alarm)
+0ad2 delay original symbol (type a2, from the program's own symbol table at $37EEC)
+0e9c tstflag original symbol (type a2, from the program's own symbol table at $37EEC)
+0fb0 fhalt original symbol (type a2, from the program's own symbol table at $37EEC)
+0fc0 halt original symbol (type a2, from the program's own symbol table at $37EEC)
+0fe6 pointer original symbol (type a2, from the program's own symbol table at $37EEC)
+0fea point2 original symbol (type a2, from the program's own symbol table at $37EEC)
+0ff2 monflag original symbol (type a2, from the program's own symbol table at $37EEC)
+0ff8 monitor original symbol (type a2, from the program's own symbol table at $37EEC)
+1582 cursor_x original symbol (type a2, from the program's own symbol table at $37EEC)
+1584 cursor_y original symbol (type a2, from the program's own symbol table at $37EEC)
+1632 instr$ original symbol (type a2, from the program's own symbol table at $37EEC)
+1652 instrpos original symbol (type a2, from the program's own symbol table at $37EEC)
+1654 maxlen original symbol (type a2, from the program's own symbol table at $37EEC)
+1696 left_fir original symbol (type a2, from the program's own symbol table at $37EEC)
+1697 right_fi original symbol (type a2, from the program's own symbol table at $37EEC)
+1698 keyboard original symbol (type a2, from the program's own symbol table at $37EEC)
+169a joystick original symbol (type a2, from the program's own symbol table at $37EEC)
+169c mouse_x original symbol (type a2, from the program's own symbol table at $37EEC)
+169e mouse_y original symbol (type a2, from the program's own symbol table at $37EEC)
+16a0 x_min original symbol (type a2, from the program's own symbol table at $37EEC)
+16a2 y_min original symbol (type a2, from the program's own symbol table at $37EEC)
+16a4 x_max original symbol (type a2, from the program's own symbol table at $37EEC)
+16a6 y_max original symbol (type a2, from the program's own symbol table at $37EEC)
+16a9 endstr$ original symbol (type a2, from the program's own symbol table at $37EEC)
+16ab click original symbol (type a2, from the program's own symbol table at $37EEC)
+16ad msys original symbol (type a2, from the program's own symbol table at $37EEC)
+16ae mack original symbol (type a2, from the program's own symbol table at $37EEC)
+16af joydis original symbol (type a2, from the program's own symbol table at $37EEC)
+18cc p_format original symbol (type a2, from the program's own symbol table at $37EEC)
+190e amiga_se original symbol (type a2, from the program's own symbol table at $37EEC)
+19e2 make_cop original symbol (type a2, from the program's own symbol table at $37EEC)
+1a46 jpal0 original symbol (type a2, from the program's own symbol table at $37EEC)
+1a86 bpal0 original symbol (type a2, from the program's own symbol table at $37EEC)
+1c62 curtune tune last started (0-2) or $FF = effects mode (symbol table) (original symbol curtune)
+1c64 cursound effect id last placed on each channel, 4 bytes; $2F2F2F2F = nothing (symbol table) (original symbol cursound)
+1c68 F_placeEffect d0 = effect id (bit 7 = sample), d1 = channel; refused while a tune plays (symbol place_ef) (original symbol place_ef)
+1cb8 mem_allo original symbol (type a2, from the program's own symbol table at $37EEC)
+1cbc tpal0 original symbol (type a2, from the program's own symbol table at $37EEC)
+1cdc palstore original symbol (type a2, from the program's own symbol table at $37EEC)
+1d5c scbase original symbol (type a2, from the program's own symbol table at $37EEC)
+1d60 scbase2 original symbol (type a2, from the program's own symbol table at $37EEC)
+1d68 spacein original symbol (type a2, from the program's own symbol table at $37EEC)
+1d69 spaceout original symbol (type a2, from the program's own symbol table at $37EEC)
+1d6a lock_fla original symbol (type a2, from the program's own symbol table at $37EEC)
+1d6c saved_fl original symbol (type a2, from the program's own symbol table at $37EEC)
+1d6e swapflag original symbol (type a2, from the program's own symbol table at $37EEC)
+1d70 pause_mo original symbol (type a2, from the program's own symbol table at $37EEC)
+018e loopcoun original symbol (type a1, from the program's own symbol table at $37EEC)
+0192 cycle original symbol (type a1, from the program's own symbol table at $37EEC)
+0198 disable original symbol (type a1, from the program's own symbol table at $37EEC)
+019a intcount original symbol (type a1, from the program's own symbol table at $37EEC)
+019c blk0list original symbol (type a1, from the program's own symbol table at $37EEC)
+1019c droid_ma original symbol (type a1, from the program's own symbol table at $37EEC)
+1019c wr_map original symbol (type a1, from the program's own symbol table at $37EEC)
+1423c sound original symbol (type a1, from the program's own symbol table at $37EEC)
+24a00 mirpage original symbol (type a1, from the program's own symbol table at $37EEC)
+26b3 V_inCryoPod set while the officer stands in an open pod rectangle (original symbol cryoflag)
+26b4 V_podWakeLatch set on waking; the pod ignores him until he has moved (original symbol selflag)
+27d0 clear_in original symbol (type a2, from the program's own symbol table at $37EEC)
+2d60 toploc_d original symbol (type a2, from the program's own symbol table at $37EEC)
+2e0a botloc_d original symbol (type a2, from the program's own symbol table at $37EEC)
+33ce dseqlist original symbol (type a2, from the program's own symbol table at $37EEC)
+3422 cseqlist original symbol (type a2, from the program's own symbol table at $37EEC)
+3476 hseqlist original symbol (type a2, from the program's own symbol table at $37EEC)
+34de mseqlist original symbol (type a2, from the program's own symbol table at $37EEC)
+355a pseqlist original symbol (type a2, from the program's own symbol table at $37EEC)
+36a2 stop0 original symbol (type a2, from the program's own symbol table at $37EEC)
+36ba stop2 original symbol (type a2, from the program's own symbol table at $37EEC)
+3772 walk0 original symbol (type a2, from the program's own symbol table at $37EEC)
+4122 pstop0 original symbol (type a2, from the program's own symbol table at $37EEC)
+24b00 ztemp original symbol (type a1, from the program's own symbol table at $37EEC)
+24b08 suit_mod original symbol (type a1, from the program's own symbol table at $37EEC)
+24b0a jellyfla original symbol (type a1, from the program's own symbol table at $37EEC)
+24b0c spacewai original symbol (type a1, from the program's own symbol table at $37EEC)
+24b0e zspeed original symbol (type a1, from the program's own symbol table at $37EEC)
+24b12 liftflag original symbol (type a1, from the program's own symbol table at $37EEC)
+24b13 lift2fla original symbol (type a1, from the program's own symbol table at $37EEC)
+24b14 platflag original symbol (type a1, from the program's own symbol table at $37EEC)
+24b16 sdir original symbol (type a1, from the program's own symbol table at $37EEC)
+44ea loc_colt original symbol (type a2, from the program's own symbol table at $37EEC)
+4662 tstcol original symbol (type a2, from the program's own symbol table at $37EEC)
+4eba cryo_col original symbol (type a2, from the program's own symbol table at $37EEC)
+4ed8 ascreen original symbol (type a2, from the program's own symbol table at $37EEC)
+4eda bscreen original symbol (type a2, from the program's own symbol table at $37EEC)
+4edc atarg original symbol (type a2, from the program's own symbol table at $37EEC)
+4ede shakeit original symbol (type a2, from the program's own symbol table at $37EEC)
+4ee0 F_modeFrame runs the current mode's routine (table $63e0, mode byte $b5e8) (original symbol do_scrol)
+5fc0 star_ini original symbol (type a2, from the program's own symbol table at $37EEC)
+61f8 ani_time original symbol (type a2, from the program's own symbol table at $37EEC)
+6414 F_clearBackBuffer (original symbol clear_wh)
+6528 F_clearView clears the 256x128 view area of the back buffer (original symbol clear_sc)
+6584 dwnflag original symbol (type a2, from the program's own symbol table at $37EEC)
+6585 scstat original symbol (type a2, from the program's own symbol table at $37EEC)
+74ee on_scree original symbol (type a2, from the program's own symbol table at $37EEC)
+7582 off_scre original symbol (type a2, from the program's own symbol table at $37EEC)
+7730 kill_all original symbol (type a2, from the program's own symbol table at $37EEC)
+7750 hero_bui original symbol (type a2, from the program's own symbol table at $37EEC)
+77c0 F_charactersAI records 0-10 each tick: combat check, state routine ($78d6), cleaner pull; then the alien records (original symbol ontellyg)
+7bc8 V_padBusy recharge pad in use (original symbol padflag)
+7c22 F_medicRepair one repair step; done: patient cause 6, both state 1 (original symbol operate)
+7fd0 F_findRecord record (records 0-10) holding id d1, or d1 = -1 (original symbol find_blo)
+87be get_offl original symbol (type a2, from the program's own symbol table at $37EEC)
+8bb8 F_stepToward16 off-screen 16-unit step toward (a1) (original symbol offmove)
+8ec6 plascast original symbol (type a2, from the program's own symbol table at $37EEC)
+9e16 F_droidGoTo states 0/2 on screen: walk the zone graph to record +2 (waypoint +3); lift queue; arrival -> state 1 (original symbol suss_pat)
+9fa2 F_entityGoTo off-screen walk of an entity to zone E through the graph (F waypoint) (original symbol off_rout)
+a086 F_droidPatrol state 1 on screen: circle the zone's 4 patrol points; recharge pad in zone 15 (original symbol droid_pa)
+a0f2 F_entityPatrol off-screen patrol of a zone's 4 points (original symbol off_patr)
+a4b0 drawem original symbol (type a2, from the program's own symbol table at $37EEC)
+a922 buff4ent original symbol (type a2, from the program's own symbol table at $37EEC)
+ad12 spr4_ful original symbol (type a2, from the program's own symbol table at $37EEC)
+ae6e arrdat original symbol (type a2, from the program's own symbol table at $37EEC)
+b22a port_ent original symbol (type a2, from the program's own symbol table at $37EEC)
+b28c droid_ch original symbol (type a2, from the program's own symbol table at $37EEC)
+b498 shadtab original symbol (type a2, from the program's own symbol table at $37EEC)
+24d2e sprbuff original symbol (type a1, from the program's own symbol table at $37EEC)
+2516a zipflag original symbol (type a1, from the program's own symbol table at $37EEC)
+b5e8 menu original symbol (type a2, from the program's own symbol table at $37EEC)
+b5ea curflag original symbol (type a2, from the program's own symbol table at $37EEC)
+b5eb curdroid original symbol (type a2, from the program's own symbol table at $37EEC)
+b5ec desloc original symbol (type a2, from the program's own symbol table at $37EEC)
+b5ed vmode original symbol (type a2, from the program's own symbol table at $37EEC)
+b5ee F_pointerFrame per frame pointer/click handling (original symbol menusyst)
+b758 hi_des original symbol (type a2, from the program's own symbol table at $37EEC)
+b966 F_openScanner mode 3, cycles battlepods 0-3 ($e0be) (original symbol radar_in)
+b9ac F_backToPlay mode $ff (original symbol quitmen)
+ba28 F_selectSlot droid slot click / F1-F10: map screen, or factory command port (original symbol F_selectSlot)
+bb12 F_toggleViewDroid 'V' icon (original symbol F_viewDroid)
+bcb6 iconprin original symbol (type a2, from the program's own symbol table at $37EEC)
+bd2c stat_men original symbol (type a2, from the program's own symbol table at $37EEC)
+beaf vmode_fl original symbol (type a2, from the program's own symbol table at $37EEC)
+beba droid_me original symbol (type a2, from the program's own symbol table at $37EEC)
+c146 vacikes original symbol (type a2, from the program's own symbol table at $37EEC)
+c172 icons6 original symbol (type a2, from the program's own symbol table at $37EEC)
+c192 hikes original symbol (type a2, from the program's own symbol table at $37EEC)
+c19a conikes original symbol (type a2, from the program's own symbol table at $37EEC)
+c1a4 icontab original symbol (type a2, from the program's own symbol table at $37EEC)
+d5fe infest_d original symbol (type a2, from the program's own symbol table at $37EEC)
+d634 paint_lo original symbol (type a2, from the program's own symbol table at $37EEC)
+d71e wave_pau original symbol (type a2, from the program's own symbol table at $37EEC)
+d776 plaspath original symbol (type a2, from the program's own symbol table at $37EEC)
+d896 pdes0 original symbol (type a2, from the program's own symbol table at $37EEC)
+dc96 ser_dis original symbol (type a2, from the program's own symbol table at $37EEC)
+dc9a iloc_dat original symbol (type a2, from the program's own symbol table at $37EEC)
+2516c local_in original symbol (type a1, from the program's own symbol table at $37EEC)
+dd22 rad_plas original symbol (type a2, from the program's own symbol table at $37EEC)
+de92 pixel_pl original symbol (type a2, from the program's own symbol table at $37EEC)
+deea fy_line original symbol (type a2, from the program's own symbol table at $37EEC)
+def4 y_line original symbol (type a2, from the program's own symbol table at $37EEC)
+df6c fx_line original symbol (type a2, from the program's own symbol table at $37EEC)
+df78 x_line original symbol (type a2, from the program's own symbol table at $37EEC)
+dfd8 radar_ba original symbol (type a2, from the program's own symbol table at $37EEC)
+e050 F_scannerPanel long range scanner animation, 8 steps of 4 frames (original symbol ani_rad)
+e0be radar original symbol (type a2, from the program's own symbol table at $37EEC)
+e0c0 linecol original symbol (type a2, from the program's own symbol table at $37EEC)
+e0c2 radlines original symbol (type a2, from the program's own symbol table at $37EEC)
+e114 ycrs original symbol (type a2, from the program's own symbol table at $37EEC)
+e11c xcrs original symbol (type a2, from the program's own symbol table at $37EEC)
+ef48 stat_upd original symbol (type a2, from the program's own symbol table at $37EEC)
+efee F_drawDroidSlots the 10 droid command slot faces (original symbol droids)
+f46c any_news original symbol (type a2, from the program's own symbol table at $37EEC)
+f494 shstflag original symbol (type a2, from the program's own symbol table at $37EEC)
+f7de tot_stat original symbol (type a2, from the program's own symbol table at $37EEC)
+fca6 F_scoreRoll odometer roll of the score digits (original symbol turn_sco)
+fcde F_drawScoreDigits (original symbol score_pr)
+fe4c sctargs original symbol (type a2, from the program's own symbol table at $37EEC)
+ffcc cryo_bar original symbol (type a2, from the program's own symbol table at $37EEC)
+fff8 print_ba original symbol (type a2, from the program's own symbol table at $37EEC)
+10190 pobstat original symbol (type a2, from the program's own symbol table at $37EEC)
+10195 count_st original symbol (type a2, from the program's own symbol table at $37EEC)
+10196 cnt_dis original symbol (type a2, from the program's own symbol table at $37EEC)
+10198 cnt80 original symbol (type a2, from the program's own symbol table at $37EEC)
+1019e sufflag original symbol (type a2, from the program's own symbol table at $37EEC)
+101a2 V_outOfControl out-of-control counter (0-360, 32 per droid) (original symbol dal_cnt)
+101b4 lives original symbol (type a2, from the program's own symbol table at $37EEC)
+10280 score original symbol (type a2, from the program's own symbol table at $37EEC)
+10284 G_scoreDigits 11 digit cells, (mask, digit) per row (original symbol scset)
+10834 portrait original symbol (type a2, from the program's own symbol table at $37EEC)
+11e24 h_ports original symbol (type a2, from the program's own symbol table at $37EEC)
+12424 V_speechLine current line (-1 = none) (original symbol comflag)
+12428 V_speechList index word, then line numbers, -1 end (original symbol comm_que)
+1243a D_speechCandidates 6 (priority, line) pairs (original symbol pribuff)
+1246c F_buildSpeech speech list for the selected droid: state, stats, cause, aliens, by priority (original symbol radio)
+12608 F_droidSpeech types out the selected droid's message (tables $26250) (original symbol F_playSpeech)
+12814 F_factoryTexts command port, type, specification or ACCESS DENIED, status (original symbol fact_tex)
+12990 newstime original symbol (type a2, from the program's own symbol table at $37EEC)
+129e0 print_ol original symbol (type a2, from the program's own symbol table at $37EEC)
+12a4e hinf_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12a6c sel_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12a7a promtxt original symbol (type a2, from the program's own symbol table at $37EEC)
+12ac0 loc_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12b18 loc_extr original symbol (type a2, from the program's own symbol table at $37EEC)
+12b38 high_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12b70 high_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+12bae error_te original symbol (type a2, from the program's own symbol table at $37EEC)
+12be2 clearerr original symbol (type a2, from the program's own symbol table at $37EEC)
+12c62 game_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12c8c bulb_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12cc4 F_droidInfoTexts number, type, location, orders text by state (original symbol print_in)
+12d72 print_ta original symbol (type a2, from the program's own symbol table at $37EEC)
+12dcc tabtic original symbol (type a2, from the program's own symbol table at $37EEC)
+12dd0 end_txt original symbol (type a2, from the program's own symbol table at $37EEC)
+12e2e radtxt original symbol (type a2, from the program's own symbol table at $37EEC)
+12f16 dir_prin original symbol (type a2, from the program's own symbol table at $37EEC)
+12f68 F_drawSmallText small font string at $13244 (original symbol small_pr)
+1304c large_re original symbol (type a2, from the program's own symbol table at $37EEC)
+13216 F_drawRoomName room name under the pointer on the map (original symbol des_prin)
+13404 T_asciiToGlyph 96 bytes (original symbol asc_conv)
+13465 ticker_f original symbol (type a2, from the program's own symbol table at $37EEC)
+13564 G_fontLarge 42 glyphs of 8 bytes (original symbol lrgset)
+136b4 astart original symbol (type a2, from the program's own symbol table at $37EEC)
+136c2 building original symbol (type a2, from the program's own symbol table at $37EEC)
+13b3a msktest original symbol (type a2, from the program's own symbol table at $37EEC)
+1410c cryo_msk original symbol (type a2, from the program's own symbol table at $37EEC)
+15b5e mskblock original symbol (type a2, from the program's own symbol table at $37EEC)
+1765e end_sequ original symbol (type a2, from the program's own symbol table at $37EEC)
+17b70 ends_fla original symbol (type a2, from the program's own symbol table at $37EEC)
+188c6 draw_thr original symbol (type a2, from the program's own symbol table at $37EEC)
+18906 draw_spb original symbol (type a2, from the program's own symbol table at $37EEC)
+18a96 F_droidCombat combat check of a droid: medic search, cleaner flag, line-of-fire target, turn or fire (original symbol enemy_de)
+18f96 sppix original symbol (type a2, from the program's own symbol table at $37EEC)
+19996 thrpix original symbol (type a2, from the program's own symbol table at $37EEC)
+19c1c spbulfla original symbol (type a2, from the program's own symbol table at $37EEC)
+19c1d thrflag original symbol (type a2, from the program's own symbol table at $37EEC)
+19c1e V_cleanerWorking a cleaner is working this tick (original symbol cleanfla)
+19de0 bultab original symbol (type a2, from the program's own symbol table at $37EEC)
+1a828 init_spi original symbol (type a2, from the program's own symbol table at $37EEC)
+1a856 pod_back original symbol (type a2, from the program's own symbol table at $37EEC)
+1a9c4 pod_prin original symbol (type a2, from the program's own symbol table at $37EEC)
+1b12c pod_spri original symbol (type a2, from the program's own symbol table at $37EEC)
+1b1e0 pod_head original symbol (type a2, from the program's own symbol table at $37EEC)
+1b27c gotbat original symbol (type a2, from the program's own symbol table at $37EEC)
+1b27f lclip original symbol (type a2, from the program's own symbol table at $37EEC)
+1b280 rclip original symbol (type a2, from the program's own symbol table at $37EEC)
+1b281 bstrt original symbol (type a2, from the program's own symbol table at $37EEC)
+1b282 bcnt original symbol (type a2, from the program's own symbol table at $37EEC)
+1b298 batstore original symbol (type a2, from the program's own symbol table at $37EEC)
+1b372 suck_ran original symbol (type a2, from the program's own symbol table at $37EEC)
+1b738 pod_phas original symbol (type a2, from the program's own symbol table at $37EEC)
+1bc38 plasphas original symbol (type a2, from the program's own symbol table at $37EEC)
+1bf38 trans_on original symbol (type a2, from the program's own symbol table at $37EEC)
+1bf6a trans_fi original symbol (type a2, from the program's own symbol table at $37EEC)
+1c450 mziptab original symbol (type a2, from the program's own symbol table at $37EEC)
+1c45e ziptab original symbol (type a2, from the program's own symbol table at $37EEC)
+1c940 F_factoryTick every 8 ticks while the factory level > $60: build counters, place the droid, completion (original symbol construc)
+1ca2e F_factoryCommission OK button; droid types 4-6 need rank >= type - 2 (original symbol F_factoryCommission)
+1caac F_modeFactory mode 4 per frame (original symbol fact_bac)
+1cace fact_dra original symbol (type a2, from the program's own symbol table at $37EEC)
+1cd12 termprin original symbol (type a2, from the program's own symbol table at $37EEC)
+1ce66 D_buildCounters per port: counter, target (original symbol con_sche)
+1ce9c V_portVacant (original symbol vac_flag)
+1ce9e V_viewMode browsing types on a vacant port (original symbol view_fla)
+1ce9f V_browsedType model 1-8 shown with the arrows (original symbol v_type)
+1cea0 V_typeChosen arrows used (original symbol inst_fla)
+1d262 termcblk original symbol (type a2, from the program's own symbol table at $37EEC)
+1d8b0 lamp_tab original symbol (type a2, from the program's own symbol table at $37EEC)
+1db9c boxdraw original symbol (type a2, from the program's own symbol table at $37EEC)
+1df04 sine_tab original symbol (type a2, from the program's own symbol table at $37EEC)
+1e204 F_nextMessage starts the next queued status message (original symbol news_sys)
+1e32e F_gameClock H H M M S S at $1e710 (original symbol clock)
+1e396 F_messageArchive mode 12 toggle (original symbol men12ini)
+1e432 nmen_bac original symbol (type a2, from the program's own symbol table at $37EEC)
+1e43a nmen_dra original symbol (type a2, from the program's own symbol table at $37EEC)
+1e44e recall_n original symbol (type a2, from the program's own symbol table at $37EEC)
+1e484 F_statusTicker scrolls the message line one pixel a frame (original symbol news_scr)
+1e63c paws_new original symbol (type a2, from the program's own symbol table at $37EEC)
+1e664 unpaws_n original symbol (type a2, from the program's own symbol table at $37EEC)
+1e68e kill_new original symbol (type a2, from the program's own symbol table at $37EEC)
+1e6ca newstack original symbol (type a2, from the program's own symbol table at $37EEC)
+1e70c nsp original symbol (type a2, from the program's own symbol table at $37EEC)
+1e710 time original symbol (type a2, from the program's own symbol table at $37EEC)
+1e718 last_new original symbol (type a2, from the program's own symbol table at $37EEC)
+1e71e newsbuff original symbol (type a2, from the program's own symbol table at $37EEC)
+1e820 newswap original symbol (type a2, from the program's own symbol table at $37EEC)
+25552 news_mem original symbol (type a1, from the program's own symbol table at $37EEC)
+1e822 F_openTerminal mode 7 (or the promotion, mode 10) (original symbol men7init)
+1e882 loc_back original symbol (type a2, from the program's own symbol table at $37EEC)
+1e89c loc_draw original symbol (type a2, from the program's own symbol table at $37EEC)
+1ebb8 L_promotionLetter data terminal while a letter is pending: mode 10, 625 x (rank + 1) points (original symbol men10_in)
+1ec7e F_drawPromotionLetter mode 10 routine (original symbol men10_ba)
+1ed0e F_officerDossier mode 9 (original symbol men9_ini)
+1ed5a F_setOfficerTexts patches name/rank words (word 63 etc.) for the current officer (original symbol set_name)
+1edae F_drawOfficerDossier mode 9 routine (original symbol h_inf_ba)
+1ee46 F_selectCommander starts play with the chosen officer (original symbol con_hero)
+1ef4c F_returnToPlay fade in, mode $fe (original symbol men10_qu)
+1f0ea F_recolourOfficer per-officer colours in the officer sprite frames (original symbol hero_rec)
+1f2f2 F_commanderSelect mode 8 (original symbol men8_ini)
+1f394 L_commanderScreenHotspots mode 8, hotspot list $1F684 (original symbol men8_rei)
+1f438 F_drawCommanderScreen mode 8 routine: portraits, DECEASED, button masks from alive words (original symbol select_b)
+1f594 F_cryoTick every 64 ticks: sleepers recover +1 or lose 4 health if Cryogenics infested (original symbol cryo_rec)
+1f684 menu8 original symbol (type a2, from the program's own symbol table at $37EEC)
+1f706 blnkpal original symbol (type a2, from the program's own symbol table at $37EEC)
+1f72c V_officerRank 3 bytes, 0-7 (word 51 + rank) (original symbol cur_rnks)
+1f734 V_promotionLatch set by F_1F62C, cleared at a wave start; $FF at game start (original symbol promflag)
+1f738 V_currentOfficer 0 Tweddell, 1 Hambleton, 2 Knight (original symbol temp_her)
+1f770 F_gameControlMenu mode 6 (original symbol men6init)
+1f7ac gmenback original symbol (type a2, from the program's own symbol table at $37EEC)
+1f7cc gmendraw original symbol (type a2, from the program's own symbol table at $37EEC)
+1f8ba gamecom original symbol (type a2, from the program's own symbol table at $37EEC)
+1f9c2 con_yes original symbol (type a2, from the program's own symbol table at $37EEC)
+1f9e0 clear_co original symbol (type a2, from the program's own symbol table at $37EEC)
+1fa1a conclear original symbol (type a2, from the program's own symbol table at $37EEC)
+1fa1c con_no original symbol (type a2, from the program's own symbol table at $37EEC)
+1fd54 filetxt original symbol (type a2, from the program's own symbol table at $37EEC)
+1fd64 fmode original symbol (type a2, from the program's own symbol table at $37EEC)
+1fd65 conmode original symbol (type a2, from the program's own symbol table at $37EEC)
+1fd66 lpara original symbol (type a2, from the program's own symbol table at $37EEC)
+23868 story_no original symbol (type a2, from the program's own symbol table at $37EEC)
+2386a endstory original symbol (type a2, from the program's own symbol table at $37EEC)
+2386e lampend original symbol (type a2, from the program's own symbol table at $37EEC)
+2387a countend original symbol (type a2, from the program's own symbol table at $37EEC)
+2388b b_id original symbol (type a2, from the program's own symbol table at $37EEC)
+2392c fade_in original symbol (type a2, from the program's own symbol table at $37EEC)
+23952 fade_spl original symbol (type a2, from the program's own symbol table at $37EEC)
+23988 fadecolo original symbol (type a2, from the program's own symbol table at $37EEC)
+23a0a exrad original symbol (type a2, from the program's own symbol table at $37EEC)
+23a0c plotctab original symbol (type a2, from the program's own symbol table at $37EEC)
+23a34 L_hiscoreScreen mode 11 (original symbol hiscore)
+23be4 hi_back original symbol (type a2, from the program's own symbol table at $37EEC)
+242be hptab original symbol (type a2, from the program's own symbol table at $37EEC)
+242fa hitable original symbol (type a2, from the program's own symbol table at $37EEC)
+24500 load_shi original symbol (type a2, from the program's own symbol table at $37EEC)
+2453a load_blk original symbol (type a2, from the program's own symbol table at $37EEC)
+24582 ld_2blks original symbol (type a2, from the program's own symbol table at $37EEC)
+245b2 load_mco original symbol (type a2, from the program's own symbol table at $37EEC)
+245c0 F_loadSound ld_snd: file table $244D8 entry 3, sectors 624-753 to $4C12A (symbol table) (original symbol ld_snd)
+246ec format_d original symbol (type a2, from the program's own symbol table at $37EEC)
+25012 get_titl original symbol (type a2, from the program's own symbol table at $37EEC)
+25014 get_stat original symbol (type a2, from the program's own symbol table at $37EEC)
+2503a save_shi original symbol (type a2, from the program's own symbol table at $37EEC)
+2503c get_map original symbol (type a2, from the program's own symbol table at $37EEC)
+25094 get_dmap original symbol (type a2, from the program's own symbol table at $37EEC)
+250e6 decompac original symbol (type a2, from the program's own symbol table at $37EEC)
+251b6 ld_hi original symbol (type a2, from the program's own symbol table at $37EEC)
+25212 sv_hi original symbol (type a2, from the program's own symbol table at $37EEC)
+25272 diskload original symbol (type a2, from the program's own symbol table at $37EEC)
+25308 disksave original symbol (type a2, from the program's own symbol table at $37EEC)
+2540c get_dire original symbol (type a2, from the program's own symbol table at $37EEC)
+25452 error_fl original symbol (type a2, from the program's own symbol table at $37EEC)
+25454 gotmap original symbol (type a2, from the program's own symbol table at $37EEC)
+25455 gotdmap original symbol (type a2, from the program's own symbol table at $37EEC)
+2545a F_snapshotNewGame at power-on: game state saved to $65ED2 for NEW (original symbol newsort)
+25474 F_newGame restore the power-on snapshot and restart at $878 (original symbol newgame)
+254a4 ram_save original symbol (type a2, from the program's own symbol table at $37EEC)
+254be ram_load original symbol (type a2, from the program's own symbol table at $37EEC)
+2554a keytest original symbol (type a2, from the program's own symbol table at $37EEC)
+25e7e endktest original symbol (type a2, from the program's own symbol table at $37EEC)
+2692e com_map original symbol (type a1, from the program's own symbol table at $37EEC)
+276a6 com_dmap original symbol (type a1, from the program's own symbol table at $37EEC)
+28dc6 podpic original symbol (type a1, from the program's own symbol table at $37EEC)
+29f2e comstat original symbol (type a1, from the program's own symbol table at $37EEC)
+2b7e4 disk_buf original symbol (type a1, from the program's own symbol table at $37EEC)
+25f30 scrblock original symbol (type a2, from the program's own symbol table at $37EEC)
+260e8 plasbloc original symbol (type a2, from the program's own symbol table at $37EEC)
+26228 objblock original symbol (type a2, from the program's own symbol table at $37EEC)
+26250 T_speechGroups 10 pointers into $26368 (original symbol D_speechGroups)
+26278 T_statusMessages 60 (original symbol newsitem)
+26368 T_screenTexts 568 (original symbol gamep_ta)
+26c48 T_words 74 substrings, tokens $80-$c9 (original symbol tokentab)
+26d70 info_tab original symbol (type a2, from the program's own symbol table at $37EEC)
+26d84 duty original symbol (type a2, from the program's own symbol table at $37EEC)
+26d8a tit_tab original symbol (type a2, from the program's own symbol table at $37EEC)
+26db6 newstit original symbol (type a2, from the program's own symbol table at $37EEC)
+26dbe promtit original symbol (type a2, from the program's own symbol table at $37EEC)
+26dd2 sel_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+26dec fact_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+26e00 spec_ins original symbol (type a2, from the program's own symbol table at $37EEC)
+26e12 game_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+26e3e loc_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+26e76 hinf_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+26e96 vstats original symbol (type a2, from the program's own symbol table at $37EEC)
+26ea2 bulb_tab original symbol (type a2, from the program's own symbol table at $37EEC)
+26ec2 gd_tit original symbol (type a2, from the program's own symbol table at $37EEC)
+26fac slotno original symbol (type a2, from the program's own symbol table at $37EEC)
+278ea bulbno original symbol (type a2, from the program's own symbol table at $37EEC)
+2796d cntxt original symbol (type a2, from the program's own symbol table at $37EEC)
+27971 crtxt original symbol (type a2, from the program's own symbol table at $37EEC)
+27b3c livestxt original symbol (type a2, from the program's own symbol table at $37EEC)
+27bb7 gravtxt original symbol (type a2, from the program's own symbol table at $37EEC)
+27bbf timetxt original symbol (type a2, from the program's own symbol table at $37EEC)
+27be2 dctxt original symbol (type a2, from the program's own symbol table at $37EEC)
+27cdd genwatt original symbol (type a2, from the program's own symbol table at $37EEC)
+27cf4 gendem original symbol (type a2, from the program's own symbol table at $37EEC)
+27e86 pnme original symbol (type a2, from the program's own symbol table at $37EEC)
+27ef2 prnk original symbol (type a2, from the program's own symbol table at $37EEC)
+27fda curtime original symbol (type a2, from the program's own symbol table at $37EEC)
+2b0cb curcomma original symbol (type a2, from the program's own symbol table at $37EEC)
+2b848 n46 original symbol (type a2, from the program's own symbol table at $37EEC)
+2b9c2 n58 original symbol (type a2, from the program's own symbol table at $37EEC)
+2b9f4 f1redtab original symbol (type a2, from the program's own symbol table at $37EEC)
+2ba30 f1bltab original symbol (type a2, from the program's own symbol table at $37EEC)
+2ba6c f1yeltab original symbol (type a2, from the program's own symbol table at $37EEC)
+2de78 f2redtab original symbol (type a2, from the program's own symbol table at $37EEC)
+2deb4 f2bltab original symbol (type a2, from the program's own symbol table at $37EEC)
+2def0 f2yeltab original symbol (type a2, from the program's own symbol table at $37EEC)
+2fd2c cleantab original symbol (type a2, from the program's own symbol table at $37EEC)
+30968 doctab original symbol (type a2, from the program's own symbol table at $37EEC)
+317b0 plastab original symbol (type a2, from the program's own symbol table at $37EEC)
+3187c mplastab original symbol (type a2, from the program's own symbol table at $37EEC)
+3274a mon0red original symbol (type a2, from the program's own symbol table at $37EEC)
+328aa mon0grn original symbol (type a2, from the program's own symbol table at $37EEC)
+32a0a mon0bl original symbol (type a2, from the program's own symbol table at $37EEC)
+3370a smokeseq original symbol (type a2, from the program's own symbol table at $37EEC)
+3372e smoketab original symbol (type a2, from the program's own symbol table at $37EEC)
+34764 mem_end original symbol (type a2, from the program's own symbol table at $37EEC)
+34770 herotab original symbol (type a2, from the program's own symbol table at $37EEC)
+bc3e F_setDroidDestination room clicked in program orders (original symbol F_programOrders)
+
+# From notes/droids-names.txt
+782c F_cleanerPull aliens in states 2/3/6 in a working cleaner's zone go to state 6; cleaner command +5
+78aa F_charState state routine from $78d6 by state & $1f, after the +5 delay
+9ee6 F_nextZone next zone towards the destination from the deck sequences $a16a
+a1d0 D_zoneDoorPoints (X, Y) per zone 0-33, $22 shaft boarding point, $23-$2c elevator queue points
+a284 D_patrolPoints 4 x (X, Y) per zone
+7f26 F_stateShutDown state 3: stop
+7ef8 F_stateDestroyed state 4: animation 8 (spin script, removed by event 6)
+7d20 F_stateBeingBuilt state 7: wait in the factory bay until completed, then walk out
+7c9a F_stateFloating state 8: no gravity, drift and bob; gravity > 32 -> state 1
+7c7e F_statePatient state 9: wait for the medic
+7bca F_stateMedic state $a: walk to the patient, repair +1 per tick to 193
+7b8e F_stateToPad state $b: walk to the recharge pad $7bc4
+7b1c F_stateRecharge state $c: +2 to each stat per tick until full
+7b6a F_stateOutOfControl state $11: random direction 1/16 per tick
+7bc4 D_rechargePad X 250, Y 858
+840e F_offscreenDroid one entity 0-10 per tick (rotation $74ea): state table $882a, attrition, zone
+882a D_offscreenDroidStates off-screen officer/droid state routines
+8490 F_medicSearchOff off-screen medic finds a damaged droid in its zone
+895e F_medicOff off-screen medic state $a: walk, +8 per update
+8a2e F_patientOff off-screen patient state 9
+890e F_toPadOff off-screen state $b
+892c F_rechargeOff off-screen state $c
+8938 F_floatingOff off-screen state 8: back on the floor when gravity > 32
+8a5e F_liftQueueOff off-screen state 6
+8b44 F_ridingOff off-screen state 5: position = car
+8b76 F_destroyedOff off-screen state 4: entity and class freed
+8884 F_boardOff off-screen state $10
+74ea V_offscreenDroidCursor entity 0-10 updated off screen this tick
+18bd4 F_lineScanPX nearest character along +X within 2 (4 for ids <= 10) of the line
+18c44 F_lineScanMX nearest character along -X
+18cb0 F_lineScanPY nearest character along +Y
+18d20 F_lineScanMY nearest character along -Y
+18df2 D_lineScanOrder per facing: 4 line scans (ahead, two sides, behind)
+18df0 V_scanBehind set for models 4-6: a 4th (behind) line is scanned
+19c18 V_hostileScan set: any character is a target (out of control, aliens)
+19c1a V_scanLast last record index scanned (15 droids, 7 hostile/aliens)
+1cae8 F_factoryPortState vacant / view mode flags and hotspot group for the port
+1cb42 F_factoryBar progress bar (counter / 2 pixels)
+1cc28 F_factoryPictures face and sprite of the port's or browsed model
+1ce5c D_buildTarget build counter target per model 1-8
+1ce9d V_barLength
+b914 F_factoryNextType
+b93a F_factoryPrevType
+f5a6 F_droidControl every 4 ticks: factory level 1 -> droids go out of control one by one ($101a2); recovery above 16
+f668 F_applyOutOfControl first ($101a2 >> 5) - 1 droids state $11, the rest back to 1
+f748 F_gravityFail gravity <= 24: droids (not cleaners) state 8
+ba70 F_openMap flush records to entities, mode 1, speech list
+bb8c F_droidInfo ? icon: mode 2
+bbbe F_programOrders > icon: room picking (group 2)
+bc3e F_orderRoom room click: droid destination E = zone, state 0 (or stand by if already there), cause 1/5
+aec4 F_mapMarkers mode 1: droid markers and their hotspots (33-43)
+b0b0 F_mapHullAliens mode 1: aliens on the hull as dots
+b148 F_modeInfoFrame mode 2 per frame: noise for an empty slot, else face, speech, texts, bars
+12426 V_speechCounter typing counter (bit 7 = taking back)
+12455 D_speechStatePriority per state
+12467 D_speechLevelPriority per stat level (value >> 6)
+1244a D_speechCausePriority per cause (stats +3)
+12451 D_speechAlienPriority per alien level
+
+# From notes/officers-names.txt
+26b2 V_podStillCount
+7cfe F_stateCryoSleep state $0D: stand 24 ticks then F_commanderSelect
+1e952 F_terminalCryogenics cryo terminal text: modules vacant / holding n / deteriorating
+1f038 F_runTickSilently one game tick without input (used twice by F_returnToPlay)
+1f0d6 T_officerColours 2 colour indices per officer for the sprite recolour
+1f0dc V_officerColoursNow colour pair currently painted into the officer frames
+1f0de T_officerZombieGfx per-officer long copied to $3187E
+1f136 F_swapSpriteColour replace colour d0 by d1 in the officer graphics
+1f2b4 F_swapColourWord one 16-pixel group of F_swapSpriteColour
+1f3c8 F_leaveDeadOfficer make the plasmozomb now if the current officer is dead
+1f4be F_drawCommanderFrames
+1f520 F_drawPortrait
+1f735 V_promotionLetterPending set on promotion, cleared when the letter (mode 10) is shown
+1f736 V_promotedOfficer officer the pending letter is for
+1f746 T_podTiles 3 x 6 bytes: map offset, closed tiles, open tiles
+1f758 T_officerStartStats 3 x 4 bytes: pristine stats, recovery target
+25514 F_saveGameState
+5c9f8 V_plasmozombMade set once the current dead officer's plasmozomb exists
+
+# From notes/sound-names.txt
+932 F_soundBackground every frame: siren while alarm, $2F to stop it, restart the hum $16 on channel 2 in play
+1d71 soundOn the vertical blank handler calls the driver's play entry when set
+1b32 L_vblPlaySound jsr $4C138 from the level 3 handler F_1AEC
+7aa6 F_stateDead plays tune 2 (death) once, then back to effects when it ends
+4c12a F_sndInitTune driver entry 0: d0 = tune (0 menus, 1 promotion, 2 death)
+4c138 F_sndPlay driver entry 1: one 50 Hz tick of music and effects
+4c146 F_sndStopAll driver entry 2: all audio DMA off, volumes 0
+4c154 F_sndResume driver entry 3
+4c162 F_sndEffect driver entry 4: d0 = effect, d1 = channel
+4c170 F_sndCutEffects driver entry 5: every effect ends at the next tick
+4c17e F_sndFadeOut driver entry 6: master volume -1 every 3 ticks, then stop
+4c18c sndPlaying driver +$62: a tune is playing
+4c18e sndMasterVolume driver +$64: 0-64
+4c194 sndChannelOwned driver +$6A, 4 bytes: channel taken by an effect, the music writes no registers there
+4c1a4 sndEffectChannels driver +$7A: 4 effect channel records of 40 bytes (copy of the 24-byte record, counters)
+4c1f6 sndHumPitch channel 2 effect record +2: reset period; the game writes its high byte to retune the hum
+4c236 sndEffect3Active channel 3 effect record +$1A: an effect is running on channel 3
+4c240 sndEffect3Period channel 3 effect record +$24/+$26: the period droid chatter varies
+4c244 sndMusicChannels driver +$11A: 4 music channel records of 48 bytes
+4c304 sndSilence pointer to 64 bytes of zeros (rests)
+4c30c sndInstruments music instrument table, 12 bytes: pointer, loop offset or -1, length (words), period multiplier
+4c318 sndSampleTable sampled effects $80-$87, 18 bytes: pointer, -1, length, period, volume, ticks, loop, slide
+4c3a8 sndStartChannel channel of the effect being started (+1: its id)
+4c3aa sndWavePtr pointer to the wave table $4D64E
+4c3be F_sndInitTune_ init tune: track lists, speed, tempo
+4c454 F_sndStop_ stop all
+4c502 F_sndTick music tick: tempo, fade, pulse-width sweep, per-channel sequence, then effects
+4c62c L_sndNextEvent read the next sequence byte of a channel
+4c79c L_sndCommand sequence bytes $80 and up: $E0+ duration, $B0+ instrument, $A0+ envelope, $90+ arpeggio, $80-$8C commands
+4c87c F_sndEndTune command $84 / fade done: everything off
+4c90e sndCommandTable word offsets of the handlers of commands $80-$8C
+4c928 sndNoteTable period x 1024 per note
+4c9b8 sndArpeggios arpeggio tables, word offsets
+4ca0a sndTunes 3 tunes x 10 bytes: speed, tempo, 4 track list offsets
+4cb72 F_sndSetupMusicBank instrument table from the bank, the pulse wave (32 x $C0, 32 x $3F)
+4cbe6 F_sndSetupSamples sampled-effect table from the bank at $4E50A
+4cc36 F_sndStartEffect start effect d0 on channel d1 (bit 7: sample)
+4cdae F_sndDmaWait dbra $80 settle loop
+4cdb8 L_sndEffectsTick the four channels' effects, each tick
+4ce1a F_sndEffectTick one channel: duration, slide/alternation/reset, envelope, period, wave pointer
+4cf16 sndEffectRecords 47 synthesised effects x 24 bytes
+4d37e sndEnvelopes 19 effect volume envelopes, word offsets ($80 loop, $FF hold)
+4d41a alienNoiseLevel envelope 7's volume, set by F_countAliens
+4d474 sndMusicEnvelopes music volume envelopes ($A0+n), word offsets; speed byte before each
+4d5c8 sndBank sample bank: the pulse wave, silence, the wave table, the 8 effect samples
+4d64e sndWaves wave table of the synthesised effects (square, ramp, saw, noise ...)
+4e50a sndEffectSamples 8 samples $80-$87: length.l, rate.w, bytes
+
+# From notes/ui-names.txt
+0ada F_pointerToggle Space / mouse button turn the pointer on (mode 0) or return to play ($FF)
+0d8e F_keyCommands looks up the key in $1698 (PC scan code) in $f3e, runs the action from $f58
+0dbe F_keysAllowed refuses key commands in lifts, modes 8-10; dead officer -> commander selection
+1196 F_keyboardIrq level 2: Amiga raw key -> PC scan code (table $1220) -> $1698
+13e0 F_pointerSprites positions sprites 0 and 1 (the pointer) from $1582/$1584
+147c F_joystickPointer joystick moves the pointer with acceleration up to 6, limits $16a0-$16a6
+1aec F_level3Irq vertical blank: palette $1a46, input, pointer, HUD tickers; copper line 204: palette $1a86
+6342 F_scoreBoxFrame shows/hides the score box corner ($66ea/$6daa) by mode
+63e0 T_modeRoutines 13 per-frame routines for modes 0-12
+649c F_mapScreen mode 1: map picture, droid markers; view-droid when $b5ed
+b698 F_clickHotspots on a new button press runs the hotspot under the pointer
+b6e4 F_hotspotHit hotspot lists $bd2c (12-byte records) / $1f684
+b8b8 T_hotspotActions 23 click actions
+f2b2 F_statusLeds status LED columns and the countdown gauge
+fc4e F_drawScoreBox score box pieces and digit targets
+10281 V_score 6 BCD digits
+12fd6 F_drawSmallGlyph
+13038 F_drawLargeText large font string at $13244, colour d1
+130b0 F_drawLargeGlyph
+13106 F_decodeScreenText string -> glyph codes at $13244 with '*', '+', ',', '-' placeholders
+13468 G_fontSmall 42 glyphs of 6 bytes
+1e27e F_decodeStatusMessage
+1e3e2 F_archiveMessage keeps the last 7 messages at $5d440

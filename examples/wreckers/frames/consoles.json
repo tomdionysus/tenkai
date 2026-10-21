@@ -1,0 +1,81 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "frames": 900,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frame": 120,
+      "key": "Digit1"
+    },
+    {
+      "frame": 300,
+      "eval": "(window.game.act({ place: [993, 793, 896] }), 'at 993,793,896 zone ' + window.game.zone)"
+    },
+    {
+      "frame": 320,
+      "key": "ArrowRight",
+      "hold": 40
+    },
+    {
+      "frame": 400,
+      "eval": "'terminal ' + window.game.terminalOpen"
+    },
+    {
+      "frame": 420,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 460,
+      "eval": "(window.game.act({ place: [1345, 400, 896] }), 'at 1345,400,896 zone ' + window.game.zone)"
+    },
+    {
+      "frame": 480,
+      "key": "ArrowUp",
+      "hold": 20
+    },
+    {
+      "frame": 540,
+      "eval": "'console ' + !!window.game.console"
+    },
+    {
+      "frame": 560,
+      "key": "ArrowUp",
+      "hold": 10
+    },
+    {
+      "frame": 620,
+      "key": "KeyQ"
+    },
+    {
+      "frame": 660,
+      "eval": "(window.game.act({ place: [1025, 770, 0] }), 'at 1025,770,0 zone ' + window.game.zone)"
+    },
+    {
+      "frame": 680,
+      "key": "ArrowUp",
+      "hold": 20
+    },
+    {
+      "frame": 740,
+      "eval": "'factory ' + window.game.factoryOpen + ' zone ' + window.game.zone"
+    },
+    {
+      "frame": 760,
+      "click": [
+        817,
+        118
+      ]
+    },
+    {
+      "frame": 820,
+      "key": "KeyQ"
+    }
+  ]
+}

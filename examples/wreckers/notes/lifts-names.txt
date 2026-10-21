@@ -1,0 +1,57 @@
+2760 D_doorZones zone of each of the 12 bay/airlock door stops (0-3 Battlepod bays, 4-11 airlocks)
+283c F_useDoor centre player on a bay/airlock door rectangle; open the door ($6262) or walk in (anim 8, cmd $81) if open
+2818 F_rectBattlepodDoor type 2: power ($1018C) > $80 -> F_useDoor, else message 6 and wall
+27ec F_rectFactoryDoor type 12: power > $80 -> droid construction screen (F_1C9FA), else message 7 and wall
+274e F_rectAirlock type 19: player -> F_useDoor (blocks); others wall
+27ae F_rectBulbConsole types 13-16: player facing it -> bulb screen (mode 5) for bulb type-13
+297c L_rectLiftStop types 1, 3-11 (stop d5 0-9): door tile, 24-tick wait, then state $D0 when the car is here
+2954 D_liftDoorTiles per lift stop: map offset word, normal tile, tile while waiting
+25e2 F_rectShaftPlayer player may be in the elevator shaft only in states 5 (riding) and 16 (boarding)
+25fe F_rectCryoPod type 28 (set at run time on the open cryo pods): 16 ticks still -> officer into the pod, state $8D
+1f06a F_cryoPods pod tiles and rectangle types (28 open, 0 closed) from the pod occupants $1F730
+1f730 V_podOfficer officer asleep in each of the 3 cryo pods ($FF empty)
+26b6 F_rectReentry types 20-27 (outside zones 39/40): back in only through the airlock left by ($1B27D)
+2a78 F_rectShaftUpper type 30: droid queue head boards car 0 at the upper end; player -> F_rectShaftPlayer
+2a92 F_rectShaftLower type 31: as type 30 at the lower end
+2a76 V_liftWait ticks the player has stood still in a lift doorway
+6262 D_doors 12 door records of 8 bytes: state, step, sequence, map offset, picture
+60b0 F_doorStart start door d0's animation with sequence d1 (0/4 bay open/close, 8/12 hatch open/close)
+60ee F_doorsTick door auto-close (F_doorsAutoClose) and per-tick door animation
+6204 F_doorsAutoClose an open door closes itself after 32 ticks (counters at $61F8)
+614a F_doorPatch writes door picture d1 into the map
+6090 F_doorsInit patch every door's picture into the map
+62c2 D_doorSequences 4 pointers: length, final state, 8 pictures
+62fa D_doorPictures 8 pointers to 1x3 tile patches
+78d6 D_charStates character state handlers by state & $1f
+791e D_liftBoardPoints boarding (X, Y) per lift stop
+7946 D_liftStops per lift stop: car offset, rider record offset, required end ($20 = B), car number
+796e F_stateBoarding state 16: walk to the boarding point, board the car (state $85)
+7d70 F_stateLiftQueue state 6: droid waiting in the elevator queue $A4A4
+7e4a F_stateRiding state 5: rider placed on the car each tick; lift sounds
+7f56 F_walkToward walk toward point (a1) within d3 units, one axis at a time
+1bfb4 F_liftsTick elevator queue upkeep, then every car: follow the player when idle, joystick steering, move, arrive
+1c1c8 F_liftArrive snap car to its end and put the passenger off
+1c32e D_liftPaths per car: step dX dY dZ, end A, end B
+1c388 D_liftRiders per (car, direction): rider offset, zone, ride anim/cmd, arrival anim/cmd
+1c400 D_liftCars 5 lift cars of 16 bytes: +1 flags (bit4 rest, bit5 end/direction, low nibble passenger)
+a4a4 V_liftQueue droids queued for the elevator ($FF = none)
+8468 F_carProject map position of a car
+31d8 F_evDoorInside movement event 2: close the door, then Battlepod or out of the airlock
+3134 F_evAirlockIn movement event 3: re-entry, open the hatch and walk in
+318e F_evAirlockDone movement event 4: back inside, close the hatch
+1b27d V_doorStop the bay/airlock stop last used
+1b27e V_inBattlepod set while the Battlepod screen runs (F_1A9C4)
+1aafe F_battlepodDock leave the Battlepod: back to the station at the same bay
+1018c V_power power level 0-$D0; doors 2 and 12 need more than $80
+1d8c0 F_bulbScreen enter mode 5 for bulb d1
+1d940 F_modeBulb mode 5: bulb stabiliser screen
+1d96c F_drawBulb draws the two Lissajous figures of the current bulb
+1d8fa F_bulbSetFX click: player's X frequency from the pointer
+1d902 F_bulbSetFY click: player's Y frequency from the pointer
+1d862 V_bulb current bulb in mode 5
+1d868 V_bulbState per bulb: unstable flag, heat level
+1d870 D_bulbWaves per bulb: player's and bulb's (phase, frequency) for X and Y
+faf2 F_bulbsTick bulb stability, heat, meltdown, random detuning
+fc2e D_bulbTargets 16 random (fX, fY) targets
+1c9fa F_factoryScreen enter mode 4, droid construction
+1e2f6 F_message queue status line message d7 (low word number, high word parameter)

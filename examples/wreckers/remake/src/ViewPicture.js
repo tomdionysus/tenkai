@@ -1,0 +1,151 @@
+// The picture of a full screen drawn in the original's view (256 by 128 at (32, 7)) in palette numbers, as the
+// original draws into its back buffer: icons, masked pieces, lines and the two fonts' text, on a Tenkai
+// IndexedSurface shown through an IndexedScene in palette A. Used by the game control menu (src/GameMenu.js) and the
+// long range scanner (src/Scanner.js).
+
+import { IndexedSurface, IndexedScene, Palette, BitmapFont } from '../../../../index.js'
+import { ScreenText } from './ScreenText.js'
+import { BackBuffer } from './BackBuffer.js'
+
+export const VIEW = { x: 32, y: 7, width: 256, height: 128 }
+
+/**
+ * The view of the back buffer (x 32-287, y 7-134) as palette numbers, with the original's drawing routines, and
+ * the picture shown (palette A). The menu and the scanner share it.
+ */
+export class ViewPicture {
+  /**
+   * @param {object} images { icons (screens-icons.png), small, large (font-small.png, font-large.png) }
+   * @param {Array} palette palette A as '#rrggbb'
+   */
+  constructor (images, palette) {
+    this.palette = Palette.fromCSS(palette)
+    this.icons = IndexedSurface.fromImage(images.icons, this.palette)
+    this.small = BitmapFont.readBits(images.small, 4, 6, 48, { columns: 16 })
+    this.large = BitmapFont.readBits(images.large, 8, 8, 48, { columns: 16 })
+    // The view of the back buffer, transparent where nothing is drawn, shown where it is
+    this.surface = new IndexedSurface({ width: VIEW.width, height: VIEW.height, transparent: true })
+    this.scene = new IndexedScene({ surface: this.surface, palette: this.palette, x: VIEW.x, y: VIEW.y })
+  }
+
+  /** A picture (an image or canvas in palette A) as palette numbers, for `masked`. */
+  indexed (image) {
+    return IndexedSurface.fromImage(image, this.palette)
+  }
+
+  get (x, y) {
+    const c = this.surface.get(x - VIEW.x, y - VIEW.y)
+    return c === undefined || c < 0 ? 0 : c
+  }
+
+  set (x, y, c) {
+    this.surface.set(x - VIEW.x, y - VIEW.y, c)
+  }
+
+  // The view cleared
+  clear () {
+    this.surface.clear(0)
+  }
+
+  // Icon n of the icon table, 16 by 16, opaque
+  icon (n, x0, y0) {
+    this.surface.fill(x0 - VIEW.x, y0 - VIEW.y, 16, 16, 0)
+    this.surface.blit(this.icons, { sx: n * 16, sy: 0, w: 16, h: 16, dx: x0 - VIEW.x, dy: y0 - VIEW.y })
+  }
+
+  // A picture (indexed()) drawn where it is not transparent (as the masked icons and the monitor rows: colour 0
+  // is transparent, and their pictures carry it as such; an opaque black is colour 1, drawn)
+  masked (image, sx, sy, width, height, x0, y0) {
+    this.surface.blit(image, { sx, sy, w: width, h: height, dx: x0 - VIEW.x, dy: y0 - VIEW.y })
+  }
+
+  // x_line / y_line (the line lists): horizontal lines write whole 16-pixel groups in all four
+  // planes, vertical ones one pixel a line
+  line (l) {
+    if (l.vertical) {
+      for (let k = 0; k < l.length; k++) this.set(l.x, l.y + k, l.colour)
+    } else {
+      for (let k = 0; k < l.length; k++) this.set(l.x + k, l.y, l.colour)
+    }
+  }
+
+  // The small font, 4 pixels apart, each 4 by 6 cell opaque (ink colour 15, the rest 0), from the byte
+  // after `offset`'s; count + 1 characters, a line break 7 lines down; the cursor block where the count runs out,
+  // or after the end while bit 2 of the tick is set
+  drawSmall (glyphs, count, offset, cursor = false, tick = 0) {
+    let a6 = offset
+    let a2 = offset
+    let d7 = 7
+    let flag = 1
+    let n = count
+    const glyph = (g) => {
+      const old = flag
+      flag ^= 1
+      if (old) {
+        a2 += d7
+        d7 ^= 6
+      }
+      const [x0, y0] = BackBuffer.xy(a2)
+      const x = x0 + (old ? 0 : 4)
+      // Each cell solid: the ink colour 15 on colour 0
+      this.surface.bits(this.small[g] || this.small[0], x - VIEW.x, y0 - VIEW.y, 15, 4, 0)
+    }
+    for (let i = 0; ; i++) {
+      const c = glyphs[i]
+      if (c === ScreenText.END || c === undefined) {
+        if (cursor && tick & 4) glyph(ScreenText.CURSOR)
+        return
+      }
+      if (c === ScreenText.NEWLINE) {
+        a6 += 0x460
+        a2 = a6
+        d7 = 7
+        flag = 1
+        continue
+      }
+      glyph(c)
+      if (--n === -1) {
+        if (cursor) glyph(ScreenText.CURSOR)
+        return
+      }
+    }
+  }
+
+  // The large font, 8 pixels apart, only the ink drawn (in `colour`); a line break 10 lines down; any
+  // byte of $80 or more ends
+  drawLarge (glyphs, count, offset, colour, cursor = false, tick = 0) {
+    let a6 = offset
+    let a2 = offset
+    let d7 = a2 & 1 ? 7 : 1
+    let n = count
+    const glyph = (g) => {
+      const [x0, y0] = BackBuffer.xy(a2)
+      this.surface.bits(this.large[g] || this.large[0], x0 - VIEW.x, y0 - VIEW.y, colour, 8)
+    }
+    for (let i = 0; ; i++) {
+      const c = glyphs[i]
+      if (c === undefined || c >= 0x80) {
+        if (cursor && tick & 4) glyph(ScreenText.CURSOR)
+        return
+      }
+      if (c === ScreenText.NEWLINE) {
+        a6 += 0x640
+        a2 = a6
+        d7 = a2 & 1 ? 7 : 1
+        continue
+      }
+      glyph(c)
+      a2 += d7
+      d7 ^= 6
+      if (--n === -1) {
+        if (cursor) glyph(ScreenText.CURSOR)
+        return
+      }
+    }
+  }
+
+  /** The picture, where it is in the original's screen, through palette A (transparent where nothing is drawn). */
+  draw (context) {
+    this.scene.draw(context)
+  }
+}

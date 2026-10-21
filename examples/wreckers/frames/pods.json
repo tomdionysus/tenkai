@@ -1,0 +1,39 @@
+{
+  "url": "http://127.0.0.1:8052/?notitle",
+  "seed": 1,
+  "frames": 1500,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        480,
+        300
+      ]
+    },
+    {
+      "frame": 120,
+      "key": "Digit1"
+    },
+    {
+      "frame": 400,
+      "key": "ArrowDown",
+      "hold": 20
+    },
+    {
+      "frame": 560,
+      "eval": "(window.game.act({ place: [1017, 345, 896] }), 'at 1017,345,896 zone ' + window.game.zone)"
+    },
+    {
+      "frame": 900,
+      "eval": "'commander screen ' + window.game.commanderOpen"
+    },
+    {
+      "frame": 1000,
+      "key": "Digit3"
+    },
+    {
+      "frame": 1450,
+      "eval": "'commander ' + window.game.commander"
+    }
+  ]
+}

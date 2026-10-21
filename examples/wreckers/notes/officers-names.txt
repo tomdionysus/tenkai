@@ -1,0 +1,42 @@
+25fe F_rectCryoPod type 28: 16 ticks still -> asleep in the pod (state $8D, 24 ticks)
+26b2 V_podStillCount
+26b3 V_inCryoPod set while the officer stands in an open pod rectangle
+26b4 V_podWakeLatch set on waking; the pod ignores him until he has moved
+302c V_corpseCountdown
+7cfe F_stateCryoSleep state $0D: stand 24 ticks then F_commanderSelect
+7d20 F_stateWaking state 7 (officer: stand +3 ticks, then state 0)
+1ca2e F_factoryCommission OK button; droid types 4-6 need rank >= type - 2
+1e952 F_terminalCryogenics cryo terminal text: modules vacant / holding n / deteriorating
+1ebb8 L_promotionLetter data terminal while a letter is pending: mode 10, 625 x (rank + 1) points
+1ec7e F_drawPromotionLetter mode 10 routine
+1ed5a F_setOfficerTexts patches name/rank words (word 63 etc.) for the current officer
+1edae F_drawOfficerDossier mode 9 routine
+1f038 F_runTickSilently one game tick without input (used twice by F_returnToPlay)
+1f06a F_setCryoPods pod rectangles type 28 (open) or 0 (closed) and their tiles
+1f0d6 T_officerColours 2 colour indices per officer for the sprite recolour
+1f0dc V_officerColoursNow colour pair currently painted into the officer frames
+1f0de T_officerZombieGfx per-officer long copied to $3187E
+1f0ea F_recolourOfficer per-officer colours in the officer sprite frames
+1f136 F_swapSpriteColour replace colour d0 by d1 in the officer graphics
+1f2b4 F_swapColourWord one 16-pixel group of F_swapSpriteColour
+1f394 L_commanderScreenHotspots mode 8, hotspot list $1F684
+1f3c8 F_leaveDeadOfficer make the plasmozomb now if the current officer is dead
+1f438 F_drawCommanderScreen mode 8 routine: portraits, DECEASED, button masks from alive words
+1f4be F_drawCommanderFrames
+1f520 F_drawPortrait
+1f594 F_cryoTick every 64 ticks: sleepers recover +1 or lose 4 health if Cryogenics infested
+1f726 V_officerAlive 3 words, nonzero = alive (Tweddell, Hambleton, Knight)
+1f72c V_officerRank 3 bytes, 0-7 (word 51 + rank)
+1f730 V_podOccupant 3 bytes, officer asleep in cryo pod 0-2, $FF empty
+1f734 V_promotionLatch set by F_1F62C, cleared at a wave start; $FF at game start
+1f735 V_promotionLetterPending set on promotion, cleared when the letter (mode 10) is shown
+1f736 V_promotedOfficer officer the pending letter is for
+1f738 V_currentOfficer 0 Tweddell, 1 Hambleton, 2 Knight
+1f73a T_officerSavedStats 3 x 4 bytes: health, stamina, morale, cause while not under control
+1f746 T_podTiles 3 x 6 bytes: map offset, closed tiles, open tiles
+1f758 T_officerStartStats 3 x 4 bytes: pristine stats, recovery target
+1f764 T_officerTraits 3 x 4 bytes: damage per hit H, S, M and fire cooldown
+2545a F_snapshotNewGame at power-on: game state saved to $65ED2 for NEW
+25474 F_newGame restore the power-on snapshot and restart at $878
+25514 F_saveGameState
+5c9f8 V_plasmozombMade set once the current dead officer's plasmozomb exists
