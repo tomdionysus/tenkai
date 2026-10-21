@@ -1,6 +1,7 @@
-// Myst on Tenkai. LOCAL ONLY: built from the user's own copy of Myst: Masterpiece Edition, see LOCAL-ONLY.md.
+// Myst on Tenkai: the GameEngine that loads the extracted data (build/), shows the view and the cursor, and passes
+// the mouse to the card engine (engine.js).
 
-import { BufferedScene, Cursor, GameEngine } from '../../../index.js'
+import { AssetCache, BufferedScene, Cursor, GameEngine, Page } from '../../../index.js'
 import Engine from './engine.js'
 import Audio from './audio.js'
 
@@ -8,6 +9,7 @@ const W = Engine.W
 const H = Engine.H
 
 class Myst extends GameEngine {
+  /** @param {Page} options.page The page's globals (default the window's) */
   constructor (options = {}) {
     super(Object.assign({
       enableScroll: false,
@@ -16,6 +18,7 @@ class Myst extends GameEngine {
       startScreen: { title: 'MYST', year: 1993, publisher: 'Br\u00f8derbund', cover: 'assets/cover.jpg' },
       keys: { skip: ['Escape', 'Space'] }
     }, options))
+    this.page = options.page || new Page({ window })
   }
 
   init (callback) {
@@ -34,24 +37,21 @@ class Myst extends GameEngine {
   }
 
   async load () {
-    var json = (path) => fetch(path).then((r) => r.json())
+    var json = (path) => this.page.json(path)
     var stacks = ['myst', 'intro', 'dunny']
     var loaded = await Promise.all(stacks.map((s) => Promise.all([json('build/' + s + '/cards.json'), json('build/' + s + '/images.json')])))
     var cursors = await json('build/cursors.json')
     var data = {}
     stacks.forEach((s, i) => { data[s] = { cards: loaded[i][0], png: new Set(loaded[i][1].png) } })
+    // Myst's own cursors, loaded on demand (a missing one draws nothing)
     this.cursor = new Cursor()
-    await Promise.all(Object.entries(cursors).map(([id, c]) => {
-      var img = new window.Image()
-      var loaded = new Promise((resolve) => { img.onload = img.onerror = resolve })
-      img.src = 'build/cursors/' + id + '.png'
-      this.cursor.define(id, img, c.x, c.y)
-      return loaded
-    }))
+    var pictures = new AssetCache({ base: 'build/cursors/' })
+    for (var [id, c] of Object.entries(cursors)) this.cursor.define(id, pictures.image(id + '.png').element, c.x, c.y)
+    await pictures.preload(Object.keys(cursors).map((id) => id + '.png'))
     // Sound through the context the start screen's click unlocked
     this.audio = new Audio(this.audioContext)
     // ?test=1 mutes movies so they can autoplay without a real click, for automated testing
-    this.engine = new Engine(data, this.audio, this.view, { muted: /[?&]test=1/.test(window.location.search), clock: () => this.time * 1000 })
+    this.engine = new Engine(data, this.audio, this.view, { cursor: this.cursor, muted: /[?&]test=1/.test(this.page.search), clock: () => this.time * 1000 })
     // The player clicked the start screen already: the game begins once loaded
     this.begin()
   }
@@ -60,7 +60,7 @@ class Myst extends GameEngine {
   async begin () {
     this.started = true
     this.audio.resume()
-    var params = new URLSearchParams(window.location.search)
+    var params = new URLSearchParams(this.page.search)
     var card = parseInt(params.get('card'), 10)
     if (card) await this.engine.changeStack('myst', card, Engine.T.dissolve)
     else await this.engine.changeStack('intro', 1, Engine.T.copy)
@@ -96,11 +96,11 @@ class Myst extends GameEngine {
     ctx.textAlign = 'left'
   }
 
-  drawCursor (ctx, id) {
+  drawCursor (ctx) {
     var x = this.mouseX
     var y = this.mouseY
     if (x == null || x < 0 || y < 0 || x >= W || y >= H) return
-    this.cursor.draw(ctx, x, y, id != null ? id : this.engine.cursorAt(x, y))
+    this.cursor.draw(ctx, x, y, this.engine.cursorAt(x, y))
   }
 }
 

@@ -59,8 +59,8 @@ Open http://localhost:8049 and click to begin. Space or Escape skips a movie.
   do nothing here: the generator room and rocket, the cabin safe and boiler, the observatory, the ship and the
   courtyard boxes. The Ages (Selenitic, Stoneship, Mechanical, Channelwood) are not included; their linking books
   show a message. Transitions are approximated; the Masterpiece Edition menu bar and zip mode are left out.
-- Gates: the smoke test and Tenkai's specs. Note that the repository's `tools/smoke.mjs` still lists the game at
-  `local/myst` (line 32), so its smoke test does not find it until that entry is moved to `examples/myst`.
+- Gates: the smoke test (`node tools/smoke.mjs` from the repository root lists the game at `examples/myst`) and
+  Tenkai's specs.
 
 ## Open, in the order to take them
 

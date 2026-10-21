@@ -1,6 +1,6 @@
-// The Myst card engine: cards, hotspots, scripts, images, transitions and movies, reimplemented from the
-// card data in the user's own copy of Myst (see tools/extract_myst.py). Behaviour follows ScummVM's
-// Mohawk engine, which documents how the original works.
+// The Myst card engine: cards, hotspots, scripts, images, transitions and movies, run from the card data extracted
+// from the game (tools/extract_myst.py). Behaviour follows ScummVM's Mohawk engine, which documents how the
+// original works.
 
 import { AssetCache, Hotspots, Video } from '../../../index.js'
 import State from './state.js'
@@ -32,23 +32,22 @@ const AGE_NAMES = ['Selenitic Age', 'Stoneship Age', 'Myst', 'Mechanical Age', '
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 class Engine {
-  // view is a Tenkai BufferedScene: its back buffer and screen are Myst's, and movies are its entities
+  // view is a Tenkai BufferedScene: its back buffer and screen are Myst's, and movies are its entities; `cursor` is
+  // the Tenkai Cursor the game draws, hidden and shown by the scripts; `clock` is the game's time in milliseconds
   constructor (data, audio, view, options = {}) {
     this.data = data
     this.audio = audio
     this.view = view
     this.state = new State()
-    this.back = view.back
-    this.screen = view.screen
     this.images = new AssetCache({ base: 'build/' })
     this.hotspots = new Hotspots()
     this.videos = []
     this.videoCount = 0
     this.muted = !!options.muted
-    // The clock puzzle code reads, in milliseconds: the game's own time, so it pauses with the game
-    this.now = options.clock || (() => performance.now())
+    // The clock the puzzle code reads, in milliseconds: the game's own time, so it pauses with the game
+    this.now = options.clock
+    this.cursor = options.cursor
     this.mainCursor = 100
-    this.cursorHidden = 0
     this.busy = false
     this.message = null
   }
@@ -143,7 +142,7 @@ class Engine {
     this.audio.applyBlock(this.stack, card.sound, this.state)
     if (card.init) await this.runScript(card.init, null, 'init')
 
-    var before = this.copyScreen()
+    var before = this.view.snapshot()
     this.drawCard()
     await this.transition(before, transition)
 
@@ -166,13 +165,13 @@ class Engine {
   }
 
   drawCard () {
-    var ctx = this.back.getContext('2d')
+    var ctx = this.view.backContext
     var bg = this.image(this.backgroundImageId()).element
     ctx.fillStyle = '#000'
     ctx.fillRect(0, 0, W, H)
     if (bg.complete) this.copySection(ctx, bg, [0, 0], [0, 0, W, 332])
     this.card.areas.forEach((a) => { if (a.flags & SUBIMAGES) this.drawArea(a, ctx) })
-    this.screen.getContext('2d').drawImage(this.back, 0, 0)
+    this.view.copyToScreen()
   }
 
   // Draw an area's current sub-image (ScummVM MystAreaImageSwitch::drawDataToScreen)
@@ -198,27 +197,19 @@ class Engine {
     var src = sub.rect ? [sub.rect[0], sub.rect[1]] : [l, H - b]
     var entry = this.image(id)
     if (entry.element.complete && entry.element.naturalWidth) this.copySection(ctx, entry.element, src, [l, t, r, b])
-    else entry.ready.then((img) => { this.copySection(ctx, img, src, [l, t, r, b]); this.refreshScreen(area.rect) })
+    else entry.ready.then((img) => { this.copySection(ctx, img, src, [l, t, r, b]); this.view.copyToScreen(area.rect) })
   }
 
   // Redraw every area showing this variable, on both buffers (ScummVM MystCard::redrawArea)
   redrawArea (v, update = true) {
     var visit = (a) => {
       if (a.imageVar === v && (a.flags & SUBIMAGES)) {
-        this.drawArea(a, this.back.getContext('2d'))
-        if (update) this.refreshScreen(a.rect)
+        this.drawArea(a, this.view.backContext)
+        if (update) this.view.copyToScreen(a.rect)
       }
       ;(a.children || []).forEach(visit)
     }
     this.card.areas.forEach(visit)
-  }
-
-  refreshScreen (rect) {
-    this.view.copyToScreen(rect)
-  }
-
-  copyScreen () {
-    return this.view.snapshot()
   }
 
   // Transitions between the previous screen and the new one. The slides and parts are drawn as wipes.
@@ -263,7 +254,7 @@ class Engine {
     var done = v.play().then(() => {
       // The last frame stays on screen
       if (!v.loop) {
-        v.draw(this.screen.getContext('2d'))
+        v.draw(this.view.screenContext)
         this.removeVideo(v)
       }
     })
@@ -316,7 +307,7 @@ class Engine {
 
   cursorAt (x, y) {
     if (this.cursorOverride) return this.cursorOverride
-    if (this.cursorHidden > 0 || this.busy || !this.card) return this.cursorHidden > 0 ? 0 : this.mainCursor
+    if (this.cursor.hides > 0 || this.busy || !this.card) return this.cursor.hides > 0 ? 0 : this.mainCursor
     return this.hotspots.cursorAt(x, y, this.mainCursor)
   }
 
@@ -346,7 +337,7 @@ class Engine {
     this.mouse = [x, y]
     if (this.message) {
       this.message = null
-      this.hotspots.pressed = null
+      this.hotspots.letGo()
       return
     }
     return this.hotspots.mouseUp(x, y)
@@ -444,7 +435,7 @@ class Engine {
       case 10: s.toggle(stack, v); return
       case 14: {
         var parent = this.parentOf(this.invoking)
-        if (parent) { this.drawArea(parent, this.back.getContext('2d'), args[0]); this.drawArea(parent, this.screen.getContext('2d'), args[0]) }
+        if (parent) { this.drawArea(parent, this.view.backContext, args[0]); this.drawArea(parent, this.view.screenContext, args[0]) }
         return
       }
       case 15: this.redrawArea(v); return
@@ -463,7 +454,7 @@ class Engine {
       case 24: this.audio.effect(stack, args[0] === 4197 ? 4191 : args[0]); return
       case 26: this.audio.stopBackground(); return
       case 27: this.audio.stopEffects(); return this.audio.effect(stack, args[0])
-      case 28: this.refreshScreen(args[0] === 0xFFFF ? this.invoking.rect : [args[0], args[1], args[2], args[3]]); return
+      case 28: this.view.copyToScreen(args[0] === 0xFFFF ? this.invoking.rect : [args[0], args[1], args[2], args[3]]); return
       case 29: case 33: {
         var id = args[0] === 7158 ? 7178 : args[0]
         var src = [args[1], args[2]]
@@ -471,7 +462,7 @@ class Engine {
         var dt = args[6] === 0xFFFF ? 0 : args[6]
         var dst = [dl, dt, dl + (args[3] - args[1]), dt + (args[4] - args[2])]
         var img = await this.image(id).ready
-        this.copySection((code === 29 ? this.back : this.screen).getContext('2d'), img, src, dst)
+        this.copySection((code === 29 ? this.view.backContext : this.view.screenContext), img, src, dst)
         return
       }
       case 30: return this.audio.applyBlock(stack, this.readSoundBlock(args), s)
@@ -480,13 +471,13 @@ class Engine {
       case 34: return this.changeCard(args[0], args[1])
       case 35: {
         var full = await this.image(args[0]).ready
-        this.copySection(this.screen.getContext('2d'), full, [0, 0], [0, 0, W, H])
+        this.copySection(this.view.screenContext, full, [0, 0], [0, 0, W, H])
         await wait(200)
         return this.changeCard(args[1], args[2])
       }
       case 36: this.mainCursor = args[0]; return
-      case 37: this.cursorHidden++; return
-      case 38: this.cursorHidden = Math.max(0, this.cursorHidden - 1); return
+      case 37: this.cursor.hide(); return
+      case 38: this.cursor.show(); return
       case 39: return wait(args[0])
       case 40: return this.link(args[0], args[1], args[2])
       case 41: {
@@ -535,8 +526,8 @@ class Engine {
   // Directional updates reveal rectangles of the new picture with a transition
   async animatedUpdate (args, delay) {
     for (var i = 0; i + 5 < args.length; i += 6) {
-      var before = this.copyScreen()
-      this.refreshScreen([args[i], args[i + 1], args[i + 2], args[i + 3]])
+      var before = this.view.snapshot()
+      this.view.copyToScreen([args[i], args[i + 1], args[i + 2], args[i + 3]])
       await this.transition(before, args[i + 4], [args[i], args[i + 1], args[i + 2], args[i + 3]], Math.max(150, args[i + 5] * (delay || 10)))
     }
   }
@@ -574,9 +565,9 @@ class Engine {
     if (code === 200) {
       // Logos and the falling book, then the book on the ground
       setTimeout(async () => {
-        this.cursorHidden++
+        this.cursor.hide()
         for (var name of ['broder', 'cyanlogo', 'intro']) await this.playFullscreen('intro', name)
-        this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+        this.cursor.show()
         this.changeCard(2, T.rightToLeft)
       }, 0)
     } else if (code === 201) {
@@ -586,17 +577,17 @@ class Engine {
         await wait(5000)
         if (this.cardId !== 3) return
         var img = await this.image(4).ready
-        this.copySection(this.screen.getContext('2d'), img, [0, 0], [0, 0, W, H])
+        this.copySection(this.view.screenContext, img, [0, 0], [0, 0, W, H])
         await this.playVideo(Object.assign({}, area, { blocking: 1 }))
         if (this.cardId === 3) this.changeCard(5, T.rightToLeft)
       }, 0)
     } else if (code === 100) {
       // Touch the linking panel
-      this.cursorHidden++
+      this.cursor.hide()
       await this.audio.effect('intro', 5)
       await this.changeStack('myst', START_CARD[State.AGE_MYST], T.dissolve)
       this.audio.effect('myst', 5134)
-      this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+      this.cursor.show()
     }
   }
 
@@ -625,12 +616,12 @@ class Engine {
 
       // Library: the tower elevator, the tower rotation map and the bookcase stairs
       case 119: {
-        this.cursorHidden++
+        this.cursor.hide()
         this.audio.stopEffects()
         this.audio.pauseBackground()
         await this.playVideo({ video: '/qtw/myst/' + (args[0] ? 'libup' : 'libdown'), left: 216, top: 78 }, { blocking: 1 })
         this.audio.resumeBackground()
-        this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+        this.cursor.show()
         return
       }
       case 202: return this.towerMapInit(args)
@@ -691,7 +682,7 @@ class Engine {
     if (!b || b.page + dir < 0 || b.page + dir >= b.pages) return
     b.page += dir
     var img = await this.image(b.base + b.page).ready
-    this.copySection(this.screen.getContext('2d'), img, [0, 0], [0, 0, W, H])
+    this.copySection(this.view.screenContext, img, [0, 0], [0, 0, W, H])
     this.bookPageSound()
   }
 
@@ -704,7 +695,7 @@ class Engine {
     else { b.page += 5 * dir; this.state.tempVar = 5 * dir }
     b.page = Math.max(0, Math.min(b.pages - 1, b.page))
     var img = await this.image(b.base + b.page).ready
-    this.copySection(this.screen.getContext('2d'), img, [0, 0], [157, 113, 446, 220])
+    this.copySection(this.view.screenContext, img, [0, 0], [157, 113, 446, 220])
     this.bookPageSound()
   }
 
@@ -724,7 +715,7 @@ class Engine {
   async fireplaceButton (v, bit) {
     var lines = this.state.myst.fireplaceLines
     var rect = this.invoking.rect
-    var ctx = this.screen.getContext('2d')
+    var ctx = this.view.screenContext
     var on = lines[v - 17] & bit
     var frames = []
     for (var i = 4779; i <= 4795; i += 2) frames.push(i)
@@ -734,7 +725,7 @@ class Engine {
       this.copySection(ctx, img, [0, 0], rect)
       await wait(16)
     }
-    if (on) { this.refreshScreen(rect); lines[v - 17] &= ~bit } else lines[v - 17] |= bit
+    if (on) { this.view.copyToScreen(rect); lines[v - 17] &= ~bit } else lines[v - 17] |= bit
   }
 
   // The imager plays its current selection when the card is entered (ScummVM imager_run)
@@ -770,10 +761,10 @@ class Engine {
     var video = this.var(51)
     this.audio.effect('myst', 4698)
     var button = await this.image(4699).ready
-    this.copySection(this.screen.getContext('2d'), button, [0, 0], [261, 257, 293, 332])
+    this.copySection(this.view.screenContext, button, [0, 0], [261, 257, 293, 332])
     await wait(200)
-    this.refreshScreen([261, 257, 293, 332])
-    this.cursorHidden++
+    this.view.copyToScreen([261, 257, 293, 332])
+    this.cursor.hide()
     if (!m.imagerActive && video !== 3) this.audio.effect('myst', args[0])
     this.stopVideos()
     var area = this.card.areas[3].children[video]
@@ -794,7 +785,7 @@ class Engine {
         m.imagerActive = 1
       }
     }
-    this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+    this.cursor.show()
   }
 
   // Holding the red button starts a sequence of pulses; releasing it at the right moment erases the selection
@@ -810,7 +801,7 @@ class Engine {
         if (now < next) return
         next = now + 100
         var red = this.imagerRed
-        if (red) { this.drawArea(red, this.screen.getContext('2d'), 1); setTimeout(() => this.drawArea(red, this.screen.getContext('2d'), 0), 50) }
+        if (red) { this.drawArea(red, this.view.screenContext, 1); setTimeout(() => this.drawArea(red, this.view.screenContext, 0), 50) }
         var st = this.imagerStep || 0
         if (st < 6) this.audio.effect('myst', this.imagerSounds[0])
         else if (st < 10) this.audio.effect('myst', this.imagerSounds[1])
@@ -838,7 +829,7 @@ class Engine {
   async leverFrame (area, frame) {
     var v = area.video
     var img = await this.image(v.first + frame).ready
-    this.copySection(this.screen.getContext('2d'), img, [0, 0], [v.left, v.top, v.left + v.width, v.top + v.height])
+    this.copySection(this.view.screenContext, img, [0, 0], [v.left, v.top, v.left + v.width, v.top + v.height])
   }
 
   leverStep (area) {
@@ -954,7 +945,7 @@ class Engine {
   async clockLeverEnd () {
     var c = this.clock
     var lever = this.invoking
-    this.cursorHidden++
+    this.cursor.hide()
     c.pulled = false
     await this.waitMovies(['cl1wg1', 'cl1wg2', 'cl1wg3', 'cl1wlfch'])
     if (c.alone) this.audio.effect('myst', 8113)
@@ -974,13 +965,13 @@ class Engine {
       this.redrawArea(40)
       this.audio.playBackground('myst', 4113, 16384)
     }
-    this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+    this.cursor.show()
   }
 
   async clockReset () {
     var c = this.clock
     var m = this.state.myst
-    this.cursorHidden++
+    this.cursor.hide()
     this.audio.stopBackground()
     this.audio.effect('myst', 5113)
     this.audio.effect('myst', 9113)
@@ -1002,7 +993,7 @@ class Engine {
       m.gearsOpen = 0
       this.redrawArea(40)
     }
-    this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+    this.cursor.show()
   }
 
   // Tower rotation map (card 4378): hold the tower to sweep a line round the map; it stops on a target
@@ -1031,12 +1022,12 @@ class Engine {
       return a
     }
     tm.drawBuildings = () => {
-      var ctx = this.back.getContext('2d')
+      var ctx = this.view.backContext
       this.redrawArea(304, false)
       for (var i = 1; i <= 10; i++) if (this.card.areas[i]) this.drawArea(this.card.areas[i], ctx)
     }
     tm.drawLine = (end, labelVisible) => {
-      var ctx = this.back.getContext('2d')
+      var ctx = this.view.backContext
       var bg = this.image(this.backgroundImageId()).element
       this.copySection(ctx, bg, [rect[0], 332 - rect[3]], rect)
       tm.drawBuildings()
@@ -1053,7 +1044,7 @@ class Engine {
       ctx.lineTo(end[0] + 0.5, end[1] + 0.5)
       ctx.stroke()
       ctx.restore()
-      this.refreshScreen(rect)
+      this.view.copyToScreen(rect)
     }
     tm.redraw = () => tm.drawLine(coords(m.towerRotationAngle), false)
     tm.rotate = () => tm.drawLine(coords(tm.computeAngle()), true)
@@ -1063,7 +1054,7 @@ class Engine {
         m.towerMapInitialized = 1
         this.audio.effect('myst', 4378)
         tm.drawBuildings()
-        this.refreshScreen(rect)
+        this.view.copyToScreen(rect)
       }
       if (now <= tm.next) return
       if (tm.clicked) {
@@ -1071,14 +1062,14 @@ class Engine {
         tm.next = now + 100
       } else if (tm.blink && this.audio.effectPlaying) {
         tm.blinkCount = (tm.blinkCount + 1) % 14
-        if (tm.label && tm.blinkCount === 7) { this.drawArea(tm.label, this.screen.getContext('2d'), 0) } else if (tm.label && tm.blinkCount === 0) { this.drawArea(tm.label, this.screen.getContext('2d'), 1) }
+        if (tm.label && tm.blinkCount === 7) { this.drawArea(tm.label, this.view.screenContext, 0) } else if (tm.label && tm.blinkCount === 0) { this.drawArea(tm.label, this.view.screenContext, 1) }
         tm.next = now + 100
       } else {
         tm.blink = false
         tm.redraw()
         tm.next = now + 500
         tm.toggle = (tm.toggle + 1) % 2
-        this.drawArea(tm.tower, this.screen.getContext('2d'), tm.toggle)
+        this.drawArea(tm.tower, this.view.screenContext, tm.toggle)
       }
     }
   }
@@ -1122,24 +1113,24 @@ class Engine {
     this.runner = async () => {
       this.runner = null
       m.bookcaseChanged = 0
-      this.cursorHidden++
+      this.cursor.hide()
       this.audio.effect('myst', sound)
       if (movie && movie.video) this.playVideo(movie)
-      var ctx = this.back.getContext('2d')
+      var ctx = this.view.backContext
       if (m.libraryBookcaseDoor) {
         this.copySection(ctx, await this.image(11179).ready, [0, 0], [0, 72, 106, 153])
-        var before = this.copyScreen()
-        this.refreshScreen([0, 72, 106, 153])
+        var before = this.view.snapshot()
+        this.view.copyToScreen([0, 72, 106, 153])
         await this.transition(before, T.bottomToTop, [0, 72, 106, 153], 300)
         await this.audio.effect('myst', 7348)
         this.audio.playBackground('myst', 4348, 16384)
       } else {
         this.copySection(ctx, await this.image(11178).ready, [0, 0], [437, 84, 544, 151])
-        this.refreshScreen([437, 84, 544, 151])
+        this.view.copyToScreen([437, 84, 544, 151])
         await this.audio.effect('myst', 7348)
         this.audio.playBackground('myst', 4334, 16384)
       }
-      this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+      this.cursor.show()
     }
   }
 
@@ -1229,13 +1220,13 @@ class Engine {
     var mask = 0
     if (g.heldPage === P.redLibrary) { bookVar = 100; mask = 1 } else if (g.heldPage === P.blueLibrary) { mask = 1 } else if (g.heldPage === P.redFireplace) { bookVar = 100; mask = 32 } else if (g.heldPage === P.blueFireplace) { mask = 32 }
     if (!mask || bookVar !== v) return this.changeCard(args[1], T.dissolve)
-    this.cursorHidden++
+    this.cursor.hide()
     await this.audio.effect('myst', args[2])
     this.mainCursor = 100
     if (v === 100) g.redPagesInBook |= mask
     else g.bluePagesInBook |= mask
     g.heldPage = P.none
-    this.cursorHidden = Math.max(0, this.cursorHidden - 1)
+    this.cursor.show()
     return this.changeCard(mask === 32 ? args[0] : args[1], T.dissolve)
   }
 }

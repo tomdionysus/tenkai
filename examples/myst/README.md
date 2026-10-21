@@ -2,8 +2,8 @@
 
 Myst (Cyan, 1993), Masterpiece Edition: the opening, Myst Island and D'ni, rebuilt on Tenkai from the data files of
 the player's own copy of the game. The card images, sounds, hotspots, cursors, scripts and movies are the original's,
-read out of its Mohawk archives; the formats and behaviour follow ScummVM's open-source Mohawk engine, which was used
-as the reference. It is playable from the first click to the true ending.
+read out of its Mohawk archives; the formats and behaviour follow ScummVM's open-source Mohawk engine, the
+reference for how the original works. It is playable from the first click to the true ending.
 
 The game is not in this repository. `build/` is git-ignored (as are `original/`, `reference/` and `listings/`, for
 any example): everything in it is extracted from the player's copy and is Cyan's copyrighted material. It must never
@@ -78,14 +78,14 @@ transitions, and the Masterpiece Edition menu bar and zip mode. See `TODO/ACTIVE
   script opcodes and the island's puzzle code); `state.js` maps the numbered variables in the card data to game
   state; `audio.js` names the game's sounds by stack and id and applies cards' sound blocks; `main.js` is the Tenkai
   `GameEngine` that loads the data, shows the view and cursor, and passes mouse events to the card engine.
-- Most of the machinery is Tenkai's own point-and-click support, written for this port: `BufferedScene` is the view
+- The machinery is Tenkai's point-and-click support: `BufferedScene` is the view
   (Myst's back buffer and screen, and its transitions); `Video` entities play the movies, including ranges, loops
   and reverse playback; `Hotspots` holds each card's areas with their cursors, clicks and drags; `SoundManager`
-  plays the background loop and the single effect channel; `AssetCache` loads the card images on demand; `Cursor`
-  draws Myst's cursors. The game's timed puzzle code, such as the clock wheels turning while held, runs on Tenkai's
+  plays the background loop and the single effect channel; `AssetCache` loads the card images and the cursors on
+  demand; `Cursor` draws Myst's cursors, hidden and shown by the scripts; `Page` reads the query and the JSON. The game's timed puzzle code, such as the clock wheels turning while held, runs on Tenkai's
   game time, so it pauses with the game.
 - `frames/`: the frame script `dock.json` and its baseline, for the headless check.
-- `TODO/`: the plan (`ACTIVE.md`) and the record of what was built (`COMPLETED.md`).
+- `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done).
 
 ## Layout
 
@@ -96,7 +96,7 @@ The folder follows the examples' standard layout (`docs/examples.md`):
 - `src/`: the client on Tenkai; `src/main.js` is its entry
 - `tools/`: the extraction, data and check tools
 - `frames/`: recorded frames the checks compare
-- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `TODO/`: `ACTIVE.md` (what is open) and `COMPLETED.md` (what is done)
 - `build/`: what is unpacked or captured from the original on the way (git-ignored)
 - `dist/`: the built page (git-ignored)
 
