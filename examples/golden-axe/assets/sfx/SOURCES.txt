@@ -1,0 +1,7 @@
+Golden Axe (Sega Genesis) sound effects, 37 unnamed WAVs. Copyright Sega.
+The arcade sound effects are not available as a rip; these Genesis samples are the closest match.
+Source: The Sounds Resource, https://sounds.spriters-resource.com/sega_genesis/goldenaxe/asset/396673/
+Local, non-distributed use only.
+
+Which sound plays for which event is set in ../../sounds.js. The mapping was chosen from spectrograms,
+not by ear: use the sound test (press T on the title screen) to check it.

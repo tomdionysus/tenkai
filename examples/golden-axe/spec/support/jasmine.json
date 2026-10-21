@@ -1,0 +1,10 @@
+{
+  "spec_dir": "examples/golden-axe/spec",
+  "spec_files": [
+    "**/*_spec.js"
+  ],
+  "env": {
+    "stopSpecOnExpectationFailure": false,
+    "random": false
+  }
+}

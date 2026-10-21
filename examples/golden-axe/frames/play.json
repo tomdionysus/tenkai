@@ -1,0 +1,96 @@
+{
+  "url": "http://127.0.0.1:8047/",
+  "seed": 1,
+  "frames": 2430,
+  "events": [
+    {
+      "frame": 30,
+      "click": [
+        200,
+        200
+      ]
+    },
+    {
+      "frame": 90,
+      "key": "Enter"
+    },
+    {
+      "frame": 230,
+      "key": "Enter"
+    },
+    {
+      "frame": 330,
+      "key": "Enter"
+    },
+    {
+      "frame": 450,
+      "key": "Enter"
+    },
+    {
+      "frame": 630,
+      "key": "ArrowRight",
+      "hold": 120
+    },
+    {
+      "frame": 770,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 790,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 810,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 850,
+      "key": "KeyX"
+    },
+    {
+      "frame": 930,
+      "key": "ArrowRight",
+      "hold": 200
+    },
+    {
+      "frame": 1030,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 1180,
+      "key": "KeyC"
+    },
+    {
+      "frame": 1330,
+      "key": "ArrowUp",
+      "hold": 40
+    },
+    {
+      "frame": 1430,
+      "key": "ArrowRight",
+      "hold": 300
+    },
+    {
+      "frame": 1530,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 1550,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 1830,
+      "key": "ArrowLeft",
+      "hold": 60
+    },
+    {
+      "frame": 1930,
+      "key": "KeyZ"
+    },
+    {
+      "frame": 2030,
+      "key": "ArrowRight",
+      "hold": 300
+    }
+  ]
+}

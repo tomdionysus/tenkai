@@ -1,0 +1,39 @@
+{
+  "comment": "The three heroes: the atlas, the name on the panel, the walk, run and jump in pixels a step (60 a second), the combo window in steps, the health of a bar and the bars, the magic's damage a pot, and the attacks: windup, active and recover in steps, reach in pixels, damage; knockdown blows, the run attack's lunge, the back attack behind, the jump attack's reach up. Ax is balanced; Gilius slower and harder hitting with weaker magic; Tyris faster and lighter with the strongest magic, as the arcade's.",
+  "ax": {
+    "atlas": "ax", "name": "AX",
+    "walkX": 1.4, "walkY": 0.9, "runX": 2.9, "jumpVz": 5.2, "comboWindow": 22, "barHp": 16, "bars": 3, "width": 10, "magicPower": 8,
+    "attacks": {
+      "attack1": { "anim": "attack1", "windup": 5, "active": 4, "recover": 7, "reach": 40, "damage": 4 },
+      "attack2": { "anim": "attack2", "windup": 6, "active": 4, "recover": 9, "reach": 44, "damage": 4 },
+      "attack3": { "anim": "attack3", "windup": 6, "active": 5, "recover": 16, "reach": 34, "damage": 6, "knockdown": true, "sound": false },
+      "runAttack": { "anim": "runAttack", "windup": 0, "active": 18, "recover": 10, "reach": 26, "damage": 8, "knockdown": true, "lunge": 3.2, "sound": false },
+      "backAttack": { "anim": "backAttack", "windup": 3, "active": 5, "recover": 12, "reach": 38, "damage": 6, "knockdown": true, "behind": true },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 30, "depth": 12, "height": 60, "damage": 8, "knockdown": true }
+    }
+  },
+  "gilius": {
+    "atlas": "gilius", "name": "GILIUS",
+    "walkX": 1.2, "walkY": 0.8, "runX": 2.6, "jumpVz": 4.8, "comboWindow": 24, "barHp": 16, "bars": 3, "width": 11, "magicPower": 6,
+    "attacks": {
+      "attack1": { "anim": "attack1", "windup": 6, "active": 4, "recover": 8, "reach": 42, "damage": 5 },
+      "attack2": { "anim": "attack2", "windup": 7, "active": 4, "recover": 10, "reach": 44, "damage": 5 },
+      "attack3": { "anim": "attack3", "windup": 7, "active": 5, "recover": 18, "reach": 40, "damage": 8, "knockdown": true, "sound": false },
+      "runAttack": { "anim": "runAttack", "windup": 0, "active": 18, "recover": 12, "reach": 28, "damage": 10, "knockdown": true, "lunge": 3.0, "sound": false },
+      "backAttack": { "anim": "backAttack", "windup": 3, "active": 5, "recover": 12, "reach": 36, "damage": 7, "knockdown": true, "behind": true },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 30, "depth": 12, "height": 60, "damage": 9, "knockdown": true }
+    }
+  },
+  "tyris": {
+    "atlas": "tyris", "name": "TYRIS",
+    "walkX": 1.6, "walkY": 1.0, "runX": 3.2, "jumpVz": 5.6, "comboWindow": 20, "barHp": 16, "bars": 3, "width": 9, "magicPower": 10,
+    "attacks": {
+      "attack1": { "anim": "attack1", "windup": 4, "active": 4, "recover": 6, "reach": 42, "damage": 3 },
+      "attack2": { "anim": "attack2", "windup": 5, "active": 4, "recover": 8, "reach": 44, "damage": 3 },
+      "attack3": { "anim": "attack3", "windup": 5, "active": 5, "recover": 14, "reach": 40, "damage": 5, "knockdown": true, "sound": false },
+      "runAttack": { "anim": "runAttack", "windup": 0, "active": 18, "recover": 10, "reach": 30, "damage": 7, "knockdown": true, "lunge": 3.4, "sound": false },
+      "backAttack": { "anim": "backAttack", "windup": 3, "active": 5, "recover": 10, "reach": 36, "damage": 5, "knockdown": true, "behind": true },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 30, "depth": 12, "height": 60, "damage": 7, "knockdown": true }
+    }
+  }
+}

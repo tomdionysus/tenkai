@@ -1,0 +1,62 @@
+{
+  "comment": "Enemy types: arcade enemies of one kind come in palette variants of increasing strength; the sheets have one palette, so variants differ in health and speed. Attacks as the fighters take them. maxAttackers: at most this many attack at once; the rest circle at a distance.",
+  "maxAttackers": 2,
+  "types": {
+    "heninger": {
+      "atlas": "heninger", "hp": 16, "speed": 0.75, "width": 12, "range": 30, "points": 100,
+      "attacks": [
+        { "anim": "attack1", "windup": 14, "active": 4, "recover": 14, "reach": 36, "damage": 4 },
+        { "anim": "attack2", "windup": 10, "active": 4, "recover": 16, "reach": 34, "damage": 4 },
+        { "anim": "attack3", "windup": 10, "active": 4, "recover": 24, "reach": 38, "damage": 6, "knockdown": true }
+      ],
+      "runAttack": { "anim": "runAttack", "windup": 2, "active": 16, "recover": 14, "reach": 26, "damage": 6, "knockdown": true, "lunge": 3 },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 34, "depth": 10, "damage": 6, "knockdown": true }
+    },
+    "longmoan": {
+      "atlas": "longmoan", "hp": 20, "speed": 0.7, "width": 12, "range": 32, "points": 100,
+      "attacks": [
+        { "anim": "attack1", "windup": 14, "active": 4, "recover": 14, "reach": 40, "damage": 4 },
+        { "anim": "attack2", "windup": 12, "active": 4, "recover": 16, "reach": 36, "damage": 5 },
+        { "anim": "attack3", "windup": 10, "active": 5, "recover": 24, "reach": 34, "damage": 6, "knockdown": true }
+      ],
+      "runAttack": { "anim": "runAttack", "windup": 2, "active": 16, "recover": 14, "reach": 26, "damage": 6, "knockdown": true, "lunge": 3 },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 38, "depth": 10, "damage": 6, "knockdown": true }
+    },
+    "strobaya": {
+      "atlas": "strobaya", "hp": 40, "speed": 1.0, "width": 11, "range": 34, "points": 500, "female": true,
+      "attacks": [
+        { "anim": "attack1", "windup": 10, "active": 4, "recover": 10, "reach": 40, "damage": 5 },
+        { "anim": "attack2", "windup": 10, "active": 4, "recover": 12, "reach": 46, "damage": 5 },
+        { "anim": "attack3", "windup": 10, "active": 5, "recover": 20, "reach": 50, "damage": 8, "knockdown": true }
+      ],
+      "runAttack": { "anim": "runAttack", "windup": 2, "active": 18, "recover": 14, "reach": 30, "damage": 8, "knockdown": true, "lunge": 3.4 },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 40, "depth": 10, "damage": 8, "knockdown": true }
+    },
+    "skeleton": {
+      "atlas": "skeleton", "hp": 32, "speed": 1.2, "width": 11, "range": 34, "points": 500,
+      "attacks": [
+        { "anim": "attack1", "windup": 8, "active": 4, "recover": 8, "reach": 44, "damage": 5 },
+        { "anim": "attack2", "windup": 8, "active": 4, "recover": 10, "reach": 40, "damage": 5 },
+        { "anim": "attack3", "windup": 8, "active": 5, "recover": 18, "reach": 48, "damage": 7, "knockdown": true }
+      ],
+      "runAttack": { "anim": "runAttack", "windup": 2, "active": 16, "recover": 12, "reach": 30, "damage": 7, "knockdown": true, "lunge": 3.6 },
+      "jumpAttack": { "anim": "jumpAttack", "reach": 40, "depth": 10, "damage": 7, "knockdown": true }
+    },
+    "badbrother": {
+      "atlas": "badbrother", "hp": 64, "speed": 0.55, "width": 18, "range": 40, "points": 1000, "heavy": true,
+      "attacks": [
+        { "anim": "attack1", "windup": 22, "active": 5, "recover": 22, "reach": 52, "damage": 10, "knockdown": true, "power": 1.2 },
+        { "anim": "attack2", "windup": 18, "active": 5, "recover": 20, "reach": 56, "damage": 8 },
+        { "anim": "attack3", "windup": 12, "active": 5, "recover": 22, "reach": 40, "damage": 6, "knockdown": true }
+      ],
+      "runAttack": { "anim": "runAttack", "windup": 6, "active": 20, "recover": 20, "reach": 34, "damage": 10, "knockdown": true, "lunge": 2.6, "power": 1.2 }
+    }
+  },
+  "variants": {
+    "darkGreen": { "hp": 1, "speed": 1 },
+    "purple": { "hp": 1.25, "speed": 1.05 },
+    "lightGreen": { "hp": 1.4, "speed": 1.1 },
+    "red": { "hp": 1.6, "speed": 1.15 },
+    "storchinaya": { "hp": 0.8, "speed": 1 }
+  }
+}

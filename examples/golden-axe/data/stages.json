@@ -1,0 +1,438 @@
+{
+  "comment": "Stage layouts, after the arcade first two rounds (enemy order from the StrategyWiki walkthrough). floor: the walkable band of ground as [x, y] points along its top and bottom edges, linearly interpolated; a stage may have two levels, crossing dropAt from level 0 drops onto level 1. events: when the camera reaches at it stops scrolling until every wave has been cleared; each wave lists enemies (type, variant, side of the screen they enter from, ground y, delay in steps, wait = steps before they join the fight), thieves and villagers. Storchinaya (an amazon) is played by Strobaya; the Bizarrian mounts are left out.",
+  "stages": [
+    {
+      "name": "Wilderness",
+      "round": 1,
+      "music": "wilderness",
+      "image": "level1",
+      "width": 1536,
+      "height": 224,
+      "far": {
+        "image": "level1",
+        "x": 0,
+        "y": 224,
+        "w": 800,
+        "h": 104,
+        "parallax": 0.5,
+        "sky": "#5a6ea8"
+      },
+      "floor": [
+        {
+          "top": [
+            [
+              0,
+              138
+            ],
+            [
+              640,
+              140
+            ],
+            [
+              700,
+              150
+            ],
+            [
+              760,
+              160
+            ],
+            [
+              1100,
+              160
+            ],
+            [
+              1160,
+              98
+            ],
+            [
+              1536,
+              92
+            ]
+          ],
+          "bottom": [
+            [
+              0,
+              220
+            ],
+            [
+              1536,
+              220
+            ]
+          ]
+        }
+      ],
+      "start": {
+        "x": 40,
+        "y": 185
+      },
+      "intro": "alex",
+      "events": [
+        {
+          "at": 120,
+          "waves": [
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "side": "right",
+                  "y": 170
+                },
+                {
+                  "type": "longmoan",
+                  "side": "left",
+                  "y": 205,
+                  "delay": 40
+                }
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "variant": "purple",
+                  "side": "right",
+                  "y": 160
+                },
+                {
+                  "type": "longmoan",
+                  "variant": "purple",
+                  "side": "left",
+                  "y": 200,
+                  "delay": 30
+                }
+              ],
+              "thieves": [
+                {
+                  "pots": 2,
+                  "side": "left",
+                  "y": 188,
+                  "delay": 90
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 520,
+          "waves": [
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "side": "right",
+                  "y": 175
+                },
+                {
+                  "type": "strobaya",
+                  "variant": "storchinaya",
+                  "side": "right",
+                  "y": 205,
+                  "delay": 50
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 760,
+          "waves": [
+            {
+              "thieves": [
+                {
+                  "pots": 1,
+                  "side": "right",
+                  "y": 175
+                },
+                {
+                  "pots": 2,
+                  "side": "left",
+                  "y": 205,
+                  "delay": 40
+                }
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "side": "right",
+                  "y": 180
+                },
+                {
+                  "type": "longmoan",
+                  "side": "left",
+                  "y": 205,
+                  "delay": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 1216,
+          "boss": true,
+          "waves": [
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "variant": "lightGreen",
+                  "side": "left",
+                  "y": 160
+                },
+                {
+                  "type": "heninger",
+                  "variant": "lightGreen",
+                  "side": "right",
+                  "y": 205
+                },
+                {
+                  "type": "badbrother",
+                  "side": "right",
+                  "y": 130,
+                  "x": 1500,
+                  "wait": 420
+                },
+                {
+                  "type": "badbrother",
+                  "side": "right",
+                  "y": 200,
+                  "x": 1500,
+                  "wait": 480
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Turtle Village",
+      "round": 2,
+      "music": "turtle-village",
+      "image": "level2",
+      "width": 1536,
+      "height": 448,
+      "floor": [
+        {
+          "top": [
+            [
+              0,
+              96
+            ],
+            [
+              440,
+              96
+            ]
+          ],
+          "bottom": [
+            [
+              0,
+              226
+            ],
+            [
+              440,
+              226
+            ]
+          ]
+        },
+        {
+          "top": [
+            [
+              440,
+              214
+            ],
+            [
+              560,
+              250
+            ],
+            [
+              700,
+              278
+            ],
+            [
+              760,
+              282
+            ],
+            [
+              900,
+              254
+            ],
+            [
+              1200,
+              242
+            ],
+            [
+              1250,
+              180
+            ],
+            [
+              1536,
+              178
+            ]
+          ],
+          "bottom": [
+            [
+              440,
+              300
+            ],
+            [
+              700,
+              330
+            ],
+            [
+              1536,
+              330
+            ]
+          ]
+        }
+      ],
+      "dropAt": 440,
+      "start": {
+        "x": 40,
+        "y": 170
+      },
+      "events": [
+        {
+          "at": 300,
+          "waves": [
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "variant": "red",
+                  "side": "right",
+                  "y": 286
+                }
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "type": "longmoan",
+                  "variant": "red",
+                  "side": "right",
+                  "y": 300
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 520,
+          "waves": [
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "variant": "red",
+                  "side": "right",
+                  "y": 290
+                },
+                {
+                  "type": "longmoan",
+                  "variant": "red",
+                  "side": "left",
+                  "y": 300,
+                  "x": 470
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 760,
+          "waves": [
+            {
+              "villagers": [
+                {
+                  "kind": "woman",
+                  "y": 270
+                },
+                {
+                  "kind": "man",
+                  "y": 290,
+                  "delay": 20
+                },
+                {
+                  "kind": "man",
+                  "y": 260,
+                  "delay": 50
+                }
+              ],
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "side": "right",
+                  "y": 270,
+                  "delay": 80
+                },
+                {
+                  "type": "strobaya",
+                  "variant": "storchinaya",
+                  "side": "right",
+                  "y": 300,
+                  "delay": 100
+                }
+              ]
+            },
+            {
+              "thieves": [
+                {
+                  "pots": 3,
+                  "side": "right",
+                  "y": 285
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 1216,
+          "boss": true,
+          "waves": [
+            {
+              "enemies": [
+                {
+                  "type": "heninger",
+                  "side": "right",
+                  "y": 250
+                },
+                {
+                  "type": "strobaya",
+                  "side": "right",
+                  "y": 220,
+                  "x": 1500,
+                  "wait": 240
+                },
+                {
+                  "type": "strobaya",
+                  "side": "right",
+                  "y": 300,
+                  "x": 1500,
+                  "wait": 300
+                }
+              ]
+            },
+            {
+              "enemies": [
+                {
+                  "type": "skeleton",
+                  "side": "right",
+                  "y": 240
+                },
+                {
+                  "type": "strobaya",
+                  "variant": "purple",
+                  "side": "left",
+                  "y": 300,
+                  "delay": 40
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

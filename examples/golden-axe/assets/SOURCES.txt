@@ -1,0 +1,30 @@
+Golden Axe (Arcade, Sega 1989) sprite sheets
+Source: The Spriters Resource, https://www.spriters-resource.com/arcade/goldenaxe/
+Downloaded: 2026-10-08T22:07:51.319Z
+Copyright Sega. Fan rips for local, non-distributed use only.
+
+ax-battler.png  https://www.spriters-resource.com/media/assets/269/272279.png
+gilius-thunderhead.png  https://www.spriters-resource.com/media/assets/269/272278.png
+tyris-flare.png  https://www.spriters-resource.com/media/assets/269/272277.png
+bad-brother.png  https://www.spriters-resource.com/media/assets/151/154346.png
+chicken-leg-and-dragon.png  https://www.spriters-resource.com/media/assets/269/271921.png
+death-adder.png  https://www.spriters-resource.com/media/assets/151/154413.png
+heninger.png  https://www.spriters-resource.com/media/assets/151/154344.png
+longmoan.png  https://www.spriters-resource.com/media/assets/151/154345.png
+lt-bitter.png  https://www.spriters-resource.com/media/assets/151/154596.png
+skeleton.png  https://www.spriters-resource.com/media/assets/165/168318.png
+strobaya.png  https://www.spriters-resource.com/media/assets/151/154584.png
+level-1.png  https://www.spriters-resource.com/media/assets/565/585934.png
+level-2.png  https://www.spriters-resource.com/media/assets/209/211868.png
+level-3.png  https://www.spriters-resource.com/media/assets/565/585935.png
+level-4.png  https://www.spriters-resource.com/media/assets/565/585936.png
+level-5.png  https://www.spriters-resource.com/media/assets/565/585938.png
+alex.png  https://www.spriters-resource.com/media/assets/152/154795.png
+ending.png  https://www.spriters-resource.com/media/assets/118/120690.png
+font.png  https://www.spriters-resource.com/media/assets/105/108113.png
+magic-bottle.png  https://www.spriters-resource.com/media/assets/214/217095.png
+map.png  https://www.spriters-resource.com/media/assets/90/93405.png
+npcs.png  https://www.spriters-resource.com/media/assets/270/272972.png
+select-screen.png  https://www.spriters-resource.com/media/assets/101/103905.png
+title.png  https://adb.arcadeitalia.net/media/mame.current/titles/goldnaxe.png
+           (Arcade Database: the MAME title-screen capture for the goldnaxe ROM set, 320x224, lossless)

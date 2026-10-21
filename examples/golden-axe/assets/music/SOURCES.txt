@@ -1,0 +1,12 @@
+Golden Axe (System 16B) (Arcade) gamerip, 1989. Music by Toru Nakabayashi. Copyright Sega.
+Source: https://downloads.khinsider.com/game-soundtracks/album/golden-axe-system-16b-arcade
+Local, non-distributed use only.
+
+coin.mp3            01. Coin
+player-select.mp3   02. The Battle (Player Select)
+wilderness.mp3      03. Wilderness (Round 1)
+battlefield.mp3     04. Battlefield (Boss)
+thief.mp3           05. Thief's Theme (Bonus)
+old-map.mp3         06. Old Map (Map)
+turtle-village.mp3  07. Turtle Village 1 (Round 2)
+game-over.mp3       14. Game Over
