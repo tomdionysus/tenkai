@@ -5,7 +5,7 @@ David Whittaker) is an isometric Amiga game: the crew of space station Beacon 04
 ten programmable droids, against the plasmodian spores eating through the hull, inside with weapons and outside in
 spacesuits with jetpacks, while the station's systems are kept from self-destruct. The remake was reverse engineered
 from the original's own 68000 code and data (disassembled, and run in the emulated Amiga of the Amiga kit) and built
-on Tenkai: the game runs in a Node server (`server/index.mjs`, Wreckers' own code, no Tenkai in it), and the page is
+on Tenkai: the game runs in a Node server (`server/index.mjs`, on Tenkai's server kit), and the page is
 a Tenkai client that draws what the server sends and sends what its player holds and does. Up to three players, one
 per officer, play at once.
 
@@ -16,7 +16,7 @@ Rules that hold for all of it:
   emulator) and `dist/` (the built bundle) are git-ignored: they hold copyrighted material or what is built from
   it and are never committed or published. `data/` (graphics, map, texts, sounds, generated from the disk
   by the tools) is tracked, as every remake's converted assets are, so a clone runs without the disk.
-- Tenkai is a client-side framework: nothing of the game's logic is Tenkai's. Mechanisms another game would need with
+- Nothing of the game's rules is Tenkai's. Mechanisms another game would need with
   different data go into `lib/` (extend, never change what other games get); what makes it Wreckers stays here.
   Tooling whose only purpose is remaking a game lives in the Amiga kit, not in `lib/`.
 - One class per file, named after it; no free functions beyond trivial private helpers; no god classes;
@@ -37,6 +37,14 @@ Rules that hold for all of it:
 - What the user reports seeing is taken as correct and investigated as reported.
 
 Finished work is recorded in `COMPLETED.md`.
+
+## Reported, not yet reproduced
+
+- Occlusion: the player's officer drawn in front of the bulkhead between the yellow-tiled room (zone 0) and the
+  corridor (zone 7) while walking behind it, seen in play. Standing in that doorway (1276, 372) he is hidden
+  correctly, the zone0 and zone7 pieces of that bulkhead have identical masks, and the server and client agree on
+  his zone through a crossing, so the fault is transient. A debug mode (`?occlusion`) logging every frame where an
+  occluder overlapping him is skipped or leaves him showing would catch it when it happens.
 
 ## Layout
 
