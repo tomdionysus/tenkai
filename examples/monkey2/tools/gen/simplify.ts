@@ -1,12 +1,23 @@
 // Tidy the relooper's output into natural code: drop breaks and continues that only go where control would
 // fall anyway, unwrap blocks nothing breaks out of, drop unused labels, and turn loops that test at the top
 // into while loops. Each rewrite keeps the meaning.
+import type { Cond } from './decode.ts'
+import type { Node } from './structure.ts'
+
+/** Where control goes after a statement: on to the next one, or at the end of a list, out by a break or continue. */
+interface Fall {
+  break?: string
+  continue?: string | null
+  stmt?: boolean
+}
+
+type LoopNode = Extract<Node, { t: 'loop' }>
 
 /** Simplify a statement list; `fall` is where falling off its end goes: { break: label } | { continue: label } | null (return). */
-function simplify (list, fall) {
-  var out = []
+function simplify (list: Node[], fall: Fall | null): Node[] {
+  var out: Node[] = []
   for (var i = 0; i < list.length; i++) {
-    var n = list[i]
+    var n: Node | Node[] = list[i]
     var tail = i === list.length - 1
     var next = tail ? fall : { stmt: true }
     n = node(n, next)
@@ -21,14 +32,14 @@ function simplify (list, fall) {
   return out
 }
 
-function same (n, fall) {
+function same (n: Node, fall: Fall | null): boolean {
   if (!fall) return n.t === 'return'
   if (fall.break) return n.t === 'break' && n.label === fall.break
   if (fall.continue) return n.t === 'continue' && n.label === fall.continue
   return false
 }
 
-function node (n, fall) {
+function node (n: Node, fall: Fall | null): Node | Node[] {
   switch (n.t) {
     case 'if': {
       var then = simplify(n.then, fall)
@@ -48,7 +59,7 @@ function node (n, fall) {
     }
     case 'loop': {
       var lb = simplify(n.body, { continue: n.label })
-      var loop = { t: 'loop', label: n.label, body: lb }
+      var loop: LoopNode = { t: 'loop', label: n.label, body: lb }
       return whileLoop(loop, fall)
     }
     case 'override':
@@ -58,7 +69,7 @@ function node (n, fall) {
 }
 
 /** while (true) { if (!c) break out; ... } is while (c) { ... } when `out` is where the loop falls to. */
-function whileLoop (loop, fall) {
+function whileLoop (loop: LoopNode, fall: Fall | null): Node {
   var first = loop.body[0]
   if (first && first.t === 'if' && !first.else.length && first.then.length === 1 && first.then[0].t === 'break' && fall && fall.break === first.then[0].label) {
     return { t: 'while', label: loop.label, cond: negate(first.cond), body: loop.body.slice(1) }
@@ -66,23 +77,23 @@ function whileLoop (loop, fall) {
   return loop
 }
 
-function negate (c) {
+function negate (c: Cond): Cond {
   if (c.k === 'not') return c.a
   return { k: 'not', a: c }
 }
 
-function uses (list, label) {
+function uses (list: Node[], label: string | null): boolean {
   for (var n of list) {
     if ((n.t === 'break' || n.t === 'continue') && n.label === label) return true
-    if (n.then && uses(n.then, label)) return true
-    if (n.else && uses(n.else, label)) return true
-    if (n.body && uses(n.body, label)) return true
+    if (n.t === 'if' && uses(n.then, label)) return true
+    if (n.t === 'if' && uses(n.else, label)) return true
+    if ((n.t === 'loop' || n.t === 'while' || n.t === 'block' || n.t === 'override') && uses(n.body, label)) return true
   }
   return false
 }
 
 /** Drop the labels of loops and blocks that nothing names, and of breaks and continues that target the innermost loop. */
-function unlabel (list, innermost) {
+function unlabel (list: Node[], innermost: string | null): Node[] {
   for (var n of list) {
     if (n.t === 'loop' || n.t === 'while') {
       unlabel(n.body, n.label)

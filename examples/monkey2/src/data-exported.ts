@@ -1,14 +1,28 @@
 import { IndexedSurface } from '../../../index.ts'
+import type { CharsetExport, CharsetModel, CostumeExport, CostumeModel, ExportImage, GameData, GameExport, Glyph, Image, ImageEntry, Maxs, ObjectTables, RoomExport, RoomModel, Song } from './types.ts'
+
+/** Reads a file of the export: a JSON value for a .json path, an image for a .png path, or a promise of either. */
+export type ExportReader = (path: string) => unknown
+
 /**
- * The game's data from the export (tools/export.js): JSON, and PNGs whose grey values are palette indices,
+ * The game's data from the export (tools/export.ts): JSON, and PNGs whose grey values are palette indices,
  * costume colours or z-plane bits. It gives the engine the same models as OriginalData, built from those files.
  *
  * The files are loaded before the game starts, by `ExportedData.load(read)`, where `read(path)` returns a JSON
  * value for .json paths and { width, height, channels, data } for .png paths. Node reads them with fs and
- * tools/png.js; the browser fetches them and decodes images through a canvas.
+ * tools/png.ts; the browser fetches them and decodes images through a canvas.
  */
-class ExportedData {
-  constructor (game, files) {
+class ExportedData implements GameData {
+  declare game: GameExport
+  /** The export's files by path, as read */
+  declare files: Record<string, unknown>
+  declare maxs: Maxs
+  declare roomNames: Record<number, string>
+  declare objects: ObjectTables
+  declare rooms: Record<number, RoomModel | null>
+  declare costumes: Record<number, CostumeModel | null>
+
+  constructor (game: GameExport, files: Record<string, unknown>) {
     this.game = game
     this.files = files
     this.maxs = game.maxs
@@ -24,11 +38,12 @@ class ExportedData {
   }
 
   /** Load every file the game needs, then return the data. */
-  static async load (read) {
-    var game = await read('game.json')
-    var files = {}
-    var jobs = []
-    var want = (p) => jobs.push(Promise.resolve(read(p)).then((v) => { files[p] = v }))
+  static async load (read: ExportReader): Promise<ExportedData> {
+    // game.json is the export's own, written by tools/export.ts
+    var game = await read('game.json') as GameExport
+    var files: Record<string, unknown> = {}
+    var jobs: Array<Promise<void>> = []
+    var want = (p: string) => jobs.push(Promise.resolve(read(p)).then((v) => { files[p] = v }))
     for (var n of game.rooms) {
       var r = 'rooms/' + pad(n, 3)
       want(r + '.json')
@@ -48,32 +63,35 @@ class ExportedData {
     return new ExportedData(game, files)
   }
 
-  hasRoom (n) { return this.game.rooms.includes(n) }
+  hasRoom (n: number): boolean { return this.game.rooms.includes(n) }
 
-  room (n) {
+  room (n: number): RoomModel | null {
     if (this.rooms[n] === undefined) {
       var p = 'rooms/' + pad(n, 3)
-      var json = this.files[p + '.json']
-      this.rooms[n] = json ? roomFromExport(json, this.files[p + '.png'], this.files[p + '-masks.png']) : null
+      // The export's own files: the room's JSON and its atlases
+      var json = this.files[p + '.json'] as RoomExport | undefined
+      this.rooms[n] = json ? roomFromExport(json, this.files[p + '.png'] as ExportImage, this.files[p + '-masks.png'] as ExportImage) : null
     }
     return this.rooms[n]
   }
 
-  costume (n) {
+  costume (n: number): CostumeModel | null {
     if (this.costumes[n] === undefined) {
       var p = 'costumes/' + pad(n, 3)
-      var json = this.files[p + '.json']
-      this.costumes[n] = json ? costumeFromExport(json, this.files[p + '.png']) : null
+      // The export's own files: the costume's JSON and its sheet
+      var json = this.files[p + '.json'] as CostumeExport | undefined
+      this.costumes[n] = json ? costumeFromExport(json, this.files[p + '.png'] as ExportImage) : null
     }
     return this.costumes[n]
   }
 
-  charset (n) {
-    var json = this.files['charsets/' + n + '.json']
+  charset (n: number): CharsetModel | null {
+    // The export's own files: the charset's JSON and its sheet
+    var json = this.files['charsets/' + n + '.json'] as CharsetExport | undefined
     if (!json) return null
-    var png = this.files['charsets/' + n + '.png']
+    var png = this.files['charsets/' + n + '.png'] as ExportImage
     var sheet = new IndexedSurface({ width: png.width, height: png.height, pixels: png.data })
-    var glyphs = {}
+    var glyphs: Record<string, Glyph> = {}
     for (var code in json.glyphs) {
       var g = json.glyphs[code]
       // Each glyph cut out of the sheet onto its own opaque surface, which the charset draws from
@@ -84,16 +102,17 @@ class ExportedData {
     return { height: json.height, colorMap: json.colorMap, glyphs }
   }
 
-  song (n) { return this.files['songs/' + pad(n, 3) + '.json'] || null }
+  // The export's own file: the song's timing
+  song (n: number): Song | null { return (this.files['songs/' + pad(n, 3) + '.json'] as Song | undefined) || null }
 
   /** There is no bytecode in the export: every script is generated JavaScript. */
-  script () { return null }
+  script (): Uint8Array | null { return null }
 }
 
-function pad (n, width) { return String(n).padStart(width, '0') }
+function pad (n: number, width: number): string { return String(n).padStart(width, '0') }
 
-/** Cut an image out of a room's atlases, back into the decoded form gfx.js produces. */
-function imageFromAtlas (entry, atlas, maskAtlas) {
+/** Cut an image out of a room's atlases, back into the decoded form gfx.ts produces. */
+function imageFromAtlas (entry: ImageEntry, atlas: ExportImage, maskAtlas: ExportImage): Image {
   var w = entry.width
   var h = entry.height
   var pixels = new Uint8Array(w * h)
@@ -105,21 +124,22 @@ function imageFromAtlas (entry, atlas, maskAtlas) {
       opaque[y * w + x] = atlas.data[i * 2 + 1] ? 1 : 0
     }
   }
-  var masks = []
+  var masks: Image['masks'] = []
   for (var p in entry.planes) {
     var strips = entry.planes[p]
+    var plane = Number(p)
     if (strips === null) {
-      masks[p] = null
+      masks[plane] = null
       continue
     }
-    masks[p] = strips.map((has, s) => {
+    masks[plane] = strips.map((has, s) => {
       if (!has) return null
       var rows = new Uint8Array(h)
       for (var y2 = 0; y2 < h; y2++) {
         var bits = 0
         for (var b = 0; b < 8; b++) {
           var x2 = s * 8 + b
-          if (x2 < w && (maskAtlas.data[(entry.y + y2) * maskAtlas.width + entry.x + x2] & (1 << (p - 1)))) bits |= 0x80 >> b
+          if (x2 < w && (maskAtlas.data[(entry.y + y2) * maskAtlas.width + entry.x + x2] & (1 << (plane - 1)))) bits |= 0x80 >> b
         }
         rows[y2] = bits
       }
@@ -129,8 +149,10 @@ function imageFromAtlas (entry, atlas, maskAtlas) {
   return { width: w, height: h, pixels, opaque, transparentStrips: Uint8Array.from(entry.transparentStrips), masks }
 }
 
-function roomFromExport (json, atlas, maskAtlas) {
-  var cut = (entry) => entry ? imageFromAtlas(entry, atlas, maskAtlas) : null
+function roomFromExport (json: RoomExport, atlas: ExportImage, maskAtlas: ExportImage): RoomModel {
+  function cut (entry: ImageEntry): Image
+  function cut (entry: ImageEntry | null): Image | null
+  function cut (entry: ImageEntry | null): Image | null { return entry ? imageFromAtlas(entry, atlas, maskAtlas) : null }
   return {
     number: json.number,
     width: json.width,
@@ -147,7 +169,7 @@ function roomFromExport (json, atlas, maskAtlas) {
     hasExit: json.hasExit,
     background: cut(json.background),
     objects: json.objects.map((o) => {
-      var images = {}
+      var images: Record<string, Image> = {}
       for (var state in o.images) images[state] = cut(o.images[state])
       return Object.assign({}, o, {
         room: json.number,
@@ -160,7 +182,7 @@ function roomFromExport (json, atlas, maskAtlas) {
   }
 }
 
-function costumeFromExport (json, sheet) {
+function costumeFromExport (json: CostumeExport, sheet: ExportImage): CostumeModel {
   return {
     numAnim: json.numAnim,
     mirror: json.mirror,
@@ -185,8 +207,8 @@ function costumeFromExport (json, sheet) {
   }
 }
 
-function numberKeys (obj) {
-  var out = {}
+function numberKeys<T> (obj: Record<string, T>): Record<number, T> {
+  var out: Record<number, T> = {}
   for (var k in obj) out[Number(k)] = obj[k]
   return out
 }

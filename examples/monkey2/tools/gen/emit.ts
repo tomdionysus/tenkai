@@ -8,9 +8,11 @@
 //   - globals are V[n] (an Int32Array, so arithmetic wraps as SCUMM's does), bit variables bit(n), locals L[n]
 //   - comparisons are made on 16-bit values, as SCUMM makes them
 //   - a cutscene override is a labelled try block; skipping the cutscene throws into it
-import { simplify, unlabel } from './simplify.js'
+import { simplify, unlabel } from './simplify.ts'
+import type { Cond, Expr, Instruction, StmtIns, Sub, SubList, VarExpr, WaitIns } from './decode.ts'
+import type { Node } from './structure.ts'
 
-const VAR_NAMES = {
+const VAR_NAMES: Record<number, string> = {
   0: 'KEYPRESS', 1: 'EGO', 2: 'CAMERA_POS_X', 3: 'HAVE_MSG', 4: 'ROOM', 5: 'OVERRIDE', 6: 'MACHINE_SPEED', 7: 'ME',
   8: 'NUM_ACTOR', 9: 'CURRENT_LIGHTS', 10: 'CURRENTDRIVE', 11: 'TMR_1', 12: 'TMR_2', 13: 'TMR_3', 14: 'MUSIC_TIMER',
   15: 'ACTOR_RANGE_MIN', 16: 'ACTOR_RANGE_MAX', 17: 'CAMERA_MIN_X', 18: 'CAMERA_MAX_X', 19: 'TIMER_NEXT',
@@ -33,18 +35,21 @@ const REENTRANT = new Set([
 ])
 
 // Arithmetic that SCUMM does in place on its result variable
-const ASSIGN = { move: '=', add: '+=', subtract: '-=', multiply: '*=', and: '&=', or: '|=' }
+const ASSIGN: Record<string, string> = { move: '=', add: '+=', subtract: '-=', multiply: '*=', and: '&=', or: '|=' }
 
 class Emitter {
+  declare lines: string[]
+  declare depth: number
+
   constructor () {
     this.lines = []
     this.depth = 1
   }
 
-  line (s) { this.lines.push('  '.repeat(this.depth) + s) }
+  line (s: string): void { this.lines.push('  '.repeat(this.depth) + s) }
 
   /** A variable as an expression, read (with Monkey Island 2's copy-protection remap) or as a target. */
-  varRef (ref, read) {
+  varRef (ref: VarExpr, read: boolean): string | { bit: string } {
     var v = ref.v
     var index = ref.index ? ' + ' + this.expr(ref.index) : ''
     if (!(v & 0xF000)) {
@@ -57,18 +62,18 @@ class Emitter {
     throw new Error('bad variable ' + v)
   }
 
-  read (ref) {
+  read (ref: VarExpr): string {
     var r = this.varRef(ref, true)
     return typeof r === 'string' ? r : 'bit(' + r.bit + ')'
   }
 
-  assign (ref, valueJs) {
+  assign (ref: VarExpr, valueJs: string): string {
     var r = this.varRef(ref, false)
     if (typeof r === 'string') return r + ' = ' + valueJs
     return 'setBit(' + r.bit + ', ' + valueJs + ')'
   }
 
-  expr (e) {
+  expr (e: Expr | Sub): string {
     switch (e.k) {
       case 'num': return String(e.v)
       case 'var': return this.read(e)
@@ -82,7 +87,7 @@ class Emitter {
   }
 
   /** A comparison, on 16-bit values as SCUMM compares. */
-  cond (c) {
+  cond (c: Cond): string {
     switch (c.k) {
       case 'and': return this.cond(c.a) + ' && ' + this.cond(c.b)
       case 'not': return '!(' + this.cond(c.a) + ')'
@@ -93,25 +98,26 @@ class Emitter {
         return a + ' ' + (c.op === '==' ? '===' : c.op === '!=' ? '!==' : c.op) + ' ' + b
       }
     }
-    throw new Error('bad condition ' + c.k)
+    // Only reached by a malformed tree
+    throw new Error('bad condition ' + (c as Cond).k)
   }
 
   /** An instruction used for its value: a test, or an operation inside an expression. */
-  callExpr (ins) {
+  callExpr (ins: StmtIns): string {
     var call = (ins.k === 'stmt' && REENTRANT.has(ins.name) ? 'yield * game.' : 'game.') + ins.name + '(' + this.args(ins.args) + ')'
     // An operation inside an expression stores its result as usual, and the expression takes variable 0
     if (ins.result) return '(' + this.assign(ins.result, call) + ', V[KEYPRESS])'
     return REENTRANT.has(ins.name) ? '(' + call + ')' : call
   }
 
-  args (args) { return args.map((a) => this.expr(a)).join(', ') }
+  args (args: Expr[]): string { return args.map((a) => this.expr(a)).join(', ') }
 
   /** Chained sub-operations: game.actor(a).costume(1).talkColor(15) */
-  chain (head, subs) {
-    return head + subs.items.map((p) => '.' + p.name + '(' + this.args(p.args) + ')').join('')
+  chain (head: string, subs: Expr): string {
+    return head + (subs as SubList).items.map((p) => '.' + p.name + '(' + this.args(p.args) + ')').join('')
   }
 
-  stmt (ins) {
+  stmt (ins: StmtIns | WaitIns | { k: 'endOverride' }): void {
     switch (ins.k) {
       case 'wait': return this.line('while (game.' + ins.name + '(' + this.args(ins.args) + ')) yield')
       case 'endOverride': return this.line('game.endOverride()')
@@ -163,22 +169,22 @@ class Emitter {
     return this.line('game.' + name + '(' + this.args(a) + ')')
   }
 
-  exprStatement (e) {
+  exprStatement (e: Expr): string {
     if (e.k === 'call') return this.callExpr(e.ins)
     return this.expr(e)
   }
 
   // A variable reference passed to the runtime itself, for setVarRange
-  quoteRef (ref) {
+  quoteRef (ref: VarExpr): string {
     var r = this.varRef(ref, false)
     return typeof r === 'string' ? "'" + r + "'" : "'bit:" + r.bit + "'"
   }
 
-  nodes (list) {
+  nodes (list: Node[]): void {
     for (var n of list) this.node(n)
   }
 
-  node (n) {
+  node (n: Node): void {
     switch (n.t) {
       case 'ins': return this.stmt(n.ins)
       case 'yield': return this.line('yield')
@@ -227,17 +233,18 @@ class Emitter {
         this.depth--
         return this.line('}')
     }
-    throw new Error('bad node ' + n.t)
+    // Only reached by a malformed tree
+    throw new Error('bad node ' + (n as Node).t)
   }
 
-  indent (list) {
+  indent (list: Node[]): void {
     this.depth++
     this.nodes(list)
     this.depth--
   }
 }
 
-function jsString (bytes) {
+function jsString (bytes: number[]): string {
   var s = "'"
   for (var b of bytes) {
     if (b === 0x27) s += "\\'"
@@ -253,7 +260,7 @@ function jsString (bytes) {
  * in a loop. Any shape of control flow works, and a skipped cutscene resumes at its block. Only a few scripts
  * need this.
  */
-function emitStateMachine (name, list, endAt) {
+function emitStateMachine (name: string, list: Instruction[], endAt: number): string {
   var e = new Emitter()
   var targets = new Set([list.length ? list[0].at : endAt])
   for (var ins of list) {
@@ -327,7 +334,7 @@ function emitStateMachine (name, list, endAt) {
 }
 
 /** The source of one script as a generator function. */
-function emitFunction (name, tree) {
+function emitFunction (name: string, tree: Node[]): string {
   var e = new Emitter()
   e.nodes(unlabel(simplify(tree, null), null))
   return 'function * ' + name + ' (game, L) {\n' + e.lines.join('\n') + '\n}'

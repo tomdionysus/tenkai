@@ -8,50 +8,69 @@
  * v5 BOXD and BOXM blocks, where a box is 20 bytes: four int16 corner pairs, then the mask, the flags and a
  * uint16 scale (with the top bit set, a scale slot instead).
  */
+import type { Box, Point } from './types.ts'
+
 const INVALID_BOX = 0
 
 const FLAGS = { xFlip: 0x08, yFlip: 0x10, playerOnly: 0x20, locked: 0x40, invisible: 0x80 }
 
+/** A box's four corners. */
+export type Corners = Pick<Box, 'ul' | 'ur' | 'lr' | 'll'>
+
+/** A scale slot: the scale at two points, interpolated between them. */
+export interface ScaleSlot {
+  x1: number
+  y1: number
+  scale1: number
+  x2: number
+  y2: number
+  scale2: number
+}
+
 class Boxes {
+  declare list: Box[]
+  declare matrix: Uint8Array
+  declare scaleSlots: ScaleSlot[]
+
   /**
-   * @param {object[]} list The boxes
-   * @param {number[]} matrix The routing matrix
+   * @param list The boxes
+   * @param matrix The routing matrix
    */
-  constructor (list, matrix) {
+  constructor (list: Box[] | null, matrix: ArrayLike<number> | null) {
     // Copied, because scripts change box flags and scales
     this.list = (list || []).map((b) => Object.assign({}, b))
     this.matrix = matrix && matrix.length ? Uint8Array.from(matrix) : new Uint8Array([0xFF])
     this.scaleSlots = []
   }
 
-  get count () { return this.list.length }
+  get count (): number { return this.list.length }
 
-  box (n) { return n >= 0 && n < this.list.length ? this.list[n] : null }
+  box (n: number): Box | null { return n >= 0 && n < this.list.length ? this.list[n] : null }
 
-  coords (n) { return this.list[n] }
+  coords (n: number): Box { return this.list[n] }
 
-  mask (n) { var b = this.box(n); return b ? b.mask : 0 }
-  flags (n) { var b = this.box(n); return b ? b.flags : 0 }
-  setFlags (n, value) { var b = this.box(n); if (b) b.flags = value & 0xFF }
-  boxScale (n) { var b = this.box(n); return b ? b.scale : 255 }
-  setScale (n, value) { var b = this.box(n); if (b) b.scale = value & 0xFFFF }
+  mask (n: number): number { var b = this.box(n); return b ? b.mask : 0 }
+  flags (n: number): number { var b = this.box(n); return b ? b.flags : 0 }
+  setFlags (n: number, value: number): void { var b = this.box(n); if (b) b.flags = value & 0xFF }
+  boxScale (n: number): number { var b = this.box(n); return b ? b.scale : 255 }
+  setScale (n: number, value: number): void { var b = this.box(n); if (b) b.scale = value & 0xFFFF }
 
-  setScaleSlot (slot, x1, y1, scale1, x2, y2, scale2) {
+  setScaleSlot (slot: number, x1: number, y1: number, scale1: number, x2: number, y2: number, scale2: number): void {
     this.scaleSlots[slot - 1] = { x1, y1, scale1, x2, y2, scale2 }
   }
 
   /** The scale (1 to 255) for an actor at (x, y) in a box. */
-  scale (box, x, y) {
+  scale (box: number, x: number, y: number): number {
     if (!this.box(box)) return 255
     var scale = this.boxScale(box)
     if (scale & 0x8000) return this.scaleFromSlot((scale & 0x7FFF) + 1, x, y)
     return scale
   }
 
-  scaleFromSlot (slot, x, y) {
+  scaleFromSlot (slot: number, x: number, y: number): number {
     var s = this.scaleSlots[slot - 1]
     if (!s) return 255
-    var scale
+    var scale: number
     var scaleY = 0
     if (s.y1 !== s.y2) {
       if (y < 0) y = 0
@@ -67,7 +86,7 @@ class Boxes {
   }
 
   /** Whether a point is inside a box (with a little tolerance for boxes that are lines). */
-  contains (box, x, y) {
+  contains (box: number, x: number, y: number): boolean {
     if (box < 0 || box === INVALID_BOX || !this.box(box)) return false
     var b = this.coords(box)
     var pts = [b.ul, b.ur, b.lr, b.ll]
@@ -82,7 +101,7 @@ class Boxes {
   }
 
   /** The closest point on a box's edges to (x, y), and its squared distance. */
-  closestPoint (box, x, y) {
+  closestPoint (box: number, x: number, y: number): { x: number, y: number, dist: number } {
     var b = this.coords(box)
     var p = { x, y }
     var best = { x: 0, y: 0, dist: 0xFFFFFF }
@@ -95,7 +114,7 @@ class Boxes {
   }
 
   /** The next box to walk into from one box on the way to another, or -1 if there is no way. */
-  nextBox (from, to) {
+  nextBox (from: number, to: number): number {
     if (from === to) return to
     if (to === INVALID_BOX) return -1
     if (from === INVALID_BOX) return to
@@ -115,10 +134,10 @@ class Boxes {
   }
 
   /** Rebuild the matrix after scripts change box flags: shortest routes between all boxes. */
-  createMatrix () {
+  createMatrix (): void {
     var num = this.count
-    var dist = []
-    var next = []
+    var dist: number[][] = []
+    var next: number[][] = []
     for (var i = 0; i < num; i++) {
       dist.push([])
       next.push([])
@@ -138,7 +157,7 @@ class Boxes {
         }
       }
     }
-    var out = []
+    var out: number[] = []
     for (i = 0; i < num; i++) {
       out.push(0xFF)
       for (j = 0; j < num; j++) {
@@ -154,10 +173,10 @@ class Boxes {
     this.matrix = new Uint8Array(out)
   }
 
-  neighbours (n1, n2) {
+  neighbours (n1: number, n2: number): boolean {
     if ((this.flags(n1) & FLAGS.invisible) || (this.flags(n2) & FLAGS.invisible)) return false
-    var box2 = this.coords(n1)
-    var box = this.coords(n2)
+    var box2: Corners = this.coords(n1)
+    var box: Corners = this.coords(n2)
     for (var j = 0; j < 4; j++) {
       for (var k = 0; k < 4; k++) {
         if (sharesEdge(box2, box, 'x', 'y')) return true
@@ -171,7 +190,7 @@ class Boxes {
 }
 
 // Whether two boxes' top edges lie on the same line of constant `a` and overlap along `b`
-function sharesEdge (box2, box, a, b) {
+function sharesEdge (box2: Corners, box: Corners, a: 'x' | 'y', b: 'x' | 'y'): boolean {
   if (!(box2.ur[a] === box2.ul[a] && box.ul[a] === box2.ul[a] && box.ur[a] === box2.ul[a])) return false
   var b2lo = Math.min(box2.ur[b], box2.ul[b])
   var b2hi = Math.max(box2.ur[b], box2.ul[b])
@@ -180,30 +199,30 @@ function sharesEdge (box2, box, a, b) {
   return !(bhi < b2lo || blo > b2hi || ((blo === b2hi || bhi === b2lo) && b2hi !== b2lo && blo !== bhi))
 }
 
-function rotate (b) {
+function rotate (b: Corners): Corners {
   return { ul: b.ur, ur: b.lr, lr: b.ll, ll: b.ul }
 }
 
-function eq (a, b) { return a.x === b.x && a.y === b.y }
+function eq (a: Point, b: Point): boolean { return a.x === b.x && a.y === b.y }
 
-function compareSlope (p1, p2, p3) {
+function compareSlope (p1: Point, p2: Point, p3: Point): boolean {
   return (p2.y - p1.y) * (p3.x - p1.x) <= (p3.y - p1.y) * (p2.x - p1.x)
 }
 
 /** Integer division truncating towards zero, as C does. */
-function idiv (a, b) { return (a / b) | 0 }
+function idiv (a: number, b: number): number { return (a / b) | 0 }
 
-function closestPtOnLine (s, e, p) {
+function closestPtOnLine (s: Point, e: Point, p: Point): Point {
   var lxdiff = e.x - s.x
   var lydiff = e.y - s.y
-  var r
+  var r: Point
   if (e.x === s.x) {
     r = { x: s.x, y: p.y }
   } else if (e.y === s.y) {
     r = { x: p.x, y: s.y }
   } else {
     var dist = lxdiff * lxdiff + lydiff * lydiff
-    var a, b, c
+    var a: number, b: number, c: number
     if (Math.abs(lxdiff) > Math.abs(lydiff)) {
       a = idiv(s.x * lydiff, lxdiff)
       b = idiv(p.x * lxdiff, lydiff)
@@ -233,14 +252,14 @@ function closestPtOnLine (s, e, p) {
 }
 
 /** Read v5 BOXD and BOXM block contents into a list of boxes and a matrix. */
-function boxesModel (boxd, boxm) {
-  var list = []
+function boxesModel (boxd: Uint8Array | null, boxm: Uint8Array | null): { list: Box[], matrix: number[] } {
+  var list: Box[] = []
   if (boxd && boxd.length >= 2) {
     var v = new DataView(boxd.buffer, boxd.byteOffset, boxd.byteLength)
     var count = v.getUint16(0, true)
     for (var n = 0; n < count; n++) {
       var b = 2 + n * 20
-      var p = (o) => ({ x: v.getInt16(b + o, true), y: v.getInt16(b + o + 2, true) })
+      var p = (o: number) => ({ x: v.getInt16(b + o, true), y: v.getInt16(b + o + 2, true) })
       list.push({ ul: p(0), ur: p(4), lr: p(8), ll: p(12), mask: boxd[b + 16], flags: boxd[b + 17], scale: v.getUint16(b + 18, true) })
     }
   }

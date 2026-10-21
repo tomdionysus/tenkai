@@ -1,22 +1,23 @@
 // Decompile SCUMM v5 bytecode into readable pseudo-code, one instruction per line.
 //
 // Usage:
-//   node tools/descumm.js global <n>            a global script
-//   node tools/descumm.js local <room> <n>      a room's local script (200 and up)
-//   node tools/descumm.js entry|exit <room>     a room's entry or exit script
-//   node tools/descumm.js object <room> <obj>   every verb of an object
-//   node tools/descumm.js all                   everything, into build/scripts/
+//   npx tsx tools/descumm.ts global <n>            a global script
+//   npx tsx tools/descumm.ts local <room> <n>      a room's local script (200 and up)
+//   npx tsx tools/descumm.ts entry|exit <room>     a room's entry or exit script
+//   npx tsx tools/descumm.ts object <room> <obj>   every verb of an object
+//   npx tsx tools/descumm.ts all                   everything, into build/scripts/
 //
 // Output stays local: it contains the game's text.
 import fs from 'fs'
 import path from 'path'
-import { Resources, findBlock, u16 } from '../src/resources.js'
+import { Resources, findBlock, u16 } from '../src/resources.ts'
+import type { Room, RoomObject } from '../src/resources.ts'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const VAR_NAMES = {
+const VAR_NAMES: Record<number, string> = {
   0: 'KEYPRESS', 1: 'EGO', 2: 'CAMERA_POS_X', 3: 'HAVE_MSG', 4: 'ROOM', 5: 'OVERRIDE', 6: 'MACHINE_SPEED', 7: 'ME',
   8: 'NUM_ACTOR', 9: 'CURRENT_LIGHTS', 10: 'CURRENTDRIVE', 11: 'TMR_1', 12: 'TMR_2', 13: 'TMR_3', 14: 'MUSIC_TIMER',
   15: 'ACTOR_RANGE_MIN', 16: 'ACTOR_RANGE_MAX', 17: 'CAMERA_MIN_X', 18: 'CAMERA_MAX_X', 19: 'TIMER_NEXT',
@@ -36,21 +37,32 @@ const P1 = 0x80
 const P2 = 0x40
 const P3 = 0x20
 
+/** An instruction's address and text. */
+interface Line {
+  at: number
+  text: string
+}
+
 class Decoder {
-  constructor (code, start, end) {
+  declare code: Uint8Array
+  declare pc: number
+  declare end: number
+  declare op: number
+
+  constructor (code: Uint8Array, start: number, end: number) {
     this.code = code
     this.pc = start
     this.end = end
   }
 
-  byte () {
+  byte (): number {
     if (this.pc >= this.code.length) throw new Error('ran off the end of the code')
     return this.code[this.pc++]
   }
-  word () { var lo = this.byte(); return lo | (this.byte() << 8) }
-  sword () { var v = this.word(); return v >= 0x8000 ? v - 0x10000 : v }
+  word (): number { var lo = this.byte(); return lo | (this.byte() << 8) }
+  sword (): number { var v = this.word(); return v >= 0x8000 ? v - 0x10000 : v }
 
-  varName (v) {
+  varName (v: number): string {
     if (v & 0x2000) {
       var a = this.word()
       var idx = (a & 0x2000) ? this.varName(a & ~0x2000) : String(a & 0xFFF)
@@ -62,18 +74,18 @@ class Decoder {
     return '?' + v
   }
 
-  getVar () { return this.varName(this.word()) }
-  b (mask) { return (this.op & mask) ? this.getVar() : String(this.byte()) }
-  w (mask) { return (this.op & mask) ? this.getVar() : String(this.sword()) }
-  result () { return this.varName(this.word()) }
+  getVar (): string { return this.varName(this.word()) }
+  b (mask: number): string { return (this.op & mask) ? this.getVar() : String(this.byte()) }
+  w (mask: number): string { return (this.op & mask) ? this.getVar() : String(this.sword()) }
+  result (): string { return this.varName(this.word()) }
 
-  vararg () {
-    var out = []
+  vararg (): string {
+    var out: string[] = []
     while ((this.op = this.byte()) !== 0xFF) out.push(this.w(P1))
     return '[' + out.join(', ') + ']'
   }
 
-  string () {
+  string (): string {
     var s = ''
     var c
     while ((c = this.byte()) !== 0 && c !== undefined) {
@@ -85,7 +97,7 @@ class Decoder {
         else if (k === 8) s += '\\verbnl'
         else {
           var arg = this.word()
-          var names = { 4: 'int', 5: 'verb', 6: 'name', 7: 'string', 9: 'anim', 10: 'voice', 12: 'color', 13: 'unk13', 14: 'charset' }
+          var names: Record<number, string> = { 4: 'int', 5: 'verb', 6: 'name', 7: 'string', 9: 'anim', 10: 'voice', 12: 'color', 13: 'unk13', 14: 'charset' }
           s += '\\' + (names[k] || ('ff' + k)) + '(' + (k >= 4 && k <= 7 ? this.varName(arg) : arg) + ')'
         }
       } else if (c === 0x22) {
@@ -97,20 +109,20 @@ class Decoder {
     return '"' + s + '"'
   }
 
-  jump (cond) {
+  jump (cond: string): string {
     var off = this.sword()
     return 'unless (' + cond + ') goto ' + (this.pc + off)
   }
 
   /** Decode one instruction; returns its text. */
-  next () {
+  next (): Line {
     var at = this.pc
     var op = this.op = this.byte()
     var text = this.decode(op)
     return { at, text }
   }
 
-  decode (op) {
+  decode (op: number): string {
     var r, a, b
     switch (op & 0x1F) {
       default: break
@@ -154,7 +166,7 @@ class Decoder {
       case 0x0B: case 0x4B: case 0x8B: case 0xCB: r = this.result(); return r + ' = getVerbEntrypoint(' + this.w(P1) + ', ' + this.w(P2) + ')'
       case 0x0C: case 0x8C: {
         this.op = this.byte()
-        var names = { 1: 'loadScript', 2: 'loadSound', 3: 'loadCostume', 4: 'loadRoom', 5: 'nukeScript', 6: 'nukeSound', 7: 'nukeCostume', 8: 'nukeRoom', 9: 'lockScript', 10: 'lockSound', 11: 'lockCostume', 12: 'lockRoom', 13: 'unlockScript', 14: 'unlockSound', 15: 'unlockCostume', 16: 'unlockRoom', 17: 'clearHeap', 18: 'loadCharset', 19: 'nukeCharset', 20: 'loadFlObject' }
+        var names: Record<number, string> = { 1: 'loadScript', 2: 'loadSound', 3: 'loadCostume', 4: 'loadRoom', 5: 'nukeScript', 6: 'nukeSound', 7: 'nukeCostume', 8: 'nukeRoom', 9: 'lockScript', 10: 'lockSound', 11: 'lockCostume', 12: 'lockRoom', 13: 'unlockScript', 14: 'unlockSound', 15: 'unlockCostume', 16: 'unlockRoom', 17: 'clearHeap', 18: 'loadCharset', 19: 'nukeCharset', 20: 'loadFlObject' }
         var sub = this.op & 0x3F
         if (this.op === 17) return 'clearHeap()'
         a = this.b(P1)
@@ -190,13 +202,13 @@ class Decoder {
       case 0xC6: return this.result() + '--'
       case 0x1D: case 0x9D: {
         a = this.w(P1)
-        var cls = []
+        var cls: string[] = []
         while ((this.op = this.byte()) !== 0xFF) cls.push(this.w(P1))
         return this.jump('classOf(' + a + ') is ' + cls.join(', '))
       }
       case 0x5D: case 0xDD: {
         a = this.w(P1)
-        var c2 = []
+        var c2: string[] = []
         while ((this.op = this.byte()) !== 0xFF) c2.push(this.w(P1))
         return 'setClass(' + a + ', [' + c2.join(', ') + '])'
       }
@@ -212,7 +224,7 @@ class Decoder {
       case 0x26: case 0xA6: {
         r = this.result()
         var n = this.byte()
-        var vals = []
+        var vals: number[] = []
         for (var i = 0; i < n; i++) vals.push(op & 0x80 ? this.sword() : this.byte())
         return r + '[0..' + (n - 1) + '] = [' + vals.join(', ') + ']'
       }
@@ -295,7 +307,7 @@ class Decoder {
       }
       case 0xCC: {
         a = this.byte()
-        var list = []
+        var list: number[] = []
         while ((b = this.byte()) !== 0) list.push(b)
         return 'pseudoRoom(' + a + ', [' + list.join(', ') + '])'
       }
@@ -303,8 +315,8 @@ class Decoder {
     return 'UNKNOWN_0x' + op.toString(16)
   }
 
-  parseString () {
-    var parts = []
+  parseString (): string {
+    var parts: string[] = []
     while ((this.op = this.byte()) !== 0xFF) {
       switch (this.op & 0xF) {
         case 0: parts.push('at(' + this.w(P1) + ', ' + this.w(P2) + ')'); break
@@ -322,11 +334,11 @@ class Decoder {
     return parts.join(' ')
   }
 
-  actorOps () {
+  actorOps (): string {
     var act = this.b(P1)
-    var parts = []
-    var names = { 1: 'costume', 2: 'walkSpeed', 3: 'sound', 4: 'walkAnim', 5: 'talkAnim', 6: 'standAnim', 7: 'animation', 8: 'init', 9: 'elevation', 10: 'defaultAnims', 11: 'palette', 12: 'talkColor', 13: 'name', 14: 'initAnim', 16: 'width', 17: 'scale', 18: 'neverZClip', 19: 'alwaysZClip', 20: 'ignoreBoxes', 21: 'followBoxes', 22: 'animSpeed', 23: 'shadow' }
-    var counts = { 0: ['b'], 1: ['b'], 2: ['b', 'b'], 3: ['b'], 4: ['b'], 5: ['b', 'b'], 6: ['b'], 7: ['b', 'b', 'b'], 9: ['w'], 11: ['b', 'b'], 12: ['b'], 14: ['b'], 16: ['b'], 17: ['b', 'b'], 19: ['b'], 22: ['b'], 23: ['b'] }
+    var parts: string[] = []
+    var names: Record<number, string> = { 1: 'costume', 2: 'walkSpeed', 3: 'sound', 4: 'walkAnim', 5: 'talkAnim', 6: 'standAnim', 7: 'animation', 8: 'init', 9: 'elevation', 10: 'defaultAnims', 11: 'palette', 12: 'talkColor', 13: 'name', 14: 'initAnim', 16: 'width', 17: 'scale', 18: 'neverZClip', 19: 'alwaysZClip', 20: 'ignoreBoxes', 21: 'followBoxes', 22: 'animSpeed', 23: 'shadow' }
+    var counts: Record<number, string[]> = { 0: ['b'], 1: ['b'], 2: ['b', 'b'], 3: ['b'], 4: ['b'], 5: ['b', 'b'], 6: ['b'], 7: ['b', 'b', 'b'], 9: ['w'], 11: ['b', 'b'], 12: ['b'], 14: ['b'], 16: ['b'], 17: ['b', 'b'], 19: ['b'], 22: ['b'], 23: ['b'] }
     while ((this.op = this.byte()) !== 0xFF) {
       var sub = this.op & 0x1F
       if (sub === 13) { parts.push('name(' + this.string() + ')'); continue }
@@ -337,9 +349,9 @@ class Decoder {
     return 'actorOps(' + act + ', ' + parts.join(' ') + ')'
   }
 
-  verbOps () {
+  verbOps (): string {
     var verb = this.b(P1)
-    var parts = []
+    var parts: string[] = []
     while ((this.op = this.byte()) !== 0xFF) {
       switch (this.op & 0x1F) {
         case 1: parts.push('image(' + this.w(P1) + ')'); break
@@ -364,7 +376,7 @@ class Decoder {
     return 'verbOps(' + verb + ', ' + parts.join(' ') + ')'
   }
 
-  cursorCommand () {
+  cursorCommand (): string {
     this.op = this.byte()
     switch (this.op & 0x1F) {
       case 1: return 'cursorOn()'
@@ -384,7 +396,7 @@ class Decoder {
     return 'cursorCommand' + (this.op & 0x1F) + '()'
   }
 
-  stringOps () {
+  stringOps (): string {
     this.op = this.byte()
     var r
     switch (this.op & 0x1F) {
@@ -397,7 +409,7 @@ class Decoder {
     return 'stringOps' + (this.op & 0x1F) + '()'
   }
 
-  roomOps () {
+  roomOps (): string {
     this.op = this.byte()
     var a, b, c, d, e
     switch (this.op & 0x1F) {
@@ -436,9 +448,9 @@ class Decoder {
     return 'roomOps' + (this.op & 0x1F) + '()'
   }
 
-  expression () {
+  expression (): string {
     var r = this.result()
-    var stack = []
+    var stack: string[] = []
     while ((this.op = this.byte()) !== 0xFF) {
       var x, y
       switch (this.op & 0x1F) {
@@ -458,17 +470,17 @@ class Decoder {
   }
 }
 
-function disassemble (code, start, end, title) {
+function disassemble (code: Uint8Array, start: number, end: number, title: string): string {
   var d = new Decoder(code, start, end)
-  var lines = []
-  var targets = new Set()
-  var out = []
+  var lines: string[] = []
+  var targets = new Set<number>()
+  var out: Line[] = []
   while (d.pc < end) {
     var ins
     try {
       ins = d.next()
     } catch (e) {
-      out.push({ at: d.pc, text: '; decode error: ' + e.message })
+      out.push({ at: d.pc, text: '; decode error: ' + (e as Error).message })
       break
     }
     var m = /goto (\d+)/.exec(ins.text)
@@ -484,14 +496,14 @@ function disassemble (code, start, end, title) {
   return lines.join('\n')
 }
 
-function objectVerbs (room, def) {
+function objectVerbs (room: Room, def: RoomObject): string {
   var code = def.code
   var verb = findBlock(code, 8, code.length, 'VERB')
   if (!verb) return ''
-  var entries = []
+  var entries: Array<{ verb: number, offs: number }> = []
   for (var at = verb.data; code[at]; at += 3) entries.push({ verb: code[at], offs: verb.start + u16(code, at + 1) })
   var sorted = [...new Set(entries.map((e) => e.offs))].sort((a, b) => a - b)
-  var out = []
+  var out: string[] = []
   for (var e of entries) {
     var next = sorted.find((o) => o > e.offs) || verb.end
     out.push(disassemble(code, e.offs, next, 'object ' + def.id + ' verb ' + e.verb))
@@ -503,21 +515,21 @@ function main () {
   var base = path.join(__dirname, '..', 'build')
   var res = new Resources(fs.readFileSync(path.join(base, 'classic/monkey2.000')), fs.readFileSync(path.join(base, 'classic/monkey2.001')))
   var [kind, a, b] = process.argv.slice(2)
-  var roomEnd = (room, offs) => room.scriptEnds[offs] || room.bytes.length
+  var roomEnd = (room: Room, offs: number) => room.scriptEnds[offs] || room.bytes.length
   if (kind === 'global') {
-    var s = res.script(Number(a))
+    var s = res.script(Number(a))!
     console.log(disassemble(s, 0, s.length, 'global script ' + a))
   } else if (kind === 'local') {
-    var room = res.room(Number(a))
+    var room = res.room(Number(a))!
     var offs = room.localScripts[Number(b)]
     console.log(disassemble(room.bytes, offs, roomEnd(room, offs), 'room ' + a + ' local script ' + b))
   } else if (kind === 'entry' || kind === 'exit') {
-    var r = res.room(Number(a))
-    var o = kind === 'entry' ? r.entryScript : r.exitScript
+    var r = res.room(Number(a))!
+    var o = (kind === 'entry' ? r.entryScript : r.exitScript)!
     console.log(disassemble(r.bytes, o, roomEnd(r, o), 'room ' + a + ' ' + kind + ' script'))
   } else if (kind === 'object') {
-    var rm = res.room(Number(a))
-    console.log(objectVerbs(rm, rm.objects.find((x) => x.id === Number(b))))
+    var rm = res.room(Number(a))!
+    console.log(objectVerbs(rm, rm.objects.find((x) => x.id === Number(b))!))
   } else if (kind === 'all') {
     var dir = path.join(base, 'scripts')
     fs.mkdirSync(dir, { recursive: true })
@@ -526,8 +538,8 @@ function main () {
       if (sc) fs.writeFileSync(path.join(dir, 'global-' + String(i).padStart(3, '0') + '.txt'), disassemble(sc, 0, sc.length, 'global script ' + i) + '\n')
     }
     for (var n of Object.keys(res.roomOffsets).map(Number)) {
-      var rr = res.room(n)
-      var parts = []
+      var rr = res.room(n)!
+      var parts: string[] = []
       if (rr.entryScript) parts.push(disassemble(rr.bytes, rr.entryScript, roomEnd(rr, rr.entryScript), 'entry script'))
       if (rr.exitScript) parts.push(disassemble(rr.bytes, rr.exitScript, roomEnd(rr, rr.exitScript), 'exit script'))
       for (var ls of Object.keys(rr.localScripts).map(Number).sort((p, q) => p - q)) {
@@ -538,7 +550,7 @@ function main () {
     }
     console.log('wrote', dir)
   } else {
-    console.log('usage: descumm.js global <n> | local <room> <n> | entry|exit <room> | object <room> <obj> | all')
+    console.log('usage: descumm.ts global <n> | local <room> <n> | entry|exit <room> | object <room> <obj> | all')
   }
 }
 

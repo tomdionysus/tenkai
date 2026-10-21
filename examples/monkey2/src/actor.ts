@@ -3,8 +3,33 @@
  * This follows the v5 behaviour closely, because scripts wait on its details: when an actor stops moving,
  * which frame it shows, which box it is in.
  */
-import { CostumeState, newDirToOldDir, oldDirToNewDir } from './costume.js'
-import { FLAGS, INVALID_BOX, idiv } from './boxes.js'
+import { CostumeState, newDirToOldDir, oldDirToNewDir } from './costume.ts'
+import { FLAGS, INVALID_BOX, idiv } from './boxes.ts'
+import type { Corners } from './boxes.ts'
+import type { DrawnRect } from './costume.ts'
+import type { Engine } from './engine.ts'
+import type { Point } from './types.ts'
+
+/** Where an actor is walking: the destination, the leg it is on, and its step in 1/65536ths of a pixel. */
+export interface WalkData {
+  dest: Point
+  destbox: number
+  destdir: number
+  cur: Point
+  next: Point
+  curbox: number
+  xfrac: number
+  yfrac: number
+  deltaXFactor: number
+  deltaYFactor: number
+}
+
+/** A point brought into a walk box, and the box. */
+export interface BoxPoint {
+  x: number
+  y: number
+  box: number
+}
 
 const MF_NEW_LEG = 1
 const MF_IN_LEG = 2
@@ -19,14 +44,60 @@ const CLASS_X_FLIP = 30
 const CLASS_PLAYER = 31
 
 class Actor {
-  constructor (vm, number) {
+  declare vm: Engine
+  declare number: number
+  declare name: Uint8Array | null
+  declare top: number
+  declare bottom: number
+  declare visible: boolean
+  declare speedx: number
+  declare speedy: number
+  declare frame: number
+  declare walkbox: number
+  declare animProgress: number
+  declare palette: number[]
+  declare sound: number
+  declare cost: CostumeState
+  declare walkdata: WalkData
+  declare moving: number
+  declare walkScript: number
+  declare talkScript: number
+  declare costumeNeedsInit: boolean
+  declare costume: number
+  declare room: number
+  declare x: number
+  declare y: number
+  declare facing: number
+  declare elevation: number
+  declare width: number
+  declare talkColor: number
+  declare boxscale: number
+  declare scalex: number
+  declare scaley: number
+  declare charset: number
+  declare targetFacing: number
+  declare lastValidX: number
+  declare lastValidY: number
+  declare shadowMode: number
+  declare animSpeed: number
+  declare ignoreBoxes: boolean
+  declare forceClip: number
+  declare initFrame: number
+  declare walkFrame: number
+  declare standFrame: number
+  declare talkStartFrame: number
+  declare talkStopFrame: number
+  /** The rectangle the costume covered when last drawn, or null */
+  declare drawn?: DrawnRect | null
+
+  constructor (vm: Engine, number: number) {
     this.vm = vm
     this.number = number
     this.name = null
     this.initActor(-1)
   }
 
-  initActor (mode) {
+  initActor (mode: number): void {
     if (mode === -1) {
       this.top = this.bottom = 0
       this.visible = false
@@ -77,18 +148,18 @@ class Actor {
     this.vm.classData[this.number] = 0
   }
 
-  isInCurrentRoom () { return this.room === this.vm.currentRoom }
-  isInClass (cls) { return this.vm.getClass(this.number, cls) }
-  isPlayer () { return this.isInClass(CLASS_PLAYER) }
+  isInCurrentRoom (): boolean { return this.room === this.vm.currentRoom }
+  isInClass (cls: number): boolean { return this.vm.getClass(this.number, cls) }
+  isPlayer (): boolean { return this.isInClass(CLASS_PLAYER) }
 
-  setActorWalkSpeed (sx, sy) {
+  setActorWalkSpeed (sx: number, sy: number): void {
     if (sx === this.speedx && sy === this.speedy) return
     this.speedx = sx
     this.speedy = sy
     if (this.moving) this.calcMovementFactor(this.walkdata.next)
   }
 
-  setActorCostume (c) {
+  setActorCostume (c: number): void {
     this.costumeNeedsInit = true
     if (this.visible) {
       this.hideActor()
@@ -102,12 +173,12 @@ class Actor {
     this.palette.fill(0xFF)
   }
 
-  stopActorMoving () {
+  stopActorMoving (): void {
     if (this.walkScript) this.vm.stopScript(this.walkScript)
     this.moving = 0
   }
 
-  hideActor () {
+  hideActor (): void {
     if (!this.visible) return
     if (this.moving) {
       this.stopActorMoving()
@@ -117,7 +188,7 @@ class Actor {
     this.cost.soundCounter = 0
   }
 
-  showActor () {
+  showActor (): void {
     if (this.vm.currentRoom === 0 || this.visible) return
     this.adjustActorPos()
     if (this.costumeNeedsInit) {
@@ -128,13 +199,13 @@ class Actor {
     this.visible = true
   }
 
-  putActor (x, y, room) {
+  putActor (x?: number, y?: number, room?: number): void {
     if (x === undefined) { x = this.x; y = this.y; room = this.room }
     if (room === undefined) room = this.room
     var vm = this.vm
     if (this.visible && vm.currentRoom !== room && vm.getTalkingActor() === this.number) vm.stopTalk()
     this.x = x
-    this.y = y
+    this.y = y!
     this.room = room
     if (vm.vars[vm.VAR.EGO] === this.number) vm.egoPositioned = true
     if (this.visible) {
@@ -152,12 +223,12 @@ class Actor {
     }
   }
 
-  setBox (box) {
+  setBox (box: number): void {
     this.walkbox = box
     this.setupActorScale()
   }
 
-  setupActorScale () {
+  setupActorScale (): void {
     if (this.ignoreBoxes) return
     var boxes = this.vm.boxes
     if (!boxes) return
@@ -166,7 +237,7 @@ class Actor {
     this.scalex = this.scaley = scale & 0xFF
   }
 
-  adjustActorPos () {
+  adjustActorPos (): void {
     var abr = this.adjustXYToBeInBox(this.x, this.y)
     this.x = abr.x
     this.y = abr.y
@@ -182,8 +253,8 @@ class Actor {
   }
 
   /** The nearest point to (x, y) that is in a walk box, and that box. */
-  adjustXYToBeInBox (dstX, dstY) {
-    var abr = { x: dstX, y: dstY, box: INVALID_BOX }
+  adjustXYToBeInBox (dstX: number, dstY: number): BoxPoint {
+    var abr: BoxPoint = { x: dstX, y: dstY, box: INVALID_BOX }
     var boxes = this.vm.boxes
     if (this.ignoreBoxes || !boxes) return abr
     for (var threshold of [30, 80, 0]) {
@@ -222,7 +293,7 @@ class Actor {
     return abr
   }
 
-  startAnimActor (f) {
+  startAnimActor (f: number): void {
     switch (f) {
       case CHORE.init: f = this.initFrame; break
       case CHORE.walk: f = this.walkFrame; break
@@ -240,7 +311,7 @@ class Actor {
     }
   }
 
-  animateActor (anim) {
+  animateActor (anim: number): void {
     var chore = 0x3F - (anim >> 2) + 2
     var dir = oldDirToNewDir(anim & 3)
     switch (chore) {
@@ -262,7 +333,7 @@ class Actor {
     }
   }
 
-  animateCostume () {
+  animateCostume (): void {
     if (this.costume === 0) return
     this.animProgress++
     if (this.animProgress >= this.animSpeed) {
@@ -272,7 +343,7 @@ class Actor {
     }
   }
 
-  setDirection (direction) {
+  setDirection (direction: number): void {
     direction = ((direction % 360) + 360) % 360
     if (this.facing === direction) return
     this.facing = direction
@@ -289,20 +360,20 @@ class Actor {
     }
   }
 
-  turnToDirection (newdir) {
+  turnToDirection (newdir: number): void {
     if (newdir === -1) return
     this.targetFacing = newdir
     this.moving = MF_TURN
   }
 
-  faceToObject (obj) {
+  faceToObject (obj: number): void {
     if (!this.isInCurrentRoom()) return
     var p = this.vm.getObjectOrActorXY(obj)
     if (!p) return
     this.turnToDirection(p.x > this.x ? 90 : 270)
   }
 
-  remapDirection (dir, isWalking) {
+  remapDirection (dir: number, isWalking: boolean): number {
     var boxes = this.vm.boxes
     if (!this.ignoreBoxes && boxes) {
       var flags = boxes.flags(this.walkbox)
@@ -328,14 +399,14 @@ class Actor {
     return (((dir % 360) + 360) % 360) | 0x400
   }
 
-  updateActorDirection (isWalking) {
+  updateActorDirection (isWalking: boolean): number {
     var table = [0, 2, 2, 3, 2, 1, 2, 3, 0, 1, 2, 1, 0, 1, 0, 3]
     var dir = this.remapDirection(this.targetFacing, isWalking)
     if (dir & 0x400) dir = oldDirToNewDir(table[newDirToOldDir(dir & 0x3FF) | (newDirToOldDir(this.facing) << 2)])
     return dir
   }
 
-  startWalkAnim (cmd, angle) {
+  startWalkAnim (cmd: number, angle: number): void {
     if (angle === -1) angle = this.facing
     if (this.walkScript) {
       var args = new Array(25).fill(0)
@@ -351,7 +422,7 @@ class Actor {
     }
   }
 
-  startWalkActor (destX, destY, dir) {
+  startWalkActor (destX: number, destY: number, dir: number): void {
     var abr = this.adjustXYToBeInBox(destX, destY)
     if (!this.isInCurrentRoom()) {
       this.x = abr.x
@@ -378,7 +449,7 @@ class Actor {
     this.moving = (this.moving & MF_IN_LEG) | MF_NEW_LEG
   }
 
-  calcMovementFactor (next) {
+  calcMovementFactor (next: Point): number {
     if (this.x === next.x && this.y === next.y) return 0
     var diffX = next.x - this.x
     var diffY = next.y - this.y
@@ -405,7 +476,7 @@ class Actor {
     return this.actorWalkStep()
   }
 
-  actorWalkStep () {
+  actorWalkStep (): number {
     var nextFacing = this.updateActorDirection(true)
     if ((this.walkFrame !== this.frame && !(this.moving & MF_IN_LEG)) || this.facing !== nextFacing) this.startWalkAnim(1, nextFacing)
     this.moving |= MF_IN_LEG
@@ -434,7 +505,7 @@ class Actor {
     return 1
   }
 
-  walkActor () {
+  walkActor (): void {
     if (!this.moving) return
     var w = this.walkdata
     var boxes = this.vm.boxes
@@ -473,7 +544,8 @@ class Actor {
       w.curbox = nextBox
       var found = this.findPathTowards(this.walkbox, nextBox, w.destbox)
       if (found === true) break
-      if (this.calcMovementFactor(found)) return
+      // false (no shared edge found) goes on to calcMovementFactor as it is
+      if (this.calcMovementFactor(found as Point)) return
       this.setBox(w.curbox)
     }
     this.moving |= MF_LAST_LEG
@@ -484,10 +556,10 @@ class Actor {
    * The point to walk to in a straight line to get from box1 into box2 (on the way to box3), or true if
    * the destination can be walked to directly.
    */
-  findPathTowards (box1nr, box2nr, box3nr) {
-    var boxes = this.vm.boxes
-    var box1 = boxes.coords(box1nr)
-    var box2 = boxes.coords(box2nr)
+  findPathTowards (box1nr: number, box2nr: number, box3nr: number): Point | boolean {
+    var boxes = this.vm.boxes!
+    var box1: Corners = boxes.coords(box1nr)
+    var box2: Corners = boxes.coords(box2nr)
     var w = this.walkdata
     for (var i = 0; i < 4; i++) {
       for (var j = 0; j < 4; j++) {
@@ -541,7 +613,7 @@ class Actor {
     return false
   }
 
-  runActorTalkScript (f) {
+  runActorTalkScript (f: number): void {
     var vm = this.vm
     if (!vm.getTalkingActor() || this.room !== vm.currentRoom || this.frame === f) return
     if (this.talkScript) {
@@ -555,7 +627,7 @@ class Actor {
   }
 
   /** The z-plane that hides this actor: forced, or its walk box's. */
-  zPlane () {
+  zPlane (): number {
     if (this.forceClip) return this.forceClip
     if (this.isInClass(CLASS_NEVER_CLIP)) return 0
     var z = this.vm.boxes ? this.vm.boxes.mask(this.walkbox) : 0
@@ -563,7 +635,7 @@ class Actor {
   }
 }
 
-function quickReject (box, x, y, threshold) {
+function quickReject (box: Corners, x: number, y: number, threshold: number): boolean {
   var pts = [box.ul, box.ur, box.lr, box.ll]
   var t = x - threshold
   if (pts.every((p) => t > p.x)) return true

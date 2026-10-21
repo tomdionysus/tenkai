@@ -7,14 +7,89 @@
  * charset, which room's LFLF holds it and where within that room. The resource file's LOFF block gives the
  * file offset of each room's ROOM block, which those offsets are relative to.
  */
+import type { Maxs, ObjectTables } from './types.ts'
+
 const XOR = 0x69
 
+/** A block of a resource file: its tag, where it starts and ends, and where its contents start. */
+export interface Block {
+  tag: string
+  start: number
+  data: number
+  end: number
+}
+
+/** A resource directory: for each resource number, the room that holds it and its offset in that room. */
+export interface Directory {
+  count: number
+  room: Uint8Array
+  offset: Uint32Array
+}
+
+/** An object of a room as the room's blocks give it: its code block, its header, and its image blocks by state. */
+export interface RoomObject {
+  id: number
+  x: number
+  y: number
+  width: number
+  height: number
+  parentState: number
+  parent: number
+  walkX: number
+  walkY: number
+  actorDir: number
+  codeOffset: number
+  code: Uint8Array
+  name: Uint8Array | null
+  images: Block[]
+  numZBuffer: number
+  imageBlock?: Block
+}
+
+/** The parts of a ROOM block the engine uses; offsets are into the whole data, script offsets into `bytes`. */
+export interface Room {
+  number: number
+  start: number
+  bytes: Uint8Array
+  data: Uint8Array
+  objects: RoomObject[]
+  localScripts: Record<number, number>
+  /** Where each room script's block ends, by the script's start */
+  scriptEnds: Record<number, number>
+  palette: Uint8Array | null
+  cycles: Uint8Array | null
+  boxes: Uint8Array | null
+  boxMatrix: Uint8Array | null
+  scales: Array<{ s1: number, y1: number, s2: number, y2: number }>
+  transparent: number
+  width?: number
+  height?: number
+  numObjects?: number
+  numZBuffer?: number
+  image?: Block
+  exitScript?: number
+  entryScript?: number
+}
+
 class Resources {
+  declare index: Uint8Array
+  declare data: Uint8Array
+  declare roomNames: Record<number, string>
+  declare cache: { room: Record<number, Room | null>, script: Record<number, Uint8Array | null>, costume: Record<number, Uint8Array | null>, charset: Record<number, Uint8Array | null>, sound: Record<number, Uint8Array | null> }
+  declare maxs: Maxs
+  declare rooms: Directory
+  declare scripts: Directory
+  declare sounds: Directory
+  declare costumes: Directory
+  declare charsets: Directory
+  declare objects: ObjectTables
+  declare roomOffsets: Record<number, number>
+
   /**
-   * @param {ArrayBuffer|Uint8Array} index The .000 file
-   * @param {ArrayBuffer|Uint8Array} data The .001 file
+   * @param index The .000 file
+   * @param data The .001 file
    */
-  constructor (index, data) {
+  constructor (index: ArrayBuffer | Uint8Array, data: ArrayBuffer | Uint8Array) {
     this.index = decode(index)
     this.data = decode(data)
     this.roomNames = {}
@@ -23,13 +98,13 @@ class Resources {
     this.cache = { room: {}, script: {}, costume: {}, charset: {}, sound: {} }
   }
 
-  readIndex () {
+  readIndex (): void {
     var d = this.index
     for (var block of blocks(d, 0, d.length)) {
       var at = block.data
       switch (block.tag) {
         case 'RNAM':
-          for (var room; (room = d[at]) !== 0; at += 10) {
+          for (var room: number; (room = d[at]) !== 0; at += 10) {
             var name = ''
             for (var i = 1; i <= 9; i++) {
               var c = d[at + i] ^ 0xFF
@@ -68,10 +143,10 @@ class Resources {
   }
 
   // LECF > LOFF: the file offset of each room's ROOM block
-  readRoomOffsets () {
+  readRoomOffsets (): void {
     var d = this.data
-    var lecf = blocks(d, 0, d.length).next().value
-    var loff = blocks(d, lecf.data, lecf.end).next().value
+    var lecf = blocks(d, 0, d.length).next().value as Block
+    var loff = blocks(d, lecf.data, lecf.end).next().value as Block
     if (loff.tag !== 'LOFF') throw new Error('No LOFF block')
     this.roomOffsets = {}
     var count = d[loff.data]
@@ -82,7 +157,7 @@ class Resources {
   }
 
   /** The block at a resource's position: its owning room's offset plus its own. */
-  locate (dir, n) {
+  locate (dir: Directory, n: number): Block | null {
     var room = dir.room[n]
     if (!room || this.roomOffsets[room] == null) return null
     var at = this.roomOffsets[room] + dir.offset[n]
@@ -90,7 +165,7 @@ class Resources {
   }
 
   /** A room: its ROOM block, parsed into the parts the engine uses. */
-  room (n) {
+  room (n: number): Room | null {
     if (!this.cache.room[n]) {
       var at = this.roomOffsets[n]
       if (at == null) return null
@@ -100,7 +175,7 @@ class Resources {
   }
 
   /** A global script's bytecode (SCRP), as a view on the data. */
-  script (n) {
+  script (n: number): Uint8Array | null {
     if (!this.cache.script[n]) {
       var b = this.locate(this.scripts, n)
       this.cache.script[n] = b ? this.data.subarray(b.data, b.end) : null
@@ -109,7 +184,7 @@ class Resources {
   }
 
   /** A costume's block (COST), as a view starting at its tag. */
-  costume (n) {
+  costume (n: number): Uint8Array | null {
     if (!this.cache.costume[n]) {
       var b = this.locate(this.costumes, n)
       this.cache.costume[n] = b ? this.data.subarray(b.start, b.end) : null
@@ -118,7 +193,7 @@ class Resources {
   }
 
   /** A charset's block (CHAR), as a view starting at its tag. */
-  charset (n) {
+  charset (n: number): Uint8Array | null {
     if (!this.cache.charset[n]) {
       var b = this.locate(this.charsets, n)
       this.cache.charset[n] = b ? this.data.subarray(b.start, b.end) : null
@@ -127,7 +202,7 @@ class Resources {
   }
 
   /** A sound's block (SOUN), as a view starting at its tag. */
-  sound (n) {
+  sound (n: number): Uint8Array | null {
     if (!this.cache.sound[n]) {
       var b = this.locate(this.sounds, n)
       this.cache.sound[n] = b ? this.data.subarray(b.start, b.end) : null
@@ -140,8 +215,8 @@ class Resources {
  * Pull the parts of a ROOM block the engine needs into an object. Offsets stay relative to the whole data
  * array, and `bytes` is a view of just the room, which room scripts and object code run from.
  */
-function parseRoom (d, roomBlock, number) {
-  var room = {
+function parseRoom (d: Uint8Array, roomBlock: Block, number: number): Room {
+  var room: Room = {
     number,
     start: roomBlock.start,
     bytes: d.subarray(roomBlock.start, roomBlock.end),
@@ -157,8 +232,8 @@ function parseRoom (d, roomBlock, number) {
     scales: [],
     transparent: 255
   }
-  var obcds = []
-  var obims = {}
+  var obcds: Block[] = []
+  var obims: Record<number, Block> = {}
   for (var b of blocks(d, roomBlock.data, roomBlock.end)) {
     switch (b.tag) {
       case 'RMHD':
@@ -185,7 +260,7 @@ function parseRoom (d, roomBlock, number) {
         break
       }
       case 'OBIM': {
-        var imhd = findBlock(d, b.data, b.end, 'IMHD')
+        var imhd = findBlock(d, b.data, b.end, 'IMHD')!
         obims[u16(d, imhd.data)] = b
         break
       }
@@ -209,11 +284,11 @@ function parseRoom (d, roomBlock, number) {
 }
 
 /** An object's code block (OBCD) and its image block (OBIM). */
-function parseObject (d, obcd, obims, roomStart) {
-  var cdhd = findBlock(d, obcd.data, obcd.end, 'CDHD').data
+function parseObject (d: Uint8Array, obcd: Block, obims: Record<number, Block>, roomStart: number): RoomObject {
+  var cdhd = findBlock(d, obcd.data, obcd.end, 'CDHD')!.data
   var id = u16(d, cdhd)
   var flags = d[cdhd + 6]
-  var obj = {
+  var obj: RoomObject = {
     id,
     x: d[cdhd + 2] * 8,
     y: d[cdhd + 3] * 8,
@@ -248,7 +323,7 @@ function parseObject (d, obcd, obims, roomStart) {
  * The verb table of an object's code: the offset of the script for an entry (a verb number), relative to
  * the start of the OBCD block, or 0. 0xFF is the default entry.
  */
-function verbEntry (code, entry) {
+function verbEntry (code: Uint8Array, entry: number): number {
   var verb = findBlock(code, 8, code.length, 'VERB')
   if (!verb) return 0
   var at = verb.data
@@ -259,7 +334,7 @@ function verbEntry (code, entry) {
   return 0
 }
 
-function directory (d, at) {
+function directory (d: Uint8Array, at: number): Directory {
   var n = u16(d, at)
   var room = new Uint8Array(n)
   var offset = new Uint32Array(n)
@@ -270,25 +345,25 @@ function directory (d, at) {
   return { count: n, room, offset }
 }
 
-function decode (buffer) {
+function decode (buffer: ArrayBuffer | Uint8Array): Uint8Array {
   var src = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer)
   var out = new Uint8Array(src.length)
   for (var i = 0; i < src.length; i++) out[i] = src[i] ^ XOR
   return out
 }
 
-function tag (d, at) {
+function tag (d: Uint8Array, at: number): string {
   return String.fromCharCode(d[at], d[at + 1], d[at + 2], d[at + 3])
 }
 
 /** The block starting at `at`: its tag, where it starts and ends, and where its contents start. */
-function block (d, at) {
+function block (d: Uint8Array, at: number): Block {
   var size = u32be(d, at + 4)
   return { tag: tag(d, at), start: at, data: at + 8, end: at + size }
 }
 
 /** The blocks one after another between two offsets. */
-function * blocks (d, start, end) {
+function * blocks (d: Uint8Array, start: number, end: number): Generator<Block, void, undefined> {
   var at = start
   while (at + 8 <= end) {
     var size = u32be(d, at + 4)
@@ -299,14 +374,14 @@ function * blocks (d, start, end) {
 }
 
 /** The first block with a tag between two offsets, not looking inside other blocks. */
-function findBlock (d, start, end, name) {
+function findBlock (d: Uint8Array, start: number, end: number, name: string): Block | null {
   for (var b of blocks(d, start, end)) if (b.tag === name) return b
   return null
 }
 
-function u16 (d, at) { return d[at] | (d[at + 1] << 8) }
-function s16 (d, at) { var v = u16(d, at); return v >= 0x8000 ? v - 0x10000 : v }
-function u32 (d, at) { return (d[at] | (d[at + 1] << 8) | (d[at + 2] << 16) | (d[at + 3] << 24)) >>> 0 }
-function u32be (d, at) { return ((d[at] << 24) | (d[at + 1] << 16) | (d[at + 2] << 8) | d[at + 3]) >>> 0 }
+function u16 (d: ArrayLike<number>, at: number): number { return d[at] | (d[at + 1] << 8) }
+function s16 (d: ArrayLike<number>, at: number): number { var v = u16(d, at); return v >= 0x8000 ? v - 0x10000 : v }
+function u32 (d: ArrayLike<number>, at: number): number { return (d[at] | (d[at + 1] << 8) | (d[at + 2] << 16) | (d[at + 3] << 24)) >>> 0 }
+function u32be (d: ArrayLike<number>, at: number): number { return ((d[at] << 24) | (d[at + 1] << 16) | (d[at + 2] << 8) | d[at + 3]) >>> 0 }
 
 export { Resources, blocks, block, findBlock, verbEntry, u16, s16, u32, u32be }

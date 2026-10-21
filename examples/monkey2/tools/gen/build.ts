@@ -1,16 +1,18 @@
-// Generate JavaScript for every SCUMM script in the game into build/game/scripts.js.
+// Generate JavaScript for every SCUMM script in the game into build/game/scripts.js, with its types in
+// build/game/scripts.d.ts beside it.
 //
 // Scripts become ordinary generator functions with structured control flow; the few whose jumps do not
 // structure become resumable state machines.
 //
-//   node tools/gen/build.js [--only <script name prefix>]
+//   npx tsx tools/gen/build.ts [--only <script name prefix>]
 import fs from 'fs'
 import path from 'path'
-import { Resources } from '../../src/resources.js'
-import { decodeScript } from './decode.js'
-import { allScripts } from './scripts.js'
-import { structure, Unstructured } from './structure.js'
-import { emitFunction, emitStateMachine, VAR_NAMES } from './emit.js'
+import { Resources } from '../../src/resources.ts'
+import { decodeScript } from './decode.ts'
+import { allScripts } from './scripts.ts'
+import type { ScriptInfo } from './scripts.ts'
+import { structure, Unstructured } from './structure.ts'
+import { emitFunction, emitStateMachine, VAR_NAMES } from './emit.ts'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -19,7 +21,7 @@ const __dirname = path.dirname(__filename)
 const base = path.join(__dirname, '..', '..', 'build')
 
 /** The key the engine looks a script up by. */
-function keyOf (s) {
+function keyOf (s: ScriptInfo): string {
   switch (s.kind) {
     case 'global': return 'global' + s.id
     case 'entry': return 'room' + s.room + '.entry'
@@ -32,9 +34,9 @@ function keyOf (s) {
 function main () {
   var only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null
   var res = new Resources(fs.readFileSync(path.join(base, 'classic/monkey2.000')), fs.readFileSync(path.join(base, 'classic/monkey2.001')))
-  var out = []
-  var seen = new Set()
-  var skipped = []
+  var out: string[] = []
+  var seen = new Set<string>()
+  var skipped: string[] = []
   for (var s of allScripts(res)) {
     var key = keyOf(s)
     if (only && !key.startsWith(only)) continue
@@ -44,7 +46,7 @@ function main () {
     var list = decodeScript(s.code, s.start, s.end)
     var fn = key.replace(/\./g, '_')
     var comment = s.kind === 'verb' ? '  // object ' + s.object + ' in room ' + s.room + ', verbs ' + s.verbs.join(', ') + '\n' : ''
-    var src
+    var src: string
     try {
       src = emitFunction(fn, structure(list, s.end))
     } catch (e) {
@@ -73,6 +75,15 @@ function main () {
   var dir = path.join(base, 'game')
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'scripts.js'), src)
+  var types = [
+    '// Generated from Monkey Island 2\'s SCUMM scripts by tools/gen. Do not edit.',
+    "import type { ScriptsModule } from '../../src/types.ts'",
+    '',
+    'declare const scripts: ScriptsModule',
+    'export default scripts',
+    ''
+  ].join('\n')
+  fs.writeFileSync(path.join(dir, 'scripts.d.ts'), types)
   fs.writeFileSync(path.join(dir, 'skipped.txt'), skipped.join('\n') + '\n')
   console.log(out.length + ' scripts generated, ' + skipped.length + ' of them as state machines; ' + Math.round(src.length / 1024) + ' KB')
 }

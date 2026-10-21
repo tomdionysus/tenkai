@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Monkey Island 2 (LucasArts, 1991) on Tenkai through a SCUMM v5 adapter",
   "scripts": {
-    "build": "../../node_modules/.bin/esbuild src/main.js --bundle --minify --outfile=dist/main.js",
-    "start": "../../node_modules/.bin/esbuild src/main.js --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8050"
+    "build": "../../node_modules/.bin/esbuild src/main.ts --bundle --minify --outfile=dist/main.js",
+    "start": "../../node_modules/.bin/esbuild src/main.ts --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8050"
   }
 }

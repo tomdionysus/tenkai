@@ -9,13 +9,18 @@
  */
 import Palette from '../../../lib/Palette.ts'
 import IndexedSurface from '../../../lib/IndexedSurface.ts'
-import { OriginalData } from './data.js'
-import { Boxes, INVALID_BOX } from './boxes.js'
-import { Costume, costumeModel } from './costume.js'
-import { Charset, charsetModel } from './charset.js'
-import { Actor } from './actor.js'
-import * as opcodes from './opcodes.js'
-import { STOP, SKIP } from './signals.js'
+import { OriginalData } from './data.ts'
+import { Boxes, INVALID_BOX } from './boxes.ts'
+import { Costume, costumeModel } from './costume.ts'
+import { Charset, charsetModel } from './charset.ts'
+import { Actor } from './actor.ts'
+import * as opcodes from './opcodes.ts'
+import { STOP, SKIP } from './signals.ts'
+import type { OpcodeHelpers, Opcode } from './opcodes.ts'
+import type { Runtime } from './runtime.ts'
+import type { DrawnRect } from './costume.ts'
+import type { PaletteCycle } from '../../../lib/Palette.ts'
+import type { Cycle, GameData, Image, ObjectModel, Point, RoomModel, Scripts } from './types.ts'
 
 const SCREEN_W = 320
 const SCREEN_H = 200
@@ -45,6 +50,207 @@ const VAR = {
   INPUTMODE: 67, MEMORY_PERFORMANCE: 68, VIDEO_PERFORMANCE: 69, ROOM_FLAG: 70, GAME_LOADED: 71, NEW_ROOM: 72
 }
 
+/** The sound system the engine drives; Sound (sound.ts) is the full one, and the engine has a silent default. */
+export interface EngineSound {
+  start (id: number): void
+  stop (id: number): void
+  stopAll (): void
+  isRunning (id: number): number
+  attach? (data: GameData): void
+  advance? (jiffies: number): void
+  musicTimer? (): number
+  kludge? (items: number[], vm: Engine): void
+  stopTalk? (): void
+  talkRunning? (): boolean
+  setSpeechContext? (script: number, offset: number): void
+  say? (buffer: Uint8Array, pos: number, room: number, actor: number, numWaits: number): boolean
+}
+
+/** Where the game keeps its settings file between sessions. */
+export interface EngineStorage {
+  /** A saved string's bytes, or null */
+  get (key: string): number[] | null
+  set (key: string, value: number[]): void
+}
+
+/** The options of an {@link Engine}. */
+export interface EngineOptions {
+  /** The sound system (optional, default silent) */
+  sound?: EngineSound
+  /** Where the engine's messages go (optional, default nowhere) */
+  log?: (message: string) => void
+  /** Storage for the settings file (optional) */
+  storage?: EngineStorage | null
+  /** The random generator's seed (optional, default 1) */
+  seed?: number
+}
+
+/** A script slot: the script running in it, where its code is, its state, and its locals. */
+export interface Slot {
+  number: number
+  offs: number
+  status: number
+  where: number
+  freezeResistant: boolean
+  recursive: boolean
+  freezeCount: number
+  delay: number
+  cycle: number
+  didexec: boolean
+  cutsceneOverride: number
+  locals: Int32Array
+  /** The generated script's key, if it has one */
+  key?: string | null
+  /** The generated script running in the slot */
+  gen?: Generator<undefined, void, undefined> | null
+  /** A skipped cutscene to throw into the generated script when it next runs */
+  pendingSkip?: boolean
+}
+
+/** A script that ran another, to return to: its number, where its code is, and its slot. */
+interface Nest {
+  number: number
+  where: number
+  slot: number
+}
+
+/** A sentence queued for the sentence script: a verb and one or two objects. */
+export interface Sentence {
+  verb: number
+  objectA: number
+  objectB: number
+  preposition: boolean
+  freezeCount: number
+}
+
+/** A rectangle by its edges. */
+export interface Edges {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+/** A verb slot: the verb, where and how it is drawn, and its name or image. */
+export interface Verb {
+  verbid: number
+  curRect: Edges
+  oldRect: Edges
+  color: number
+  hicolor: number
+  dimcolor: number
+  bkcolor: number
+  type: number
+  charsetNr: number
+  curmode: number
+  saveid: number
+  key: number
+  center: boolean
+  imgindex: number
+  name: Uint8Array | null
+  image: Image | null
+}
+
+/** An object loaded into the room: its model and the position and state scripts change. */
+export interface LocalObject {
+  obj_nr: number
+  def: ObjectModel
+  /** Whether it was loaded from another room ("floating") */
+  fl: boolean
+  x_pos: number
+  y_pos: number
+  width: number
+  height: number
+  parent: number
+  parentstate: number
+  walk_x: number
+  walk_y: number
+  actordir: number
+  state: number
+}
+
+/** The three virtual screens: the text line, the room view and the verb area. */
+export type ScreenName = 'text' | 'main' | 'verb'
+
+/** A virtual screen's rows. */
+export interface VirtScreen {
+  top: number
+  height: number
+}
+
+/** How a text slot prints: where, how wide, in what colour and charset, centred or over an actor. */
+export interface TextStyle {
+  xpos: number
+  ypos: number
+  right: number
+  height: number
+  color: number
+  center: boolean
+  charset: number
+  overhead: boolean
+  noTalkAnim?: boolean
+}
+
+/** A text slot: its style now, and the default it is reset to before each print. */
+export interface StringSlot extends TextStyle {
+  default: TextStyle
+}
+
+/** Where text is being drawn, in which charset and colour, and the rectangle drawn so far. */
+export interface CharsetState {
+  curId: number
+  color: number
+  left: number
+  top: number
+  right: number
+  startLeft: number
+  center: boolean
+  firstChar: boolean
+  disableOffsX: boolean
+  hasMask: boolean
+  str: Edges
+  textScreen: ScreenName
+  font: Charset | null
+}
+
+/** The camera: where it is, where it is going, where it was last frame, and how it moves. */
+export interface Camera {
+  cur: Point
+  dest: Point
+  last: Point
+  /** 1 still, 2 following an actor, 3 panning */
+  mode: number
+  follows: number
+  movingToActor: boolean
+  leftTrigger: number
+  rightTrigger: number
+}
+
+/** The cutscene stack: each level's argument, the script with an override and where the override resumes. */
+export interface Cutscene {
+  sp: number
+  data: number[]
+  script: number[]
+  ptr: number[]
+  index: number
+}
+
+/** A palette fade in progress: towards a target, from the colours in between (in 1/256ths). */
+export interface PalManip {
+  start: number
+  end: number
+  counter: number
+  target: Uint8Array
+  between: Float64Array
+}
+
+/** The cursor to draw: its 16 rows of bits, hotspot and colour. */
+export interface CursorImage {
+  bits: number[]
+  hotspot: number[]
+  color: number
+}
+
 const CLICK = { verb: 1, scene: 2, inventory: 3, key: 4 }
 const MBS_LEFT = 0x8000
 const MBS_RIGHT = 0x4000
@@ -66,12 +272,118 @@ const CURSOR_IMAGES = [
 const CURSOR_HOTSPOTS = [[8, 7], [8, 7], [1, 1], [5, 0]]
 const CURSOR_COLORS = [15, 15, 7, 8]
 
+interface Engine extends OpcodeHelpers {}
+
 class Engine {
+  declare data: GameData
+  declare sound: EngineSound
+  declare log: (message: string) => void
+  declare storage: EngineStorage | null
+  declare VAR: typeof VAR
+  declare vars: Int32Array
+  declare bitVars: Uint8Array
+  declare numGlobalObjects: number
+  declare objectOwner: Uint8Array
+  declare objectState: Uint8Array
+  declare classData: Uint32Array
+  declare slots: Slot[]
+  declare nest: Nest[]
+  /** The slot running, or 0xFF */
+  declare cur: number
+  /** The bytecode of the script running */
+  declare code: Uint8Array | null | undefined
+  declare pc: number
+  declare stack: number[]
+  declare cutscene: Cutscene
+  declare sentences: Sentence[]
+  declare strings: Array<Uint8Array | null>
+  declare verbs: Verb[]
+  declare inventory: number[]
+  declare inventoryDefs: Array<ObjectModel | null>
+  declare newNames: Map<number, Uint8Array>
+  declare actorNames: Uint8Array[]
+  declare costumes: Record<number, Costume>
+  declare charsets: Record<number, Charset>
+  declare charsetData: number[][]
+  declare actors: Actor[]
+  declare currentRoom: number
+  declare roomResource: number
+  declare room: RoomModel | null
+  declare objs: Array<LocalObject | null>
+  declare boxes: Boxes | null
+  declare numZBuffer: number
+  declare roomWidth: number
+  declare roomHeight: number
+  declare roomLayer: IndexedSurface | null
+  declare roomMasks: Uint8Array[]
+  declare roomDirty: boolean
+  declare roomBackground: Image
+  /** Objects drawn since the room was, by local object index, in order */
+  declare drawQueue: number[]
+  declare imageCache: Map<unknown, unknown>
+  declare egoPositioned: boolean
+  declare frame: IndexedSurface
+  declare screenBuf: IndexedSurface
+  declare mainOverlay: IndexedSurface
+  declare textOverlay: IndexedSurface
+  declare screens: Record<ScreenName, VirtScreen>
+  declare camera: Camera
+  declare screenStartStrip: number
+  declare xstart: number
+  declare fullRedraw: boolean
+  declare shakeOn: boolean
+  declare palette: Palette
+  declare shadowPalette: Uint8Array
+  declare palManip: PalManip | null
+  declare switchRoomEffect: number
+  declare switchRoomEffect2: number
+  declare newEffect: number
+  declare doEffect: boolean
+  declare screenEffectFlag?: boolean
+  declare blackScreen?: boolean
+  declare charset: CharsetState
+  declare charsetColorMap: number[]
+  declare string: StringSlot[]
+  declare haveMsg: number
+  declare talkDelay: number
+  declare keepText: boolean
+  declare nextLeft: number
+  declare nextTop: number
+  declare charsetBuffer: Uint8Array
+  declare charsetBufPos: number
+  declare charsetColor: number
+  declare lastCharsetCode: number
+  declare actorToPrintStrFor: number
+  declare useTalkAnims: boolean
+  declare mouse: Point
+  declare virtualMouse: Point
+  declare leftClicked: boolean
+  declare rightClicked: boolean
+  declare keyPressed: number
+  declare mouseAndKeyboardStat: number
+  declare cursor: { state: number, animate: number, animateIndex: number, color: number }
+  declare currentCursor: number
+  declare userPut: number
+  declare verbMouseOver: number
+  declare jiffies: number
+  declare totalJiffies: number
+  declare random: () => number
+  /** The handlers by opcode */
+  declare ops: Array<Opcode | null>
+  /** The opcode being run, and its sub-opcodes as they are read */
+  declare opcode: number
+  /** The variable an instruction's result goes to */
+  declare resultVar: number
+  /** The generated scripts, when they run in place of the bytecode */
+  declare compiled?: Scripts
+  /** What the generated scripts call */
+  declare runtime?: Runtime
+
   /**
-   * @param {object} data Where the game's data comes from (see data.js)
-   * @param {object} options `sound`: an object with `start(id)`, `stop(id)`, `stopAll()`, `isRunning(id)`
+   * @param data Where the game's data comes from (see data.ts)
+   * @param options The sound system, log, storage and random seed
    */
-  constructor (data, options = {}) {
+  constructor (data: GameData, options: EngineOptions = {}) {
     this.data = data
     this.sound = options.sound || { start () {}, stop () {}, stopAll () {}, isRunning () { return 0 } }
     this.log = options.log || (() => {})
@@ -158,9 +470,8 @@ class Engine {
     this.charsetColorMap = new Array(16).fill(0)
     this.string = []
     for (i = 0; i < 6; i++) {
-      var s = { xpos: 2, ypos: 5, right: SCREEN_W - 1, height: 0, color: 0xF, center: false, charset: 0, overhead: false }
-      s.default = Object.assign({}, s)
-      this.string.push(s)
+      var s: TextStyle = { xpos: 2, ypos: 5, right: SCREEN_W - 1, height: 0, color: 0xF, center: false, charset: 0, overhead: false }
+      this.string.push(Object.assign(s, { default: Object.assign({}, s) }))
     }
     this.haveMsg = 0
     this.talkDelay = 0
@@ -195,7 +506,7 @@ class Engine {
     this.loadCharset(1)
   }
 
-  resetVars () {
+  resetVars (): void {
     var v = this.vars
     v[VAR.SOUNDCARD] = 3
     v[VAR.VIDEOMODE] = 19
@@ -211,7 +522,7 @@ class Engine {
   }
 
   /** Start the game: run the boot script. */
-  boot (bootParam = 0) {
+  boot (bootParam = 0): void {
     var args = new Array(NUM_LOCALS).fill(0)
     args[0] = bootParam
     this.runScript(1, false, false, args)
@@ -219,7 +530,7 @@ class Engine {
 
   // ---- Variables ----
 
-  readVar (v) {
+  readVar (v: number): number {
     if (v & 0x2000) {
       var a = this.fetchWord()
       if (a & 0x2000) v += this.readVar(a & ~0x2000)
@@ -241,7 +552,7 @@ class Engine {
     throw new Error('Illegal variable ' + v)
   }
 
-  writeVar (v, value) {
+  writeVar (v: number, value: number): void {
     if (!(v & 0xF000)) {
       this.vars[v] = value
       return
@@ -261,14 +572,14 @@ class Engine {
 
   // ---- Script fetching ----
 
-  fetchByte () { return this.code[this.pc++] }
-  fetchWord () { var v = this.code[this.pc] | (this.code[this.pc + 1] << 8); this.pc += 2; return v }
-  fetchWordSigned () { var v = this.fetchWord(); return v >= 0x8000 ? v - 0x10000 : v }
+  fetchByte (): number { return this.code![this.pc++] }
+  fetchWord (): number { var v = this.code![this.pc] | (this.code![this.pc + 1] << 8); this.pc += 2; return v }
+  fetchWordSigned (): number { var v = this.fetchWord(); return v >= 0x8000 ? v - 0x10000 : v }
 
   /** The length of a script string, which may contain 0xFF escapes with two-byte arguments. */
-  resStrLen (bytes, at) {
+  resStrLen (bytes: Uint8Array, at: number): number {
     var num = 0
-    var c
+    var c: number
     while ((c = bytes[at++]) !== 0 && c !== undefined) {
       num++
       if (c === 0xFF) {
@@ -284,42 +595,43 @@ class Engine {
   }
 
   /** A string at the script pointer (or in `source`), copied with its terminator. */
-  loadString (source) {
+  loadString (source?: Uint8Array | null): Uint8Array {
     if (source) return source.slice(0, this.resStrLen(source, 0) + 1)
-    var len = this.resStrLen(this.code, this.pc) + 1
-    var s = this.code.slice(this.pc, this.pc + len)
+    var len = this.resStrLen(this.code!, this.pc) + 1
+    var s = this.code!.slice(this.pc, this.pc + len)
     this.pc += len
     return s
   }
 
   // ---- Script slots ----
 
-  slotCode (s) {
+  slotCode (s: Slot): Uint8Array | null | undefined {
     switch (s.where) {
       case WIO.global: return this.data.script(s.number)
       case WIO.local:
       case WIO.room: return this.room ? this.room.bytes : null
       case WIO.inventory: {
         var i = this.inventory.indexOf(s.number)
-        return i >= 0 && this.inventoryDefs[i] ? this.inventoryDefs[i].code : null
+        var def = i >= 0 ? this.inventoryDefs[i] : null
+        return def ? def.code : null
       }
       case WIO.flobject: {
         var idx = this.getObjectIndex(s.number)
-        return idx >= 0 ? this.objs[idx].def.code : null
+        return idx >= 0 ? this.objs[idx]!.def.code : null
       }
     }
     return null
   }
 
-  getScriptSlot () {
+  getScriptSlot (): number {
     for (var i = 1; i < NUM_SLOTS; i++) if (this.slots[i].status === SS.dead) return i
     throw new Error('Too many scripts running')
   }
 
-  runScript (script, freezeResistant, recursive, args) {
+  runScript (script: number, freezeResistant: boolean, recursive: boolean, args: ArrayLike<number> | null): void {
     if (!script) return
     if (!recursive) this.stopScript(script)
-    var where, offs
+    var where: number, offs: number
     if (script < NUM_GLOBAL_SCRIPTS) {
       if (!this.data.script(script) && !(this.compiled && this.compiled['global' + script])) {
         this.log('missing global script ' + script)
@@ -327,10 +639,10 @@ class Engine {
       }
       where = WIO.global
       offs = 0
-      var key = 'global' + script
+      var key: string = 'global' + script
     } else {
       key = 'room' + this.roomResource + '.local' + script
-      offs = this.room.localScriptOffsets ? this.room.localScriptOffsets[script] : 0
+      offs = this.room!.localScriptOffsets ? this.room!.localScriptOffsets[script] : 0
       if (!this.room || !this.room.localScripts.includes(script)) {
         this.log('local script ' + script + ' is not in room ' + this.roomResource)
         return
@@ -343,7 +655,7 @@ class Engine {
     this.runScriptNested(slot)
   }
 
-  runObjectScript (object, entry, freezeResistant, recursive, args) {
+  runObjectScript (object: number, entry: number, freezeResistant: boolean, recursive: boolean, args: ArrayLike<number> | null): void {
     if (!object) return
     if (!recursive) this.stopObjectScript(object)
     var where = this.whereIsObject(object)
@@ -355,13 +667,13 @@ class Engine {
     var offs = this.getVerbEntrypoint(object, entry)
     if (!offs) return
     var key = 'object' + object + '.at' + offs
-    if (where === WIO.room) offs += this.objs[this.getObjectIndex(object)].def.codeOffset || 0
+    if (where === WIO.room) offs += this.objs[this.getObjectIndex(object)]!.def.codeOffset || 0
     this.initSlot(slot, object, where, offs, freezeResistant, recursive, args)
     this.slots[slot].key = key
     this.runScriptNested(slot)
   }
 
-  initSlot (slot, number, where, offs, freezeResistant, recursive, args) {
+  initSlot (slot: number, number: number, where: number, offs: number, freezeResistant: boolean, recursive: boolean, args: ArrayLike<number> | null): void {
     var s = this.slots[slot]
     s.number = number
     s.offs = offs
@@ -380,14 +692,14 @@ class Engine {
     if (args) for (var i = 0; i < NUM_LOCALS && i < args.length; i++) s.locals[i] = args[i] | 0
   }
 
-  updateScriptPtr () {
+  updateScriptPtr (): void {
     if (this.cur !== 0xFF) this.slots[this.cur].offs = this.pc
   }
 
-  runScriptNested (slot) {
+  runScriptNested (slot: number): void {
     this.updateScriptPtr()
     if (this.nest.length >= 15) throw new Error('Too many nested scripts')
-    var nest = this.cur === 0xFF ? { number: 0, where: 0xFF, slot: 0xFF } : { number: this.slots[this.cur].number, where: this.slots[this.cur].where, slot: this.cur }
+    var nest: Nest = this.cur === 0xFF ? { number: 0, where: 0xFF, slot: 0xFF } : { number: this.slots[this.cur].number, where: this.slots[this.cur].where, slot: this.cur }
     this.nest.push(nest)
     this.cur = slot
     if (this.isGenerated(this.slots[slot])) {
@@ -409,7 +721,7 @@ class Engine {
     this.cur = 0xFF
   }
 
-  resumeSlot () {
+  resumeSlot (): void {
     var s = this.slots[this.cur]
     this.code = this.slotCode(s)
     this.pc = s.offs
@@ -420,7 +732,7 @@ class Engine {
     }
   }
 
-  executeScript () {
+  executeScript (): void {
     var guard = 0
     while (this.cur !== 0xFF) {
       var op = this.fetchByte()
@@ -436,7 +748,7 @@ class Engine {
   // ---- Generated scripts ----
 
   /** Whether a slot runs generated JavaScript rather than bytecode. */
-  isGenerated (s) {
+  isGenerated (s: Slot): boolean {
     return !!(this.compiled && s.key && this.compiled[s.key])
   }
 
@@ -444,9 +756,9 @@ class Engine {
    * Run a generated script until it yields, ends or is stopped. A yield is SCUMM's breakHere; reaching the
    * end is stopObjectCode.
    */
-  stepGenerated (slot) {
+  stepGenerated (slot: number): void {
     var s = this.slots[slot]
-    if (!s.gen) s.gen = this.compiled[s.key](this.runtime, s.locals)
+    if (!s.gen) s.gen = this.compiled![s.key!](this.runtime!, s.locals)
     var gen = s.gen
     this.cur = slot
     // As the interpreter does for every instruction: a script that has run this frame is not run again
@@ -471,12 +783,12 @@ class Engine {
     this.cur = 0xFF
   }
 
-  breakHere () {
+  breakHere (): void {
     this.updateScriptPtr()
     this.cur = 0xFF
   }
 
-  stopScript (script) {
+  stopScript (script: number): void {
     if (!script) return
     for (var i = 0; i < NUM_SLOTS; i++) {
       var s = this.slots[i]
@@ -496,7 +808,7 @@ class Engine {
     }
   }
 
-  stopObjectScript (script) {
+  stopObjectScript (script: number): void {
     if (!script) return
     for (var i = 0; i < NUM_SLOTS; i++) {
       var s = this.slots[i]
@@ -516,7 +828,7 @@ class Engine {
     }
   }
 
-  stopObjectCode () {
+  stopObjectCode (): void {
     var s = this.slots[this.cur]
     if (s.where !== WIO.global && s.where !== WIO.local) {
       this.stopObjectScript(s.number)
@@ -527,15 +839,15 @@ class Engine {
     this.cur = 0xFF
   }
 
-  isScriptRunning (script) {
+  isScriptRunning (script: number): boolean {
     return this.slots.some((s) => s.number === script && (s.where === WIO.global || s.where === WIO.local) && s.status !== SS.dead)
   }
 
-  isScriptInUse (script) {
+  isScriptInUse (script: number): boolean {
     return this.slots.some((s) => s.number === script)
   }
 
-  freezeScripts (flag) {
+  freezeScripts (flag: number): void {
     for (var i = 0; i < NUM_SLOTS; i++) {
       var s = this.slots[i]
       if (this.cur !== i && s.status !== SS.dead && (!s.freezeResistant || flag >= 0x80)) {
@@ -551,7 +863,7 @@ class Engine {
     }
   }
 
-  unfreezeScripts () {
+  unfreezeScripts (): void {
     for (var s of this.slots) {
       if (s.status & 0x80) {
         if (!--s.freezeCount) s.status &= 0x7F
@@ -560,7 +872,7 @@ class Engine {
     for (var st of this.sentences) if (st.freezeCount > 0) st.freezeCount--
   }
 
-  runAllScripts () {
+  runAllScripts (): void {
     for (var s of this.slots) s.didexec = false
     this.cur = 0xFF
     for (var i = 0; i < NUM_SLOTS; i++) {
@@ -578,7 +890,7 @@ class Engine {
     }
   }
 
-  decreaseScriptDelay (amount) {
+  decreaseScriptDelay (amount: number): void {
     for (var s of this.slots) {
       if (s.status === SS.paused) {
         s.delay -= amount
@@ -590,29 +902,29 @@ class Engine {
     }
   }
 
-  runRoomScript (exit) {
+  runRoomScript (exit: boolean): void {
     var slot = this.getScriptSlot()
     var s = this.slots[slot]
-    var offs = (exit ? this.room.exitScript : this.room.entryScript) || 0
+    var offs = (exit ? this.room!.exitScript : this.room!.entryScript) || 0
     this.initSlot(slot, exit ? 10002 : 10001, WIO.room, offs, false, false, null)
     s.where = WIO.room
     s.key = 'room' + this.roomResource + (exit ? '.exit' : '.entry')
     this.runScriptNested(slot)
   }
 
-  runExitScript () {
+  runExitScript (): void {
     if (this.vars[VAR.EXIT_SCRIPT]) this.runScript(this.vars[VAR.EXIT_SCRIPT], false, false, null)
     if (this.room && this.room.hasExit) this.runRoomScript(true)
     if (this.vars[VAR.EXIT_SCRIPT2]) this.runScript(this.vars[VAR.EXIT_SCRIPT2], false, false, null)
   }
 
-  runEntryScript () {
+  runEntryScript (): void {
     if (this.vars[VAR.ENTRY_SCRIPT]) this.runScript(this.vars[VAR.ENTRY_SCRIPT], false, false, null)
     if (this.room && this.room.hasEntry) this.runRoomScript(false)
     if (this.vars[VAR.ENTRY_SCRIPT2]) this.runScript(this.vars[VAR.ENTRY_SCRIPT2], false, false, null)
   }
 
-  runInventoryScript (i) {
+  runInventoryScript (i: number): void {
     if (this.vars[VAR.INVENTORY_SCRIPT]) {
       var args = new Array(NUM_LOCALS).fill(0)
       args[0] = i
@@ -620,7 +932,7 @@ class Engine {
     }
   }
 
-  runInputScript (area, val, mode) {
+  runInputScript (area: number, val: number, mode: number): void {
     var script = this.vars[VAR.VERB_SCRIPT]
     var args = new Array(NUM_LOCALS).fill(0)
     args[0] = area
@@ -629,7 +941,7 @@ class Engine {
     if (script) this.runScript(script, false, false, args)
   }
 
-  killScriptsAndResources () {
+  killScriptsAndResources (): void {
     for (var s of this.slots) {
       if (s.where === WIO.room || s.where === WIO.flobject || s.where === WIO.local) {
         s.cutsceneOverride = 0
@@ -644,7 +956,7 @@ class Engine {
 
   // ---- Cutscenes ----
 
-  beginCutscene (args) {
+  beginCutscene (args: number[]): void {
     var scr = this.cur
     this.slots[scr].cutsceneOverride++
     var c = this.cutscene
@@ -657,7 +969,7 @@ class Engine {
     c.index = 0xFF
   }
 
-  endCutscene () {
+  endCutscene (): void {
     var s = this.slots[this.cur]
     var c = this.cutscene
     if (s.cutsceneOverride > 0) s.cutsceneOverride--
@@ -672,7 +984,7 @@ class Engine {
     if (this.vars[VAR.CUTSCENE_END_SCRIPT]) this.runScript(this.vars[VAR.CUTSCENE_END_SCRIPT], false, false, args)
   }
 
-  abortCutscene () {
+  abortCutscene (): void {
     var c = this.cutscene
     var offs = c.ptr[c.sp]
     if (offs) {
@@ -687,7 +999,7 @@ class Engine {
     }
   }
 
-  beginOverride () {
+  beginOverride (): void {
     var c = this.cutscene
     c.ptr[c.sp] = this.pc
     c.script[c.sp] = this.cur
@@ -696,7 +1008,7 @@ class Engine {
     this.vars[VAR.OVERRIDE] = 0
   }
 
-  endOverride () {
+  endOverride (): void {
     var c = this.cutscene
     c.ptr[c.sp] = 0
     c.script[c.sp] = 0
@@ -705,18 +1017,18 @@ class Engine {
 
   // ---- Sentences ----
 
-  doSentence (verb, objectA, objectB) {
+  doSentence (verb: number, objectA: number, objectB: number): void {
     if (this.sentences.length >= 6) return
     this.sentences.push({ verb, objectA, objectB, preposition: objectB !== 0, freezeCount: 0 })
   }
 
-  checkAndRunSentenceScript () {
+  checkAndRunSentenceScript (): void {
     var script = this.vars[VAR.SENTENCE_SCRIPT]
     if (this.isScriptInUse(script)) {
       for (var s of this.slots) if (s.number === script && s.status !== SS.dead && s.freezeCount === 0) return
     }
     if (!this.sentences.length || this.sentences[this.sentences.length - 1].freezeCount) return
-    var st = this.sentences.pop()
+    var st = this.sentences.pop()!
     if (st.preposition && st.objectB === st.objectA) return
     var args = new Array(NUM_LOCALS).fill(0)
     args[0] = st.verb
@@ -728,53 +1040,53 @@ class Engine {
 
   // ---- Objects ----
 
-  getOwner (obj) { return this.objectOwner[obj] }
-  putOwner (obj, owner) { this.objectOwner[obj] = owner }
-  getState (obj) { return this.objectState[obj] }
+  getOwner (obj: number): number { return this.objectOwner[obj] }
+  putOwner (obj: number, owner: number): void { this.objectOwner[obj] = owner }
+  getState (obj: number): number { return this.objectState[obj] }
 
-  putState (obj, state) {
+  putState (obj: number, state: number): void {
     if (this.objectState[obj] !== state) this.objectState[obj] = state
   }
 
-  getClass (obj, cls) {
+  getClass (obj: number, cls: number): boolean {
     cls &= 0x7F
     return (this.classData[obj] & (1 << (cls - 1))) !== 0
   }
 
-  putClass (obj, cls, set) {
+  putClass (obj: number, cls: number, set: boolean): void {
     cls &= 0x7F
     if (set) this.classData[obj] |= 1 << (cls - 1)
     else this.classData[obj] &= ~(1 << (cls - 1))
   }
 
-  getObjectIndex (object) {
+  getObjectIndex (object: number): number {
     if (object < 1) return -1
-    for (var i = this.objs.length - 1; i > 0; i--) if (this.objs[i] && this.objs[i].obj_nr === object) return i
+    for (var i = this.objs.length - 1; i > 0; i--) if (this.objs[i]?.obj_nr === object) return i
     return -1
   }
 
-  whereIsObject (object) {
+  whereIsObject (object: number): number {
     if (object >= this.numGlobalObjects || object < 1) return WIO.notFound
     if (this.objectOwner[object] !== OWNER_ROOM) {
       return this.inventory.includes(object) ? WIO.inventory : WIO.notFound
     }
     var idx = this.getObjectIndex(object)
     if (idx < 0) return WIO.notFound
-    return this.objs[idx].fl ? WIO.flobject : WIO.room
+    return this.objs[idx]!.fl ? WIO.flobject : WIO.room
   }
 
   /** An object's model, from the room or the inventory. */
-  getObjectDef (obj) {
+  getObjectDef (obj: number): ObjectModel | null {
     if (this.objectOwner[obj] !== OWNER_ROOM) {
       var i = this.inventory.indexOf(obj)
       return i >= 0 ? this.inventoryDefs[i] : null
     }
     var idx = this.getObjectIndex(obj)
-    return idx >= 0 ? this.objs[idx].def : null
+    return idx >= 0 ? this.objs[idx]!.def : null
   }
 
   /** Where an object's script for a verb starts, or 0 if it has none; 0xFF in the table is "any verb". */
-  getVerbEntrypoint (obj, entry) {
+  getVerbEntrypoint (obj: number, entry: number): number {
     if (this.whereIsObject(obj) === WIO.notFound) return 0
     var def = this.getObjectDef(obj)
     if (!def) return 0
@@ -782,15 +1094,15 @@ class Engine {
     return def.verbs[0xFF] || 0
   }
 
-  getObjectXYPos (object) {
+  getObjectXYPos (object: number): { x: number, y: number, dir: number } {
     var idx = this.getObjectIndex(object)
     if (idx < 0) return { x: 0, y: 0, dir: 0 }
-    var od = this.objs[idx]
+    var od = this.objs[idx]!
     return { x: od.walk_x, y: od.walk_y, dir: [270, 90, 180, 0][od.actordir & 3] }
   }
 
   /** Where an actor or object is: an actor's feet, or an object's walk-to point. Null if not here. */
-  getObjectOrActorXY (object) {
+  getObjectOrActorXY (object: number): Point | null {
     if (object < NUM_ACTORS) {
       var a = this.actors[object]
       return a && a.isInCurrentRoom() ? { x: a.x, y: a.y } : null
@@ -807,21 +1119,21 @@ class Engine {
     return { x: p.x, y: p.y }
   }
 
-  getObjX (obj) {
+  getObjX (obj: number): number {
     if (obj < 1) return 0
     if (obj < NUM_ACTORS) return this.actors[obj].x
     var p = this.getObjectOrActorXY(obj)
     return p ? p.x : -1
   }
 
-  getObjY (obj) {
+  getObjY (obj: number): number {
     if (obj < 1) return 0
     if (obj < NUM_ACTORS) return this.actors[obj].y
     var p = this.getObjectOrActorXY(obj)
     return p ? p.y : -1
   }
 
-  getObjActToObjActDist (a, b) {
+  getObjActToObjActDist (a: number, b: number): number {
     var acta = a < NUM_ACTORS ? this.actors[a] : null
     var actb = b < NUM_ACTORS ? this.actors[b] : null
     if (acta && actb && acta.room === actb.room && acta.room && !acta.isInCurrentRoom()) return 0
@@ -837,38 +1149,39 @@ class Engine {
   }
 
   /** The topmost touchable object at a room position. */
-  findObject (x, y) {
+  findObject (x: number, y: number): number {
     for (var i = 1; i < this.objs.length; i++) {
       var od = this.objs[i]
       if (!od || od.obj_nr < 1 || this.getClass(od.obj_nr, 32)) continue
       var b = i
       for (var guard = 0; guard < 50; guard++) {
-        var a = this.objs[b].parentstate
-        b = this.objs[b].parent
+        var a = this.objs[b]!.parentstate
+        b = this.objs[b]!.parent
         if (b === 0) {
           if (od.x_pos <= x && od.width + od.x_pos > x && od.y_pos <= y && od.height + od.y_pos > y) return od.obj_nr
           break
         }
-        if (!this.objs[b] || (this.objs[b].state & 0xF) !== a) break
+        var parent = this.objs[b]
+        if (!parent || (parent.state & 0xF) !== a) break
       }
     }
     return 0
   }
 
-  getObjOrActorName (obj) {
+  getObjOrActorName (obj: number): ArrayLike<number> | null {
     if (obj < NUM_ACTORS) return this.actorNames[obj] || null
-    if (this.newNames.has(obj)) return this.newNames.get(obj)
+    if (this.newNames.has(obj)) return this.newNames.get(obj)!
     var def = this.getObjectDef(obj)
     return def && def.name ? def.name : null
   }
 
-  setOwnerOf (obj, owner) {
+  setOwnerOf (obj: number, owner: number): void {
     if (owner === 0) this.clearOwnerOf(obj)
     this.putOwner(obj, owner)
     this.runInventoryScript(0)
   }
 
-  clearOwnerOf (obj) {
+  clearOwnerOf (obj: number): void {
     this.stopObjectScript(obj)
     if (this.getOwner(obj) === OWNER_ROOM) {
       for (var i = 0; i < this.objs.length; i++) {
@@ -886,11 +1199,11 @@ class Engine {
     }
   }
 
-  addObjectToInventory (obj, room) {
-    var def
+  addObjectToInventory (obj: number, room: number): void {
+    var def: ObjectModel | null
     var idx = this.getObjectIndex(obj)
     if (this.whereIsObject(obj) === WIO.flobject || (idx >= 0 && room === this.roomResource)) {
-      def = this.objs[idx].def
+      def = this.objs[idx]!.def
     } else {
       var r = this.data.room(room)
       def = (r && r.objects.find((o) => o.id === obj)) || null
@@ -901,7 +1214,7 @@ class Engine {
     this.inventoryDefs[slot] = def
   }
 
-  findInventory (owner, idx) {
+  findInventory (owner: number, idx: number): number {
     var count = 1
     for (var obj of this.inventory) {
       if (obj && this.getOwner(obj) === owner && count++ === idx) return obj
@@ -909,12 +1222,12 @@ class Engine {
     return 0
   }
 
-  getInventoryCount (owner) {
+  getInventoryCount (owner: number): number {
     return this.inventory.filter((obj) => obj && this.getOwner(obj) === owner).length
   }
 
   /** Load an object from another room into this one ("floating" object). */
-  loadFlObject (object, room) {
+  loadFlObject (object: number, room: number): void {
     if (this.getObjectIndex(object) !== -1) return
     var r = this.data.room(room)
     var def = r && r.objects.find((o) => o.id === object)
@@ -923,12 +1236,12 @@ class Engine {
     this.objs[slot] = this.makeLocalObject(def, true)
   }
 
-  findLocalObjectSlot () {
+  findLocalObjectSlot (): number {
     for (var i = 1; i < 200; i++) if (!this.objs[i]) return i
     throw new Error('Local object table full')
   }
 
-  makeLocalObject (def, fl) {
+  makeLocalObject (def: ObjectModel, fl: boolean): LocalObject {
     return {
       obj_nr: def.id,
       def,
@@ -946,7 +1259,7 @@ class Engine {
     }
   }
 
-  updateObjectStates () {
+  updateObjectStates (): void {
     for (var od of this.objs) if (od && od.obj_nr > 0) od.state = this.getState(od.obj_nr)
   }
 
@@ -954,7 +1267,7 @@ class Engine {
    * Drawings on the screen itself (boxes, printed text) are lost where SCUMM redraws the room, as it does in
    * whole strips under a changed object: clear them there, so the object shows over them.
    */
-  clearOverlayStrips (od) {
+  clearOverlayStrips (od: LocalObject): void {
     var main = this.screens.main
     var x0 = Math.max(0, (od.x_pos & ~7) - this.xstart)
     var x1 = Math.min(SCREEN_W, od.x_pos + od.width - this.xstart)
@@ -962,11 +1275,11 @@ class Engine {
     this.mainOverlay.fill(x0, main.top, x1 - x0, main.height, -1)
   }
 
-  markObjectRectAsDirty (obj) {
+  markObjectRectAsDirty (obj: number): void {
     this.roomDirty = true
     var idx = this.getObjectIndex(obj)
     if (idx < 0) return
-    var od = this.objs[idx]
+    var od = this.objs[idx]!
     this.clearOverlayStrips(od)
     // Redrawing an area puts its objects back in their normal order
     this.drawQueue = this.drawQueue.filter((q) => {
@@ -975,16 +1288,17 @@ class Engine {
     })
   }
 
-  addObjectToDrawQue (idx) {
+  addObjectToDrawQue (idx: number): void {
     this.drawQueue = this.drawQueue.filter((q) => q !== idx)
     this.drawQueue.push(idx)
     this.roomDirty = true
-    if (this.objs[idx]) this.clearOverlayStrips(this.objs[idx])
+    var od = this.objs[idx]
+    if (od) this.clearOverlayStrips(od)
   }
 
   // ---- Rooms ----
 
-  startScene (room, actor, objectNr) {
+  startScene (room: number, actor: Actor | null, objectNr: number): void {
     this.stopTalk()
     this.fadeOut(this.switchRoomEffect2)
     this.newEffect = this.switchRoomEffect
@@ -1014,14 +1328,14 @@ class Engine {
       this.boxes = null
       return
     }
-    this.room = this.data.room(room)
+    this.room = this.data.room(room)!
     this.log('room ' + room + ' (' + (this.data.roomNames[room] || '') + ')')
     this.roomWidth = this.room.width
     this.roomHeight = this.room.height
     this.numZBuffer = this.room.numZBuffer || 1
     this.boxes = new Boxes(this.room.boxes, this.room.boxMatrix)
     this.room.scales.forEach((s, i) => {
-      if (s.s1 || s.y1 || s.s2 || s.y2) this.boxes.setScaleSlot(i + 1, 0, s.y1, s.s1, 0, s.y2, s.s2)
+      if (s.s1 || s.y1 || s.s2 || s.y2) this.boxes!.setScaleSlot(i + 1, 0, s.y1, s.s1, 0, s.y2, s.s2)
     })
     if (this.room.palette) this.setPaletteFromPtr(this.room.palette)
     this.initCycl(this.room.cycles)
@@ -1052,12 +1366,12 @@ class Engine {
     this.doEffect = true
   }
 
-  showActors () {
+  showActors (): void {
     for (var i = 1; i < NUM_ACTORS; i++) if (this.actors[i].isInCurrentRoom()) this.actors[i].showActor()
   }
 
   /** An object's image for a state (1 upwards), or null. */
-  objectImage (od, state) {
+  objectImage (od: LocalObject, state: number): Image | null {
     return (od.width && od.height && od.def.images[state]) || null
   }
 
@@ -1065,7 +1379,7 @@ class Engine {
    * Rebuild the room as it stands: the background, then each visible object in SCUMM's drawing order, then
    * objects drawn since on top; with the z-plane masks they change.
    */
-  composeRoom () {
+  composeRoom (): void {
     var bg = this.roomBackground
     var w = this.roomWidth
     var h = this.roomHeight
@@ -1078,7 +1392,7 @@ class Engine {
       var bm = bg.masks[p]
       for (var s = 0; s < strips; s++) {
         if (!bm || !bm[s]) continue
-        for (var y = 0; y < h; y++) plane[y * strips + s] = bm[s][y]
+        for (var y = 0; y < h; y++) plane[y * strips + s] = bm[s]![y]
       }
       this.roomMasks[p] = plane
     }
@@ -1090,13 +1404,13 @@ class Engine {
     this.roomDirty = false
   }
 
-  drawRoomObject (i) {
+  drawRoomObject (i: number): void {
     var od = this.objs[i]
     if (!od || od.obj_nr < 1 || !od.state) return
     for (var guard = 0; guard < 50; guard++) {
       var a = od.parentstate
       if (!od.parent) {
-        this.drawObject(this.objs[i])
+        this.drawObject(this.objs[i]!)
         return
       }
       od = this.objs[od.parent]
@@ -1104,7 +1418,7 @@ class Engine {
     }
   }
 
-  drawObject (od) {
+  drawObject (od: LocalObject): void {
     var state = this.getState(od.obj_nr)
     if (!state) return
     var img = this.objectImage(od, state)
@@ -1114,7 +1428,7 @@ class Engine {
     var strips = w >> 3
     var x0 = od.x_pos
     var y0 = od.y_pos
-    this.roomLayer.blit(imageSurface(img), { dx: x0, dy: y0, mask: img.opaque })
+    this.roomLayer!.blit(imageSurface(img), { dx: x0, dy: y0, mask: img.opaque })
     for (var p = 1; p < this.numZBuffer; p++) {
       var masks = img.masks[p]
       if (masks === null || masks === undefined) continue
@@ -1137,7 +1451,7 @@ class Engine {
 
   // ---- Screens ----
 
-  initScreens (b, h) {
+  initScreens (b: number, h: number): void {
     this.screens = {
       text: { top: 0, height: b },
       main: { top: b, height: h - b },
@@ -1145,8 +1459,8 @@ class Engine {
     }
   }
 
-  findVirtScreen (y) {
-    for (var name of ['text', 'main', 'verb']) {
+  findVirtScreen (y: number): ScreenName | null {
+    for (var name of ['text', 'main', 'verb'] as const) {
       var vs = this.screens[name]
       if (y >= vs.top && y < vs.top + vs.height) return name
     }
@@ -1154,7 +1468,7 @@ class Engine {
   }
 
   /** Fill a rectangle of a non-room screen, or clear front-buffer drawings in the room view. */
-  restoreBackground (rect, color) {
+  restoreBackground (rect: Edges, color: number): void {
     if (rect.top < 0) rect.top = 0
     if (rect.left >= rect.right || rect.top >= rect.bottom) return
     var name = this.findVirtScreen(rect.top)
@@ -1171,7 +1485,7 @@ class Engine {
     }
   }
 
-  drawBox (x, y, x2, y2, color) {
+  drawBox (x: number, y: number, x2: number, y2: number, color: number): void {
     var name = this.findVirtScreen(y)
     if (!name) return
     var vs = this.screens[name]
@@ -1188,14 +1502,14 @@ class Engine {
 
   // ---- Camera ----
 
-  setCameraAtEx (at) {
+  setCameraAtEx (at: number): void {
     this.camera.mode = 1
     this.camera.cur.x = at
     this.setCameraAt(at)
     this.camera.movingToActor = false
   }
 
-  setCameraAt (x) {
+  setCameraAt (x: number): void {
     var c = this.camera
     if (c.mode !== 2 || Math.abs(x - c.cur.x) > SCREEN_W / 2) c.cur.x = x
     c.dest.x = x
@@ -1208,7 +1522,7 @@ class Engine {
     if (c.cur.x !== c.last.x && this.charset.hasMask) this.stopTalk()
   }
 
-  setCameraFollows (a) {
+  setCameraFollows (a: Actor): void {
     var c = this.camera
     c.mode = 2
     c.follows = a.number
@@ -1223,20 +1537,20 @@ class Engine {
     this.runInventoryScript(0)
   }
 
-  actorFollowCamera (act) {
+  actorFollowCamera (act: number): void {
     var old = this.camera.follows
     this.setCameraFollows(this.actors[act])
     if (this.camera.follows !== old) this.runInventoryScript(0)
     this.camera.movingToActor = false
   }
 
-  panCameraTo (x) {
+  panCameraTo (x: number): void {
     this.camera.dest.x = x
     this.camera.mode = 3
     this.camera.movingToActor = false
   }
 
-  moveCamera () {
+  moveCamera (): void {
     var c = this.camera
     var pos = c.cur.x
     var snap = !!this.vars[VAR.CAMERA_FAST_X]
@@ -1253,7 +1567,7 @@ class Engine {
       this.cameraMoved()
       return
     }
-    var a = null
+    var a: Actor | null = null
     if (c.mode === 2) {
       a = this.actors[c.follows]
       var t = (a.x >> 3) - this.screenStartStrip
@@ -1278,7 +1592,7 @@ class Engine {
       if (c.cur.x < c.dest.x) c.cur.x += 8
       if (c.cur.x > c.dest.x) c.cur.x -= 8
     }
-    if (c.movingToActor && (c.cur.x >> 3) === (a.x >> 3)) c.movingToActor = false
+    if (c.movingToActor && (c.cur.x >> 3) === (a!.x >> 3)) c.movingToActor = false
     this.cameraMoved()
     if (this.vars[VAR.SCROLL_SCRIPT] && pos !== c.cur.x) {
       this.vars[VAR.CAMERA_POS_X] = c.cur.x
@@ -1286,7 +1600,7 @@ class Engine {
     }
   }
 
-  cameraMoved () {
+  cameraMoved (): void {
     var c = this.camera
     if (c.cur.x < SCREEN_W / 2) c.cur.x = SCREEN_W / 2
     else if (c.cur.x > this.roomWidth - SCREEN_W / 2) c.cur.x = this.roomWidth - SCREEN_W / 2
@@ -1296,7 +1610,7 @@ class Engine {
 
   // ---- Palette ----
 
-  setPaletteFromPtr (pal) {
+  setPaletteFromPtr (pal: ArrayLike<number>): void {
     for (var i = 0; i < 256; i++) {
       var r = pal[i * 3]
       var g = pal[i * 3 + 1]
@@ -1305,41 +1619,46 @@ class Engine {
     }
   }
 
-  setPalColor (idx, r, g, b) {
+  setPalColor (idx: number, r: number, g: number, b: number): void {
     this.palette.set(idx, r, g, b)
   }
 
   /** The room's sixteen colour cycle slots, in order; scripts change their delays by slot number. */
-  get colorCycles () { return this.palette.cycles }
+  get colorCycles (): PaletteCycle[] { return this.palette.cycles }
 
-  initCycl (cycl) {
+  initCycl (cycl: Cycle[] | null): void {
     this.palette.clearCycles()
     var slots = []
-    for (var i = 0; i < 16; i++) slots.push(this.palette.addCycle({ delay: 0, start: 0, end: 0, flags: 0 }))
+    for (var i = 0; i < 16; i++) {
+      // The slot keeps SCUMM's flags beside the palette's own fields
+      var empty = { delay: 0, start: 0, end: 0, flags: 0 }
+      slots.push(this.palette.addCycle(empty))
+    }
     for (var cycle of cycl || []) {
       Object.assign(slots[cycle.slot - 1], { counter: 0, delay: cycle.delay, flags: cycle.flags, start: cycle.start, end: cycle.end, reverse: !!(cycle.flags & 2) })
     }
   }
 
-  cyclePalette () {
+  cyclePalette (): void {
     var add = Math.max(this.vars[VAR.TIMER], this.vars[VAR.TIMER_NEXT])
     // A palette fade in progress and the shadow table rotate with the palette
     this.palette.advanceCycles(add, (c, forward) => {
       if (this.palManip) {
         Palette.rotateRange(this.palManip.target, c.start, c.end, forward, 3)
-        Palette.rotateRange(this.palManip.between, c.start, c.end, forward, 3)
+        // The colours in between are fractional; rotating them moves values as it does for whole ones
+        Palette.rotateRange(this.palManip.between as unknown as number[], c.start, c.end, forward, 3)
       }
       Palette.rotateRemap(this.shadowPalette, c.start, c.end, forward)
     })
   }
 
   /** The room palette scaled per channel, for fades and lighting (scale 255 is the room's own colours). */
-  darkenPalette (redScale, greenScale, blueScale, startColor, endColor) {
+  darkenPalette (redScale: number, greenScale: number, blueScale: number, startColor: number, endColor: number): void {
     if (startColor > endColor || !this.room || !this.room.palette) return
     this.palette.scale(this.room.palette, startColor, endColor, redScale, greenScale, blueScale, 252)
   }
 
-  setShadowPalette (redScale, greenScale, blueScale, startColor, endColor, start, end) {
+  setShadowPalette (redScale: number, greenScale: number, blueScale: number, startColor: number, endColor: number, start: number, end: number): void {
     // Each colour scaled, then the nearest room colour to it, compared as the VGA's 6-bit values
     var base = new Palette({ colors: this.room && this.room.palette ? this.room.palette : this.palette.colors })
     var c = base.colors
@@ -1351,7 +1670,7 @@ class Engine {
     }
   }
 
-  palManipulateInit (resID, start, end, time) {
+  palManipulateInit (resID: number, start: number, end: number, time: number): void {
     var s1 = this.strings[resID]
     var s2 = this.strings[resID + 1]
     var s3 = this.strings[resID + 2]
@@ -1369,7 +1688,7 @@ class Engine {
     this.palManip = { start, end, counter: time, target, between }
   }
 
-  palManipulate () {
+  palManipulate (): void {
     var m = this.palManip
     if (!m || !m.counter) return
     for (var i = m.start * 3; i < m.end * 3; i++) {
@@ -1379,20 +1698,20 @@ class Engine {
     if (--m.counter === 0) this.palManip = null
   }
 
-  fadeOut (effect) {
+  fadeOut (effect: number): void {
     this.camera.last.x = this.camera.cur.x
     if (this.screenEffectFlag && effect !== 0) this.blackScreen = true
     this.screenEffectFlag = false
   }
 
-  fadeIn (effect) {
+  fadeIn (effect: number): void {
     this.blackScreen = false
     this.screenEffectFlag = true
   }
 
   // ---- Actors ----
 
-  getCostume (id) {
+  getCostume (id: number): Costume | null {
     if (!id) return null
     if (!this.costumes[id]) {
       var model = this.data.costume(id)
@@ -1402,14 +1721,14 @@ class Engine {
     return this.costumes[id]
   }
 
-  getTalkingActor () { return this.vars[VAR.TALK_ACTOR] }
-  setTalkingActor (i) { this.vars[VAR.TALK_ACTOR] = i }
+  getTalkingActor (): number { return this.vars[VAR.TALK_ACTOR] }
+  setTalkingActor (i: number): void { this.vars[VAR.TALK_ACTOR] = i }
 
-  walkActors () {
+  walkActors (): void {
     for (var i = 1; i < NUM_ACTORS; i++) if (this.actors[i].isInCurrentRoom()) this.actors[i].walkActor()
   }
 
-  getActorFromPos (x, y) {
+  getActorFromPos (x: number, y: number): number {
     for (var i = 1; i < NUM_ACTORS; i++) {
       var a = this.actors[i]
       if (!a.isInCurrentRoom() || !a.drawn || this.getClass(i, 32)) continue
@@ -1421,7 +1740,7 @@ class Engine {
 
   // ---- Charsets and text ----
 
-  loadCharset (no) {
+  loadCharset (no: number): void {
     if (!this.charsets[no]) {
       var model = this.data.charset(no)
       if (!model) return
@@ -1431,26 +1750,26 @@ class Engine {
     for (var i = 0; i < 15; i++) this.charsetData[no][i + 1] = cs.colorMap[i + 1]
   }
 
-  initCharset (no) {
+  initCharset (no: number): void {
     this.loadCharset(no)
     this.string[0].default.charset = no
     this.string[1].default.charset = no
     for (var i = 0; i < 16; i++) this.charsetColorMap[i] = this.charsetData[no][i]
   }
 
-  setCurID (id) {
+  setCurID (id: number): void {
     if (id === -1) return
     if (!this.charsets[id]) this.loadCharset(id)
     this.charset.curId = id
     this.charset.font = this.charsets[id] || null
   }
 
-  fontHeight () { return this.charset.font ? this.charset.font.height : 8 }
+  fontHeight (): number { return this.charset.font ? this.charset.font.height : 8 }
 
-  getStringWidth (arg, text, pos = 0) {
+  getStringWidth (arg: number, text: Uint8Array, pos = 0): number {
     var width = 1
     var oldId = this.charset.curId
-    var chr
+    var chr: number
     while ((chr = text[pos++]) !== 0 && chr !== undefined) {
       if (chr === 13 || chr === 10) break
       if (chr === 64) continue
@@ -1476,11 +1795,11 @@ class Engine {
     return width
   }
 
-  addLinebreaks (a, str, pos, maxwidth) {
+  addLinebreaks (a: number, str: Uint8Array, pos: number, maxwidth: number): void {
     var lastspace = -1
     var curw = 1
     var oldId = this.charset.curId
-    var chr
+    var chr: number
     while ((chr = str[pos++]) !== 0 && chr !== undefined) {
       if (chr === 64) continue
       if (chr === 255 || chr === 254) {
@@ -1514,7 +1833,7 @@ class Engine {
   }
 
   /** Draw a character at the charset's position and advance it. */
-  printChar (chr, ignoreCharsetMask) {
+  printChar (chr: number, ignoreCharsetMask: boolean): void {
     var cs = this.charset
     var font = cs.font
     if (!font) return
@@ -1545,7 +1864,7 @@ class Engine {
       cs.hasMask = true
       cs.textScreen = name
     }
-    var target
+    var target: IndexedSurface
     if (name === 'main') target = ignoreCharsetMask ? this.mainOverlay : this.textOverlay
     else target = this.screenBuf
     font.drawGlyph(chr, target, cs.left, cs.top, this.charsetColorMap)
@@ -1556,8 +1875,8 @@ class Engine {
   }
 
   /** Expand a message's codes: numbers, verb and object names, and strings. */
-  convertMessageToString (msg) {
-    var out = []
+  convertMessageToString (msg: ArrayLike<number> | null): Uint8Array {
+    var out: number[] = []
     var num = 0
     if (!msg) return new Uint8Array(1)
     for (;;) {
@@ -1589,7 +1908,7 @@ class Engine {
     return Uint8Array.from(out)
   }
 
-  convertVerbMessage (v) {
+  convertVerbMessage (v: number): number[] {
     var num = this.readVar(v)
     if (num) {
       for (var k = 1; k < NUM_VERBS; k++) {
@@ -1600,7 +1919,7 @@ class Engine {
     return []
   }
 
-  convertNameMessage (v) {
+  convertNameMessage (v: number): number[] {
     var num = this.readVar(v)
     if (num) {
       var name = this.getObjOrActorName(num)
@@ -1609,18 +1928,18 @@ class Engine {
     return []
   }
 
-  convertStringMessage (v) {
+  convertStringMessage (v: number): number[] {
     var s = v ? this.strings[v] : null
     return s ? Array.from(this.convertMessageToString(s)).slice(0, -1) : []
   }
 
   /** Print a string in one of the text slots: 0 is speech, 1 to 4 draw straight onto the screen. */
-  printString (m, msg) {
+  printString (m: number, msg: ArrayLike<number>): void {
     if (m === 0) this.actorTalk(msg)
     else if (m === 1) this.drawString(1, msg)
   }
 
-  drawString (a, msg) {
+  drawString (a: number, msg: ArrayLike<number>): void {
     var buf = this.convertMessageToString(msg)
     var cs = this.charset
     var st = this.string[a]
@@ -1672,7 +1991,7 @@ class Engine {
     st.xpos = cs.str.right
   }
 
-  actorTalk (msg) {
+  actorTalk (msg: ArrayLike<number>): void {
     var buf = this.convertMessageToString(msg)
     this.charsetBuffer = new Uint8Array(buf.length + 16)
     this.charsetBuffer.set(buf)
@@ -1681,7 +2000,7 @@ class Engine {
       this.setTalkingActor(0xFF)
     } else {
       var a = this.actors[this.actorToPrintStrFor]
-      var oldact
+      var oldact: number
       if (!a.isInCurrentRoom()) {
         oldact = 0xFF
       } else {
@@ -1704,7 +2023,7 @@ class Engine {
     this.displayDialog()
   }
 
-  stopTalk () {
+  stopTalk (): void {
     this.sound.stopTalk && this.sound.stopTalk()
     this.haveMsg = 0
     this.talkDelay = 0
@@ -1721,7 +2040,7 @@ class Engine {
     this.restoreCharsetBg()
   }
 
-  restoreCharsetBg () {
+  restoreCharsetBg (): void {
     this.nextLeft = this.string[0].xpos
     this.nextTop = this.string[0].ypos
     var cs = this.charset
@@ -1739,10 +2058,10 @@ class Engine {
   }
 
   /** Read the next control code in the message being shown; returns false at a wait or the end. */
-  handleNextCharsetCode (a) {
+  handleNextCharsetCode (a: Actor | null): boolean {
     var buf = this.charsetBuffer
     var pos = this.charsetBufPos
-    var c
+    var c: number
     for (;;) {
       c = buf[pos++]
       if (c !== 0xFF && c !== 0xFE) break
@@ -1793,7 +2112,7 @@ class Engine {
     return c !== 2 && c !== 3
   }
 
-  countNumberOfWaits () {
+  countNumberOfWaits (): number {
     var n = 0
     for (var i = 0; i < this.charsetBufPos; i++) {
       var c = this.charsetBuffer[i]
@@ -1806,7 +2125,7 @@ class Engine {
   }
 
   /** Tell the sound system which script is printing, and where, as the SE's speech matching expects. */
-  setSpeechContext () {
+  setSpeechContext (): void {
     if (!this.sound.setSpeechContext || this.cur === 0xFF) return
     var s = this.slots[this.cur]
     var base = 0
@@ -1814,7 +2133,7 @@ class Engine {
     this.sound.setSpeechContext(s.number, s.offs - base)
   }
 
-  newLine () {
+  newLine (): boolean {
     var cs = this.charset
     this.nextLeft = this.string[0].xpos
     if (cs.center) {
@@ -1828,11 +2147,11 @@ class Engine {
   }
 
   /** Show the current message, a page at a time, timing each page by its length. */
-  displayDialog () {
+  displayDialog (): void {
     if (!this.haveMsg) return
     var c = this.camera
     if ((c.dest.x >> 3) !== (c.cur.x >> 3) || c.cur.x !== c.last.x) return
-    var a = null
+    var a: Actor | null = null
     if (this.getTalkingActor() !== 0xFF) a = this.actors[this.getTalkingActor()] || null
     var st = this.string[0]
     if (a && st.overhead) {
@@ -1887,19 +2206,19 @@ class Engine {
 
     for (;;) {
       if (!this.handleNextCharsetCode(a)) break
-      c = this.lastCharsetCode
-      if (c === 0) {
+      var code = this.lastCharsetCode
+      if (code === 0) {
         this.haveMsg = 1
         this.keepText = false
         break
       }
-      if (c === 13) {
+      if (code === 13) {
         this.newLine()
         continue
       }
       cs.left = this.nextLeft
       cs.top = this.nextTop
-      this.printChar(c, false)
+      this.printChar(code, false)
       this.nextLeft = cs.left
       this.nextTop = cs.top
       this.talkDelay += this.vars[VAR.CHARINC]
@@ -1908,12 +2227,12 @@ class Engine {
 
   // ---- Verbs ----
 
-  getVerbSlot (id, mode) {
+  getVerbSlot (id: number, mode: number): number {
     for (var i = 1; i < NUM_VERBS; i++) if (this.verbs[i].verbid === id && this.verbs[i].saveid === mode) return i
     return 0
   }
 
-  killVerb (slot) {
+  killVerb (slot: number): void {
     if (!slot) return
     var vs = this.verbs[slot]
     vs.verbid = 0
@@ -1927,14 +2246,14 @@ class Engine {
     vs.saveid = 0
   }
 
-  setVerbObject (room, object, slot) {
+  setVerbObject (room: number, object: number, slot: number): void {
     var r = this.data.room(room)
     var def = r && r.objects.find((o) => o.id === object)
     if (!def || !def.hasImage) return
     this.verbs[slot].image = def.icon
   }
 
-  drawVerb (slot, mode) {
+  drawVerb (slot: number, mode: number): void {
     if (!slot) return
     var vs = this.verbs[slot]
     if (!vs.saveid && vs.curmode && vs.verbid) {
@@ -1965,7 +2284,7 @@ class Engine {
     }
   }
 
-  restoreVerbBG (slot) {
+  restoreVerbBG (slot: number): void {
     var vs = this.verbs[slot]
     if (vs.oldRect.left !== -1) {
       this.restoreBackground(Object.assign({}, vs.oldRect), vs.bkcolor)
@@ -1973,7 +2292,7 @@ class Engine {
     }
   }
 
-  drawVerbBitmap (slot, x, y) {
+  drawVerbBitmap (slot: number, x: number, y: number): void {
     var vs = this.verbs[slot]
     var img = vs.image
     if (!img) return
@@ -1986,7 +2305,7 @@ class Engine {
     vs.oldRect = Object.assign({}, vs.curRect)
   }
 
-  findVerbAtPos (x, y) {
+  findVerbAtPos (x: number, y: number): number {
     for (var i = NUM_VERBS - 1; i > 0; i--) {
       var vs = this.verbs[i]
       if (vs.curmode !== 1 || !vs.verbid || vs.saveid || y < vs.curRect.top || y >= vs.curRect.bottom) continue
@@ -2000,7 +2319,7 @@ class Engine {
     return 0
   }
 
-  verbMouseOverTo (verb) {
+  verbMouseOverTo (verb: number): void {
     if (this.verbMouseOver !== verb) {
       if (this.verbs[this.verbMouseOver].type !== 1) {
         this.drawVerb(this.verbMouseOver, 0)
@@ -2013,11 +2332,11 @@ class Engine {
     }
   }
 
-  handleMouseOver () {
+  handleMouseOver (): void {
     if (this.cursor.state > 0) this.verbMouseOverTo(this.findVerbAtPos(this.mouse.x, this.mouse.y))
   }
 
-  checkExecVerbs () {
+  checkExecVerbs (): void {
     if (this.userPut <= 0 || this.mouseAndKeyboardStat === 0) return
     var stat = this.mouseAndKeyboardStat
     if (stat < MBS_MAX_KEY) {
@@ -2042,20 +2361,20 @@ class Engine {
   // ---- Input ----
 
   /** A mouse position in screen pixels. */
-  setMouse (x, y) {
+  setMouse (x: number, y: number): void {
     this.mouse.x = Math.max(0, Math.min(SCREEN_W - 1, Math.round(x)))
     this.mouse.y = Math.max(0, Math.min(SCREEN_H - 1, Math.round(y)))
   }
 
-  click (button) {
+  click (button: number): void {
     if (button === 0) this.leftClicked = true
     else this.rightClicked = true
   }
 
   /** A key press, as SCUMM's key code (ASCII, or 315 to 324 for F1 to F10). */
-  key (code) { this.keyPressed = code }
+  key (code: number): void { this.keyPressed = code }
 
-  processInput () {
+  processInput (): void {
     var main = this.screens.main
     this.virtualMouse = { x: this.mouse.x + this.xstart, y: this.mouse.y - main.top }
     if (this.virtualMouse.y < 0 || this.virtualMouse.y >= main.height) this.virtualMouse.y = -1
@@ -2082,7 +2401,7 @@ class Engine {
   // ---- The loop ----
 
   /** Advance one jiffy; runs a SCUMM frame every VAR_TIMER_NEXT jiffies. Returns whether one ran. */
-  tick () {
+  tick (): boolean {
     this.totalJiffies++
     this.jiffies++
     var delta = Math.max(1, this.vars[VAR.TIMER_NEXT])
@@ -2092,7 +2411,7 @@ class Engine {
     return true
   }
 
-  loop (delta) {
+  loop (delta: number): void {
     var v = this.vars
     v[VAR.TIMER] = delta
     v[VAR.TIMER_TOTAL] += delta
@@ -2145,7 +2464,7 @@ class Engine {
   }
 
   /** Build `frame`: the persistent text and verb screens around the room view with its actors and text. */
-  compose () {
+  compose (): void {
     var f = this.frame
     f.blit(this.screenBuf)
     var main = this.screens.main
@@ -2153,7 +2472,7 @@ class Engine {
       if (this.roomDirty) this.composeRoom()
       // The room view through the camera; below a short room, black
       var shown = Math.min(main.height, this.roomHeight)
-      f.blit(this.roomLayer, { sx: this.xstart, w: SCREEN_W, h: shown, dy: main.top })
+      f.blit(this.roomLayer!, { sx: this.xstart, w: SCREEN_W, h: shown, dy: main.top })
       f.fill(0, main.top + shown, SCREEN_W, main.height - shown, 0)
       this.drawActors()
     } else if (this.currentRoom !== 0) {
@@ -2163,9 +2482,9 @@ class Engine {
     f.blit(this.textOverlay)
   }
 
-  drawActors () {
+  drawActors (): void {
     var main = this.screens.main
-    var list = []
+    var list: Actor[] = []
     for (var i = 1; i < NUM_ACTORS; i++) {
       var a = this.actors[i]
       if (a.isInCurrentRoom() && a.costume) list.push(a)
@@ -2177,18 +2496,18 @@ class Engine {
       if (!costume) continue
       a.setupActorScale()
       var z = a.zPlane()
-      var plane = z > 0 ? this.roomMasks[z] : null
+      const plane = z > 0 ? this.roomMasks[z] : null
       var strips = this.roomWidth >> 3
       var xstart = this.xstart
       var target = {
         pixels: view,
         width: SCREEN_W,
         height: main.height,
-        masked: plane ? (x, y) => {
+        masked: plane ? (x: number, y: number) => {
           var rx = x + xstart
           return (plane[y * strips + (rx >> 3)] & (0x80 >> (rx & 7))) !== 0
         } : () => false,
-        shadow: (c) => this.shadowPalette[c]
+        shadow: (c: number) => this.shadowPalette[c]
       }
       var rect = costume.draw(a.cost, target, {
         x: a.x - this.xstart,
@@ -2211,14 +2530,14 @@ class Engine {
   }
 
   /** The cursor to draw, if it is showing: its 16 by 16 bits, hotspot and colour. */
-  cursorImage () {
+  cursorImage (): CursorImage | null {
     if (this.cursor.state <= 0) return null
     return { bits: CURSOR_IMAGES[this.currentCursor], hotspot: CURSOR_HOTSPOTS[this.currentCursor], color: this.cursor.color }
   }
 }
 
 /** A small, fast seeded generator (mulberry32), returning numbers in [0, 1). */
-function seededRandom (seed) {
+function seededRandom (seed: number): () => number {
   var a = seed >>> 0
   return function () {
     a = (a + 0x6D2B79F5) >>> 0
@@ -2229,11 +2548,11 @@ function seededRandom (seed) {
   }
 }
 
-function newSlot () {
+function newSlot (): Slot {
   return { number: 0, offs: 0, status: SS.dead, where: 0, freezeResistant: false, recursive: false, freezeCount: 0, delay: 0, cycle: 1, didexec: false, cutsceneOverride: 0, locals: new Int32Array(NUM_LOCALS) }
 }
 
-function newVerb () {
+function newVerb (): Verb {
   return {
     verbid: 0,
     curRect: { left: 0, top: 0, right: SCREEN_W - 1, bottom: 0 },
@@ -2255,7 +2574,7 @@ function newVerb () {
 }
 
 /** A decoded image (pixels with a separate opaque mask) as a surface, sharing its pixels. */
-function imageSurface (img) {
+function imageSurface (img: Image): IndexedSurface {
   if (!img.surface) img.surface = new IndexedSurface({ width: img.width, height: img.height, pixels: img.pixels })
   return img.surface
 }

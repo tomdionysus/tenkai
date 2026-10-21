@@ -5,11 +5,11 @@ import zlib from 'zlib'
 import { PNG } from '../../../index.ts'
 
 /** Encode 8-bit pixels with 1 (grey), 2 (grey and alpha) or 4 (RGBA) channels as a PNG. */
-function encodePNG (width, height, channels, data) {
+function encodePNG (width: number, height: number, channels: number, data: Uint8Array): Buffer {
   return Buffer.from(PNG.encode({ width, height, channels, data }, (b) => zlib.deflateSync(b, { level: 9 })))
 }
 
-function writePNG (path, width, height, rgba) {
+function writePNG (path: string, width: number, height: number, rgba: Uint8Array): void {
   fs.writeFileSync(path, encodePNG(width, height, 4, rgba))
 }
 

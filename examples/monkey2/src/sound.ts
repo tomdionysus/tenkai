@@ -10,12 +10,67 @@
  * game behaves the same with or without audio output. `output` does the playing: `playMusic(id, name, cue)`,
  * `stopMusic(id)`, `playSfx(id)`, `stopSfx(id)`, `say(name)`, `stopSpeech()`, `speaking()`.
  */
-import { SongPlayer, TICKS_PER_BEAT } from './midi.js'
+import { SongPlayer, TICKS_PER_BEAT } from './midi.ts'
+import type { Engine } from './engine.ts'
+import type { GameData, MusicClip, Song, SoundManifest } from './types.ts'
 
 const MUSIC_FROM = 100
 
+/** What plays the recordings: music cues by song, effects by sound number, and speech lines by file name. */
+export interface SoundOutput {
+  playMusic (id: number, name: string, cue: MusicClip[]): void
+  /** Move a song's recording to a time (optional) */
+  seekMusic? (id: number, seconds: number): void
+  /** Stop a song, or with no number, all of them */
+  stopMusic (id?: number): void
+  playSfx (id: number): void
+  /** Stop an effect, or with no number, all of them */
+  stopSfx (id?: number): void
+  say (name: string): void
+  stopSpeech (): void
+  speaking (): boolean
+}
+
+/** A recorded line of speech, from the manifest, with the hash of its first four letters. */
+export interface SpeechEntry {
+  hash: number
+  room: number
+  script: number
+  offset: number
+  messageIndex: number
+  isEgo: number
+  wait: number
+  text: string
+  name: string
+  hash4: number
+}
+
+/** A queued iMUSE command, or the trigger (sound and marker) the commands after it wait for. */
+interface QueueItem {
+  trigger: boolean
+  a: number[]
+}
+
 class Sound {
-  constructor (manifest, output) {
+  declare manifest: SoundManifest
+  declare output: SoundOutput | null
+  declare data: GameData | null
+  declare jiffy: number
+  declare players: Map<number, SongPlayer>
+  declare songs: Map<number, Song | null>
+  /** The jiffy each running effect ends, by sound number */
+  declare sfx: Map<number, number>
+  declare kludgeQueue: number[][]
+  declare queue: QueueItem[]
+  declare queueAdding: boolean
+  declare queueSound: number
+  declare queueMarker: number
+  declare triggerCount: number
+  declare speechByHash: Map<number, SpeechEntry[]>
+  declare scriptForSpeech: number
+  declare offsetForSpeech: number
+
+  constructor (manifest: SoundManifest | null, output: SoundOutput | null) {
     this.manifest = manifest || {}
     this.output = output || null
     this.data = null
@@ -28,19 +83,19 @@ class Sound {
     var speech = this.manifest.speech || []
     this.speechByHash = new Map()
     for (var e of speech) {
-      var entry = { hash: e[0], room: e[1], script: e[2], offset: e[3], messageIndex: e[4], isEgo: e[5], wait: e[6], text: e[7], name: e[8], hash4: fourCharHash(e[7]) }
+      var entry: SpeechEntry = { hash: e[0], room: e[1], script: e[2], offset: e[3], messageIndex: e[4], isEgo: e[5], wait: e[6], text: e[7], name: e[8], hash4: fourCharHash(e[7]) }
       if (!this.speechByHash.has(entry.hash)) this.speechByHash.set(entry.hash, [])
-      this.speechByHash.get(entry.hash).push(entry)
+      this.speechByHash.get(entry.hash)!.push(entry)
     }
     this.scriptForSpeech = 0
     this.offsetForSpeech = 0
   }
 
   /** The game's data, for the original songs' timing. */
-  attach (data) { this.data = data }
+  attach (data: GameData): void { this.data = data }
 
   /** Advance game time by a number of jiffies: songs move on, finished effects stop running. */
-  advance (jiffies) {
+  advance (jiffies: number): void {
     this.jiffy += jiffies
     for (var [id, end] of this.sfx) if (end <= this.jiffy) this.sfx.delete(id)
     for (var player of [...this.players.values()]) {
@@ -49,34 +104,34 @@ class Sound {
     }
   }
 
-  cueName (id, track) {
+  cueName (id: number, track: number): string | null {
     var cues = this.manifest.music ? this.manifest.music.cues : null
     if (!cues) return null
     var name = 'track' + id + (track ? '_' + track : '')
     return cues[name] ? name : null
   }
 
-  song (id) {
+  song (id: number): Song | null {
     if (!this.songs.has(id)) {
       this.songs.set(id, this.data ? this.data.song(id) : null)
     }
-    return this.songs.get(id)
+    return this.songs.get(id) ?? null
   }
 
-  isMusic (id) { return !!this.cueName(id, 0) || (id >= MUSIC_FROM && !!this.song(id)) }
+  isMusic (id: number): boolean { return !!this.cueName(id, 0) || (id >= MUSIC_FROM && !!this.song(id)) }
 
-  start (id) {
+  start (id: number): void {
     if (this.isMusic(id)) {
       this.stopSong(id)
       var player = new SongPlayer(id, this.song(id), (sound, marker) => this.handleMarker(sound, marker))
       if (!player.song) player.active = true
       player.onTrackChange = (track) => {
         var name = this.cueName(id, track)
-        if (name && this.output) this.output.playMusic(id, name, this.manifest.music.cues[name])
+        if (name && this.output) this.output.playMusic(id, name, this.manifest.music!.cues[name])
       }
       this.players.set(id, player)
       var name = this.cueName(id, 0)
-      if (name && this.output) this.output.playMusic(id, name, this.manifest.music.cues[name])
+      if (name && this.output) this.output.playMusic(id, name, this.manifest.music!.cues[name])
       return
     }
     var length = this.manifest.sfx ? this.manifest.sfx[id] : undefined
@@ -85,16 +140,16 @@ class Sound {
     if (this.output) this.output.playSfx(id)
   }
 
-  endSong (id) {
+  endSong (id: number): void {
     this.players.delete(id)
     if (this.output) this.output.stopMusic(id)
   }
 
-  stopSong (id) {
+  stopSong (id: number): void {
     if (this.players.has(id)) this.endSong(id)
   }
 
-  stop (id) {
+  stop (id: number): void {
     this.stopSong(id)
     if (this.sfx.has(id)) {
       this.sfx.delete(id)
@@ -102,19 +157,19 @@ class Sound {
     }
   }
 
-  stopAll () {
+  stopAll (): void {
     for (var id of [...this.players.keys()]) this.endSong(id)
     this.sfx.clear()
     if (this.output) this.output.stopSfx()
   }
 
-  isRunning (id) {
+  isRunning (id: number): number {
     if (this.players.has(id)) return 1
     return this.sfx.has(id) ? 1 : 0
   }
 
   /** iMUSE commands: scripts queue them, then run the queue with -1; the last result goes to VAR_SOUNDRESULT. */
-  kludge (items, vm) {
+  kludge (items: number[], vm: Engine): void {
     if (items[0] === -1) {
       var result = 0
       for (var cmd of this.kludgeQueue) result = this.doCommand(cmd)
@@ -126,7 +181,7 @@ class Sound {
   }
 
   /** iMUSE's doCommand, as ScummVM implements it for Monkey Island 2. */
-  doCommand (a) {
+  doCommand (a: number[]): number {
     var param = a[0] >> 8
     var cmd = a[0] & 0xFF
     if (param === 0) {
@@ -143,23 +198,23 @@ class Sound {
     var needsPlayer = (1 << cmd) & 0x783FFF
     if (needsPlayer && !player) return -1
     switch (cmd) {
-      case 0: case 19: return this.getParam(player, a[2])
+      case 0: case 19: return this.getParam(player!, a[2])
       case 6:
         // ScummVM ignores Monkey Island 2's pause of song 183 (Rapp's ashes), which races the animation
-        if (!(player.id === 183 && a[2] === 0)) player.speed = a[2]
+        if (!(player!.id === 183 && a[2] === 0)) player!.speed = a[2]
         return 0
-      case 7: player.jump(a[2], a[3], a[4]); return 0
+      case 7: player!.jump(a[2], a[3], a[4]); return 0
       case 8: {
-        var seconds = player.scan(a[2], a[3], a[4])
+        var seconds = player!.scan(a[2], a[3], a[4])
         if (seconds < 0) return -1
-        if (this.output && this.output.seekMusic) this.output.seekMusic(player.id, seconds)
+        if (this.output && this.output.seekMusic) this.output.seekMusic(player!.id, seconds)
         return 0
       }
       case 9:
-        if (a[3] + 1 < a[5]) player.loop = { count: a[2], toBeat: Math.max(1, a[3]), toTick: a[4], fromBeat: a[5], fromTick: a[6] }
+        if (a[3] + 1 < a[5]) player!.loop = { count: a[2], toBeat: Math.max(1, a[3]), toTick: a[4], fromBeat: a[5], fromTick: a[6] }
         return 0
-      case 10: player.loop = null; return 0
-      case 12: case 20: player.setHook(a[2], a[3]); return 0
+      case 10: player!.loop = null; return 0
+      case 12: case 20: player!.setHook(a[2], a[3]); return 0
       case 14: return this.enqueueTrigger(a[1], a[2])
       case 15: return this.enqueueCommand(a.slice(1, 8))
       case 16: this.clearQueue(); return 0
@@ -168,7 +223,7 @@ class Sound {
     return 0
   }
 
-  getParam (player, param) {
+  getParam (player: SongPlayer, param: number): number {
     switch (param) {
       case 5: return player.speed
       case 6: return player.track
@@ -183,7 +238,7 @@ class Sound {
     return 0
   }
 
-  clearQueue () {
+  clearQueue (): void {
     this.queue = []
     this.queueAdding = false
     this.queueSound = 0
@@ -191,7 +246,7 @@ class Sound {
     this.triggerCount = 0
   }
 
-  enqueueTrigger (sound, marker) {
+  enqueueTrigger (sound: number, marker: number): number {
     this.queue.push({ trigger: true, a: [sound, marker] })
     this.queueAdding = true
     this.queueSound = sound
@@ -199,7 +254,7 @@ class Sound {
     return 0
   }
 
-  enqueueCommand (args) {
+  enqueueCommand (args: number[]): number {
     if (args[0] === -1) {
       this.queueAdding = false
       this.triggerCount++
@@ -209,7 +264,7 @@ class Sound {
     return 0
   }
 
-  queryQueue (param) {
+  queryQueue (param: number): number {
     var head = this.queue[0]
     switch (param) {
       case 0: return this.triggerCount
@@ -220,54 +275,54 @@ class Sound {
   }
 
   /** A song reached a marker: if it is the trigger at the head of the queue, run the commands behind it. */
-  handleMarker (id, data) {
+  handleMarker (id: number, data: number): void {
     var head = this.queue[0]
     if (!head || (this.queueAdding && this.queueSound === id && data === this.queueMarker)) return
     if (!head.trigger || head.a[0] !== id || head.a[1] !== data) return
     this.triggerCount--
     this.queue.shift()
     while (this.queue.length && !this.queue[0].trigger) {
-      var c = this.queue.shift()
+      var c = this.queue.shift()!
       this.doCommand(c.a)
     }
   }
 
   /** iMUSE's music timer: half-beats into the song furthest along. */
-  musicTimer () {
+  musicTimer (): number {
     var best = 0
     for (var p of this.players.values()) best = Math.max(best, p.musicTimer)
     return best
   }
 
   /** Remember where a print instruction is, which the speech matching uses. */
-  setSpeechContext (script, offset) {
+  setSpeechContext (script: number, offset: number): void {
     this.scriptForSpeech = script & 0xFFFF
     this.offsetForSpeech = offset & 0xFFFF
   }
 
   /** Start the recording of the line about to be shown, if there is one. */
-  say (buffer, pos, room, actor, numWaits) {
+  say (buffer: Uint8Array, pos: number, room: number, actor: number, numWaits: number): boolean {
     var text = currentString(buffer, pos)
     var entry = this.findSpeech(text, room, actor, numWaits)
     if (entry && this.output) this.output.say(entry.name)
     return !!entry
   }
 
-  stopTalk () {
+  stopTalk (): void {
     if (this.output) this.output.stopSpeech()
   }
 
-  talkRunning () {
+  talkRunning (): boolean {
     return this.output ? this.output.speaking() : false
   }
 
-  findSpeech (msg, room, actor, numWaits) {
+  findSpeech (msg: string, room: number, actor: number, numWaits: number): SpeechEntry | null {
     var hash = stringHash(msg)
     if (!hash) return null
     var list = this.speechByHash.get(hash)
     if (!list) return null
     var hash4 = fourCharHash(msg)
-    var best = null
+    var best: SpeechEntry | null = null
     var bestScore = 0x40000000
     for (var e of list) {
       if (e.messageIndex !== numWaits || e.hash4 !== hash4) continue
@@ -293,7 +348,7 @@ class Sound {
 }
 
 /** A message as plain text up to its first wait, the way the SE hashes it. */
-function currentString (buf, pos) {
+function currentString (buf: Uint8Array, pos: number): string {
   var out = ''
   for (var i = pos; i < buf.length && buf[i]; i++) {
     var c = buf[i]
@@ -309,7 +364,7 @@ function currentString (buf, pos) {
   return out
 }
 
-function stringHash (s) {
+function stringHash (s: string): number {
   var hash = 0
   var multiplier = 0x1EDD
   for (var i = 0; i < s.length; i++) {
@@ -323,7 +378,7 @@ function stringHash (s) {
   return hash
 }
 
-function fourCharHash (s) {
+function fourCharHash (s: string): number {
   var hash = 0
   var count = 0
   for (var i = 0; i < s.length && count < 4; i++) {
@@ -336,7 +391,7 @@ function fourCharHash (s) {
   return hash
 }
 
-function similarity (s1, s2) {
+function similarity (s1: string, s2: string): number {
   var total = 0
   var lastMatch = 0
   if (!s1.length) return 0

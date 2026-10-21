@@ -16,25 +16,150 @@ const P1 = 0x80
 const P2 = 0x40
 const P3 = 0x20
 
-const num = (v) => ({ k: 'num', v })
+/** A number. */
+export interface NumExpr {
+  k: 'num'
+  v: number
+}
+
+/** A variable, with SCUMM's index (another variable or a constant) added to its number. */
+export interface VarExpr {
+  k: 'var'
+  v: number
+  index?: Expr
+}
+
+/** A string's bytes, without the terminator. */
+export interface StrExpr {
+  k: 'str'
+  bytes: number[]
+}
+
+/** A list of values. */
+export interface ListExpr {
+  k: 'list'
+  items: Expr[]
+}
+
+/** A sub-operation of a chained instruction (actorOps, verbOps, print): its name and arguments. */
+export interface Sub {
+  k: 'sub'
+  name: string
+  args: Expr[]
+}
+
+/** The sub-operations of a chained instruction. */
+export interface SubList {
+  k: 'list'
+  items: Sub[]
+}
+
+/** Arithmetic or a comparison of two values. */
+export interface OpExpr {
+  k: 'op'
+  op: '+' | '-' | '*' | '/' | '<=' | '>=' | '<' | '>' | '==' | '!='
+  a: Expr
+  b: Expr
+}
+
+/** An instruction used as a value: a test, or an operation inside an expression. */
+export interface CallExpr {
+  k: 'call'
+  ins: StmtIns
+}
+
+/** Two conditions joined by &&. */
+export interface AndCond {
+  k: 'and'
+  a: Cond
+  b: Cond
+}
+
+/** A condition negated. */
+export interface NotCond {
+  k: 'not'
+  a: Cond
+}
+
+export type Expr = NumExpr | VarExpr | StrExpr | ListExpr | SubList | OpExpr | CallExpr
+
+/** What a conditional jump tests. */
+export type Cond = OpExpr | CallExpr | AndCond | NotCond
+
+/** A call: an operation's name, its arguments, and the variable its result goes to, or null. */
+export interface StmtIns {
+  k: 'stmt'
+  name: string
+  args: Expr[]
+  result: VarExpr | null
+}
+
+/** A jump to `target` unless `cond` holds. */
+export interface IfIns {
+  k: 'if'
+  cond: Cond
+  target: number
+}
+
+export interface GotoIns {
+  k: 'goto'
+  target: number
+}
+
+/** A wait that re-runs itself next frame until its condition clears. */
+export interface WaitIns {
+  k: 'wait'
+  name: string
+  args: Expr[]
+}
+
+/** beginOverride, with the address an aborted cutscene resumes at. */
+export interface OverrideIns {
+  k: 'override'
+  target: number
+}
+
+/** An instruction as decoded, before its place in the code is added. */
+export type Decoded = StmtIns | IfIns | GotoIns | WaitIns | OverrideIns | { k: 'yield' } | { k: 'end' } | { k: 'endOverride' }
+
+/** Where an instruction is in the code, and its opcode; `target` is where a jump goes. */
+export interface Place {
+  at: number
+  end: number
+  opcode: number
+  target?: number
+}
+
+/** A decoded instruction. */
+export type Instruction = Decoded & Place
+
+/** An instruction that does not jump: what a structured script's statements hold. */
+export type PlainIns = (StmtIns | WaitIns | { k: 'endOverride' }) & Place
+
+const num = (v: number): NumExpr => ({ k: 'num', v })
 
 class Decoder {
-  constructor (code, start, end) {
+  declare code: Uint8Array
+  declare pc: number
+  declare end: number
+  declare op: number
+
+  constructor (code: Uint8Array, start: number, end: number) {
     this.code = code
     this.pc = start
     this.end = end
   }
 
-  byte () {
+  byte (): number {
     if (this.pc >= this.code.length) throw new Error('ran off the end of the code')
     return this.code[this.pc++]
   }
 
-  word () { var lo = this.byte(); return lo | (this.byte() << 8) }
-  sword () { var v = this.word(); return v >= 0x8000 ? v - 0x10000 : v }
+  word (): number { var lo = this.byte(); return lo | (this.byte() << 8) }
+  sword (): number { var v = this.word(); return v >= 0x8000 ? v - 0x10000 : v }
 
   /** A variable reference, with SCUMM's indexed form (var + var or var + constant). */
-  varRef (v) {
+  varRef (v: number): VarExpr {
     if (v & 0x2000) {
       var a = this.word()
       var index = (a & 0x2000) ? this.varRef(a & ~0x2000) : num(a & 0xFFF)
@@ -43,18 +168,18 @@ class Decoder {
     return { k: 'var', v }
   }
 
-  getVar () { return this.varRef(this.word()) }
-  b (mask) { return (this.op & mask) ? this.getVar() : num(this.byte()) }
-  w (mask) { return (this.op & mask) ? this.getVar() : num(this.sword()) }
-  result () { return this.varRef(this.word()) }
+  getVar (): VarExpr { return this.varRef(this.word()) }
+  b (mask: number): Expr { return (this.op & mask) ? this.getVar() : num(this.byte()) }
+  w (mask: number): Expr { return (this.op & mask) ? this.getVar() : num(this.sword()) }
+  result (): VarExpr { return this.varRef(this.word()) }
 
-  vararg () {
-    var items = []
+  vararg (): ListExpr {
+    var items: Expr[] = []
     while ((this.op = this.byte()) !== 0xFF) items.push(this.w(P1))
     return { k: 'list', items }
   }
 
-  string () {
+  string (): StrExpr {
     var start = this.pc
     var c
     while ((c = this.byte()) !== 0) {
@@ -66,22 +191,20 @@ class Decoder {
     return { k: 'str', bytes: Array.from(this.code.subarray(start, this.pc - 1)) }
   }
 
-  stmt (name, args, result = null) { return { k: 'stmt', name, args, result } }
-  cond (op, a, b) { return { k: 'if', cond: { k: 'op', op, a, b }, target: this.jumpTarget() } }
-  jumpTarget () { var off = this.sword(); return this.pc + off }
+  stmt (name: string, args: Expr[], result: VarExpr | null = null): StmtIns { return { k: 'stmt', name, args, result } }
+  cond (op: OpExpr['op'], a: Expr, b: Expr): IfIns { return { k: 'if', cond: { k: 'op', op, a, b }, target: this.jumpTarget() } }
+  jumpTarget (): number { var off = this.sword(); return this.pc + off }
 
-  next () {
+  next (): Instruction {
     var at = this.pc
     var op = this.op = this.byte()
     var ins = this.decode(op)
-    ins.at = at
-    ins.end = this.pc
-    ins.opcode = op
-    return ins
+    return Object.assign(ins, { at, end: this.pc, opcode: op })
   }
 
-  decode (op) {
-    var r, a
+  decode (op: number): Decoded {
+    var r: VarExpr
+    var a: Expr | number
     switch (op) {
       case 0x00: case 0xA0: return { k: 'end' }
       case 0x80: return { k: 'yield' }
@@ -157,13 +280,13 @@ class Decoder {
       case 0xC6: return this.stmt('decrement', [], this.result())
       case 0x1D: case 0x9D: {
         a = this.w(P1)
-        var cls = []
+        var cls: Expr[] = []
         while ((this.op = this.byte()) !== 0xFF) cls.push(this.w(P1))
         return { k: 'if', cond: { k: 'call', ins: this.stmt('classOfIs', [a, { k: 'list', items: cls }]) }, target: this.jumpTarget() }
       }
       case 0x5D: case 0xDD: {
         a = this.w(P1)
-        var c2 = []
+        var c2: Expr[] = []
         while ((this.op = this.byte()) !== 0xFF) c2.push(this.w(P1))
         return this.stmt('setClass', [a, { k: 'list', items: c2 }])
       }
@@ -183,7 +306,7 @@ class Decoder {
       case 0x26: case 0xA6: {
         r = this.result()
         var n = this.byte()
-        var vals = []
+        var vals: Expr[] = []
         for (var i = 0; i < n; i++) vals.push(num(op & 0x80 ? this.sword() : this.byte()))
         return this.stmt('setVarRange', [{ k: 'list', items: vals }], r)
       }
@@ -272,7 +395,7 @@ class Decoder {
       }
       case 0xCC: {
         a = this.byte()
-        var list = []
+        var list: Expr[] = []
         var bb
         while ((bb = this.byte()) !== 0) list.push(num(bb))
         return this.stmt('pseudoRoom', [num(a), { k: 'list', items: list }])
@@ -281,8 +404,8 @@ class Decoder {
     throw new Error('unknown opcode 0x' + op.toString(16))
   }
 
-  parseString () {
-    var parts = []
+  parseString (): SubList {
+    var parts: Sub[] = []
     while ((this.op = this.byte()) !== 0xFF) {
       switch (this.op & 0xF) {
         case 0: parts.push({ k: 'sub', name: 'at', args: [this.w(P1), this.w(P2)] }); break
@@ -300,8 +423,8 @@ class Decoder {
     return { k: 'list', items: parts }
   }
 
-  subs (table) {
-    var parts = []
+  subs (table: Record<number, string[]>): SubList {
+    var parts: Sub[] = []
     while ((this.op = this.byte()) !== 0xFF) {
       var sub = this.op & 0x1F
       var spec = table[sub]
@@ -313,7 +436,7 @@ class Decoder {
     return { k: 'list', items: parts }
   }
 
-  actorOps () {
+  actorOps (): StmtIns {
     var act = this.b(P1)
     return this.stmt('actorOps', [act, this.subs({
       0: ['dummy', 'b'],
@@ -342,7 +465,7 @@ class Decoder {
     })])
   }
 
-  verbOps () {
+  verbOps (): StmtIns {
     var verb = this.b(P1)
     return this.stmt('verbOps', [verb, this.subs({
       1: ['image', 'w'],
@@ -364,9 +487,9 @@ class Decoder {
     })])
   }
 
-  cursorCommand () {
+  cursorCommand (): StmtIns {
     this.op = this.byte()
-    var names = { 1: 'cursorOn', 2: 'cursorOff', 3: 'userputOn', 4: 'userputOff', 5: 'cursorSoftOn', 6: 'cursorSoftOff', 7: 'userputSoftOn', 8: 'userputSoftOff' }
+    var names: Record<number, string> = { 1: 'cursorOn', 2: 'cursorOff', 3: 'userputOn', 4: 'userputOff', 5: 'cursorSoftOn', 6: 'cursorSoftOff', 7: 'userputSoftOn', 8: 'userputSoftOff' }
     var sub = this.op & 0x1F
     if (names[sub]) return this.stmt(names[sub], [])
     switch (sub) {
@@ -379,7 +502,7 @@ class Decoder {
     throw new Error('unknown cursor command ' + sub)
   }
 
-  stringOps () {
+  stringOps (): StmtIns {
     this.op = this.byte()
     var a
     switch (this.op & 0x1F) {
@@ -392,9 +515,9 @@ class Decoder {
     throw new Error('unknown string op ' + (this.op & 0x1F))
   }
 
-  roomOps () {
+  roomOps (): StmtIns {
     this.op = this.byte()
-    var a, b, c, d
+    var a: Expr, b: Expr, c: Expr, d: Expr
     switch (this.op & 0x1F) {
       case 1: return this.stmt('roomScroll', [this.w(P1), this.w(P2)])
       case 3: return this.stmt('setScreen', [this.w(P1), this.w(P2)])
@@ -418,7 +541,7 @@ class Decoder {
       case 13: case 14: {
         var sub = this.op & 0x1F
         a = this.b(P1)
-        var name = []
+        var name: number[] = []
         var ch
         while ((ch = this.byte())) name.push(ch)
         return this.stmt(sub === 13 ? 'saveString' : 'loadStringFile', [a, { k: 'str', bytes: name }])
@@ -431,29 +554,29 @@ class Decoder {
     throw new Error('unknown room op ' + (this.op & 0x1F))
   }
 
-  expression () {
+  expression (): StmtIns {
     var r = this.result()
-    var stack = []
+    var stack: Expr[] = []
     while ((this.op = this.byte()) !== 0xFF) {
-      var x, y
+      var x: Expr, y: Expr
       switch (this.op & 0x1F) {
         case 1: stack.push(this.w(P1)); break
-        case 2: y = stack.pop(); x = stack.pop(); stack.push({ k: 'op', op: '+', a: x, b: y }); break
-        case 3: y = stack.pop(); x = stack.pop(); stack.push({ k: 'op', op: '-', a: x, b: y }); break
-        case 4: y = stack.pop(); x = stack.pop(); stack.push({ k: 'op', op: '*', a: x, b: y }); break
-        case 5: y = stack.pop(); x = stack.pop(); stack.push({ k: 'op', op: '/', a: x, b: y }); break
-        case 6: stack.push({ k: 'call', ins: this.next() }); break
+        case 2: y = stack.pop()!; x = stack.pop()!; stack.push({ k: 'op', op: '+', a: x, b: y }); break
+        case 3: y = stack.pop()!; x = stack.pop()!; stack.push({ k: 'op', op: '-', a: x, b: y }); break
+        case 4: y = stack.pop()!; x = stack.pop()!; stack.push({ k: 'op', op: '*', a: x, b: y }); break
+        case 5: y = stack.pop()!; x = stack.pop()!; stack.push({ k: 'op', op: '/', a: x, b: y }); break
+        case 6: stack.push({ k: 'call', ins: this.next() as StmtIns & Place }); break
         default: throw new Error('unknown expression op ' + (this.op & 0x1F))
       }
     }
-    return this.stmt('expression', [stack.pop()], r)
+    return this.stmt('expression', [stack.pop()!], r)
   }
 }
 
 /** Decode a whole script into instructions. */
-function decodeScript (code, start, end) {
+function decodeScript (code: Uint8Array, start: number, end: number): Instruction[] {
   var d = new Decoder(code, start, end)
-  var list = []
+  var list: Instruction[] = []
   while (d.pc < end) list.push(d.next())
   return list
 }

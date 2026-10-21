@@ -6,10 +6,21 @@
  * iMUSE songs are format 2 MIDI files: several independent tracks, with iMUSE system-exclusive events
  * (manufacturer 0x7D) for markers, loops and "hook" jumps between tracks that scripts arm.
  */
+import type { Song, SongEvent } from './types.ts'
+
 const TICKS_PER_BEAT = 480
 
+/** A loop a song is in: how many more times, from where back to where. */
+export interface SongLoop {
+  count: number
+  toBeat: number
+  toTick: number
+  fromBeat: number
+  fromTick: number
+}
+
 /** Find and parse the MIDI file inside a SOUN block. */
-function parseSong (block) {
+function parseSong (block: Uint8Array): Song | null {
   var at = -1
   for (var i = 0; i + 4 < block.length; i++) {
     if (block[i] === 0x4D && block[i + 1] === 0x54 && block[i + 2] === 0x68 && block[i + 3] === 0x64) {
@@ -18,12 +29,12 @@ function parseSong (block) {
     }
   }
   if (at < 0) return null
-  var be16 = (o) => (block[o] << 8) | block[o + 1]
-  var be32 = (o) => ((block[o] << 24) | (block[o + 1] << 16) | (block[o + 2] << 8) | block[o + 3]) >>> 0
+  var be16 = (o: number) => (block[o] << 8) | block[o + 1]
+  var be32 = (o: number) => ((block[o] << 24) | (block[o + 1] << 16) | (block[o + 2] << 8) | block[o + 3]) >>> 0
   var ntracks = be16(at + 10)
   var ppqn = be16(at + 12)
   var p = at + 8 + be32(at + 4)
-  var tracks = []
+  var tracks: SongEvent[][] = []
   for (var t = 0; t < ntracks && p + 8 <= block.length; t++) {
     if (be32(p) !== 0x4D54726B) break
     var len = be32(p + 4)
@@ -33,13 +44,13 @@ function parseSong (block) {
   return { ppqn, tracks }
 }
 
-function parseTrack (d, p, end, ppqn) {
-  var events = []
+function parseTrack (d: Uint8Array, p: number, end: number, ppqn: number): SongEvent[] {
+  var events: Array<SongEvent | null> = []
   var tick = 0
   var status = 0
   var varlen = () => {
     var v = 0
-    var b
+    var b: number
     do {
       b = d[p++]
       v = (v << 7) | (b & 0x7F)
@@ -74,28 +85,28 @@ function parseTrack (d, p, end, ppqn) {
       p += (kind === 0xC0 || kind === 0xD0) ? 1 : 2
     }
   }
-  var last = events.length ? events[events.length - 1].tick : 0
-  if (!events.length || events[events.length - 1].type !== 'end') events.push({ tick: Math.max(last, Math.round(tick * scale)), type: 'end' })
-  return events.filter(Boolean)
+  var last = events.length ? events[events.length - 1]!.tick : 0
+  if (!events.length || events[events.length - 1]!.type !== 'end') events.push({ tick: Math.max(last, Math.round(tick * scale)), type: 'end' })
+  return events.filter((e) => e !== null)
 }
 
 // Bytes after the code are often sent two nibbles to a byte
-function nibbles (src) {
-  var out = []
+function nibbles (src: Uint8Array): number[] {
+  var out: number[] = []
   for (var i = 0; i + 1 < src.length; i += 2) out.push(((src[i] << 4) & 0xFF) | (src[i + 1] & 0x0F))
   return out
 }
 
-function sysex (msg, tick) {
+function sysex (msg: Uint8Array, tick: number): SongEvent | null {
   var code = msg[0]
-  var be = (b, o) => (b[o] << 8) | b[o + 1]
+  var be = (b: ArrayLike<number>, o: number) => (b[o] << 8) | b[o + 1]
   switch (code) {
     case 48: {
       var j = nibbles(msg.subarray(2))
       return { tick, type: 'jump', hook: j[0], track: be(j, 1), beat: be(j, 3), beatTick: be(j, 5) }
     }
     case 64: {
-      var ids = []
+      var ids: number[] = []
       for (var i = 2; i < msg.length; i++) if (msg[i] !== 0xF7) ids.push(msg[i])
       return { tick, type: 'marker', ids }
     }
@@ -110,7 +121,20 @@ function sysex (msg, tick) {
 
 /** One song playing: where it is, and what happens as time passes. */
 class SongPlayer {
-  constructor (id, song, onMarker) {
+  declare id: number
+  declare song: Song | null
+  declare onMarker: (id: number, marker: number) => void
+  declare track: number
+  declare tick: number
+  declare index: number
+  declare tempo: number
+  declare speed: number
+  declare loop: SongLoop | null
+  declare hookJump: number[]
+  declare active: boolean
+  declare onTrackChange: ((track: number) => void) | null
+
+  constructor (id: number, song: Song | null, onMarker: (id: number, marker: number) => void) {
     this.id = id
     this.song = song
     this.onMarker = onMarker
@@ -125,14 +149,14 @@ class SongPlayer {
     this.onTrackChange = null
   }
 
-  get beatIndex () { return Math.floor(this.tick / TICKS_PER_BEAT) + 1 }
-  get musicTimer () { return Math.floor(this.tick * 2 / TICKS_PER_BEAT) }
+  get beatIndex (): number { return Math.floor(this.tick / TICKS_PER_BEAT) + 1 }
+  get musicTimer (): number { return Math.floor(this.tick * 2 / TICKS_PER_BEAT) }
 
-  events () { return this.song.tracks[this.track] || [] }
+  events (): SongEvent[] { return this.song!.tracks[this.track] || [] }
 
   /** Jump to a position in a track, as iMUSE does for hooks and loops. */
-  jump (track, beat, tick) {
-    if (track !== this.track && this.song.tracks[track]) {
+  jump (track: number, beat: number, tick: number): void {
+    if (track !== this.track && this.song!.tracks[track]) {
       this.track = track
       if (this.onTrackChange) this.onTrackChange(track)
     }
@@ -147,11 +171,11 @@ class SongPlayer {
    * markers) but hook jumps are not taken. Returns the seconds of music from the start of the track to there,
    * for the recording to seek to.
    */
-  scan (track, beat, tick) {
+  scan (track: number, beat: number, tick: number): number {
     if (!this.active) return -1
     if (beat === 0) beat = 1
     var target = (beat - 1) * TICKS_PER_BEAT + tick
-    if (track !== this.track && this.song.tracks[track]) {
+    if (track !== this.track && this.song!.tracks[track]) {
       this.track = track
       if (this.onTrackChange) this.onTrackChange(track)
     }
@@ -178,7 +202,7 @@ class SongPlayer {
     return seconds
   }
 
-  setHook (cls, value) {
+  setHook (cls: number, value: number): void {
     if (cls === 0 && value !== this.hookJump[0]) {
       this.hookJump[1] = this.hookJump[0]
       this.hookJump[0] = value
@@ -186,7 +210,7 @@ class SongPlayer {
   }
 
   /** Advance by some seconds of play. */
-  advance (seconds) {
+  advance (seconds: number): void {
     var guard = 0
     while (this.active && seconds > 0 && guard++ < 10000) {
       if (this.speed === 0) return
@@ -217,7 +241,7 @@ class SongPlayer {
     }
   }
 
-  handle (e) {
+  handle (e: SongEvent): void {
     switch (e.type) {
       case 'tempo': this.tempo = e.value; break
       case 'marker': for (var id of e.ids) this.onMarker(this.id, id); break

@@ -4,7 +4,39 @@
  * command picks a cel (a picture) for the limb. In a v5 COST block cels are run-length encoded down their
  * columns; costumeModel turns a block into plain data, which is all the rest of this file uses.
  */
-import { u16, s16 } from './resources.js'
+import { u16, s16 } from './resources.ts'
+import type { Pixels } from '../../../lib/IndexedSurface.ts'
+import type { AnimEntry, Cel, CostumeModel } from './types.ts'
+
+/** Where a costume is drawn: an indexed screen buffer, its z-plane test, and the shadow colour of a colour. */
+export interface CostumeTarget {
+  pixels: Pixels
+  width: number
+  height: number
+  /** Whether the z-plane hides the actor at a screen pixel */
+  masked (x: number, y: number): boolean
+  shadow (color: number): number
+}
+
+/** How an actor's costume is drawn: where, facing which way, at what scale, through which colours. */
+export interface CostumeDrawOptions {
+  x: number
+  y: number
+  facing: number
+  scaleX: number
+  scaleY: number
+  /** The actor's colours for costume colours, 255 (or missing) for the costume's own */
+  palette: number[]
+  shadowMode: number
+}
+
+/** The rectangle a costume covered, in screen coordinates (left above right when nothing was drawn). */
+export interface DrawnRect {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
 
 // The order in which a scaled costume drops rows and columns: a pixel at scale table index i is drawn when
 // SCALE_TABLE[i] < scale
@@ -28,22 +60,30 @@ const SCALE_TABLE = [
 ]
 
 /** Directions: SCUMM's old four (0 west, 1 east, 2 south, 3 north) and degrees (0 north, 90 east). */
-function newDirToOldDir (dir) {
+function newDirToOldDir (dir: number): number {
   if (dir >= 71 && dir <= 109) return 1
   if (dir >= 109 && dir <= 251) return 2
   if (dir >= 251 && dir <= 289) return 0
   return 3
 }
 
-function oldDirToNewDir (dir) {
+function oldDirToNewDir (dir: number): number {
   return [270, 90, 180, 0][dir]
 }
 
 /** The animation state of an actor's costume: for each limb, where it is in the command table. */
 class CostumeState {
+  declare animCounter: number
+  declare soundCounter: number
+  declare stopped: number
+  declare curpos: number[]
+  declare start: number[]
+  declare end: number[]
+  declare frame: number[]
+
   constructor () { this.reset() }
 
-  reset () {
+  reset (): void {
     this.animCounter = 0
     this.soundCounter = 0
     this.stopped = 0
@@ -62,8 +102,12 @@ class CostumeState {
  *   cels: [{ width, height, relX, relY, moveX, moveY, pixels }]  pixels column by column, costume colour numbers
  * An animation index is a direction (0 west, 1 east, 2 south, 3 north) plus four times the "frame" scripts ask for.
  */
+interface Costume extends CostumeModel {}
+
 class Costume {
-  constructor (model, id) {
+  declare id: number
+
+  constructor (model: CostumeModel, id: number) {
     this.id = id
     Object.assign(this, model)
   }
@@ -71,7 +115,7 @@ class Costume {
   /**
    * Start an animation on the limbs in `usemask` (bit 15 is limb 0), as SCUMM's costumeDecodeData does.
    */
-  decodeData (state, facing, frame, usemask) {
+  decodeData (state: CostumeState, facing: number, frame: number, usemask: number): void {
     var anim = newDirToOldDir(facing) + frame * 4
     if (anim > this.numAnim) return
     var entries = this.anims[anim]
@@ -97,7 +141,7 @@ class Costume {
   }
 
   /** Step every limb's animation on. Returns whether any limb changed picture. */
-  increaseAnims (state) {
+  increaseAnims (state: CostumeState): boolean {
     var changed = false
     for (var i = 0; i < 16; i++) {
       if (state.curpos[i] !== 0xFFFF) changed = this.increaseAnim(state, i) || changed
@@ -105,7 +149,7 @@ class Costume {
     return changed
   }
 
-  increaseAnim (state, slot) {
+  increaseAnim (state: CostumeState, slot: number): boolean {
     var highflag = state.curpos[slot] & 0x8000
     var i = state.curpos[slot] & 0x7FFF
     var end = state.end[slot]
@@ -136,8 +180,8 @@ class Costume {
    * `target` has `pixels`, `width`, `height` and `masked(x, y)` (whether the z-plane hides the actor at a
    * screen pixel), and `shadow(color)` for colour 13. Returns the rectangle drawn, in screen coordinates.
    */
-  draw (state, target, opts) {
-    var rect = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+  draw (state: CostumeState, target: CostumeTarget, opts: CostumeDrawOptions): DrawnRect {
+    var rect: DrawnRect = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
     var xMove = 0
     var yMove = 0
     var toRight = newDirToOldDir(opts.facing) !== 0 || this.mirror
@@ -146,7 +190,7 @@ class Costume {
       if (pos === 0xFFFF || (state.stopped & (1 << limb))) continue
       var code = this.cmds[pos & 0x7FFF] & 0x7F
       if (code === 0x7B) continue
-      var c = this.limbCels[limb] ? this.limbCels[limb][code] : undefined
+      var c = this.limbCels[limb]?.[code]
       if (c === undefined) continue
       var cel = this.cels[c]
       var xmoveCur = xMove + cel.relX
@@ -163,7 +207,7 @@ class Costume {
  * Read a v5 COST block into a costume model. Offsets in the block are relative to two bytes in; everything an
  * animation can reach is resolved: its commands, and the cel each limb shows for each command.
  */
-function costumeModel (block) {
+function costumeModel (block: Uint8Array): CostumeModel {
   var d = block
   var base = 2
   var numAnim = d[base + 6]
@@ -173,7 +217,7 @@ function costumeModel (block) {
   var animCmds = base + u16(d, at)
   var frameOffsets = at + 2
   var dataOffsets = at + 34
-  var model = {
+  var model: CostumeModel = {
     numAnim,
     mirror: (d[base + 7] & 0x80) !== 0,
     palette: Array.from(d.subarray(base + 8, base + 8 + numColors)),
@@ -183,7 +227,7 @@ function costumeModel (block) {
     cels: []
   }
   var maxCmd = 0
-  var limbRanges = []
+  var limbRanges: Array<Array<[number, number]>> = []
   for (var anim = 0; anim <= numAnim; anim++) {
     var off = u16(d, dataOffsets + anim * 2)
     if (!off) {
@@ -193,7 +237,7 @@ function costumeModel (block) {
     var r = base + off
     var mask = u16(d, r)
     r += 2
-    var entries = []
+    var entries: AnimEntry[] = []
     for (var limb = 0; mask; limb++, mask = (mask << 1) & 0xFFFF) {
       if (!(mask & 0x8000)) continue
       var j = u16(d, r)
@@ -225,7 +269,7 @@ function costumeModel (block) {
     var ranges = limbRanges[limb]
     if (!ranges) continue
     var frameptr = base + u16(d, frameOffsets + limb * 2)
-    var cels = {}
+    var cels: Record<number, number> = {}
     for (var [from, to] of ranges) {
       for (i = from; i <= to; i++) {
         var code = model.cmds[i] & 0x7F
@@ -236,7 +280,8 @@ function costumeModel (block) {
           celIndex.set(celAt, model.cels.length)
           model.cels.push(decodeCel(d, celAt, shr, cmask))
         }
-        cels[code] = celIndex.get(celAt)
+        var index = celIndex.get(celAt)
+        if (index !== undefined) cels[code] = index
       }
     }
     model.limbCels[limb] = cels
@@ -244,7 +289,7 @@ function costumeModel (block) {
   return model
 }
 
-function decodeCel (d, offset, shr, mask) {
+function decodeCel (d: Uint8Array, offset: number, shr: number, mask: number): Cel {
   var width = u16(d, offset)
   var height = u16(d, offset + 2)
   var cel = {
@@ -269,14 +314,14 @@ function decodeCel (d, offset, shr, mask) {
   return cel
 }
 
-function paintCel (cel, target, opts, xmoveCur, ymoveCur, toRight, costume, rect) {
+function paintCel (cel: Cel, target: CostumeTarget, opts: CostumeDrawOptions, xmoveCur: number, ymoveCur: number, toRight: boolean, costume: Costume, rect: DrawnRect): void {
   var scaleX = opts.scaleX
   var scaleY = opts.scaleY
   var scaled = scaleX !== 0xFF || scaleY !== 0xFF
   var x = opts.x
   var y = opts.y
-  var startX, startY
-  var j, i
+  var startX: number, startY: number
+  var j: number, i: number
   if (scaled) {
     var xStep = -1
     if (xmoveCur < 0) {

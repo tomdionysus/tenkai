@@ -1,20 +1,22 @@
 // Random play, run on the original interpreter and on the generated scripts with exported data, in lockstep,
 // compared every frame.
 //
-//   node tools/fuzz.js <seed> [minutes after the opening] [--save] [--original-data]
+//   npx tsx tools/fuzz.ts <seed> [minutes after the opening] [--save] [--original-data]
 //
 // The opening recording gets the game to Woodtick; after that, seeded random clicks (in the room, on verbs and
 // inventory, some right clicks) and keys drive the scripts down paths no hand recording covers. --save writes
 // the recording to recordings/fuzz-<seed>.json, to replay a divergence.
 import fs from 'fs'
 import path from 'path'
-import { loadEngine, stateHashes } from './harness.js'
+import { loadEngine, stateHashes } from './harness.ts'
+import type { RecordedEvent, Recording } from './harness.ts'
+import type { Engine } from '../src/engine.ts'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-function mulberry (seed) {
+function mulberry (seed: number): () => number {
   var a = seed >>> 0
   return () => {
     a = (a + 0x6D2B79F5) >>> 0
@@ -24,11 +26,17 @@ function mulberry (seed) {
   }
 }
 
-function makeRecording (seed, minutes) {
-  var opening = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'recordings', 'opening.json')))
+/** What a lockstep run found: identical play and the rooms it reached, or the first crash or difference. */
+export type LockstepResult =
+  | { ok: true, rooms: number[] }
+  | { ok?: undefined, jiffy: number, room: number, crash: { interpreter: string | null, generated: string | null, stack: string } }
+  | { ok?: undefined, jiffy: number, room: number, differs: string[], details: string[] }
+
+function makeRecording (seed: number, minutes: number): Recording {
+  var opening: Recording = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'recordings', 'opening.json'), 'utf8'))
   var rnd = mulberry(seed)
   var start = 142 * 60
-  var events = opening.events.filter((e) => e.jiffy < start)
+  var events: RecordedEvent[] = opening.events.filter((e) => e.jiffy < start)
   var end = start + Math.round(minutes * 60 * 60)
   var keys = [27, 46, 46, 13, 49, 50, 51]
   for (var j = start; j < end;) {
@@ -47,7 +55,7 @@ function makeRecording (seed, minutes) {
   return { seed: 1, end, events }
 }
 
-function apply (vm, ev) {
+function apply (vm: Engine, ev: RecordedEvent): void {
   if (ev.type === 'mouse') vm.setMouse(ev.x, ev.y)
   else if (ev.type === 'click') {
     vm.setMouse(ev.x, ev.y)
@@ -55,28 +63,28 @@ function apply (vm, ev) {
   } else if (ev.type === 'key') vm.key(ev.code)
 }
 
-function details (a, b) {
-  var d = []
-  var arr = (name, x, y) => { for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) d.push(name + '[' + i + '] ' + x[i] + ' vs ' + y[i]) }
+function details (a: Engine, b: Engine): string[] {
+  var d: string[] = []
+  var arr = (name: string, x: ArrayLike<number>, y: ArrayLike<number>) => { for (var i = 0; i < x.length; i++) if (x[i] !== y[i]) d.push(name + '[' + i + '] ' + x[i] + ' vs ' + y[i]) }
   arr('var', a.vars, b.vars)
   arr('bit', a.bitVars, b.bitVars)
   arr('state', a.objectState, b.objectState)
   arr('owner', a.objectOwner, b.objectOwner)
   arr('class', a.classData, b.classData)
   for (var i = 0; i < a.actors.length; i++) {
-    for (var k of ['room', 'x', 'y', 'costume', 'facing', 'moving', 'walkbox', 'elevation', 'frame']) {
+    for (var k of ['room', 'x', 'y', 'costume', 'facing', 'moving', 'walkbox', 'elevation', 'frame'] as const) {
       if (a.actors[i][k] !== b.actors[i][k]) d.push('actor' + i + '.' + k + ' ' + a.actors[i][k] + ' vs ' + b.actors[i][k])
     }
   }
   for (i = 0; i < a.slots.length; i++) {
-    for (k of ['number', 'status', 'delay', 'freezeCount', 'cutsceneOverride']) {
-      if (a.slots[i][k] !== b.slots[i][k]) d.push('slot' + i + '.' + k + ' ' + a.slots[i][k] + ' vs ' + b.slots[i][k] + ' (' + (b.slots[i].key || a.slots[i].number) + ')')
+    for (var key of ['number', 'status', 'delay', 'freezeCount', 'cutsceneOverride'] as const) {
+      if (a.slots[i][key] !== b.slots[i][key]) d.push('slot' + i + '.' + key + ' ' + a.slots[i][key] + ' vs ' + b.slots[i][key] + ' (' + (b.slots[i].key || a.slots[i].number) + ')')
     }
   }
   return d
 }
 
-function lockstep (recording) {
+function lockstep (recording: Recording): LockstepResult {
   // The original interpreter on the SCUMM files, against generated scripts on the exported data
   var a = loadEngine(1, false)
   var b = loadEngine(1, true, !process.argv.includes('--original-data'))
@@ -84,19 +92,20 @@ function lockstep (recording) {
   b.boot()
   var events = recording.events.slice().sort((x, y) => x.jiffy - y.jiffy)
   var e = 0
-  var rooms = new Set()
+  var rooms = new Set<number>()
   for (var jiffy = 0; jiffy < recording.end; jiffy++) {
     while (e < events.length && events[e].jiffy <= jiffy) {
       apply(a, events[e])
       apply(b, events[e])
       e++
     }
-    var errA = null
-    var errB = null
-    try { a.tick() } catch (err) { errA = err }
-    try { b.tick() } catch (err) { errB = err }
+    // The engines throw Errors
+    var errA: Error | null = null
+    var errB: Error | null = null
+    try { a.tick() } catch (err) { errA = err as Error }
+    try { b.tick() } catch (err) { errB = err as Error }
     if (errA || errB) {
-      return { jiffy, room: a.currentRoom, crash: { interpreter: errA && errA.message, generated: errB && errB.message, stack: (errB || errA).stack.split('\n').slice(0, 6).join('\n') } }
+      return { jiffy, room: a.currentRoom, crash: { interpreter: errA && errA.message, generated: errB && errB.message, stack: (errB || errA)!.stack!.split('\n').slice(0, 6).join('\n') } }
     }
     rooms.add(a.currentRoom)
     var ha = stateHashes(a)

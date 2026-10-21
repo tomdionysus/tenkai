@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/monkey2.tsbuildinfo" },
+  "include": ["src", "tools"],
+  "exclude": ["build", "dist", "node_modules", "reference"]
+}

@@ -1,11 +1,13 @@
 // Boot Monkey Island 2 headless: run the engine for a number of seconds, saving frames as PNGs.
-// Usage: node tools/run.js <seconds> [snapshot every N seconds] [click script: "t:x,y;t:x,y" in seconds]
+// Usage: npx tsx tools/run.ts <seconds> [snapshot every N seconds] [click script: "t:x,y;t:x,y" in seconds]
 import fs from 'fs'
 import path from 'path'
-import { OriginalData } from '../src/data.js'
-import { Engine, SCREEN_W, SCREEN_H } from '../src/engine.js'
-import { writePNG } from './png.js'
-import { Sound } from '../src/sound.js'
+import { OriginalData } from '../src/data.ts'
+import { Engine, SCREEN_W, SCREEN_H } from '../src/engine.ts'
+import { writePNG } from './png.ts'
+import { Sound } from '../src/sound.ts'
+import type { SoundOutput } from '../src/sound.ts'
+import type { SoundManifest } from '../src/types.ts'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -18,7 +20,16 @@ for (const f of fs.readdirSync(out)) fs.unlinkSync(path.join(out, f))
 
 const seconds = Number(process.argv[2] || 10)
 const every = Number(process.argv[3] || 1)
-const clicks = (process.argv[4] || '').split(';').filter(Boolean).map((c) => {
+/** A key press or a click at a time in seconds, and whether it has happened */
+interface Click {
+  t: number
+  done: boolean
+  key?: number
+  x?: number
+  y?: number
+}
+
+const clicks: Click[] = (process.argv[4] || '').split(';').filter(Boolean).map((c) => {
   const [t, what] = c.split(':')
   if (what.startsWith('key=')) return { t: Number(t), key: Number(what.slice(4)), done: false }
   const [x, y] = what.split(',').map(Number)
@@ -26,9 +37,9 @@ const clicks = (process.argv[4] || '').split(';').filter(Boolean).map((c) => {
 })
 
 const manifestPath = path.join(base, 'audio', 'manifest.json')
-const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath)) : null
+const manifest: SoundManifest | null = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null
 // Sound output that only logs, so a run shows what would play
-const output = process.env.SOUND_LOG ? {
+const output: SoundOutput | null = process.env.SOUND_LOG ? {
   playMusic: (id, name) => console.log('[' + (jiffy / 60).toFixed(2) + 's] music ' + name),
   stopMusic: () => {},
   playSfx: (id) => console.log('[' + (jiffy / 60).toFixed(2) + 's] sfx ' + id),
@@ -44,7 +55,7 @@ const vm = new Engine(new OriginalData(fs.readFileSync(path.join(base, 'classic/
 let jiffy = 0
 vm.boot()
 
-function snapshot (name) {
+function snapshot (name: string): void {
   const rgba = new Uint8Array(SCREEN_W * SCREEN_H * 4)
   vm.frame.toRGBA(vm.palette, rgba)
   writePNG(path.join(out, name + '.png'), SCREEN_W, SCREEN_H, rgba)
@@ -56,7 +67,7 @@ for (; jiffy < seconds * 60; jiffy++) {
     if (!c.done && t >= c.t) {
       if (c.key) vm.key(c.key)
       else {
-        vm.setMouse(c.x, c.y)
+        vm.setMouse(c.x!, c.y!)
         vm.click(0)
       }
       c.done = true

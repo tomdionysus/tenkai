@@ -2,6 +2,9 @@
  * The SCUMM v5 instruction set. Each opcode's high bits say whether its first three parameters are
  * variables (bit set) or immediate values; ScummVM's names are kept so the two can be read side by side.
  */
+import type { Actor } from './actor.ts'
+import type { Engine } from './engine.ts'
+
 const P1 = 0x80
 const P2 = 0x40
 const P3 = 0x20
@@ -72,12 +75,31 @@ const TABLE = {
   0xf4: 'getDist', 0xf5: 'findObject', 0xf6: 'walkActorToObject', 0xf7: 'startObject',
   0xf8: 'isGreater', 0xf9: 'doSentence', 0xfa: 'verbOps', 0xfb: 'getActorWalkBox',
   0xfc: 'isSoundRunning', 0xfd: 'findInventory', 0xfe: 'walkActorTo', 0xff: 'drawBox'
+} as const
+
+/** The name of an instruction's handler. */
+export type OpName = typeof TABLE[keyof typeof TABLE]
+
+/** An instruction's handler, run on the engine with the script pointer after the opcode. */
+export type Opcode = (this: Engine) => void
+
+/** The parameter helpers the handlers use, mixed into the engine. */
+export interface OpcodeHelpers {
+  getVar (): number
+  getVarOrDirectByte (mask: number): number
+  getVarOrDirectWord (mask: number): number
+  getResultPos (): void
+  setResult (value: number): void
+  jumpRelative (cond: boolean): void
+  getWordVararg (): number[]
+  derefActor (n: number): Actor
+  decodeParseString (): void
 }
 
-const s16 = (v) => (v << 16) >> 16
+const s16 = (v: number) => (v << 16) >> 16
 
 // Parameter helpers, mixed into the engine
-const helpers = {
+const helpers: OpcodeHelpers & ThisType<Engine> = {
   getVar () { return this.readVar(this.fetchWord()) },
   getVarOrDirectByte (mask) { return (this.opcode & mask) ? this.getVar() : this.fetchByte() },
   getVarOrDirectWord (mask) { return (this.opcode & mask) ? this.getVar() : this.fetchWordSigned() },
@@ -151,8 +173,8 @@ const helpers = {
           this.getVarOrDirectWord(P2)
           break
         case 15: {
-          var len = this.resStrLen(this.code, this.pc)
-          var msg = this.code.subarray(this.pc, this.pc + len + 1)
+          var len = this.resStrLen(this.code!, this.pc)
+          var msg = this.code!.subarray(this.pc, this.pc + len + 1)
           this.pc += len + 1
           this.printString(slot, msg)
           return
@@ -166,7 +188,7 @@ const helpers = {
   }
 }
 
-const ops = {
+const ops: Record<OpName, Opcode> = {
   stopObjectCode () { this.stopObjectCode() },
 
   putActor () {
@@ -207,7 +229,7 @@ const ops = {
     }
     var idx = this.getObjectIndex(obj)
     if (idx === -1) return
-    var od = this.objs[idx]
+    var od = this.objs[idx]!
     if (xpos !== 0xFF) {
       od.walk_x += xpos * 8 - od.x_pos
       od.x_pos = xpos * 8
@@ -814,7 +836,7 @@ const ops = {
         while (this.fetchByte()) {}
         var key = 'monkey2-string-' + a
         if ((this.opcode & 0x1F) === 13) {
-          if (this.storage && this.strings[a]) this.storage.set(key, Array.from(this.strings[a]))
+          if (this.storage && this.strings[a]) this.storage.set(key, Array.from(this.strings[a]!))
           this.vars[this.VAR.SOUNDRESULT] = 0
         } else if (this.storage) {
           var saved = this.storage.get(key)
@@ -933,8 +955,6 @@ const ops = {
     this.cur = 0xFF
     this.runScript(script, s.freezeResistant, s.recursive, vars)
   },
-
-  getVerbEntrypointOp () {},
 
   actorFollowCamera () { this.actorFollowCamera(this.getVarOrDirectByte(P1)) },
 
@@ -1171,26 +1191,26 @@ const ops = {
   },
 
   expression () {
-    var stack = []
+    var stack: number[] = []
     this.getResultPos()
     var dst = this.resultVar
-    var i
+    var i: number
     while ((this.opcode = this.fetchByte()) !== 0xFF) {
       switch (this.opcode & 0x1F) {
         case 1: stack.push(this.getVarOrDirectWord(P1)); break
-        case 2: i = stack.pop(); stack.push(i + stack.pop()); break
-        case 3: i = stack.pop(); stack.push(stack.pop() - i); break
-        case 4: i = stack.pop(); stack.push(i * stack.pop()); break
-        case 5: i = stack.pop(); stack.push(i === 0 ? 0 : Math.trunc(stack.pop() / i)); break
+        case 2: i = stack.pop()!; stack.push(i + stack.pop()!); break
+        case 3: i = stack.pop()!; stack.push(stack.pop()! - i); break
+        case 4: i = stack.pop()!; stack.push(i * stack.pop()!); break
+        case 5: i = stack.pop()!; stack.push(i === 0 ? 0 : Math.trunc(stack.pop()! / i)); break
         case 6:
           this.opcode = this.fetchByte()
-          this.ops[this.opcode].call(this)
+          this.ops[this.opcode]!.call(this)
           stack.push(this.vars[0])
           break
       }
     }
     this.resultVar = dst
-    this.setResult(stack.pop())
+    this.setResult(stack.pop()!)
   },
 
   wait () {
@@ -1231,13 +1251,14 @@ const ops = {
 }
 
 /** Put the instruction set onto an engine: `engine.ops[opcode]` is the handler. */
-function install (engine) {
+function install (engine: Engine): void {
   Object.assign(engine, helpers)
   engine.ops = new Array(256).fill(null)
   for (var code in TABLE) {
-    var fn = ops[TABLE[code]]
-    if (!fn) throw new Error('No handler for ' + TABLE[code])
-    engine.ops[code] = fn
+    var name = TABLE[Number(code) as keyof typeof TABLE]
+    var fn = ops[name]
+    if (!fn) throw new Error('No handler for ' + name)
+    engine.ops[Number(code)] = fn
   }
 }
 
