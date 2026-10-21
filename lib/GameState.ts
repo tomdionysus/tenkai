@@ -30,12 +30,16 @@ export interface GameStateOptions {
  * own rules (`rules(events)`), what a joining player gets (`joined(player, wish)`), and what each player is sent
  * (`view(player)`).
  *
+ * A game whose snapshot or view is its own gives their types, `GameState<MySnapshot, MyView>`, and overrides
+ * `snapshot`, `restore` and `viewOf`: by default the snapshot is the places' ({@link GameSnapshot}) and a player is
+ * sent the whole of it.
+ *
  * @example
 const state = new GameState({ places: [new Place({ agents: [world] })], maxPlayers: 3 })
 const player = state.join('Ann')
 const events = state.tick([{ player: player.number, stick: 'up' }])
  */
-export class GameState {
+export class GameState<Snapshot = GameSnapshot, View = unknown> {
   declare places: Place[]
   declare maxPlayers: number
   /** The players: `{ number, name, place }`, place an index into `places`. */
@@ -116,13 +120,28 @@ export class GameState {
     return true
   }
 
-  /** The whole state, as plain data. */
-  snapshot (): GameSnapshot {
+  /**
+   * The whole state, as plain data: by default the places' ({@link GameState#placesSnapshot}). A game with a
+   * snapshot of its own overrides it.
+   */
+  snapshot (): Snapshot {
+    // The default Snapshot is GameSnapshot; a game that names another overrides this
+    return this.placesSnapshot() as unknown as Snapshot
+  }
+
+  /** Puts the state back as a snapshot says: by default the places' ({@link GameState#restorePlaces}). */
+  restore (snapshot: Snapshot): void {
+    // As snapshot: the default Snapshot is GameSnapshot; a game that names another overrides this
+    this.restorePlaces(snapshot as unknown as GameSnapshot)
+  }
+
+  /** The tick count, the players and each place's snapshot. */
+  placesSnapshot (): GameSnapshot {
     return { ticks: this.ticks, players: this.players.map((p) => Object.assign({}, p)), places: this.places.map((p) => p.snapshot()) }
   }
 
-  /** Puts the state back as a snapshot says (the same places, in the same order). */
-  restore (snapshot: GameSnapshot): void {
+  /** Puts back the tick count, the players and each place as a places snapshot says (the same places, in order). */
+  restorePlaces (snapshot: GameSnapshot): void {
     this.ticks = snapshot.ticks
     this.players = snapshot.players.map((p) => Object.assign({}, p))
     snapshot.places.forEach((s, i) => this.places[i].restore(s))
@@ -139,7 +158,7 @@ export class GameState {
   }
 
   /** What a player is sent: their part of a fresh snapshot (`viewOf`). */
-  view (player: Player): unknown {
+  view (player: Player): View {
     return this.viewOf(player, this.snapshot())
   }
 
@@ -148,8 +167,9 @@ export class GameState {
    * it). A subclass sends less: the player's own place, or not what only another player draws. It must not change
    * the snapshot: return a new object where it differs.
    */
-  viewOf (player: Player, snapshot: GameSnapshot): unknown {
-    return snapshot
+  viewOf (player: Player, snapshot: Snapshot): View {
+    // The default View is the whole snapshot; a game that names another overrides this
+    return snapshot as unknown as View
   }
 
   /** A game's rules over a tick's events (default none). */

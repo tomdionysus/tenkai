@@ -8,7 +8,6 @@
 
 import { GameState } from '../../../../index.ts'
 import { Place } from '../../../../index.ts'
-import type { GameSnapshot } from '../../../../index.ts'
 import { Random } from '../../common/Random.ts'
 import { Catalogue } from '../../common/Catalogue.ts'
 import { Corporation } from './Corporation.ts'
@@ -55,7 +54,7 @@ export interface K240Save {
   world: WorldSave | null
 }
 
-export class K240Game extends GameState {
+export class K240Game extends GameState<{ ticks: number }, K240View> {
   declare players: K240Player[]
   declare data: GameTables
   declare slots: GameSlots | null
@@ -263,8 +262,8 @@ export class K240Game extends GameState {
    * What the server takes once a tick to share among the players' views: only the tick count, since each view is
    * made from the game itself (viewOf), not from a snapshot. The game is saved with save().
    */
-  snapshot (): GameSnapshot {
-    return { ticks: this.ticks, players: [], places: [] }
+  snapshot (): { ticks: number } {
+    return { ticks: this.ticks }
   }
 
   /** The whole game as plain data, to save. */
