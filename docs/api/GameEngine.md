@@ -1,7 +1,6 @@
 # GameEngine
 
-`lib/GameEngine.js`. Uses [HasEventsMixin](HasEventsMixin.md), [HasScenesMixin](HasScenesMixin.md) and
-[HasEntitiesMixin](HasEntitiesMixin.md).
+`lib/GameEngine.js`. Extends [Container](Container.md).
 
 The top-level container. It replaces a page element with a canvas, loads assets and audio, runs the game
 in fixed steps and draws it every frame. It owns the keyboard (`input`), game-time timers and the current
@@ -195,11 +194,11 @@ too gives `fullscreen` and `block: { width, height }`. On every resize the engin
 which the block fits (at least 1, at most `maxScale`), sizes `width` and `height` to the window in game pixels, and
 sets `x` and `y` so the block is centred: the game's coordinates are the block's, and its fixed screens drawn there
 stay centred and the same size. `windowRect` is the whole window in those coordinates (`{ x, y, width, height }`,
-x and y 0 or less), for a scene that should fill it; `fitBlock()` redoes the fit, and `resize` is triggered after.
+x and y 0 or less), for a scene that should fill it; `fitBlock()` redoes the fit, and `resize` is sent after.
 
 ```js
 const game = new GameEngine({ targetId: 'game', fullscreen: true, block: { width: 320, height: 200 }, maxScale: 3 })
-game.on('resize', () => {
+game.addEventListener('resize', () => {
   const w = game.windowRect
   view.x = w.x
   view.y = w.y
@@ -309,27 +308,36 @@ Sets `globalAlpha`.
 - `loadAssets(callback)` loads all declared assets.
 - `loadAudio(callback)` loads all declared audio.
 - `bootElement(callback)` creates the canvas and attaches the mouse listeners.
-- `recomputeFullScreen()` resizes the canvas to the window and triggers `resize`.
+- `recomputeFullScreen()` resizes the canvas to the window and sends `resize`.
 
-### From the mixins
+### From Container
 
 - Scenes: `addScene`, `removeScene`, `getScene`, `getScenesAtLayer`.
 - Entities drawn directly on the engine, over all scenes: `addEntity`, `removeEntity`, `getEntity`.
-- Events: `on`, `unon`, `addEventListener`, `removeEventListener`, `trigger`.
+- Events: `addEventListener`, `removeEventListener`, `emit`, `hasListeners`.
 
 ## Events
 
-| Event | Arguments | When |
-|-------|-----------|------|
-| `running` | `(engine)` | The game has started. |
-| `mousedown` | `(engine, event)` | A mouse button was pressed on the canvas. |
-| `mouseup` | `(engine, event)` | A mouse button was released on the canvas. |
-| `mousemove` | `(engine, event)` | The mouse moved over the canvas. |
-| `wheel` | `(engine, event)` | The wheel turned over the canvas, when `enableScroll` and `enableZoom` are both off (the engine neither pans nor zooms). While the game listens, the page under the canvas does not scroll. |
-| `resize` | `(engine)` | The canvas was resized to the window, in fullscreen mode. |
-| `audiounlocked` | `(engine)` | The player clicked or pressed a key, so sound may play (see `unlockAudio`). |
+Each is a `CustomEvent` with the engine as `event.target`.
 
-`mouseX` and `mouseY` are updated before the event is triggered. Handlers run just after the DOM event, so
+| Event | `event.detail` | When |
+|-------|-----------|------|
+| `running` | | The game has started. |
+| `mousedown` | the DOM `MouseEvent` | A mouse button was pressed on the canvas. |
+| `mouseup` | the DOM `MouseEvent` | A mouse button was released on the canvas. |
+| `mousemove` | the DOM `MouseEvent` | The mouse moved over the canvas. |
+| `wheel` | the DOM `WheelEvent` | The wheel turned over the canvas, when `enableScroll` and `enableZoom` are both off (the engine neither pans nor zooms). While the game listens, the page under the canvas does not scroll. |
+| `resize` | | The canvas was resized to the window, in fullscreen mode. |
+| `audiounlocked` | | The player clicked or pressed a key, so sound may play (see `unlockAudio`). |
+
+```js
+game.addEventListener('mousedown', (event) => {
+  if (event.detail.button === 2) game.cancel()
+  else game.select(game.mouseX, game.mouseY)
+})
+```
+
+`mouseX` and `mouseY` are updated before the event is sent. Listeners run just after the DOM event, so
 use `engine.mouseX` rather than the event's own coordinates. A handler that needs the place of its own event (a
 press that starts a box round units, when the pointer may have moved on before the handler runs) passes the event
 to `pointAt(event)`, which gives `{ x, y }` in game coordinates without touching `mouseX` and `mouseY`.

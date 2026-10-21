@@ -61,7 +61,7 @@ class MyGame extends GameEngine {
     this.ball = this.world.addEntity('ball', new Entity({ sheet, x: 320, y: 240 }))
 
     // Mouse events carry the mouse position in game coordinates
-    this.on('mousedown', () => {
+    this.addEventListener('mousedown', () => {
       this.ball.x = this.mouseX
       this.ball.y = this.mouseY
     })

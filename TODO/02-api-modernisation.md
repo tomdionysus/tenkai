@@ -25,23 +25,12 @@ phase; everything here lands together as 1.0.
 
 ## Structure
 
-- [ ] Replace the custom `Mixin` system. It copies bound methods onto every
-      instance, breaks `instanceof`, hides methods from type-checking, and
-      makes static constants unreachable. Options:
-  - A `Container` base class holding child scenes and entities, extended by
-    `GameEngine`, `Scene` and `Entity`. Simplest, and matches how the code is
-    actually used.
-  - Composition: `this.children = new Children(this)`.
-- [ ] Events: replace `HasEventsMixin` with native `EventTarget` (extend it, or
-      own one) and `CustomEvent`. Drops another custom subsystem and makes
-      `addEventListener` work the way users expect. Replace `setImmediate`
-      (Node-only, needs a shim) with `queueMicrotask` where deferral is still
-      needed.
-- [ ] Throw `Error` subclasses instead of strings (`'Asset not found: ' + name`).
+- [x] `Container` (`lib/Container.js`), an `EventTarget`, is the base of `GameEngine`, `Scene` and `Entity`: their
+      place (`x/y/z/scale/rotate/visible/parent`), their child scenes and entities, and their events as
+      `CustomEvent`s (`addEventListener`, `emit`).
+- [x] The library throws `Error`s, not strings.
 - [ ] Use `#private` fields for what is currently `_underscore` state.
 - [ ] Replace `for...in` over arrays with `for...of`.
-- [ ] Unify the `x/y/z/scale/rotate/visible` properties duplicated across
-      `GameEngine`, `Scene` and `Entity` into the common base.
 
 ## Assets
 
@@ -66,5 +55,5 @@ phase; everything here lands together as 1.0.
 ## Done when
 
 - `package.json` has no `dependencies`.
-- Public API is fully typed with no `any` leaking from the mixin layer.
+- Public API is fully typed with no `any`.
 - Existing behaviour is covered by the migrated tests.

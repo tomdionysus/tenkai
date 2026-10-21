@@ -178,10 +178,8 @@ Tenkai is client side: a game whose logic runs on a server (its own code) is a c
 
 ### Building blocks
 
-- [Mixin](api/Mixin.md): how Tenkai shares behaviour between classes.
-- [HasEventsMixin](api/HasEventsMixin.md): named events with handlers (internal).
-- [HasScenesMixin](api/HasScenesMixin.md): a named, z-ordered collection of scenes.
-- [HasEntitiesMixin](api/HasEntitiesMixin.md): a named, z-ordered collection of entities.
+- [Container](api/Container.md): the base of the engine, scenes and entities: a place, named child scenes
+  and entities in z order, and events.
 - [Logger](api/Logger.md): levelled, printf-style console logging.
 - [Util](api/Util.md): rectangle helpers, a value along points, sorting, delay and debounce (internal).
 

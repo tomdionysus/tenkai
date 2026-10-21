@@ -1,6 +1,6 @@
 # Scene
 
-`lib/Scene.js`. Uses [HasScenesMixin](HasScenesMixin.md) and [HasEntitiesMixin](HasEntitiesMixin.md).
+`lib/Scene.js`. Extends [Container](Container.md).
 
 A container for child scenes and entities, drawn together: a layer of a game, such as a background, a
 playfield or a HUD. To draw something of its own, a scene paints under its children in `background` and
@@ -74,10 +74,11 @@ Applies the scene's position, scale and rotation.
 Advances the animations of every child scene and entity by `ms` milliseconds of game time, scaled by
 `timeScale`. The engine calls this every step.
 
-### From the mixins
+### From Container
 
 - `addScene`, `removeScene`, `getScene`, `drawScenes`, `getScenesAtLayer`, `sortScenesZ`, `animateScenes`.
 - `addEntity`, `removeEntity`, `getEntity`, `sortedEntities`, `drawEntities`, `animateEntities`.
+- `addEventListener`, `removeEventListener`, `emit`, `hasListeners`.
 
 ## Perspective
 

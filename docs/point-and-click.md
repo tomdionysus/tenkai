@@ -99,7 +99,7 @@ class Adventure extends GameEngine {
 
     this.hotspots.bind(this)
     // Browsers only allow sound after a click
-    this.on('mousedown', () => this.sounds.resume())
+    this.addEventListener('mousedown', () => this.sounds.resume())
 
     await this.go('dock', 'none')
   }

@@ -37,11 +37,11 @@ export class K240Client extends GameEngine {
     if (this.audioUnlocked && parts.sounds) parts.sounds.unlock()
     this.element.style.cursor = 'none'
     this.element.addEventListener('contextmenu', (e) => e.preventDefault())
-    this.on('mousedown', (engine, e) => {
+    this.addEventListener('mousedown', ({ detail: e }) => {
       if (parts.sounds) parts.sounds.unlock()
       parts.input.mouseDown(Math.floor(this.mouseX), Math.floor(this.mouseY), e.button)
     })
-    this.on('mouseup', () => parts.input.mouseUp(Math.floor(this.mouseX), Math.floor(this.mouseY)))
+    this.addEventListener('mouseup', () => parts.input.mouseUp(Math.floor(this.mouseX), Math.floor(this.mouseY)))
     this.browser.window.addEventListener('keydown', (e) => {
       if (parts.sounds) parts.sounds.unlock()
       if (/^F\d+$/.test(e.code) || e.code === 'Space') e.preventDefault()

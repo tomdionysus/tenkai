@@ -59,7 +59,7 @@ class TimTheEnchanter extends GameEngine {
     this.loadMap(this.page.stored(SAVE_KEY) || copy(ORIGINAL_MAP))
     this.setMode(this.play)
 
-    this.on('mousedown', () => { if (this.mode.click) this.mode.click(this.mouseX, this.mouseY) })
+    this.addEventListener('mousedown', () => { if (this.mode.click) this.mode.click(this.mouseX, this.mouseY) })
   }
 
   // Put a map in the room: its layers, solidity overrides and torches, with Gallagher at the start

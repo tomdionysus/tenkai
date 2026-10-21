@@ -4,6 +4,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import GameEngine from '../lib/GameEngine.js'
+import Container from '../lib/Container.js'
 import Asset from '../lib/Asset.js'
 import Audio from '../lib/Audio.js'
 import Util from '../lib/Util.js'
@@ -19,12 +20,12 @@ describe('GameEngine', () => {
     expect(x1).not.toBe(x2)
   })
 
-  it('should have correct mixins', () => {
+  it('should be a Container', () => {
     var x1 = new GameEngine()
 
-    expect(x1._events).not.toBeUndefined()
-    expect(x1._scenes).not.toBeUndefined()
-    expect(x1._entities).not.toBeUndefined()
+    expect(x1 instanceof Container).toBe(true)
+    expect(x1._scenes).toEqual({})
+    expect(x1._entities).toEqual({})
   })
 
   it('should use option defaults', () => {
@@ -63,12 +64,6 @@ describe('GameEngine', () => {
     expect(x1.globalAlpha).toEqual(11)
     expect(x1.enableScroll).toBeTruthy()
     expect(x1.enableZoom).toBeTruthy()
-  })
-
-  it('should have correct events', () => {
-    var x1 = new GameEngine()
-
-    expect(Object(x1._events).keys).toEqual()
   })
 
   describe('setGlobalAlpha', () => {
@@ -120,19 +115,19 @@ describe('GameEngine', () => {
       ele.addEventListener.mockImplementation((evt, f) => { fns[evt] = f })
       x1.element = ele
       vi.spyOn(x1, '_panZoom').mockImplementation(() => {})
-      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
+      vi.spyOn(x1, 'emit').mockImplementation(() => {})
       x1._bindMouseWheel()
       expect(ele.addEventListener).toHaveBeenCalledWith('wheel', expect.any(Function), { passive: false })
 
       var e = { preventDefault: vi.fn() }
       fns.wheel(e)
       expect(e.preventDefault).not.toHaveBeenCalled()
-      expect(x1.trigger).not.toHaveBeenCalled()
+      expect(x1.emit).not.toHaveBeenCalled()
 
-      x1.on('wheel', () => {})
+      x1.addEventListener('wheel', () => {})
       fns.wheel(e)
       expect(e.preventDefault).toHaveBeenCalled()
-      expect(x1.trigger).toHaveBeenCalledWith('wheel', x1, e)
+      expect(x1.emit).toHaveBeenCalledWith('wheel', e)
       expect(x1._panZoom).not.toHaveBeenCalled()
     })
 
@@ -145,7 +140,7 @@ describe('GameEngine', () => {
 
       vi.spyOn(x1, '_panZoom').mockImplementation(() => {})
       vi.spyOn(x1, '_move').mockImplementation(() => {})
-      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
+      vi.spyOn(x1, 'emit').mockImplementation(() => {})
 
       x1._bindMouseWheel()
 
@@ -153,8 +148,8 @@ describe('GameEngine', () => {
 
       expect(x1._panZoom).toHaveBeenCalledWith('ONE')
       expect(x1._move).toHaveBeenCalledWith('ONE')
-      expect(x1.trigger).toHaveBeenCalledWith('mousedown', x1, 'ONE')
-      expect(x1.trigger).toHaveBeenCalledWith('mouseup', x1, 'ONE')
+      expect(x1.emit).toHaveBeenCalledWith('mousedown', 'ONE')
+      expect(x1.emit).toHaveBeenCalledWith('mouseup', 'ONE')
     })
   })
 
@@ -272,7 +267,7 @@ describe('GameEngine', () => {
     it('should reset width and height from element, redraw and trigger resize', () => {
       var x1 = new GameEngine()
 
-      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
+      vi.spyOn(x1, 'emit').mockImplementation(() => {})
 
       x1.window = { innerWidth: 789, innerHeight: 1112 }
       x1.element = { width: 123, height: 456 }
@@ -283,18 +278,18 @@ describe('GameEngine', () => {
       expect(x1.width).toEqual(263)
       expect(x1.height).toEqual(371)
 
-      expect(x1.trigger).toHaveBeenCalledWith('resize', x1)
+      expect(x1.emit).toHaveBeenCalledWith('resize')
     })
 
     it('should fit a block whole and centred at the largest whole scale, at most maxScale', () => {
       var x1 = new GameEngine({ block: { width: 320, height: 200 }, maxScale: 3 })
-      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
+      vi.spyOn(x1, 'emit').mockImplementation(() => {})
       x1.element = {}
       x1.window = { innerWidth: 1600, innerHeight: 1000 }
       x1.recomputeFullScreen()
       expect([x1.scale, x1.width, x1.height, x1.x, x1.y]).toEqual([3, 1600 / 3, 1000 / 3, 106, 66])
       expect(x1.windowRect).toEqual({ x: -106, y: -66, width: 1600 / 3, height: 1000 / 3 })
-      expect(x1.trigger).toHaveBeenCalledWith('resize', x1)
+      expect(x1.emit).toHaveBeenCalledWith('resize')
       // A small window: scale 2, and at least 1 however small
       x1.window = { innerWidth: 700, innerHeight: 450 }
       x1.recomputeFullScreen()
@@ -397,14 +392,14 @@ describe('GameEngine', () => {
       var x1 = new GameEngine()
 
       vi.spyOn(x1, '_setMouseCoords').mockImplementation(() => {})
-      vi.spyOn(x1, 'trigger').mockImplementation(() => {})
+      vi.spyOn(x1, 'emit').mockImplementation(() => {})
 
       var e = spyObject(['preventDefault', 'stopPropagation'])
 
       x1._move(e)
 
       expect(x1._setMouseCoords).toHaveBeenCalledWith(e)
-      expect(x1.trigger).toHaveBeenCalledWith('mousemove', x1, e)
+      expect(x1.emit).toHaveBeenCalledWith('mousemove', e)
 
       expect(e.preventDefault).toHaveBeenCalledWith()
       expect(e.stopPropagation).toHaveBeenCalledWith()
@@ -951,7 +946,7 @@ describe('GameEngine', () => {
 
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       var fn
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f })
 
       x1.start(cb.callback)
 
@@ -983,7 +978,7 @@ describe('GameEngine', () => {
 
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       var fn
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f })
 
       x1.start()
 
@@ -1014,7 +1009,7 @@ describe('GameEngine', () => {
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       vi.spyOn(console, 'error').mockImplementation(() => {})
       var fn
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f })
 
       x1.start()
 
@@ -1045,7 +1040,7 @@ describe('GameEngine', () => {
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       vi.spyOn(console, 'error').mockImplementation(() => {})
       var fn
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = f })
+      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f })
 
       var cb = spyObject(['callback'])
       x1.start(cb.callback)
@@ -1086,7 +1081,7 @@ describe('GameEngine', () => {
       var queued = []
       vi.spyOn(global, 'setTimeout').mockImplementation((f) => queued.push(f))
       var unlocked = vi.fn()
-      x1.on('audiounlocked', unlocked)
+      x1.addEventListener('audiounlocked', unlocked)
 
       x1.start()
       expect(context.fillText).toHaveBeenCalledWith('Test', 160, expect.any(Number))
@@ -1102,7 +1097,7 @@ describe('GameEngine', () => {
       expect(audio.resume).toHaveBeenCalled()
       expect(x1.audioUnlocked).toBe(true)
       queued.filter((f) => f.length === 0 && f !== x1._tick).forEach((f) => { try { f() } catch (e) {} })
-      expect(unlocked).toHaveBeenCalledWith(x1)
+      expect(unlocked.mock.calls.map(([e]) => [e.type, e.target])).toEqual([['audiounlocked', x1]])
       expect(listeners.keydown).toBeUndefined()
       expect(listeners.pointerdown).toBeUndefined()
     })

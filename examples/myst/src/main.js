@@ -26,9 +26,9 @@ class Myst extends GameEngine {
     // The card engine's screen, movies and transitions, with any message and Myst's own cursor over them
     this.view = this.addScene('view', new BufferedScene({ z: 0, width: W, height: H, foreground: (ctx) => this.drawOverlay(ctx) }))
 
-    this.on('mousedown', () => this.engine && this.started && this.engine.mouseDown(this.mouseX, this.mouseY))
-    this.on('mouseup', () => this.click())
-    this.on('mousemove', () => this.engine && this.started && this.engine.mouseMove(this.mouseX, this.mouseY))
+    this.addEventListener('mousedown', () => this.engine && this.started && this.engine.mouseDown(this.mouseX, this.mouseY))
+    this.addEventListener('mouseup', () => this.click())
+    this.addEventListener('mousemove', () => this.engine && this.started && this.engine.mouseMove(this.mouseX, this.mouseY))
 
     this.load().then(callback, (err) => {
       console.error(err)

@@ -54,8 +54,8 @@ class MonkeyIsland2 extends GameEngine {
     this.screen = new IndexedScene({ surface: this.vm.frame, palette: this.vm.palette, layers: [this.cursor] })
     this.addScene('screen', this.screen)
 
-    this.on('mousemove', () => this.vm.setMouse(this.mouseX, this.mouseY))
-    this.on('mousedown', () => {
+    this.addEventListener('mousemove', () => this.vm.setMouse(this.mouseX, this.mouseY))
+    this.addEventListener('mousedown', () => {
       this.vm.setMouse(this.mouseX, this.mouseY)
       this.vm.click(this.mouseButton === 2 ? 1 : 0)
     })

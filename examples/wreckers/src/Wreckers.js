@@ -102,13 +102,13 @@ export class Wreckers extends GameEngine {
     this.keys = parts.keys
     this.message = ''
     // A press where it happened (the engine passes its events on at its next step): the front end's, or the game's
-    this.on('mousedown', (engine, e) => {
+    this.addEventListener('mousedown', ({ detail: e }) => {
       if (this.frontEnd.showing) return this.frontEnd.send('click')
       const p = e ? this.pointAt(e) : { x: this.mouseX, y: this.mouseY }
       this.click(p.x, p.y)
     })
     this.applyLayout()
-    this.on('resize', () => this.applyLayout())
+    this.addEventListener('resize', () => this.applyLayout())
     // The server found and joined (the assembly: this page's own /game, then the address chosen last, else the
     // config screen); when it goes, the page starts afresh
     assembly.connect()

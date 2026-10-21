@@ -88,7 +88,7 @@ describe('Hotspots', () => {
 
   it('should bind to a game engine mouse events', () => {
     var handlers = {}
-    var engine = { mouseX: 5, mouseY: 5, on: (event, fn) => { handlers[event] = fn } }
+    var engine = { mouseX: 5, mouseY: 5, addEventListener: (event, fn) => { handlers[event] = fn } }
     var onClick = vi.fn()
     spots.add({ rect: [0, 0, 50, 50], onClick })
     spots.bind(engine)

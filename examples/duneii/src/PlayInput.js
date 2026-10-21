@@ -59,9 +59,9 @@ export class PlayInput {
     this.hotspots.add({ box: () => widgets.rect(Widgets.MENTAT), enabled: () => battle.fighting && battle.house !== null, onClick: () => this.openMentat() })
     buttons.bind(this.hotspots)
     this.hotspots.add({ contains: (x, y) => this.onMap(x, y), onClick: (spot, x, y) => this.mapClick(x, y) })
-    game.on('mousedown', (engine, e) => this.down(engine, e))
-    game.on('mousemove', (engine, e) => this.move(engine, e))
-    game.on('mouseup', (engine, e) => this.up(engine, e))
+    game.addEventListener('mousedown', ({ detail: e }) => this.down(game, e))
+    game.addEventListener('mousemove', ({ detail: e }) => this.move(game, e))
+    game.addEventListener('mouseup', ({ detail: e }) => this.up(game, e))
   }
 
   // Each house's letter in its files' names (Harkonnen, Atreides, Ordos)

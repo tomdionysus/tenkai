@@ -59,8 +59,8 @@ describe('Screen', () => {
   it('should give a click to the top visible screen first, and to the game only if the screen does not take it', () => {
     const game = engine()
     const seen = []
-    // (the engine's events are delivered later: its trigger is watched instead)
-    vi.spyOn(game, 'trigger').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
+    // (the engine's events are delivered later: its emit is watched instead)
+    vi.spyOn(game, 'emit').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
     const below = new Screen({ click: () => { seen.push('below'); return true } })
     const top = new Screen({ click: (x, y) => { seen.push('top ' + x + ',' + y); return x > 10 } })
     game.showScreen(below)
@@ -179,7 +179,7 @@ describe('Screen', () => {
   it('should let a click fall through to the game where through() says', () => {
     const game = engine()
     const seen = []
-    vi.spyOn(game, 'trigger').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
+    vi.spyOn(game, 'emit').mockImplementation((name) => { if (name === 'mousedown') seen.push('game') })
     const screen = new Screen({ through: (x, y) => y > 100, click: () => { seen.push('screen'); return true } })
     game.showScreen(screen)
     expect(screen.covers(10, 50)).toBe(true)

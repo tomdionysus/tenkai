@@ -58,8 +58,8 @@ export class DuneClient extends GameEngine {
     this.campaign = parts.campaign
     this.frame = new IndexedSurface({ width: 320, height: 200, transparent: true })
     this.panels = this.addScene('panels', new IndexedScene({ surface: this.frame, palette: parts.palettes.palette, regions: parts.palettes.regions, z: 1 }))
-    this.on('resize', () => this.fit())
-    this.on('wheel', (engine, e) => this.wheel(e))
+    this.addEventListener('resize', () => this.fit())
+    this.addEventListener('wheel', ({ detail: e }) => this.wheel(e))
     this.element.addEventListener('mousedown', (e) => this.grab(e))
     // The right button drags the map: no browser menu over the game
     this.element.addEventListener('contextmenu', (e) => e.preventDefault())

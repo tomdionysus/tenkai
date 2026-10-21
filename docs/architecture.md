@@ -35,18 +35,13 @@ Children are stored by name. `addScene(name, scene)` and `addEntity(name, entity
 and `parent`, and return the child. Adding a child that already has a parent moves it, rather than
 leaving it in two places. A scene or entity finds its game through its parents, as `scene.game`.
 
-## Mixins
+## Container
 
-Containers share their behaviour through mixins, not a common base class:
-
-| Mixin | Gives | Used by |
-|-------|-------|---------|
-| `HasEventsMixin` | `defineEvents`, `on`, `unon`, `trigger` | `GameEngine` |
-| `HasScenesMixin` | `addScene`, `removeScene`, `getScene`, `drawScenes`, `animateScenes` | `GameEngine`, `Scene` |
-| `HasEntitiesMixin` | `addEntity`, `removeEntity`, `getEntity`, `drawEntities`, `animateEntities` | `GameEngine`, `Scene`, `Entity` |
-
-A mixin is applied in the constructor, for example `HasEntitiesMixin(this)`. This copies its methods onto
-the instance, bound to it, and runs its `init`. See [Mixin](api/Mixin.md).
+`GameEngine`, `Scene` and `Entity` extend [Container](api/Container.md), an `EventTarget` with a place (`x`,
+`y`, `z`, `scale`, `rotate`, `visible`, `parent`) and named child scenes and entities: `addScene`,
+`removeScene`, `getScene`, `drawScenes`, `animateScenes`, `addEntity`, `removeEntity`, `getEntity`,
+`drawEntities`, `animateEntities`. Its events are `CustomEvent`s, listened to with `addEventListener` and sent
+with `emit`.
 
 ## Starting up
 
@@ -192,9 +187,10 @@ back, and walk in front of it, with no special code. See [TiledScene](api/TiledS
 
 ## Events
 
-`GameEngine` defines five events: `running`, `mousedown`, `mouseup`, `mousemove` and `resize`. Handlers
-are added with `on(event, fn)` and removed with `unon(event, fn)`. They run just after the DOM event has
-finished, so read `engine.mouseX` and `engine.mouseY` rather than the DOM event's coordinates.
+`GameEngine` sends `running`, `mousedown`, `mouseup`, `mousemove`, `wheel`, `resize` and `audiounlocked`, each
+a `CustomEvent` (the DOM event in `detail` for the mouse and the wheel). Listeners are added with
+`addEventListener(type, fn)` and removed with `removeEventListener(type, fn)`. They run just after the DOM event
+has finished, so read `engine.mouseX` and `engine.mouseY` rather than the DOM event's coordinates.
 
 ## A game behind a server
 

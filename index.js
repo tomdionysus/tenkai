@@ -1,6 +1,6 @@
 // Primitives
 export { default as Logger } from './lib/Logger.js'
-export { default as Mixin } from './lib/Mixin.js'
+export { default as Container } from './lib/Container.js'
 export { default as Asset } from './lib/Asset.js'
 export { default as AssetCache } from './lib/AssetCache.js'
 export { default as Sheet } from './lib/Sheet.js'
@@ -58,10 +58,6 @@ export { default as Cursor } from './lib/Cursor.js'
 export { default as GameEngine } from './lib/GameEngine.js'
 export { default as StartScreen } from './lib/StartScreen.js'
 export { default as TenkaiLogo } from './lib/TenkaiLogo.js'
-
-// Mixins
-export { default as HasEntitiesMixin } from './lib/HasEntitiesMixin.js'
-export { default as HasScenesMixin } from './lib/HasScenesMixin.js'
 
 // Entities
 export { default as Entity } from './lib/Entity.js'

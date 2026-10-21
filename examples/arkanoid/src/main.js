@@ -41,8 +41,8 @@ class Arkanoid extends GameEngine {
     this.ball = this.board.addEntity('ball', new Entity({ sheet: this.sheets.ball }))
 
     // The mouse moves the paddle; a click launches the ball
-    this.on('mousemove', () => { this.paddle.x = this.mouseX - this.paddle.width / 2 })
-    this.on('mousedown', () => this.launch())
+    this.addEventListener('mousemove', () => { this.paddle.x = this.mouseX - this.paddle.width / 2 })
+    this.addEventListener('mousedown', () => this.launch())
 
     this.newGame()
   }

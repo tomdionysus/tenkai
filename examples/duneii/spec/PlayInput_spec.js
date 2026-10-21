@@ -10,7 +10,7 @@ describe('PlayInput', () => {
   }
   const make = (overrides = {}) => {
     const handlers = {}
-    const game = { on: (name, fn) => { handlers[name] = fn }, pointAt: (e) => ({ x: e.x, y: e.y }), mouseX: 0, mouseY: 0 }
+    const game = { addEventListener: (name, fn) => { handlers[name] = (target, detail) => fn({ target, detail }) }, pointAt: (e) => ({ x: e.x, y: e.y }), mouseX: 0, mouseY: 0 }
     const parts = {
       game,
       layout: { overInset: () => false },

@@ -1,6 +1,6 @@
 # Entity
 
-`lib/Entity.js`. Uses [HasEntitiesMixin](HasEntitiesMixin.md).
+`lib/Entity.js`. Extends [Container](Container.md).
 
 A sprite: one tile of a [Sheet](Sheet.md), drawn at a position, which can play the sheet's animation clips
 and hold child entities that move, scale and rotate with it.
@@ -110,10 +110,10 @@ then draws its children.
 Translates to the position (raised by `elevation`), then scales, rotates and flips. After it, `(0, 0)`
 is the anchor. Subclasses that draw something other than a tile use it; [Video](Video.md) does.
 
-## From the mixin
+## From Container
 
 `addEntity`, `removeEntity`, `getEntity`, `drawEntities`, `animateEntities`: child entities, positioned
-relative to this entity's anchor and drawn after its tile.
+relative to this entity's anchor and drawn after its tile. Events with `addEventListener` and `emit`.
 
 ## Example: a one-shot explosion
 
