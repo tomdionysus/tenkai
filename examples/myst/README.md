@@ -29,7 +29,7 @@ the movies converted from QuickTime to MP4.
 From the repository root:
 
 ```
-npx esbuild examples/myst/src/main.js --bundle --outfile=examples/myst/bundle.js --servedir=examples/myst --serve=8049
+npm start                                         # builds and serves the page at http://127.0.0.1:8049/ (from this folder)
 ```
 
 Open http://localhost:8049 and click to begin. `?card=4134` starts on the dock, skipping the intro. `?test=1` mutes
@@ -86,6 +86,19 @@ transitions, and the Masterpiece Edition menu bar and zip mode. See `TODO/ACTIVE
   game time, so it pauses with the game.
 - `frames/`: the frame script `dock.json` and its baseline, for the headless check.
 - `TODO/`: the plan (`ACTIVE.md`) and the record of what was built (`COMPLETED.md`).
+
+## Layout
+
+The folder follows the examples' standard layout (`docs/examples.md`):
+
+- `package.json`: the scripts: `npm run build`, `npm start`, `npm test` where there are specs, and the data tools
+- `index.html`: the page; it loads `dist/main.js`
+- `src/`: the client on Tenkai; `src/main.js` is its entry
+- `tools/`: the extraction, data and check tools
+- `frames/`: recorded frames the checks compare
+- `TODO/`: `ACTIVE.md` (where it stands, what is open) and `COMPLETED.md` (what was done and learned)
+- `build/`: what is unpacked or captured from the original on the way (git-ignored)
+- `dist/`: the built page (git-ignored)
 
 ## Credits
 
