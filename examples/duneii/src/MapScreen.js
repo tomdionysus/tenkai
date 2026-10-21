@@ -200,7 +200,7 @@ export class MapScreen extends ModalScreen {
     // The old line below, a fresh one above it in the strip's own colour, the text on it
     s.blit(s0, { sx: st.x, sy: st.y, w: st.width, h: st.height, dx: 0, dy: 21 })
     s.fill(0, 7, st.width, st.height, s.get(0, 21))
-    this.messageFont.draw(s, line, 0, 7 + st.text, { colours: { 1: MapScreen.INK }, spacing: -1 })
+    this.messageFont.draw(s, line, 0, 7 + st.text, { colours: { 1: MapScreen.INK }, spacing: 0 })
     for (let y = 20; y > 7; y--) {
       s0.blit(s, { sx: 0, sy: y, w: st.width, h: st.height, dx: st.x, dy: st.y })
       yield * this.wait(3)
