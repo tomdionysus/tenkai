@@ -1,5 +1,5 @@
-import { GameState } from '../remake/src/GameState.js'
-import { Place } from '../remake/src/Place.js'
+import { GameState } from '../server/GameState.js'
+import { Place } from '../common/Place.js'
 
 describe('GameState', () => {
   // An agent that moves each player's dot by their commands and reports a bump at x 3

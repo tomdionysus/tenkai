@@ -1,4 +1,4 @@
-// The officer dossier (remake/src/Dossier.js) against the emulator, pixel for pixel, headless:
+// The officer dossier (src/Dossier.js) against the emulator, pixel for pixel, headless:
 //   node tools/dossiercheck.mjs [officer]
 // For each picture tools/dossier.py captured (one a pass, as the dossier types out), the remake draws the same pass
 // from the same counter and bar lengths and the palette numbers are compared. The emulator's screen shows the pass
@@ -6,14 +6,14 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { Dossier } from '../remake/src/Dossier.js'
-import { StatBars } from '../remake/src/StatBars.js'
+import { Dossier } from '../src/Dossier.js'
+import { StatBars } from '../src/StatBars.js'
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'))
-const data = json('remake/data/dossier.json')
-const messages = json('remake/data/messages.json')
-const bars = json('remake/data/screens.json').bars.colours
+const data = json('data/dossier.json')
+const messages = json('data/messages.json')
+const bars = json('data/screens.json').bars.colours
 const only = process.argv[2] === undefined ? null : Number(process.argv[2])
 
 let failed = 0

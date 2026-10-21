@@ -1,25 +1,25 @@
-// The station check (tools/stationcheck.mjs in a terminal, remake/check.html in a browser): load the starting
+// The station check (tools/stationcheck.mjs in a terminal, check.html in a browser): load the starting
 // state that tools/stationtrace.py recorded into the remake's aliens, droids and bulbs, run the remake's own tick
-// (remake/src/StationTick.js) against the trace, and find the first tick where the random seed, the wave clock, the
+// (src/StationTick.js) against the trace, and find the first tick where the random seed, the wave clock, the
 // spores, the aliens, the droids, the system levels, the officer or the shots differ.
 import IsometricWorld from '../../../../lib/IsometricWorld.js'
 import IsometricProjection from '../../../../lib/IsometricProjection.js'
-import { StationRules } from '../../remake/src/StationRules.js'
-import { Aliens } from '../../remake/src/Aliens.js'
-import { Droids } from '../../remake/src/Droids.js'
-import { Shots } from '../../remake/src/Shots.js'
-import { Bulbs } from '../../remake/src/Bulbs.js'
-import { Factory } from '../../remake/src/Factory.js'
-import { Officers } from '../../remake/src/Officers.js'
-import { StationTick } from '../../remake/src/StationTick.js'
-import { Mover } from '../../remake/src/Mover.js'
-import { PlayerOfficer } from '../../remake/src/PlayerOfficer.js'
+import { StationRules } from '../../common/StationRules.js'
+import { Aliens } from '../../common/Aliens.js'
+import { Droids } from '../../common/Droids.js'
+import { Shots } from '../../common/Shots.js'
+import { Bulbs } from '../../common/Bulbs.js'
+import { Factory } from '../../common/Factory.js'
+import { Officers } from '../../common/Officers.js'
+import { StationTick } from '../../common/StationTick.js'
+import { Mover } from '../../common/Mover.js'
+import { PlayerOfficer } from '../../common/PlayerOfficer.js'
 
 export const STATION_KEYS = ['rng', 'wave', 'spores', 'aliens', 'droids', 'levels', 'officer', 'officerStats', 'shots']
 
 /**
  * @param {object} recorded a trace from tools/stationtrace.py
- * @param {function} data (name) => the parsed remake/data/<name>.json
+ * @param {function} data (name) => the parsed data/<name>.json
  * @param {object} options `limit` (ticks), `env` (WATCH, WATCH0, MAPS, HITS, DEBUG), `log`
  * @returns {object} `step()` runs one tick (false at the end), `found` the first differences by key, `n` the ticks,
  *   `tick()` the ticks run, `positions()` both sides' characters for drawing, `report()` the result as lines
@@ -155,7 +155,7 @@ export function stationCheck (recorded, data, options = {}) {
     officerTargets: () => player.targets().map((t) => Object.assign(t, { hit: hurt })),
     event: emit,
     view,
-    // As the game's drawn() (remake/src/Wreckers.js): the dead officer after his collapse ($0F), droids in their bays
+    // As the game's drawn() (src/Wreckers.js): the dead officer after his collapse ($0F), droids in their bays
     drawn () {
       const out = []
       const at = (id, state, b, height) => { const p = P.toScreen(b.x, b.y, b.z); out.push({ id, state, mapX: p.x, mapY: p.y, width: 32, height }) }

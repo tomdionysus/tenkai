@@ -1,4 +1,4 @@
-import { StatusText } from '../remake/src/StatusText.js'
+import { StatusText } from '../src/StatusText.js'
 
 describe('StatusText', () => {
   const messages = {

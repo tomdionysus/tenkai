@@ -6,15 +6,15 @@
 //   node tools/checks/players.mjs
 import fs from 'fs'
 import { GameClient } from '../../../../index.js'
-import { GameServer } from '../../remake/server/GameServer.js'
-import { LocalSocket } from '../../remake/server/LocalSocket.js'
-import { Sector } from '../../remake/src/Sector.js'
-import { Geometry } from '../../remake/src/Geometry.js'
-import { StreamArea } from '../../remake/src/StreamArea.js'
+import { GameServer } from '../../server/GameServer.js'
+import { LocalSocket } from '../../server/LocalSocket.js'
+import { Sector } from '../../server/Sector.js'
+import { Geometry } from '../../common/Geometry.js'
+import { StreamArea } from '../../common/StreamArea.js'
 
 const data = {}
 for (const k of ['world', 'officer', 'shots', 'lifts', 'aliens', 'messages', 'officers', 'droids', 'outside', 'battlepod', 'screens', 'terminals']) {
-  data[k] = JSON.parse(fs.readFileSync(new URL('../../remake/data/' + k + '.json', import.meta.url), 'utf8'))
+  data[k] = JSON.parse(fs.readFileSync(new URL('../../data/' + k + '.json', import.meta.url), 'utf8'))
 }
 const server = new GameServer({ state: new Sector(data), tickTime: Geometry.tickTime })
 const sector = server.state

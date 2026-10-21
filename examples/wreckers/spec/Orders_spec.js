@@ -1,4 +1,4 @@
-import { Orders } from '../remake/src/Orders.js'
+import { Orders } from '../src/Orders.js'
 
 describe('Orders', () => {
   const setUp = () => {

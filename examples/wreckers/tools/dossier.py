@@ -1,11 +1,11 @@
 # The officer dossier (mode 9, F_1EDAE) from the emulator, for the remake: the static data and, per officer, the
 # screen as it types out, for checking the remake's drawing pixel for pixel.
 #
-#   ../amiga-tools/.venv/bin/python -I tools/dossier.py
+#   ../../tools/amiga/.venv/bin/python -I tools/dossier.py
 #
 # From the commander screen (build/states/commander.state) the '?' under officer k is clicked (F_1ED0E: $1F738 =
 # k, mode 9, F_1ED5A patches his texts, the typing counter $12DCC = $78). Written:
-#   remake/data/dossier.json   the text layout $26E76 per officer (text, colour, x, y; items 5 and 6 are his own
+#   data/dossier.json   the text layout $26E76 per officer (text, colour, x, y; items 5 and 6 are his own
 #                              texts $6D + k and $70 + k), the frame lines $1EB96 (F_1EAA0) with the officer
 #                              colours $1EA9C, the portrait's place (buffer offset $461), the typing rule
 #   build/dossier/verify-<k>.json   one picture a pass (each new counter), until the typing has ended: the frame,

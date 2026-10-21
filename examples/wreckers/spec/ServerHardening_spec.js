@@ -1,11 +1,11 @@
 import { EventEmitter } from 'events'
 import zlib from 'zlib'
-import { GameServer } from '../remake/server/GameServer.js'
-import { TickClock } from '../remake/server/TickClock.js'
-import { WebSocketConnection } from '../remake/server/WebSocketConnection.js'
-import { Logger } from '../remake/server/Logger.js'
-import { GameState } from '../remake/src/GameState.js'
-import { Place } from '../remake/src/Place.js'
+import { GameServer } from '../server/GameServer.js'
+import { TickClock } from '../server/TickClock.js'
+import { WebSocketConnection } from '../server/WebSocketConnection.js'
+import { Logger } from '../server/Logger.js'
+import { GameState } from '../server/GameState.js'
+import { Place } from '../common/Place.js'
 
 // A log that keeps its lines
 const memoryLog = () => {

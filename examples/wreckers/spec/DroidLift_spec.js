@@ -1,5 +1,5 @@
-import { DroidLift } from '../remake/src/DroidLift.js'
-import { DroidStates } from '../remake/src/DroidStates.js'
+import { DroidLift } from '../common/DroidLift.js'
+import { DroidStates } from '../common/DroidStates.js'
 
 const { MOVING, RIDING } = DroidStates
 

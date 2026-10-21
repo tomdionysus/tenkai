@@ -1,10 +1,10 @@
 # The original shows the play screen in two palettes (notes/ui.md, "Screen, palettes and frame timing"): the
 # copper interrupt on beam line 204 switches colours 0-15 from palette A ($1A46) to palette B ($1A86), so screen
-# lines 0-134 (the top of the HUD and the view) use A and lines 135-199 (the bottom HUD) use B. remake/data/hud.png
+# lines 0-134 (the top of the HUD and the view) use A and lines 135-199 (the bottom HUD) use B. data/hud.png
 # was captured with A throughout; this maps each colour of A to the same index in B from line 135 down. Colours
 # A and B share stay as they are, so running it again changes nothing.
 #
-#   python3 tools/hud_palette.py [remake/data/hud.png]
+#   python3 tools/hud_palette.py [data/hud.png]
 import struct
 import sys
 import zlib
@@ -77,4 +77,4 @@ def main(path):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'remake/data/hud.png')
+    main(sys.argv[1] if len(sys.argv) > 1 else 'data/hud.png')

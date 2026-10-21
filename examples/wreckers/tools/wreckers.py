@@ -1,4 +1,4 @@
-# Wreckers on the Amiga kit (local/amiga-tools): how the game starts, where its loaders and unpackers are.
+# Wreckers on the Amiga kit (tools/amiga): how the game starts, where its loaders and unpackers are.
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')

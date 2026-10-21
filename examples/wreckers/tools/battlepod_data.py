@@ -1,14 +1,14 @@
 # The Battlepod's data for the remake (notes/battlepod.md), from the program and a save state:
 #
-#   remake/data/battlepod.json   the tables: stick moves ($1B342), nozzle and beam offsets ($1B23C, $1B25C), beam
+#   data/battlepod.json   the tables: stick moves ($1B342), nozzle and beam offsets ($1B23C, $1B25C), beam
 #                                arcs ($1B218) and colours ($1B29E), catch boxes ($1B37C), the quarter sine with its
 #                                typing errors ($1B3BC), the sine ($1DF04) and the 90 words before it, the wobble ($1B2E2), spore frames by
 #                                pull ($1B082), the pod's starting state ($1B1E0-$1B297) and the stars ($5D332)
 #                                as a game starts (build/states/ingame.state)
-#   remake/data/battlepod.png    16 by 16 frames in a row: 0-7 the nozzle by facing, 8 the ball ($1B738), then the
+#   data/battlepod.png    16 by 16 frames in a row: 0-7 the nozzle by facing, 8 the ball ($1B738), then the
 #                                five spore frames ($1BC38); colour 0 clear; then the hull strip, 256 by 16 ($1B718)
 #
-#   ../amiga-tools/.venv/bin/python -I tools/battlepod_data.py
+#   ../../tools/amiga/.venv/bin/python -I tools/battlepod_data.py
 import json
 import struct
 import sys
@@ -83,7 +83,7 @@ for k, block in enumerate(hull):
     for y in range(16):
         for x in range(32):
             put(32 * k + x, 16 + y, block[y][x], True)
-write_png('remake/data/battlepod.png', width, height, rows)
+write_png('data/battlepod.png', width, height, rows)
 
 # Each facing's two arcs are the 4-byte entries f and f + 1 (angle, step, y sign, x sign): neighbours share one
 arcs = [[list(struct.unpack('>BbBB', read(0x1b218 + 4 * f + 4 * k, 4))) for k in (0, 1)] for f in range(8)]
@@ -109,5 +109,5 @@ data = {
     'stars': [sw(0x5d332 + 6 * i, 3) for i in range(45)],
     'palette': ['#' + ''.join(ch * 2 for ch in c) for c in PALETTE]
 }
-json.dump(data, open('remake/data/battlepod.json', 'w'))
-print('remake/data/battlepod.json and battlepod.png: %d frames, the hull, %d stars' % (len(frames), len(data['stars'])))
+json.dump(data, open('data/battlepod.json', 'w'))
+print('data/battlepod.json and battlepod.png: %d frames, the hull, %d stars' % (len(frames), len(data['stars'])))

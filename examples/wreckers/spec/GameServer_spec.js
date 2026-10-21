@@ -1,8 +1,8 @@
-import { GameServer } from '../remake/server/GameServer.js'
+import { GameServer } from '../server/GameServer.js'
 import { GameClient } from '../../../index.js'
-import { GameState } from '../remake/src/GameState.js'
-import { LocalSocket } from '../remake/server/LocalSocket.js'
-import { Place } from '../remake/src/Place.js'
+import { GameState } from '../server/GameState.js'
+import { LocalSocket } from '../server/LocalSocket.js'
+import { Place } from '../common/Place.js'
 
 describe('GameServer, GameClient and LocalSocket', () => {
   // Messages wait in a queue until flushed, so the specs see exactly when each arrives

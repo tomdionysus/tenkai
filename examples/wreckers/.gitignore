@@ -1,5 +1,5 @@
 build/
-remake/out/
-remake/traces
+dist/
+traces
 __pycache__/
 *.state

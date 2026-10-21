@@ -106,7 +106,7 @@ The game, world coordinates, zones and typed rectangles:
   first 44 lines, 32 to 288 after). The camera holds the officer 120 pixels across and 96 down from the view's
   top left.
 - The frame and score box over the view are drawn each frame (`F_B22A`, `F_FCDE`, after the sprites); the HUD below
-  is static but for its gauges. `remake/data/hud.png` is the screen outside the view plus the overlay pixels inside
+  is static but for its gauges. `data/hud.png` is the screen outside the view plus the overlay pixels inside
   it, found as the pixels unchanged across eight screens taken at different places; it was cut by hand and has no
   tool. In the emulator the play display is lines 25-224 of its 256-line frame.
 - Text offsets in the screen buffer: 160 bytes a line, 8 bytes per 16 pixels (x = (b >> 3) x 16 + (b & 1) x 8).
@@ -215,7 +215,7 @@ Sleepers recover a point a stat every 64 ticks while Cryogenics holds 8 aliens o
 the pod, message 45) while it holds more. Promotion comes once a lull finds the station clear, rank up to AIR
 MARSHAL, message 0, with the letter and its points at the data terminals (`notes/terminals.md`). The pods change the
 map: their tiles (closed or open, `$1F746`), their rectangles (type 28 or a wall) and their occluders. The officer
-dossier (mode 9) is from `tools/dossier.py`'s capture (`remake/src/Dossier.js`), added after 1.0.0.
+dossier (mode 9) is from `tools/dossier.py`'s capture (`src/Dossier.js`), added after 1.0.0.
 
 ### Sound (`notes/sound.md`)
 
@@ -339,7 +339,7 @@ WebSockets, up to three players, one per officer, a game able to hold several st
 
 - Step 1, the addresses out (commit 44bd282 of the old repository; the sources tables from 98e0c29): every comment
   says what its rule is; the links to the original's routines and tables are in `notes/sources/<Class>.md`, written
-  by `tools/sources.mjs`; `tools/noaddresses.mjs` keeps `remake/src` clean and `tools/samecode.mjs` showed the pass
+  by `tools/sources.mjs`; `tools/noaddresses.mjs` keeps `src` clean and `tools/samecode.mjs` showed the pass
   changed comments only. Tables typed in from the disassembly became named members (the jetpack's target velocity per
   stick direction, the order a droid checks its lines of sight...).
 - Step 2, agents and a station: pause, quick save and load, file save and load and the menu's RS, RL, S and L went
@@ -357,10 +357,10 @@ WebSockets, up to three players, one per officer, a game able to hold several st
   `Station` restored from the JSON sent after every tick. Played through every frame script headless and live
   (`frames/podflight.json` was added: the old `battlepod` script's walk never reached the bay).
 - Step 4: `?server=worker` ran the server in a Web Worker on its own clock, `?server=ws://127.0.0.1:8053/game` under
-  Node (`remake/server.mjs`, a WebSocket server with no dependencies); the page draws between ticks by the time since
+  Node (`server/index.mjs`, a WebSocket server with no dependencies); the page draws between ticks by the time since
   the last one. Under a server on its own clock, frame-counted key holds end a few ticks on; goal-based scripts end
   where they do in the page. Later the same day the in-page and Worker servers were removed (the user: "the game
-  logic lives in node ... the frontend is just a client now"): every page is a client of `remake/server.mjs`, browser
+  logic lives in node ... the frontend is just a client now"): every page is a client of `server/index.mjs`, browser
   checks need it running and play in real time (`tools/frames/live.mjs`), and the virtual-clock frames runner no
   longer drives the game.
 - Step 5, three players, with the rules settled in the user's play-testing: a crew of three `Officer`s each with his
@@ -389,7 +389,7 @@ WebSockets, up to three players, one per officer, a game able to hold several st
   (`AlienWaves`) and the systems (`StationSystems`); `Wreckers` its characters (`CharacterView`), the spray
   (`SprayView`) and the recolouring: 1,374 lines to 1,182. The elevator jam (records 8-10) and the promotion letter
   crash were fixed.
-- The server hardened for days of play, after the lag the user found minutes into play (`remake/server/README.md`):
+- The server hardened for days of play, after the lag the user found minutes into play (`server/README.md`):
   `TickClock` keeps to the wall clock without drift and catches up at most 4 ticks at once; one snapshot a tick
   shared by every player's view (`GameState.viewOf`; the Battlepod's drawing only to its pilot); backpressure (a
   socket's buffer over 1 MiB is not sent more, its next delta made from the last view it was sent; stuck 10 s and it
@@ -408,7 +408,7 @@ WebSockets, up to three players, one per officer, a game able to hold several st
 The line drawn: Tenkai is a client-side framework (the user: "The only work is the clientside, tenkai isn't a
 serverside framework"), and a game engine, not a remake kit. The server-side classes added to `lib/` during the
 steps above (`GameServer`, `GameState`, `Place`, the Node `WebSocketServer`, `LocalSocket`; `WorkerSocket` removed)
-moved into `remake/server/` and `remake/src/` with their specs; Tenkai's index exports `GameClient` and `StateDiff`
+moved into `server/` and `src/` with their specs; Tenkai's index exports `GameClient` and `StateDiff`
 (`docs/api/GameClient.md`), and `Motion`, `IsometricWorld` and `IsometricProjection` stay as a library the server
 imports. Dropped as logic and not Tenkai's: `Agent`, `Actor`, `StateMachine`, `Behaviour`, a `World` with contact
 events, `Projectile`, `Population`, a seeded `Random`.

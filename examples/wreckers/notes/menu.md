@@ -6,9 +6,9 @@ per 16 pixels (planes 0-3 words), the odd byte the right 8 pixels. Both screens 
 play) and hide the score box (the HUD corner from $6DAA). notes/frontend.md section 3 has what each menu routine
 does on the original's disk; notes/ui.md the hotspots and keys.
 
-The remake: remake/src/menu.js (GameMenu, and ViewPicture, the view's drawing routines both screens share),
-remake/src/scanner.js (Scanner), data from tools/menu_scanner_data.py (remake/data/menu.json, scanner.json),
-test page remake/menu.html (src/menu-test.js). Checked against the emulator pixel for pixel:
+The remake: src/menu.js (GameMenu, and ViewPicture, the view's drawing routines both screens share),
+src/scanner.js (Scanner), data from tools/menu_scanner_data.py (data/menu.json, scanner.json),
+test page menu.html (src/menu-test.js). Checked against the emulator pixel for pixel:
 tools/menu_scanner_verify.py records pictures with the state their drawing read (build/menu/verify), and
 tools/menu_scanner_probe.mjs redraws each in headless Chrome and counts the pixels of lines 0-134 that differ.
 Result: 159 pictures (11 menu cases, 3 scanner cases with 283 spores charted and 4 beeps), 0 pixels differ, the text and icon lists equal the

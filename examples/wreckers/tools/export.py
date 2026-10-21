@@ -1,4 +1,4 @@
-# Export what the remake needs from a saved in-game state, into remake/data/:
+# Export what the remake needs from a saved in-game state, into data/:
 #
 #   palette.json    the play area's 16 colours, as CSS hex
 #   tiles.png       the 256 interior tiles, 32 by 16, in a 16 by 16 sheet (colour 0 drawn black)

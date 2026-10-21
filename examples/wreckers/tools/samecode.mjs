@@ -1,14 +1,14 @@
-// Shows that edits to remake/src changed comments only: each changed file, minified (which drops comments and
+// Shows that edits to src changed comments only: each changed file, minified (which drops comments and
 // whitespace), must equal the same file at a commit, minified.
 //
-//   node tools/samecode.mjs [commit]        (default HEAD; run from local/wreckers)
+//   node tools/samecode.mjs [commit]        (default HEAD; run from examples/wreckers)
 import { execFileSync } from 'child_process'
 import fs from 'fs'
 import { transformSync } from 'esbuild'
 
 const commit = process.argv[2] || 'HEAD'
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 64 << 20 })
-const changed = git('diff', '--name-only', commit, '--', 'remake/src').split('\n').filter((f) => f.endsWith('.js'))
+const changed = git('diff', '--name-only', commit, '--', 'src').split('\n').filter((f) => f.endsWith('.js'))
 const min = (code) => transformSync(code, { minify: true, loader: 'js', format: 'esm' }).code
 let bad = 0
 for (const f of changed) {

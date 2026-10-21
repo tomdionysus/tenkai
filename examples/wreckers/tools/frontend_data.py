@@ -1,7 +1,7 @@
-# The front end's data for the remake (remake/src/title.js, remake/src/ending.js; notes/frontend.md), from the
+# The front end's data for the remake (src/title.js, src/ending.js; notes/frontend.md), from the
 # disk image, build/game.bin and the remake's own tiles; no emulation:
 #   python3 -I tools/frontend_data.py
-# Writes into remake/data/:
+# Writes into data/:
 #   frontend.json         palettes, the credits pages, the scroller track, the logo order, the end sequence's
 #                         steps and texts, the high score table (as the remake starts it), its line colours and
 #                         background waypoints, the two fonts as glyph bytes, the name entry's key table
@@ -11,10 +11,10 @@
 #   frontend-scroller.png the credits strip at $1292, 219 lines, and the remake's own block after it
 #   frontend-end.png      game file 2: the end picture                       320 x 200
 #   frontend-end-frames.png  its animation frames, one under another (rectangles in frontend.json)
-#   frontend-tiles.png    remake/data/tiles.png as indices (the table's background)
+#   frontend-tiles.png    data/tiles.png as indices (the table's background)
 # The pictures are palette indices, not colours, because the original fades and flashes its palettes and ORs
 # bitplanes together: each PNG is 8-bit grey with grey = index x 17 (0 black ... 15 white), so a viewer shows
-# it and the remake reads the index back as grey / 17 (remake/src/indexed.js).
+# it and the remake reads the index back as grey / 17 (src/indexed.js).
 import json
 import os
 import struct

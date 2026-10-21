@@ -1,11 +1,11 @@
-// Checks the remake's game control menu and battlepod scanner (remake/src/menu.js, scanner.js) against the
+// Checks the remake's game control menu and battlepod scanner (src/menu.js, scanner.js) against the
 // emulator, in headless Chrome: each picture of build/menu/verify (tools/menu_scanner_verify.py) is redrawn by
-// remake/menu.html from the original's state, and the pixels of lines 0-134 that differ are counted.
+// menu.html from the original's state, and the pixels of lines 0-134 that differ are counted.
 //
 //   node tools/menu_scanner_probe.mjs [http://127.0.0.1:8052/menu.html] [shot.png]
 //
-// (the page's script built first: npx esbuild local/wreckers/remake/src/menu-test.js --bundle --format=esm
-// --outdir=local/wreckers/remake/out, from the repository root). With a second argument, a screenshot of the
+// (the page's script built first: npx esbuild examples/wreckers/src/menu-test.js --bundle --format=esm
+// --outdir=examples/wreckers/dist, from the repository root). With a second argument, a screenshot of the
 // page's two running screens is saved there.
 import { spawn } from 'child_process'
 import fs from 'fs'

@@ -6,7 +6,7 @@ layout, renderer, world model, rectangle types, occluders, sprites, movement scr
 ## Ground rules
 
 - Local only. Never publish, upload or commit anything. Do not use git in this folder or the Tenkai repo.
-- Do not edit TODO/COMPLETED/03d-wreckers.md, tools/names.txt, or the remake (remake/). Write your findings only to your
+- Do not edit TODO/COMPLETED/03d-wreckers.md, tools/names.txt, or the remake (the game's folder). Write your findings only to your
   own notes file, notes/<topic>.md, and your proposed names to notes/<topic>-names.txt (same format as
   tools/names.txt: `<address hex> <name> [note]`).
 - Method: read the disassembly first (it is the fastest way), and use the emulator to confirm a reading or to see
@@ -16,17 +16,17 @@ layout, renderer, world model, rectangle types, occluders, sprites, movement scr
 ## Use basemind (required)
 
 You must use basemind for searching and navigating, not grep, rg, sed or cat over the listing. Run it from
-local/wreckers (and local/amiga-tools for the kit):
+examples/wreckers (and tools/amiga for the kit):
 
     basemind -q code grep '<pattern>'          # full-text search across the listings, notes, tools, remake
     basemind -q code find '<name fragment>'    # find a file by name
-    basemind -q code outline <file>            # symbols of a Python/JS file (tools/, remake/src/)
+    basemind -q code outline <file>            # symbols of a Python/JS file (tools/, src/)
     basemind -q code symbols '<name>'          # where a Python/JS symbol is defined
     basemind -q rescan                         # after you write or change files, so others see them
 
 The listing is in listings/game/<from>-<to>.asm, one file per address range (start a search with a label such
 as F_23FE or an address like 0023fe), and listings/title.asm for the title program. Read only the line range
-you need (Read with offset/limit) once basemind has told you where. local/wreckers and local/amiga-tools are local
+you need (Read with offset/limit) once basemind has told you where. examples/wreckers and tools/amiga are local
 git repositories only so basemind can index them: never add a remote, never push, and do not commit.
 
 ## Files
@@ -34,14 +34,14 @@ git repositories only so basemind can index them: never add a remote, never push
 - listings/game/*.asm (and build/game.s, the same in one file): the main program disassembled (recursive descent, routine labels F_xxxx, branch labels L_xxxx,
   callers listed after each routine header, data regions with detected routine tables). The program runs at
   $7DC-$398F2 (build/game.bin). Regenerate with names if useful:
-  `../amiga-tools/.venv/bin/python -I ../amiga-tools/tools/rd.py build/game.bin 7dc 800 1aec 1196 --code=build/coverage.txt --names=tools/names.txt > /tmp/x.s`
+  `../../tools/amiga/.venv/bin/python -I ../../tools/amiga/tools/rd.py build/game.bin 7dc 800 1aec 1196 --code=build/coverage.txt --names=tools/names.txt > /tmp/x.s`
 - tools/names.txt: names given so far.
 - build/states/control.state: a save state in play, officer controllable at X 1020, Y 356, Z 896 (upper deck).
   build/states/ingame.state: just after the game starts. build/states/commander.state: commander selection.
 
-## The emulator (local/amiga-tools, see its README.md)
+## The emulator (tools/amiga, see its README.md)
 
-Run Python with `../amiga-tools/.venv/bin/python -I` from local/wreckers. In a script:
+Run Python with `../../tools/amiga/.venv/bin/python -I` from examples/wreckers. In a script:
 
     import sys; sys.path.insert(0, 'tools')
     from wreckers import resume

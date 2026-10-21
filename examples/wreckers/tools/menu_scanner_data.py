@@ -1,9 +1,9 @@
 # The game control menu (mode 6) and the battlepod long range scanner (mode 3): the data the remake draws them
 # from, straight from the program (build/game.bin, the values the emulator shows at run time):
 #
-#   python3 -I tools/menu_scanner_data.py     # writes remake/data/menu.json and remake/data/scanner.json
+#   python3 -I tools/menu_scanner_data.py     # writes data/menu.json and data/scanner.json
 #
-# The pictures they use are already in remake/data: the icons $C1A4 (screens-icons.png, tools/screens.py), the desk
+# The pictures they use are already in data: the icons $C1A4 (screens-icons.png, tools/screens.py), the desk
 # and the monitor (terminals.png, tools/terminals_assets.py), the fonts (font-large.png, font-small.png) and the HUD
 # corner without the score box (screens-corner.png). notes/menu.md describes both screens.
 import json, os, struct

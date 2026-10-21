@@ -1,7 +1,7 @@
-# The officer dossier's data for the remake (remake/src/Dossier.js), from tools/dossier.py's capture and
+# The officer dossier's data for the remake (src/Dossier.js), from tools/dossier.py's capture and
 # build/game.bin:
 #   (palettes A and B from build/dossier/palettes.json, read in mode 9)
-#   remake/data/dossier.json   the text layouts per officer, the frame lines (F_1EAA0's list $1EB96 as lines in
+#   data/dossier.json   the text layouts per officer, the frame lines (F_1EAA0's list $1EB96 as lines in
 #                              screen pixels), each officer's frame colour ($1EA9C), palettes A and B as the
 #                              dossier shows them, and the three portraits as palette numbers, placed at buffer
 #                              offset $461 (x 8, y 7); the large font's glyphs ($13564, 8 bytes each, in the
@@ -75,7 +75,7 @@ out = {
     'glyphs': glyphs(),
     'icons': [{'icon': n, 'x': x, 'y': 176, 'pixels': icon(n)} for n, x in ((20, 240), (21, 272))],
 }
-json.dump(out, open(os.path.join(ROOT, 'remake/data/dossier.json'), 'w'))
+json.dump(out, open(os.path.join(ROOT, 'data/dossier.json'), 'w'))
 print('lines', out['lines'])
 print('palette A', out['palette'])
 print('palette B', out['paletteB'])

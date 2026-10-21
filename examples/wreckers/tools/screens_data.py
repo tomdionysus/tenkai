@@ -1,9 +1,9 @@
-# The map and information screens' data for the remake (remake/src/screens.js), from tools/screens.py's export
+# The map and information screens' data for the remake (src/screens.js), from tools/screens.py's export
 # (build/screens/export) and the main program (build/game.bin, loaded at $7DC):
 #
 #   python3 tools/screens_data.py
 #
-# remake/data/screens.json: palette A, the icons' places and looks, the faces' places, the room hotspots, the
+# data/screens.json: palette A, the icons' places and looks, the faces' places, the room hotspots, the
 # zone rectangles, the four icon hotspots, the text layouts, the bars, and $BB00 (by entity state: 0 = the
 # report is built when the slot is chosen, else emptied, L_BAC0; 256 bytes, since the state byte indexes past
 # the table into the code after it). The pictures are copied as screens-*.png.
@@ -46,7 +46,7 @@ def main():
         json.dump(out, f, separators=(',', ':'))
     for a, b in PICTURES.items():
         shutil.copyfile(os.path.join(EXP, a), os.path.join(DATA, b))
-    print('wrote remake/data/screens.json and', ', '.join(PICTURES.values()))
+    print('wrote data/screens.json and', ', '.join(PICTURES.values()))
 
 
 if __name__ == '__main__':

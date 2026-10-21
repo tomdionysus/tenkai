@@ -5,7 +5,7 @@ screen (emulator screenshots: y + 25). The back buffer is word-interleaved, 160 
 is line o / 160, and byte b = o mod 160 is x = (b / 8) * 16 + (b odd ? 8 : 0). Logic tick = one pass of the main
 loop (one F_1D72). Frames are 50 Hz vertical blanks.
 
-Scripts (all local, run with `../amiga-tools/.venv/bin/python -I`):
+Scripts (all local, run with `../../tools/amiga/.venv/bin/python -I`):
 
 - tools/terminals_data.py: static data (consoles, per-zone status routines, layouts, lines, texts) ->
   build/terminals/data.json.

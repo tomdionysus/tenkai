@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wreckers terminals</title>
+<style>
+  :root { --bg: #111; --fg: #ddd; --muted: #888; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 13px/1.4 monospace; }
+  h1 { font-size: 15px; margin: 0 0 12px; }
+  h2 { font-size: 13px; margin: 16px 0 8px; color: var(--muted); }
+  .screens { display: flex; flex-wrap: wrap; gap: 16px; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); margin-bottom: 4px; }
+  canvas { width: 480px; max-width: calc(100vw - 32px); image-rendering: pixelated; display: block; cursor: crosshair; }
+  pre { color: var(--muted); white-space: pre-wrap; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Data terminal (mode 7) and promotion letter (mode 10)</h1>
+<h2>Terminals (click the quit icon)</h2>
+<div class="screens" id="terminals"></div>
+<h2>Letters (click, Space or Q to leave once up; they start again a second after play)</h2>
+<div class="screens">
+  <figure><figcaption>Rank 1, FLYING OFFICER: <span id="letter1-status"></span></figcaption><canvas id="letter1" width="320" height="200"></canvas></figure>
+  <figure><figcaption>Rank 7, AIR MARSHAL: <span id="letter7-status"></span></figcaption><canvas id="letter7" width="320" height="200"></canvas></figure>
+</div>
+<pre id="log"></pre>
+<script type="module" src="dist/terminals-test.js"></script>
+</body>
+</html>

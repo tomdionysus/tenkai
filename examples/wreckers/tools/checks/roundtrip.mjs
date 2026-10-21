@@ -2,11 +2,11 @@
 // run on with the same commands; their snapshots must stay the same at every tick. A part of the state that a
 // snapshot leaves out shows as the two stations going apart.
 //
-//   node tools/checks/roundtrip.mjs [ticks before] [ticks after] [seed] [droids]      (run from local/wreckers)
+//   node tools/checks/roundtrip.mjs [ticks before] [ticks after] [seed] [droids]      (run from examples/wreckers)
 //
 // With `droids`, every droid is ordered to the officer's room (Cryogenics) at the start, so they come near him.
 import fs from 'fs'
-import { Station } from '../../remake/src/Station.js'
+import { Station } from '../../common/Station.js'
 
 const before = Number(process.argv[2] || 3000)
 const after = Number(process.argv[3] || 1500)
@@ -15,7 +15,7 @@ const droidsCome = process.argv[5] === 'droids'
 const random = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }
 const data = {}
 for (const k of ['world', 'officer', 'shots', 'lifts', 'aliens', 'messages', 'officers', 'droids', 'outside', 'battlepod', 'screens', 'terminals']) {
-  data[k] = JSON.parse(fs.readFileSync(new URL('../../remake/data/' + k + '.json', import.meta.url), 'utf8'))
+  data[k] = JSON.parse(fs.readFileSync(new URL('../../data/' + k + '.json', import.meta.url), 'utf8'))
 }
 const build = () => {
   const st = new Station(data, {})

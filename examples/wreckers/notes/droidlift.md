@@ -400,7 +400,7 @@ the queue by new orders or state changes.
 
 ## 10. Mapping onto the remake
 
-remake/src/droids.js `walk()` hands over to `elevator()` when the waypoint is 34, and `offScreen()` teleports to
+src/droids.js `walk()` hands over to `elevator()` when the waypoint is 34, and `offScreen()` teleports to
 the other lobby. To be faithful:
 - keep a 12-byte queue array (head + 11) shared by droids.js and lifts.js;
 - `walk()`/`aliens.travel()` on getting next zone 34: append to the tail, waypoint = 34 + slot; tolerance 1 for

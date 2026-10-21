@@ -1,8 +1,8 @@
 # Pictures of the game control menu (mode 6) and the battlepod long range scanner (mode 3) from the emulator,
-# each with the state its drawing read, for checking the remake (remake/src/menu.js, remake/src/scanner.js) pixel
+# each with the state its drawing read, for checking the remake (src/menu.js, src/scanner.js) pixel
 # for pixel:
 #
-#   ../amiga-tools/.venv/bin/python -I tools/menu_scanner_verify.py     # writes build/menu/verify/*.json
+#   ../../tools/amiga/.venv/bin/python -I tools/menu_scanner_verify.py     # writes build/menu/verify/*.json
 #
 # A picture holds the screen's lines 0-134 as palette numbers (base64, 320 a line) and the state at the start of the
 # mode's routine (F_1F7AC / F_DFD8) for the tick whose drawing was copied to the screen (F_16B0):
@@ -10,7 +10,7 @@
 #            and the actions taken since the menu opened (replayed by the remake)
 #   scanner: the in-flight spore table $D786 (64 x side, direction, x, y), the battlepod $E0BE, the cross lines
 #            $E118 (y) and $E11E (x), the target x $DEDE, the beep latch $DDEE, and whether the beep ($1E) sounded
-# remake/menu.html?verify runs the check (tools/menu_scanner_probe.mjs drives it headless).
+# menu.html?verify runs the check (tools/menu_scanner_probe.mjs drives it headless).
 import sys, os, json, base64
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)

@@ -1,4 +1,4 @@
-import { SeatScreens } from '../remake/src/SeatScreens.js'
+import { SeatScreens } from '../src/SeatScreens.js'
 
 describe('SeatScreens', () => {
   const setUp = (screen = {}) => {

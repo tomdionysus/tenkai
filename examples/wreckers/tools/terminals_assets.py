@@ -1,13 +1,13 @@
 # The data terminal (mode 7) and the promotion letter (mode 10) for the remake (notes/terminals.md), from
 # build/game.bin and build/terminals/data.json (tools/terminals_data.py):
-#   remake/data/terminals.png    one sheet, RGBA, each picture in the colours it is shown in:
+#   data/terminals.png    one sheet, RGBA, each picture in the colours it is shown in:
 #                                the three letter portraits (96 x 121, letter palette, opaque), the operator's
 #                                desk (128 x 32, palette A, colour 0 clear), the monitor as it shows over the
 #                                desk for each of the 32 starting rows (16 x 9 each, opaque: F_1CD12's planes
 #                                worked through on the desk's pixels), the seal (32 x 32, letter palette, colour 0
 #                                clear), the two wings and the eight rank emblems (16 x 16, letter palette,
 #                                opaque: F_1ECF8 copies them unmasked)
-#   remake/data/terminals.json   where each is in the sheet and where it is drawn, the palettes, the frame's
+#   data/terminals.json   where each is in the sheet and where it is drawn, the palettes, the frame's
 #                                lines, the text layouts, the per-zone status routines, the consoles
 #   python -I tools/terminals_assets.py
 import json, os, struct, sys
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, '..', 'amiga-tools', 'tools'))
 from pic import png
 B = open(os.path.join(ROOT, 'build/game.bin'), 'rb').read()
 DATA = json.load(open(os.path.join(ROOT, 'build/terminals/data.json')))
-OUT = os.path.join(ROOT, 'remake/data')
+OUT = os.path.join(ROOT, 'data')
 
 def r(a, n): return B[a - 0x7dc:a - 0x7dc + n]
 def pal(a): return [struct.unpack('>H', r(a + 2 * i, 2))[0] for i in range(16)]

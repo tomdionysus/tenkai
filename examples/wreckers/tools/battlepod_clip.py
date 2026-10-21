@@ -6,7 +6,7 @@ and after F_1ADF6. The pixels it changed are compared with the rule read from th
 with its top-left at (2x - 96, 247 - 2y) and clipped exactly to the view window x 32-287, y 7-134 (and spores
 with x outside 57-191 not drawn at all).
 
-    ../amiga-tools/.venv/bin/python -I tools/battlepod_clip.py
+    ../../tools/amiga/.venv/bin/python -I tools/battlepod_clip.py
 """
 import os
 import struct

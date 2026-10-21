@@ -5,7 +5,7 @@ David Whittaker) is an isometric Amiga game: the crew of space station Beacon 04
 ten programmable droids, against the plasmodian spores eating through the hull, inside with weapons and outside in
 spacesuits with jetpacks, while the station's systems are kept from self-destruct. The remake was reverse engineered
 from the original's own 68000 code and data (disassembled, and run in the emulated Amiga of the Amiga kit) and built
-on Tenkai: the game runs in a Node server (`remake/server.mjs`, Wreckers' own code, no Tenkai in it), and the page is
+on Tenkai: the game runs in a Node server (`server/index.mjs`, Wreckers' own code, no Tenkai in it), and the page is
 a Tenkai client that draws what the server sends and sends what its player holds and does. Up to three players, one
 per officer, play at once.
 
@@ -13,15 +13,15 @@ Rules that hold for all of it:
 
 - The original's data stays out of the repository. `original/` (the disk image), `reference/` (the manual scans and
   screenshots), `listings/` (the disassembly), `build/` (what is extracted, captured or traced from the disk and the
-  emulator) and `remake/out/` (the built bundle) are git-ignored: they hold copyrighted material or what is built from
-  it and are never committed or published. `remake/data/` (graphics, map, texts, sounds, generated from the disk
+  emulator) and `dist/` (the built bundle) are git-ignored: they hold copyrighted material or what is built from
+  it and are never committed or published. `data/` (graphics, map, texts, sounds, generated from the disk
   by the tools) is tracked, as every remake's converted assets are, so a clone runs without the disk.
 - Tenkai is a client-side framework: nothing of the game's logic is Tenkai's. Mechanisms another game would need with
   different data go into `lib/` (extend, never change what other games get); what makes it Wreckers stays here.
   Tooling whose only purpose is remaking a game lives in the Amiga kit, not in `lib/`.
 - One class per file, named after it; no free functions beyond trivial private helpers; no god classes;
   collaborators given to a class, never reached for; a switch over one value, not an if chain.
-- No address of the original in `remake/src`: a rule's comment says what the rule is; the link to the original's
+- No address of the original in `src`: a rule's comment says what the rule is; the link to the original's
   routine is in `notes/sources/<Class>.md`. `tools/noaddresses.mjs` keeps it so.
 - Fidelity is closed (the user, 2026-10-11: "we're beyond fidelity now"): the game is improved on, not matched, and
   no new comparisons with the original are made. But one player alone must still play the original's game tick for
@@ -33,7 +33,7 @@ Rules that hold for all of it:
   output read for `page error`; a lint with `standard` run from inside `examples/wreckers`; the four test pages loaded
   without errors; then the game in a visible tab. Not the frame baselines in `frames/*.baseline.json` (the user,
   2026-10-12: "we're beyond that").
-- Testing uses a private server (`node remake/server.mjs 8054 127.0.0.1`), never the user's own on 8053.
+- Testing uses a private server (`node server/index.mjs 8054 127.0.0.1`), never the user's own on 8053.
 - What the user reports seeing is taken as correct and investigated as reported.
 
 Finished work is recorded in `COMPLETED.md`.
@@ -57,7 +57,7 @@ Finished work is recorded in `COMPLETED.md`.
   `movetrace.py`...; Node: `remake_assets.mjs`, `stationcheck.mjs`, `movecheck.mjs`, `noaddresses.mjs`,
   `samecode.mjs`, `sources.mjs`, the probes), `tools/checks/` (`station.js`, `move.js`, `roundtrip.mjs`,
   `players.mjs`, `second-player.mjs`, `soak.mjs`), and `names.txt`, the names given to the original's addresses.
-- `remake/`: the game. `server.mjs` (the composition root under Node), `server/` (`GameServer`, `TickClock`,
+- ``: the game. `server.mjs` (the composition root under Node), `server/` (`GameServer`, `TickClock`,
   `WebSocketServer`, `WebSocketConnection`, `StaticFiles`, `StatusReport`, `Logger`, `LocalSocket`, and a README of
   how they fit), `src/` (the game's classes the server runs, `Sector`, `Station` and its agents, and the client's,
   `Wreckers.js`, `ClientAssembly` and its ports and parts), `data/` (the 22 JSON tables, the pictures as PNG, and
@@ -87,24 +87,24 @@ Finished work is recorded in `COMPLETED.md`.
   the engine `FrameClock`, `Ticker`, `Page.download` and `pickJson`, `Screen.shown` and `through`,
   `IsometricScene.glide` and `Palette.map`, and the client rebuilt as objects (`Wreckers.js` from 1,190 lines to
   330; `ClientAssembly`, six ports and eleven parts, 60 specs). The gates above all held at the end of it.
-- The playable game today: three players over `remake/server.mjs`, each page a client with no game rules in it;
+- The playable game today: three players over `server/index.mjs`, each page a client with no game rules in it;
   every screen that filled the original's frame is a Tenkai `Screen` over the live game; the commander screen is the
   lobby; one player alone plays the original's game tick for tick. No pause, no saving, no high score table.
 - Unclear or disagreeing in the old files, to check in a tab: `LOCAL-ONLY.md` (2026-10-14) says the menu's RS, RL,
   S, L, HS and HL are drawn but do nothing and that G and P always work; the architecture plan (2026-10-12) says
   the menu's dead buttons are gone (only NEW and quit left) and pause with them, and that the score is gone. The
   README's controls follow `LOCAL-ONLY.md`, the later of the two, except P, which is left out as pause is gone.
-- The Amiga kit the tools import was `local/amiga-tools`; the tools and the old notes still name it so, as
-  `../amiga-tools` from this folder, and `tools/wreckers.py`, `tools/sources.mjs`, `tools/samecode.mjs`,
-  `tools/noaddresses.mjs`, `tools/checks/roundtrip.mjs`, the two probes, `remake/server.mjs`,
-  `remake/server/README.md` and `notes/BRIEF.md` still say `local/wreckers` in their comments. `spec/support/jasmine.json`
-  has `"spec_dir": "local/wreckers/spec"`, so the specs will not be found from the new place until it is changed.
-  The repository has a `tools/amiga/` folder with the kit's layout (its README still says `local/wreckers/`).
-- `remake/data/` (graphics, the map, texts and sounds taken from the disk, 48 files and the sound folders) is
+- The Amiga kit the tools import was `tools/amiga`; the tools and the old notes still name it so, as
+  `../../tools/amiga` from this folder, and `tools/wreckers.py`, `tools/sources.mjs`, `tools/samecode.mjs`,
+  `tools/noaddresses.mjs`, `tools/checks/roundtrip.mjs`, the two probes, `server/index.mjs`,
+  `server/README.md` and `notes/BRIEF.md` still say `examples/wreckers` in their comments. `spec/support/jasmine.json`
+  has `"spec_dir": "examples/wreckers/spec"`, so the specs will not be found from the new place until it is changed.
+  The repository has a `tools/amiga/` folder with the kit's layout (its README still says `examples/wreckers/`).
+- `data/` (graphics, the map, texts and sounds taken from the disk, 48 files and the sound folders) is
   generated from `original/` by the tools and tracked, as every remake's converted assets are (decided 2026-10-21).
-- `remake/traces` is a link to `../build/mc` stored as a plain file (an `XSym` record, as a symlink copied through a
+- `traces` is a link to `../build/mc` stored as a plain file (an `XSym` record, as a symlink copied through a
   file system without links); it is ignored by the folder's `.gitignore`, and `check.html` needs it remade with
-  `ln -s ../build/mc remake/traces`.
+  `ln -s ../build/mc traces`.
 - Tenkai has gained, since these plans were written, `Typewriter` (a screen's words let out a letter at a time) and
   `Buttons` (a screen's buttons as a set on its hotspots), which bear on the two open items of the port below, and
   `NameEntry`, `IsometricScene`, `IsometricWorld`, `Motion`, `GameClient`, `StateDiff`, `Trails`, `ServerFinder`,
@@ -126,7 +126,7 @@ Finished work is recorded in `COMPLETED.md`.
       `inPod`, `droids`; the tick the station's parts and the officers' phase calls), not the whole station; the
       magic numbers of each class named as it becomes an agent (state numbers such as `0x0a`-`0x11`, flag bits,
       packed encodings unpacked into fields).
-- [ ] A4 Each server class loading its own data file (a static `files` list or `load(loader)`): `remake/server.mjs`
+- [ ] A4 Each server class loading its own data file (a static `files` list or `load(loader)`): `server/index.mjs`
       still reads the 12 tables (`world`, `officer`, `shots`, `lifts`, `aliens`, `messages`, `officers`, `droids`,
       `outside`, `battlepod`, `screens`, `terminals`) and hands them to `Sector`; a station's own data (map, world,
       occluders, entry points) loaded per station, so a second station can have different data.
@@ -170,7 +170,7 @@ Finished work is recorded in `COMPLETED.md`.
 ### Improvements beyond the original
 
 - [ ] I1 The title's scrolling credits spaced so no lines touch ("PAUL SALMON" over "HERMAN SERRANO"): the strip is a
-      picture (`remake/data/frontend-scroller.png`), so those blocks must be rebuilt from the fonts;
+      picture (`data/frontend-scroller.png`), so those blocks must be rebuilt from the fonts;
       `tools/frontend_data.py` already draws the remake's own credit block that way.
 - [ ] I2 The larger improvements, when wanted. The resizable-HUD plan of 2026-10-11 (the HUD cut into anchored
       pieces and tiled border runs by a `tools/hudpieces.py`, an atlas with a layout file, the moving parts placed

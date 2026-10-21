@@ -1,5 +1,5 @@
 // A second player for trying multiplayer by hand or with frames/two.json: a GameClient over a real WebSocket to
-// remake/server.mjs that wakes an officer, walks him a little and stays until stopped (Ctrl-C).
+// server/index.mjs that wakes an officer, walks him a little and stays until stopped (Ctrl-C).
 //
 //   node tools/checks/second-player.mjs [officer 0-2] [ws address]     (default 1, ws://127.0.0.1:8053/game)
 /* global WebSocket */

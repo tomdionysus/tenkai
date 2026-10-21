@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wreckers checks</title>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; background: #000; color: #bbb; font: 14px/1.5 system-ui, sans-serif; }
+    main { display: grid; gap: 12px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 18px; color: #ddd; }
+    p { margin: 0; color: #888; }
+    .views { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    canvas { display: block; max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #333; }
+    #close { width: 512px; }
+    #overview { width: 512px; }
+    table { border-collapse: collapse; }
+    td, th { padding: 2px 10px 2px 0; text-align: left; vertical-align: top; }
+    th { color: #888; font-weight: normal; }
+    .pass { color: #6c6; }
+    .fail { color: #e66; }
+    .run { color: #ec4; }
+    pre { margin: 0; padding: 8px; background: #111; color: #ccc; font: 12px/1.4 ui-monospace, monospace; white-space: pre-wrap; max-height: 320px; overflow: auto; }
+    .key span { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 12px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Wreckers: the remake against the original, tick by tick</h1>
+  <p>Each check replays a trace recorded from the original in the emulator (build/mc) through the remake's own code
+    and stops at the first tick that differs. The views show both sides as it runs: the original hollow, the
+    remake filled. Add ?only=station-s31 (part of a name) to run some, ?speed=1 to run slowly.</p>
+  <p class="key">Key:<span style="background:#fff"></span>officer<span style="background:#5d5"></span>aliens<span style="background:#4cf"></span>droids<span style="background:#f44"></span>differs</p>
+  <div class="views">
+    <canvas id="close" width="512" height="256"></canvas>
+    <canvas id="overview" width="1024" height="512"></canvas>
+  </div>
+  <table>
+    <thead><tr><th>Check</th><th>Ticks</th><th>Result</th></tr></thead>
+    <tbody id="checks"></tbody>
+  </table>
+  <pre id="log"></pre>
+</main>
+<script type="module" src="dist/check.js"></script>
+</body>
+</html>

@@ -45,5 +45,5 @@
       "frames": 20
     }
   ],
-  "note": "Two players: run node local/wreckers/remake/server.mjs and node local/wreckers/tools/checks/second-player.mjs first, then play this with tools/frames/live.mjs"
+  "note": "Two players: run node examples/wreckers/server/index.mjs and node examples/wreckers/tools/checks/second-player.mjs first, then play this with tools/frames/live.mjs"
 }

@@ -1,10 +1,10 @@
 """Wreckers' sound: the sound driver (disk sectors 624-753, loaded at $4C12A) and the title's music file (title
 file 3, sectors 754-863, at $140B2). See notes/sound.md.
 
-    ../amiga-tools/.venv/bin/python -I tools/sounds.py tables          # print the effect, sample and tune tables
-    ../amiga-tools/.venv/bin/python -I tools/sounds.py effects         # build/sound/effects/*.wav + sounds.json
-    ../amiga-tools/.venv/bin/python -I tools/sounds.py music           # build/sound/music/*.wav
-    ../amiga-tools/.venv/bin/python -I tools/sounds.py check           # the model of the effect player against
+    ../../tools/amiga/.venv/bin/python -I tools/sounds.py tables          # print the effect, sample and tune tables
+    ../../tools/amiga/.venv/bin/python -I tools/sounds.py effects         # build/sound/effects/*.wav + sounds.json
+    ../../tools/amiga/.venv/bin/python -I tools/sounds.py music           # build/sound/music/*.wav
+    ../../tools/amiga/.venv/bin/python -I tools/sounds.py check           # the model of the effect player against
                                                                        # the driver run in the emulator
 
 The driver is run on its own in the emulated Amiga (no game): a few instructions call its entry points and a

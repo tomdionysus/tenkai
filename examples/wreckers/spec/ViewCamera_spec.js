@@ -1,4 +1,4 @@
-import { ViewCamera } from '../remake/src/ViewCamera.js'
+import { ViewCamera } from '../src/ViewCamera.js'
 
 describe('ViewCamera', () => {
   const setUp = () => {

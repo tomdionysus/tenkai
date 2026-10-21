@@ -1,4 +1,4 @@
-import { PlayInput } from '../remake/src/PlayInput.js'
+import { PlayInput } from '../src/PlayInput.js'
 
 describe('PlayInput', () => {
   // An input with the named keys pressed this frame

@@ -1,4 +1,4 @@
-import { Place } from '../remake/src/Place.js'
+import { Place } from '../common/Place.js'
 
 describe('Place', () => {
   // An agent that counts its ticks, remembers its commands and reports every second tick

@@ -1,4 +1,4 @@
-# The HUD's droid slots 1-3 under their faces (remake/src/slots.js): remake/data/hud.png was captured with the
+# The HUD's droid slots 1-3 under their faces (src/slots.js): data/hud.png was captured with the
 # three starting droids' faces in slots 1-3, but the original draws a face through its mask (colour 0 shows the
 # screen beneath), so the remake needs the pod as it is under a face. Where a face's pixel is colour 0 the
 # original's screen (build/shots/ui-play.png, a frame of play with droids 1-3 of models 1-3) shows that pod;
@@ -31,7 +31,7 @@ def face_mask(model):
 # The original's screen as RGB, the play screen's 200 lines from line 25
 raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', 'build/shots/ui-play.png', '-vf', 'crop=320:200:0:25',
                       '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
-width, height, rows = read_png('remake/data/hud.png')
+width, height, rows = read_png('data/hud.png')
 for model, (sx, sy) in SLOTS.items():
     mask = face_mask(model)
     for y in range(16):
@@ -39,5 +39,5 @@ for model, (sx, sy) in SLOTS.items():
             o = ((sy + y) * 320 + sx + x) * 3
             rgb = b'\x00\x00\x00' if mask[y][x] else raw[o:o + 3]
             rows[sy + y][(sx + x) * 4:(sx + x) * 4 + 4] = rgb + b'\xff'
-write_png('remake/data/hud.png', width, height, rows)
-print('remake/data/hud.png: slots 1-3 as under a face')
+write_png('data/hud.png', width, height, rows)
+print('data/hud.png: slots 1-3 as under a face')

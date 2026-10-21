@@ -1,5 +1,5 @@
-import { FrontEnd } from '../remake/src/FrontEnd.js'
-import { Title } from '../remake/src/Title.js'
+import { FrontEnd } from '../src/FrontEnd.js'
+import { Title } from '../src/Title.js'
 
 describe('FrontEnd', () => {
   const setUp = () => {

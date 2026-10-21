@@ -1,4 +1,4 @@
-// Copy into remake/data the pieces other tools leave in build/: the HUD graphics and fonts (from the UI work,
+// Copy into data the pieces other tools leave in build/: the HUD graphics and fonts (from the UI work,
 // build/ui/), the status, screen and game-over texts (messages.json), and the effects and tunes rendered from
 // the original's sound driver (build/sound/, with sounds.json for the remake). The sounds are rendered as WAV and
 // stored here as FLAC: lossless (the same samples, so the loop points stay exact) at about a third of the size.
@@ -9,9 +9,9 @@ import { execFileSync } from 'child_process'
 
 const root = new URL('..', import.meta.url).pathname
 const build = root + 'build/'
-const out = root + 'remake/data/'
+const out = root + 'data/'
 const copy = (from, to) => fs.copyFileSync(build + from, out + to)
-// A rendered sound as FLAC: returns the path under remake/data/
+// A rendered sound as FLAC: returns the path under data/
 const flac = (wav) => {
   const to = wav.replace(/\.wav$/, '.flac')
   execFileSync('flac', ['-s', '-8', '-f', '-o', out + to, build + wav])
@@ -56,4 +56,4 @@ for (const t of music) {
   tunes[t.tune] = o
 }
 fs.writeFileSync(out + 'sounds.json', JSON.stringify({ effects, tunes }))
-console.log('copied the HUD, texts, %d effects and %d tunes into remake/data', Object.keys(effects).length, Object.keys(tunes).length)
+console.log('copied the HUD, texts, %d effects and %d tunes into data', Object.keys(effects).length, Object.keys(tunes).length)

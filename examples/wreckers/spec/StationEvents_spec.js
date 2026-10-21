@@ -1,4 +1,4 @@
-import { StationEvents } from '../remake/src/StationEvents.js'
+import { StationEvents } from '../src/StationEvents.js'
 
 describe('StationEvents', () => {
   const setUp = () => {

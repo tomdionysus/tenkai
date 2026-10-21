@@ -1,13 +1,13 @@
-// The movement check (tools/movecheck.mjs in a terminal, remake/check.html in a browser): run the commands of a
+// The movement check (tools/movecheck.mjs in a terminal, check.html in a browser): run the commands of a
 // tools/movetrace.py trace through the remake's Mover and find the first tick where the officer's place, facing
 // or frame differs from the original's.
 import IsometricWorld from '../../../../lib/IsometricWorld.js'
-import { Mover } from '../../remake/src/Mover.js'
-import { StationRules } from '../../remake/src/StationRules.js'
+import { Mover } from '../../common/Mover.js'
+import { StationRules } from '../../common/StationRules.js'
 
 /**
  * @param {object} trace a trace from tools/movetrace.py
- * @param {function} data (name) => the parsed remake/data/<name>.json
+ * @param {function} data (name) => the parsed data/<name>.json
  * @returns {object} `step()` runs one tick (false at the end or at the first difference), `first` that
  *   difference, `n` the ticks, `tick()` the ticks run, `positions()` both sides' officer, `report()` the result
  */
