@@ -73,7 +73,7 @@ GILIUS = {
     'attack2': [8, 11],
     'attack3': [9, 12],
     # The run attack is a forward roll, axe out, over and round, up on one knee with the axe swung
-    'runAttack': [48, 49, 50, 51, 52, 53],
+    'runAttack': [53, 52, 51, 50, 49, 48],
     'backAttack': [14],
     'jump': [43, 44],
     'jumpAttack': [46],
