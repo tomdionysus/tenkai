@@ -3,14 +3,14 @@
 What the original's colony simulation does, read from the listing (`listings/game/`) and the image
 (`build/image/slow.bin`), with the tables exported by `tools/export/rules.py` into `data/rules.json` (and the
 texts into `data/texts.json`, `french.json`, `german.json`). Addresses are the emulator's; they stay here.
-Literal reference functions for the intricate parts are in `tools/reference/` (`random.mjs`, `colonyDay.mjs`,
-`buildingsDay.mjs`, `market.mjs`). Names of routines and variables: `notes/program-names-rules.txt`.
+Literal reference functions for the intricate parts are in `tools/reference/` (`random.ts`, `colonyDay.ts`,
+`buildingsDay.ts`, `market.ts`). Names of routines and variables: `notes/program-names-rules.txt`.
 
 Related exports: `data/belt.json` (the belt, the clock's other counters, the random
 events, comets) and `data/scenarios.json` (the races, their scenario files: the alien buildings and ships).
 
 **Checked against the running original** (session on 8082, scenario 1, the starting CPU colony, days 29 to 69 of
-year 380 and 29 to 69 of 381): `colonyDay.mjs` run from the record and the random state read at the colony
+year 380 and 29 to 69 of 381): `colonyDay.ts` run from the record and the random state read at the colony
 routine's entry gives, at its exit, the same money, population, air/food/water/power made, used and stored, crime,
 radiation, CPU rates and random state, every day (40 days and 39 days, no difference). Not yet checked live:
 buildings (construction, mines, power shortfalls, workers), yards, missiles, the market and the transporter (they
@@ -152,7 +152,7 @@ HYDRATION PLANT, SECURITY CENTRE (texts 192-202). The same names and the power o
 
 ## A colony's day (`F_c1da20`, for each asteroid that is the player's colony, not destroyed, not in stasis, not being founded)
 
-Reference: `tools/reference/colonyDay.mjs` (checked live, above). Word arithmetic throughout.
+Reference: `tools/reference/colonyDay.ts` (checked live, above). Word arithmetic throughout.
 
 ```
 if population == 0: F_c1bb4e (the colony is lost) ; next asteroid
@@ -262,7 +262,7 @@ missile theft: a random type of the first 9 (or the next one or two held): all o
 ship theft: the first ship at the asteroid of those kinds is flown off (text 353)
 ```
 
-## The buildings' day (`F_c1c756`, after all colonies; reference `tools/reference/buildingsDay.mjs`)
+## The buildings' day (`F_c1c756`, after all colonies; reference `tools/reference/buildingsDay.ts`)
 
 For each colony, each record: under construction -> the building step; else by type (table `$C1C7EE`):
 
@@ -391,7 +391,7 @@ GIVEN THE FOLLOWING EQUIPMENT:" (`F_c0cb72`).
 - The copy protection asks for a word from the manual on day 60 of the first year (the PDX crack accepts anything:
   type a word and Return, keys held a few frames each in the emulator).
 
-## The random generator (`F_c095b4`; `tools/reference/random.mjs`)
+## The random generator (`F_c095b4`; `tools/reference/random.ts`)
 
 Three bytes `$C09605`-`$C09607` (the long `$C09604`, start value `$0013A51D`); a feedback shift through the X flag;
 the answer is the word `$C09606` divided (signed) by n, the remainder: `random(n)` = 0..n-1. Seeded at the start by

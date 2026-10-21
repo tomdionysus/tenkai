@@ -3,7 +3,7 @@
 What the remake needs of the sector, its asteroids, the six scenarios, the start of a game, the random events and
 the clock. Addresses are the emulator's (notes/program.md); names of routines in `notes/program-names-belt.txt`.
 Data: `tools/export/belt.py` writes `data/belt.json`, `data/scenarios.json` and
-`data/races/*.png`. A literal reading of the intricate parts is `tools/reference/belt.mjs` (the random
+`data/races/*.png`. A literal reading of the intricate parts is `tools/reference/belt.ts` (the random
 generator, the distance, an asteroid's appearance, the movement round, collisions, the nullifiers' hold, the
 collision warning), checked against the original (below, "Checked").
 
@@ -41,7 +41,7 @@ events 272-306 and 331-341.
 F_c095b4: three state bytes ($C09605-7) shifted through the extend flag; the answer is the word at $C09606 modulo
 d0 by a signed 16-bit division (`divs.w`): d0 is read as a signed word, an overflow answers 0, and a "negative" d0
 (a high word below a low one in a table) gives the remainder of division by its magnitude. Literal:
-`OriginalRandom` in tools/reference/belt.mjs. Seeded at the start (F_c0cfa2) from a counter running while the
+`OriginalRandom` in tools/reference/belt.ts. Seeded at the start (F_c0cfa2) from a counter running while the
 title waits (so a scripted boot gives the same belt every time). Saved and restored around some screens
 (F_c1ad0a: the star field uses its own draws and puts the state back).
 
@@ -348,7 +348,7 @@ another topic), security reports (342-353), population warnings (259, 355, 449, 
 ## Checked against the original
 
 - `OriginalRandom` against the game's own routine run in the kit's 68000 machine: 240 draws agree
-  (`tools/reference/random_check.py`, then `node tools/reference/belt.mjs --check-random build/random-check.json`).
+  (`tools/reference/random_check.py`, then `npx tsx tools/reference/belt.ts --check-random build/random-check.json`).
 - The scripted boot (scenario 1) stopped at F_c0aa26 (state e5 f8 09 f6): random(17) = 1 and `appear` in region 23
   give AST:OHC-955, number 7, at (106, 66), direction 6, as the game made. Stopped before the 16 random appearances
   (state e5 e7 d6 b6, with the two homes placed): `appearAtRandom` x 16 gives exactly the game's 11 asteroids

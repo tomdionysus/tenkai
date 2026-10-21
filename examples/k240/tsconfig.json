@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "incremental": true, "tsBuildInfoFile": "build/tsc/k240.tsbuildinfo" },
+  "include": ["common", "server", "src", "spec", "tools", "vitest.config.ts"],
+  "exclude": ["build", "dist", "node_modules", "original", "reference", "listings"]
+}

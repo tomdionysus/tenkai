@@ -4,7 +4,7 @@ What the original does with ships, fleets, missiles, satellites and fighting, re
 (`listings/game/*.asm`) and checked where cheap in the running original (port 8084). Addresses are the emulator's;
 they stay here and in `notes/program-names-military.txt`, never in ``. The data is exported by
 `tools/export/military.py` into `data/military.json`; the aliens' side is in `notes/aliens.md`. Intricate
-calculations have literal reference functions in `tools/reference/military/*.mjs`.
+calculations have literal reference functions in `tools/reference/military/*.ts`.
 
 The costs, ores and build days of ships, weapons and missiles are also in `data/rules.json` (the rules
 `notes/rules.md` reads the same tables); `military.json` adds what fighting needs.
@@ -168,7 +168,7 @@ every 4 days, 14 a quake (10%: $2AC -5 on a player asteroid: population), 15 the
 
 A ship's armour when built = type armour + the equipment's armour bonuses (`F_c1982c`).
 
-### Combat between ships (the ships' fire, `F_c19184`; reference `tools/reference/military/combat.mjs`)
+### Combat between ships (the ships' fire, `F_c19184`; reference `tools/reference/military/combat.ts`)
 
 Each object pass decrements the ship's $16: when it reaches 0 the ship fires every hardpoint in order (player ships
 codes 0-10, aliens' 0-15); it goes on decrementing to -7, then is reset to 16 (and "fired" is cleared). One cycle is
@@ -198,7 +198,7 @@ fleet left the battle, it goes back to what it was doing ($1C), or home if that 
 
 When the player watches a battle (`F_c1aec4`), the battle view runs it; when both lists are empty the view ends.
 
-### Fleet movement (`F_c18b88`, reference `fleetStep` in `tools/reference/military/space.mjs`)
+### Fleet movement (`F_c18b88`, reference `fleetStep` in `tools/reference/military/space.ts`)
 
 One step moves a position one unit toward a target, the first step of a Bresenham line from the position to the
 target (recomputed each time, so it bends as the target moves): if |dy| > |dx| it always moves in y and in x only

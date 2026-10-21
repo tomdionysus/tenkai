@@ -1,8 +1,8 @@
 """Runs the original's random routine (F_c095b4, copied out of build/image/slow.bin with its three state bytes moved
 to low memory) in the kit's 68000 machine, writing the draws to build/random-check.json for
-tools/reference/belt.mjs --check-random to compare OriginalRandom against.
+tools/reference/belt.ts --check-random to compare OriginalRandom against.
 
-    ../amiga-tools/.venv/bin/python -I tools/reference/random_check.py && node tools/reference/belt.mjs --check-random build/random-check.json
+    ../amiga-tools/.venv/bin/python -I tools/reference/random_check.py && npx tsx tools/reference/belt.ts --check-random build/random-check.json
 """
 import json
 import os

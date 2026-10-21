@@ -8,21 +8,21 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
 - The kit's emulator has a `calls <addr[,addr...]> <path> [longs] [mem]` command (`../../tools/amiga/native/a500/main.c`): every time one of up to eight instructions runs, a line with the frame, the line, d0, d1, sr,
   the top longs of the stack (the callers' return addresses), the long at `mem`, and with several addresses the
   address and a6. Nothing stops: a whole game is logged at full speed.
-- `tools/checks/OriginalRun.mjs`: the original booted by `original-commands.sh`, the language click moved by a delay
+- `tools/checks/OriginalRun.ts`: the original booted by `original-commands.sh`, the language click moved by a delay
   (each delay another game), the days let run, windows closed as they come (the information EXIT, the security
   report's, the colony summary's, a word for the authorisation screen); a hook on each new day.
-- `tools/checks/original-draws.mjs <dir> [days] [delay]` logs every call of the generator `F_c095b4` (its n, its
+- `tools/checks/original-draws.ts <dir> [days] [delay]` logs every call of the generator `F_c095b4` (its n, its
   callers, the state `$C09604` before it), the new dates (`F_c1c8c0`), the main loop's working passes (`$C1C4FA`),
   the quarter and half days inside them (`$C1C54C`, `$C1C57C`), the turn of the slots the other asteroids' ships are
   seen to (`$C15532`, d0), the ships' script steps (`$C165AE`) and small steps (`$C166FC`), with a6 the ship.
-  `remake-draws.mjs <dir> [days]` logs every `Random.next` of the remake with its callers; `REPLAY=1` runs the remake
+  `remake-draws.ts <dir> [days]` logs every `Random.next` of the remake with its callers; `REPLAY=1` runs the remake
   on the original's passes (each pass with its quarter, half day, new day and slots' turn, from `passes.json`), so the
   two are compared without the original's pass rate (`remake-days.json` keeps each day's money and the first
-  colony's population, crime, food, water and air). `compare-draws.mjs <dir>` (`SEED=` for a seeded run) follows the original's chain of
+  colony's population, crime, food, water and air). `compare-draws.ts <dir>` (`SEED=` for a seeded run) follows the original's chain of
   states from `f8 09 f6` (the star field's draws, made from a seed of its own and put back, are left out; the ships'
   target pick moves the state's last byte on by 7 without a draw: "nudges"), lines the draws up, shows where they
   part; `BYDAY=` counts each side's draws by caller on days, `DAYWORK=` compares each day's draws but the passes'.
-- The replay's timing (`compare-draws.mjs` writes it, `remake-draws.mjs` follows it): each quarter's `moves` (the
+- The replay's timing (`compare-draws.ts` writes it, `remake-draws.ts` follows it): each quarter's `moves` (the
   half day's flag, bit 3 of `$C36E0E`, which lets ships in space make way: raised with the quarter's at 50 and 100,
   so a new day that came while a pass was held, by a warp's wobble or a message, makes way at the next quarter, not
   this one); `beat.json`, the frame of four the interrupt's screen wobble comes on (the remake runs the frames between
@@ -31,11 +31,11 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
   between any two of the game's draws by the machine's timing (in the middle of a ship's step and its volley), which
   no frame count follows. The ships' target pick is caught too, so a step due before it comes first.
 - `PLAY=tools/checks/plays/scripted-1.json` (both sides): a scripted player, the CONSTRUCTION fund set to 200000 on
-  day 29 and nine buildings put up on days 30-42 (one refused: its cell is rock in both). `OriginalPlayer.mjs` does
+  day 29 and nine buildings put up on days 30-42 (one refused: its cell is rock in both). `OriginalPlayer.ts` does
   it through the original's screens (the menu, the colony analysis, a quick slot's key held 10 frames, a click on the
-  cell: x = 16 column + 8, half a cell more on odd rows, y = 4 (row + 12) + 2); `PlayActions.mjs` gives the remake
+  cell: x = 16 column + 8, half a cell more on odd rows, y = 4 (row + 12) + 2); `PlayActions.ts` gives the remake
   the same orders.
-- `monte-original.mjs`, `monte-remake.mjs`, `monte-compare.mjs` (below), with `OriginalAliens.mjs` reading the
+- `monte-original.ts`, `monte-remake.ts`, `monte-compare.ts` (below), with `OriginalAliens.ts` reading the
   aliens' facts from memory.
 
 ## 1. The draws, one by one (scenario 1)
@@ -45,7 +45,7 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
 - **The start**: from the original's state where it lays the belt out (`f8 09 f6`) the remake makes the original's
   381 draws in the same order with the same n: the player's asteroid, its C.P.U. and transporter, the alien home's
   three plans and two ships, the sixteen tries at more asteroids. The generator then stands at `ac 80 fd` as the
-  original's does (spec `NewGame_spec.js`).
+  original's does (spec `NewGame_spec.ts`).
 - **The game, idle** (the player reading messages only), with the original's passes replayed: draw for draw to the
   end of the original's log (`build/draws/d0`, 7272 of 7272, day 256: the colony's population rolls, the transporter's and the aliens' guns rolling every 23
   passes with no enemy near and moving the state on a hit, the alien scout's waypoints and its whole flight cell by
@@ -62,8 +62,8 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
   day but the day the fund is set (read before it in the original).
 - **Seeded 3c6ef3** (`build/draws/c1`, 320 days of the original logged): the original was logged with the **fed** play
   (`PLAY=tools/checks/plays/fed-1.json`: its colony never starves, its money rising 300 a day through day 320), so
-  the remake is replayed with it too: `REPLAY=1 PLAY=tools/checks/plays/fed-1.json remake-draws.mjs build/draws/c1
-  330 3c6ef3`, `SEED=3c6ef3 compare-draws.mjs build/draws/c1`. Draw for draw through day 290 (5414 draws of 7063).
+  the remake is replayed with it too: `REPLAY=1 PLAY=tools/checks/plays/fed-1.json remake-draws.ts build/draws/c1
+  330 3c6ef3`, `SEED=3c6ef3 compare-draws.ts build/draws/c1`. Draw for draw through day 290 (5414 draws of 7063).
 - At the remake's own pace (a pass every 4 frames) the draws part on day 1-2: the original's pass takes 4 to 6
   frames (22-25 passes a day, by what is drawn), and its first day begins at once after the briefing. The kinds and
   numbers of draws a day still agree (`DAYWORK`): the differences left are of values (an event drawn on another day).
@@ -109,7 +109,7 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
    (26 times seen to) and flies out past the rim before it leaves, drawing its offset in space (random(10) - 5 twice).
 6. **The random events**: when the countdown runs out the next countdown is drawn first (random(140)), then the event
    unless forced, then, the first time, the manual's word: random(30) + 10 days and random(100) its place; the forced
-   event waits (spec `Draws_spec.js`). **Reinforcements**: 6 to 11 ships (the original's loop counts down to 0), each
+   event waits (spec `Draws_spec.ts`). **Reinforcements**: 6 to 11 ships (the original's loop counts down to 0), each
    of a kind drawn, its fittings drawn (random(8) the first, random(16) but 8 and 9 the others), coming from near a
    point at the top of the sector (random(300), y random(8), x random(8) - 4).
 7. **The Imperial transporter**: its gate's arrival and leaving over the asteroid in view flash 24 frames
@@ -149,7 +149,7 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
     asteroid's list, over a cell drawn at random, its next step taken when the ships there are seen to.
     A ship keeps its turn in space. `Space.ships` keeps the original's lists' order: a ship
     goes last when it is made, arrives or goes out (`Space.relink`), so the ships over an asteroid are seen to in the
-    order they came. Spec `SpaceFlight_spec.js`.
+    order they came. Spec `SpaceFlight_spec.ts`.
 17. **The row a ship arrives on**: the cell drawn on arrival is its waypoint, of which the column is let go and the
     row kept (`$C`, not `$D`, set to -1); flying out to a side it keeps to that row.
 18. **The climb takes a time of its own** (verb 3 then verb 18): a ship flying high enough spends one pass on the
@@ -174,7 +174,7 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
     random(3) + 8 (`F_c22ea2`), then a large building's four pictures (`F_c18724`: the first from frame 0, the others
     random(6)) or a small one's one (random(6) at `c18036`; the big picture or the small one by word 8 of the kind's
     entry at `$165D6`, 25 or more the big). Then
-    every cell with a building still on it or a tile past the rocks is bare ground again (random(3) each). (`Explosions`, `World.emptied`, `Surface.scatter`; the happenings carry the cell, the frame and the sound.) Spec `Colonies_spec.js`.
+    every cell with a building still on it or a tile past the rocks is bare ground again (random(3) each). (`Explosions`, `World.emptied`, `Surface.scatter`; the happenings carry the cell, the frame and the sound.) Spec `Colonies_spec.ts`.
 23. **The end shown later** (`F_c1bcea`, `c1c594`): a game won or lost sets a count of 4 (again at each loss after);
     each half day counts it down, and at nought the end screen comes (`$C36E3C` = 10). The world goes on meanwhile:
     the original's logs run to the half day of day 256. (`World.ending`.)
@@ -191,18 +191,18 @@ emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
 
 ## 2. The aliens, statistically
 
-`monte-original.mjs <dir> [runs] [days] [first] [every]` runs the original run after run, reading every day the
+`monte-original.ts <dir> [runs] [days] [first] [every]` runs the original run after run, reading every day the
 decision counter, every 5 days the aliens' facts (`OriginalAliens`: colonies, population, buildings by type standing
 and going up, ships by code, ships away from their colonies, missiles in store and queued, the player's money, whether
-the first colony is known to them), and logs the run's seed (the generator's state at the layout); `monte-remake.mjs
-<dir> [days]` runs the remake from the same seeds with the same play; `monte-compare.mjs <dir> [bucket]` sets them
+the first colony is known to them), and logs the run's seed (the generator's state at the layout); `monte-remake.ts
+<dir> [days]` runs the remake from the same seeds with the same play; `monte-compare.ts <dir> [bucket]` sets them
 side by side (mean and spread over the runs, Welch's t > 3 marked).
 
 **Seeds.** Moving the language click (13 k frames for run k, as asked) gives states that lie close together in the
 generator's one cycle: the runs' later draws are alike, so their 20 runs are far fewer independent samples (the plan
 picks on the first decision day came out the same in most runs). `SEEDED=1` instead puts a scrambled state in where the
 belt is laid out (`runto` the layout's first draw, the state poked), which the remake takes as its seed: the start is
-then still the original's draw for draw (checked on one: `SEED=daa66d original-draws.mjs`).
+then still the original's draw for draw (checked on one: `SEED=daa66d original-draws.ts`).
 
 **Plays.** Idle; the scripted player (`scripted-1.json`); and `fed-1.json`: idle, but the first colony's C.P.U. given
 its first rates again every 100 days in both (a check's patch, so the colony does not starve on day 253 and the aliens

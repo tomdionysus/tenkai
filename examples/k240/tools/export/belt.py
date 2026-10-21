@@ -129,7 +129,7 @@ def sectors(img):
 def ores(img, texts):
     """$C27CBA: per ore (texts 107-116) the chance in 100 of a deposit, then a low and a high word: the deposit is
     low + random(high - low + 1) with the game's signed division, so where high < low the result is low plus a
-    remainder of division by (low - high - 1) (see tools/reference/belt.mjs)."""
+    remainder of division by (low - high - 1) (see tools/reference/belt.ts)."""
     out = []
     for i in range(10):
         a = 0xC27CBA + 6 * i

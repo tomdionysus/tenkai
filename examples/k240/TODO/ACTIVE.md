@@ -22,7 +22,7 @@ Rules that hold for all of it:
   translation; an intricate calculation gets a literal reference function in `tools/reference/` to compare against.
 - Data is exported by name from the disks alone by runnable exporters (`tools/export/`), as JSON, PNG sheets of
   palette numbers and FLAC; the gates rerun them and the committed `data/` must come out the same.
-- The checks are the gate: `sh tools/checks/gates.sh` (specs, lint, the address lint, the exporters' rerun, the
+- The checks are the gate: `sh tools/checks/gates.sh` (specs, the type check, the address lint, the exporters' rerun, the
   bundle, the monte carlo of every race, the client smoke, two pages on one server, the soak) before a step is
   called done. Specs run with `npm test` (Vitest).
 - The game is tried in the user's visible tab on a test port (8081-8085); 8080 is the user's own server and is never
@@ -48,7 +48,7 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
   explosions, sensors, intelligence, the random events, the six alien races (`races/`), `Corporations` (the seats),
   `WorldView` (each player's view), `Orders`, `NewGame`, `K240Game`.
 - `common/`: what both sides share: `GameData`, `Catalogue`, `Random`, `GameState`, `Place`.
-- `server/` and `server/index.mjs`: the server kit (`GameServer`, `TickClock`, `WebSocketServer`,
+- `server/` and `server/index.ts`: the server kit (`GameServer`, `TickClock`, `WebSocketServer`,
   `StaticFiles`, `StatusReport`, `GameSaves`, `SaveSlots`, `LocalSocket`, `Logger`).
 - `src/`: the client on Tenkai: `K240Client`, `ClientAssembly`, the main view, the belt map, the space
   view, the pop-up menus, `windows/` (every window of the original), `screens/` (Sci-Tek, intelligence, the spy
@@ -64,18 +64,18 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
   `1.0.0` and `original` in the folder's own repository of the time (`examples/k240`). The folder is now part of the
   Tenkai repository; whether those tags came with it is not recorded here.
 - 2026-10-19: multiplayer (step 7) begun: several corporations in one belt built and checked (`COMPLETED.md`);
-  `node server/index.mjs 8082 127.0.0.1 --players 2`, each page `?name=Ann`. Tried by hand in two tabs; the gates
+  `npx tsx server/index.ts 8082 127.0.0.1 --players 2`, each page `?name=Ann`. Tried by hand in two tabs; the gates
   run several scripted corporations, two pages on one server and a soak. Single play unchanged draw for draw.
 - 2026-10-20: the last library gaps moved into Tenkai (`IndexedFont.fromSheet`, `Typewriter`, `NameEntry`,
   `SoundBoard.enable`, `Palette.load`, `TextBlocks` skips); the intelligence screen moved onto `TextBlocks`.
-- The kit the tools call `../../tools/amiga` (the Python venv, `adf.py`, `hunk.py`, `native/a500`, `AddressLint.mjs`)
+- The kit the tools call `../../tools/amiga` (the Python venv, `adf.py`, `hunk.py`, `native/a500`, `AddressLint.ts`)
   no longer lives beside this folder: it is at `tools/amiga` in the repository root (`../../tools/amiga` from here).
   The scripts (`gates.sh`, `mgl.py`, `image.py`, the exporters, `original-play.sh`, `original-commands.sh`,
-  `original-ui.sh`, `OriginalGame.mjs`, `random_check.py`) still name the old path and will not find it until
+  `original-ui.sh`, `OriginalGame.ts`, `random_check.py`) still name the old path and will not find it until
   they are pointed at the new one.
 - The plan's `notes/formats.md` (step 2) was never written as such: the formats are in `notes/program.md` and
-  `notes/graphics.md`. The plan's `tools/original/` witness readers became `tools/checks/OriginalGame.mjs`,
-  `OriginalAliens.mjs` and `OriginalPlayer.mjs`.
+  `notes/graphics.md`. The plan's `tools/original/` witness readers became `tools/checks/OriginalGame.ts`,
+  `OriginalAliens.ts` and `OriginalPlayer.ts`.
 
 ## Open, in the order to take them
 
@@ -122,7 +122,7 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
 
 Kept as the port went (`COMPLETED.md` has the ones filled). Still open:
 
-- [ ] A screen's `parent`: Tenkai's `showScreen` sets `screen.parent` to the engine (`lib/GameEngine.js`), so a
+- [ ] A screen's `parent`: Tenkai's `showScreen` sets `screen.parent` to the engine (`lib/GameEngine.ts`), so a
       pop-up menu that kept its own `parent` (the menu it opened from) lost it silently. The game names its field
       `opener`; a lib change could keep the engine elsewhere (`screen.engine`), or the docs could name `parent` as
       taken. Unchanged in lib as of 2026-10-21.

@@ -3,7 +3,7 @@
 K240 (Gremlin Graphics, Amiga, 1994), the sequel to Utopia: a real-time colony and mining game in which the player
 runs a corporation in the asteroid belt K240, mines ores, builds on asteroid surfaces, researches at Sci-Tek,
 trades, sends ships and missiles between asteroids and meets six alien races. It is remade on Tenkai from the
-original's own code and data: the game in plain JavaScript classes ticked by a Node server at the original's rate,
+original's own code and data: the game in plain TypeScript classes ticked by a Node server at the original's rate,
 the browser a Tenkai client that draws what the server sends and sends the player's orders. The rules, the belt, the
 colonies' day, the aliens, every window and every text are the original's, read out of `playk240`'s listing and
 its `.mgl` files, and checked against the original running in the Amiga kit's emulator, random draw by random draw.
@@ -16,7 +16,7 @@ would be: they must never be committed or published. The remake needs your own c
 
 Put the three disk images in `examples/k240/original/` as `K240 (1994)(Gremlin)(M3)[cr PDX](Disk 1 of 3).adf`,
 `(Disk 2 of 3)` and `(Disk 3 of 3)`. The tools use the Amiga kit at `tools/amiga` in the repository root (its Python venv,
-`adf.py`, `hunk.py`, the A500 emulator `native/a500` with `~/Amiga/Kickstart 1.3.rom`, `AddressLint.mjs`), as
+`adf.py`, `hunk.py`, the A500 emulator `native/a500` with `~/Amiga/Kickstart 1.3.rom`, `AddressLint.ts`), as
 `../../tools/amiga` from this folder.
 
 ```
@@ -37,7 +37,7 @@ rerun by the gates and must reproduce it exactly.
 ```
 cd examples/k240
 npm run build                                     # dist/main.js
-node server/index.mjs 8081 127.0.0.1                 # the page at http://127.0.0.1:8081/, the game's socket at /game, /status
+npx tsx server/index.ts 8081 127.0.0.1               # the page at http://127.0.0.1:8081/, the game's socket at /game, /status
 ```
 
 The server takes a port and a host, `--players <n>` (default 1: the original's single player; with several the
@@ -45,12 +45,12 @@ belt's time is never held and a player's seat is kept under their name, each pag
 `--resume build/saves/server-<port>.json` (the game saved when the server last stopped; it saves on SIGINT, SIGTERM
 and SIGUSR2). Port 8080 is the server's usual port; the checks use 8081-8085.
 
-Checks: `npm test` runs the specs; `sh tools/checks/gates.sh`
-runs everything (specs, lint, the address lint, the exporters' rerun, the bundle, the monte carlo of every race,
+Checks: `npm test` runs the specs; `../../node_modules/.bin/tsc -p .` checks the types; `sh tools/checks/gates.sh`
+runs everything (specs, the type check, the address lint, the exporters' rerun, the bundle, the monte carlo of every race,
 the client played in Node, two pages on one server, the soak; logs in `build/gates/`). The checks against the
-original (`tools/checks/original-*.sh`, `original-draws.mjs`, `monte-original.mjs`, `session.mjs`) need the disks
-and the kit's emulator. `node tools/checks/client-smoke.mjs` plays the page in Node (every key, click, window
-and screen), `client-several.mjs` two pages on one server, `soak.mjs` minutes of play.
+original (`tools/checks/original-*.sh`, `original-draws.ts`, `monte-original.ts`, `session.ts`) need the disks
+and the kit's emulator. `npx tsx tools/checks/client-smoke.ts` plays the page in Node (every key, click, window
+and screen), `client-several.ts` two pages on one server, `soak.ts` minutes of play.
 
 ## Controls
 
@@ -90,12 +90,13 @@ Return.
 - `notes/`: the original read (the program, the belt, the rules, the military, the aliens, graphics, the screens
   and input, sound, the checks); `tools/`: the unpacker and relocator, the exporters, the checks, the reference
   functions; `server/`: the composition root on Tenkai's server kit and the game (`server/game/`); `common/`: the
-  data's readers, shared by both sides; `src/`: the client; `data/`: the exported data; `spec/`: the specs;
+  data's readers and `types.ts` (the tables' interfaces, the orders, the events and the view each player is sent),
+  shared by both sides; `src/`: the client; `data/`: the exported data; `spec/`: the specs;
   `TODO/`: `ACTIVE.md` and `COMPLETED.md`.
 
 ## The client's shape
 
-- `src/main.js` makes the Page, the `ClientAssembly` and the `K240Client` (the engine) and starts it; the assembly
+- `src/main.ts` makes the Page, the `ClientAssembly` and the `K240Client` (the engine) and starts it; the assembly
   builds every part and joins the server (Tenkai's Assembly).
 - `Gui` is what every screen and window shares: the engine, the session with the server, the assets, the painters
   (`WindowArt`, `TextPainter`, `TextBlock`, `Pictures`), the sounds, the message line (Tenkai's `MessageLog`), and the belt's time held
@@ -107,13 +108,13 @@ Return.
   `this.gui.blocks.draw(surface, '<textBlock>', values)` runs one of the original's text blocks, `this.write`,
   `this.number`, `BarPatterns.draw` the bar gauges, `this.gui.pictures.draw` with `map: this.gui.art.upWindow`),
   `press(x, y)` and `right(x, y)` for presses in the body, `key(code)`; `this.state` is the server's view
-  (`server/game/WorldView.js`), `this.session.act({ type, ... })` an order (`server/game/Orders.js`). Windows are
-  registered by name in `src/windows/index.js`.
+  (`server/game/WorldView.ts`), `this.session.act({ type, ... })` an order (`server/game/Orders.ts`). Windows are
+  registered by name in `src/windows/index.ts`.
 - A full screen (the setup, the alien choice, Sci-Tek, intelligence, the spy map, the outros) extends `FullScreen`
   (an `IndexedScreen` with a picture, text typed on a Tenkai `Typewriter`, and a text menu's choices as hotspots);
   the pause and the version line are `HeldScreen`s (plain Tenkai `Screen`s that hold the time). Both are registered
-  in `src/screens/index.js`.
-- `tools/checks/look.mjs` and `look-window.mjs` draw the view, a window or a screen in Node with the client's own
+  in `src/screens/index.ts`.
+- `tools/checks/look.ts` and `look-window.ts` draw the view, a window or a screen in Node with the client's own
   painters, to set beside the original's shots in `build/screens/`.
 
 ## Credits

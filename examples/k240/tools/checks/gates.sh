@@ -1,8 +1,8 @@
 #!/bin/sh
-# Every check, one line each: the specs, the lint, the address lint (no original addresses in ), the exporters
+# Every check, one line each: the specs, the type check, the address lint (no original addresses in ), the exporters
 # rerun reproducing data exactly (from the disks alone, after tools/mgl.py and tools/image.py), the page's
 # bundle built, the headless monte carlo of every race (one seat, and three corporations in one belt), the page played
-# in Node (client-smoke.mjs), two pages sharing one belt on one server (client-several.mjs), and the server's soak
+# in Node (client-smoke.ts), two pages sharing one belt on one server (client-several.ts), and the server's soak
 # check (three clients in one belt for 200 days, one leaving and coming back). Exit 0 when all pass.
 # Logs in build/gates/.
 #
@@ -17,17 +17,17 @@ check () {
   name=$1; shift
   if "$@" > "$out/$name.txt" 2>&1; then echo "$name: pass"; else echo "$name: FAIL (see $out/$name.txt)"; fail=1; fi
 }
-check specs npx jasmine --config=spec/support/jasmine.json
-check lint npx standard server/game/ common/ server/ src/ tools/checks/
-check lint-specs npx standard --env jasmine spec/
+BIN=../../node_modules/.bin
+check specs $BIN/vitest run --maxWorkers=1
+check typecheck $BIN/tsc -p .
 for folder in server/game server/game/races common server src src/windows src/screens; do
-  check "addresses-$(echo $folder | tr / -)" ../../node_modules/.bin/tsx ../../tools/amiga/js/AddressLint.ts "$folder"
+  check "addresses-$(echo $folder | tr / -)" $BIN/tsx ../../tools/amiga/js/AddressLint.ts "$folder"
 done
 check exporters sh -c "$PY tools/mgl.py && $PY tools/image.py && $PY tools/export/pictures.py && $PY tools/export/sounds.py && $PY tools/export/graphics.py && $PY tools/export/rules.py && $PY tools/export/belt.py && $PY tools/export/military.py && $PY tools/export/screens.py && $PY tools/export/rotations.py && git diff --exit-code --stat data"
-check bundle npx esbuild src/main.js --bundle --format=esm --outfile=build/gates/main.js
-check monte-carlo node tools/checks/run-game.mjs 12 400
-check monte-carlo-seats env SEATS=3 node tools/checks/run-game.mjs 12 400
-check client-smoke node tools/checks/client-smoke.mjs 1234 1 30
-check client-several node tools/checks/client-several.mjs 1234 1 20
-check soak node --expose-gc tools/checks/soak.mjs 200
+check bundle $BIN/esbuild src/main.ts --bundle --format=esm --outfile=build/gates/main.js
+check monte-carlo $BIN/tsx tools/checks/run-game.ts 12 400
+check monte-carlo-seats env SEATS=3 $BIN/tsx tools/checks/run-game.ts 12 400
+check client-smoke $BIN/tsx tools/checks/client-smoke.ts 1234 1 30
+check client-several $BIN/tsx tools/checks/client-several.ts 1234 1 20
+check soak node --expose-gc --import tsx tools/checks/soak.ts 200
 exit $fail

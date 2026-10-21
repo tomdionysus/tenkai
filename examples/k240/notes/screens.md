@@ -423,7 +423,7 @@ window flag (`$C36E0C`) is set.
 ## The windows set beside the original
 
 The windows the first screen does not reach were shot from one emulator session (the boot of `original-commands.sh`,
-then the commands over HTTP as `session.mjs` takes them) with a check's patch instead of a long play, all on the first
+then the commands over HTTP as `session.ts` takes them) with a check's patch instead of a long play, all on the first
 asteroid (slot 0, record `$C53690`) of the scripted boot's game, from day 29:
 
 - Pokes: MONEY and the four funds (`$C3681C`, five longs) 2000000 each; every blueprint owned (`$C36DE2`-`$C36E03`
@@ -442,7 +442,7 @@ asteroid (slot 0, record `$C53690`) of the scripted boot's game, from day 29:
   space_dock_order, ship_yard, ship_yard2 (ION CANNON fitted, two), ship_yard_queue, ship_inventory,
   ship_orders_transporter, ship_orders_transporter2 (START NEW COLONY typed), ore_transportation, asteroid_engines,
   asteroid_engines2 (another direction, speed 2), asteroid_engines3 (a course held), authorisation.
-- The remake's: `tools/checks/look-window.mjs`'s `WindowLook` with the same set-up made in the remake's game (the
+- The remake's: `tools/checks/look-window.ts`'s `WindowLook` with the same set-up made in the remake's game (the
   same funds, blueprints and buildings on the same cells, their days set to 1 and a day run; stores and missiles set
   the same), the window opened with the same building and the same clicks. Compared pixel by pixel (both RGB; the
   dimmed view behind ignored), then by eye on 2x crops.
