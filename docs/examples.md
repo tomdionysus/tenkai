@@ -1,6 +1,9 @@
 # Examples
 
-The `examples/` folder has three games. Each is bundled with esbuild and served locally:
+The `examples/` folder has three small games written for Tenkai (Arkanoid, 1945, Tim the Enchanter) and the
+remakes of old games made from the originals' own code and data. Each is run from its own folder with
+`npm run build` and `npm start` (its README says how), and all of them follow [the shape of a game](shape.md).
+The three small ones can also be served from the repository root:
 
 ```
 npm install
@@ -9,8 +12,7 @@ npm run example:1945       # http://localhost:8045
 npm run example:tim        # http://localhost:8048
 ```
 
-esbuild rebuilds on every page load, so you can edit the code and refresh. `npm run build:examples` writes
-minified `bundle.js` files for static hosting.
+esbuild rebuilds on every page load, so you can edit the code and refresh.
 
 ## The layout of a remake
 

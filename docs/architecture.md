@@ -98,6 +98,14 @@ Some things follow other clocks:
 - `BufferedScene` transitions run on the wall clock and finish on a timer, so code that awaits them does
   not hang when nothing is being drawn.
 
+## Screens
+
+A [Screen](api/Screen.md) is a scene shown over the game that takes the clicks first: a menu, a window, a map,
+a dialogue. The engine keeps a stack of them (`showScreen`, `hideScreen`, `topScreen`); each visible one steps
+on its own after the game's `update` and draws over the scenes (or under the game's own HUD with `under`). A
+modal screen takes every click. An [IndexedScreen](api/IndexedScreen.md) is one painted onto a 256-colour surface
+each frame. The remakes' menus and windows are all screens; see [the shape of a game](shape.md).
+
 ## Modes
 
 Most games have states: a title screen, play, a pause, game over, an editor. A **mode** is an object for
@@ -188,6 +196,14 @@ back, and walk in front of it, with no special code. See [TiledScene](api/TiledS
 are added with `on(event, fn)` and removed with `unon(event, fn)`. They run just after the DOM event has
 finished, so read `engine.mouseX` and `engine.mouseY` rather than the DOM event's coordinates.
 
+## A game behind a server
+
+A game whose rules run on a server is, in the browser, a client: it sends what the player holds and draws the
+state it is sent, between the last two ticks. [GameClient](api/GameClient.md) is that client, [ServerFinder](api/ServerFinder.md)
+finds the server, and an [Assembly](api/Assembly.md) puts the game together and joins. The server's side is
+[the server kit](api/server.md) (`tenkai/server`): the game as a `GameState` of `Place`s, run by a `GameServer`
+on a `TickClock`, reached over WebSockets. [The shape of a game](shape.md) walks the whole path.
+
 ## Point-and-click support
 
 Six classes support games built from pre-rendered views, such as Myst. Each can be used alone.
@@ -205,15 +221,19 @@ Six classes support games built from pre-rendered views, such as Myst. Each can 
 ## Repository layout
 
 ```
-index.js            exports every public class
+index.js            exports every public class (the browser's side)
+server.js           exports the server kit (tenkai/server: the Node side)
 lib/                the engine, one class per file (a game engine only: tooling that serves only remakes
-                    of old games lives outside the repository's lib/)
+                    of old games lives in the remakes' own tools/)
+lib/server/         the server kit
 lib/jsdoc/          JSDoc type definitions (Rectangle, Tile, Frame) for the API comments
-spec/               Jasmine specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks
-examples/           runnable example games, bundled with esbuild
-tools/              frames (frame baselines) and smoke.mjs (every game loaded headless and checked)
+spec/               Jasmine specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
+                    spec/server for the kit
+examples/           the example games and the remakes, each in the standard layout (docs/examples.md)
+tools/              frames (frame baselines), smoke.mjs (every game loaded headless and checked), amiga (the
+                    Amiga extraction kit)
 docs/               these pages
-TODO/               the modernisation plan
+TODO/               the plan, and each remake's TODO/ its own
 ```
 
 The code is ES modules in JavaScript Standard style. Bundle a game for the browser with any ES module

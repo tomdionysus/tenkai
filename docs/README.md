@@ -1,18 +1,23 @@
 # Tenkai Documentation
 
-Tenkai is a small 2D game engine for the browser. It draws to an HTML5 canvas, organises a game as a tree of
-scenes and entities, and loads images and sound for you. It also has the pieces for slideshow-style
-point-and-click adventures: buffered views with transitions, movies, hotspots and image cursors.
+Tenkai is a game engine for the browser, made for remaking old games faithfully. It draws to an HTML5 canvas
+(or WebGL), organises a game as a tree of scenes and entities with screens over them, and loads images and sound
+for you. It has the pieces of the old machines' ways of drawing (256-colour surfaces and palettes, copper
+regions, bit fonts, isometric worlds, early 3D), the pieces for slideshow-style point-and-click adventures, and,
+for a game whose rules run on a server, the client's side and the server kit (`tenkai/server`).
 
-The whole engine is around 6,000 lines of plain JavaScript, small enough to read in a day. When these
-docs and the code disagree, the code in `lib/` wins.
+The engine is around 10,000 lines of plain JavaScript, one class a file. When these docs and the code disagree,
+the code in `lib/` wins.
 
 ## Start here
 
 - [Getting started](getting-started.md): install Tenkai, put a sprite on the screen and move it.
 - [Architecture](architecture.md): how the pieces fit together, the frame loop, coordinates and drawing
   order.
-- [Examples](examples.md): a walkthrough of the Arkanoid, 1945 and Tim the Enchanter example games.
+- [The shape of a game](shape.md): the standard path every game on Tenkai follows, from the page through the
+  engine, the assembly and the parts to the server, and where to look for anything.
+- [Examples](examples.md): the layout of a remake, and a walkthrough of the Arkanoid, 1945 and Tim the
+  Enchanter example games.
 - [Point-and-click adventures](point-and-click.md): building a Myst-style game with `BufferedScene`,
   `Video`, `Hotspots`, `Cursor`, `SoundManager` and `AssetCache`.
 - [Origin](ORIGIN.md): where Tenkai and its name come from.

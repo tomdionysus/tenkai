@@ -110,3 +110,5 @@ Images must be served over HTTP, not opened from `file://`, or the browser will 
   [SoundManager](api/SoundManager.md).
 - Read the [examples](examples.md): Arkanoid is a whole game in one short file.
 - Read the [architecture](architecture.md) for time, drawing order and depth.
+- Read [the shape of a game](shape.md) before a bigger game: the standard path from the page to the play, and
+  the server's side for a game whose rules run under Node.
