@@ -26,30 +26,11 @@ sounds.playBackground('cave.wav')     // fades from wind to cave
 
 ## Browsers and sound
 
-Browsers do not let a page play sound until the player has interacted with it: a click, a tap or a key
-press. Until then an `AudioContext` stays suspended and media elements refuse to play. Every game with sound
-has to get that gesture somewhere.
-
-The simplest way is the engine's start screen. Give the [GameEngine](GameEngine.md) the `startScreen`
-option and it shows a "click or press any key to start" screen after loading, waits for the player, unlocks
-a shared `game.audioContext`, and only then calls `init`. Create the sound manager in `init` with that
-context and sound plays from the first frame:
-
-```js
-class MyGame extends GameEngine {
-  constructor (options) {
-    super(Object.assign({ startScreen: { title: 'My Game' } }, options))
-  }
-
-  init () {
-    this.sounds = new SoundManager({ base: 'sounds/', context: this.audioContext })
-    this.sounds.playMusic('theme.mp3')
-  }
-}
-```
-
-Without a start screen, call `resume()` (or the engine's `unlockAudio()`) from your own click or key handler,
-and expect anything played before then to be silent.
+Browsers let a page play sound only after the player has clicked, tapped or pressed a key. Give the
+[GameEngine](GameEngine.md) the `startScreen` option and make the sound manager in `init` with
+`context: this.audioContext`, unlocked by then (see [Sound and the start screen](GameEngine.md#sound-and-the-start-screen)).
+Without a start screen, call `resume()` (or the engine's `unlockAudio()`) from your own click or key handler;
+anything played before then is silent.
 
 ## Constructor options
 
@@ -185,8 +166,7 @@ failed.
 ### `playMusic(src, { loop, volume })`
 
 Plays music, streamed from a media element rather than decoded into memory, so long tracks start at once
-and cost little. `loop` defaults to true and `volume` to 1. Any music already playing stops. Golden Axe's
-soundtrack, 30 MB of MP3s, plays this way.
+and cost little. `loop` defaults to true and `volume` to 1. Any music already playing stops.
 
 ### `stopMusic()`
 

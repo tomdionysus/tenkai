@@ -18,8 +18,7 @@ projected onto the screen and drawn in depth order, farthest first, over a groun
   of one flat picture. An occluder is the foreground part of the art at a place (an image, transparent
   elsewhere) with a test of which entities are behind it. After drawing an entity, the scene draws over it,
   clipped to the entity's own box, every occluder that hides it, which cuts the foreground out of the entity;
-  nearer entities, drawn later, are not affected. This is how Wreckers (Amiga, 1991) does it: each room and
-  corridor has a list of foreground masks, each hiding characters that stand beyond a point.
+  nearer entities, drawn later, are not affected.
 - **The camera** is `camera.x` and `camera.y`, the scroll; [`centerOn()`](#centeronposition-sx-sy-snap) sets it.
 - Combine with the Scene `clip` option to show the view inside a shaped frame.
 

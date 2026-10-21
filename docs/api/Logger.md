@@ -10,7 +10,7 @@ import { Logger } from 'tenkai'
 
 var log = new Logger({ logLevel: 'info' })
 log.info('Loaded %d cards in %.1fs', 309, 1.24)
-// 2026-10-09T10:15:00.000Z [INFO] Loaded 309 cards in 1.2s
+// 2026-01-01T10:15:00.000Z [INFO] Loaded 309 cards in 1.2s
 log.debug('not shown at info level')
 ```
 

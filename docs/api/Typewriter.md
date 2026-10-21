@@ -5,8 +5,7 @@
 Text let out a letter at a time, as old games type their screens' words: a count of letters out so far, one more
 every so many steps, with a call for each as it comes (a click of the keys, a sound for a letter that is not a
 vowel), and all the rest at once on a press. The screen draws the part let out with `shown`; several texts typed one
-after another share the count, each told how many letters came before it. K240's Tetracorp and Sci-Tek screens type
-this way.
+after another share the count, each told how many letters came before it.
 
 ```js
 const typing = new Typewriter({ letter: (ch) => { if (!'AEIOU'.includes(ch)) sounds.play(3) } })

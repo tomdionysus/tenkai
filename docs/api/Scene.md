@@ -30,7 +30,7 @@ game.addScene('board', new Scene({
 | `timeScale` | `1` | Speed of animation for everything in the scene; 0 pauses it. |
 | `background` | none | `(context) => {}`, drawn under the children. |
 | `foreground` | none | `(context) => {}`, drawn over the children. |
-| `clip` | none | A polygon, `[[x, y], ...]` in the scene's coordinates: nothing of the scene is drawn outside it. For a view inside a shaped frame, as many games framed their play area. |
+| `clip` | none | A polygon, `[[x, y], ...]` in the scene's coordinates: nothing of the scene is drawn outside it. For a view inside a shaped frame. |
 
 `z` is read when the parent sorts its scenes, which happens when a scene is added or removed. If you change
 `z` afterwards, call `parent.sortScenesZ()`.
@@ -88,9 +88,8 @@ Advances the animations of every child scene and entity by `ms` milliseconds of 
 
 ## Pausing and slowing
 
-`timeScale` affects only animation in the scene. Golden Axe sets its world scene's `timeScale` to 0 for a
-few steps on every hit, so the fighters freeze in the pose of the blow while the rest of the game
-carries on.
+`timeScale` affects only animation in the scene. Set a scene's to 0 for a few steps to freeze its sprites in
+their pose (a hit-stop) while the rest of the game carries on.
 
 ## Subclasses
 

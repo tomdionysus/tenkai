@@ -16,9 +16,9 @@ views, such as dimetric ones or games whose axes point elsewhere, are other vect
 const iso = new IsometricProjection()
 iso.toScreen(10, 0, 5)         // { x: 20, y: 5 }
 
-// Wreckers (Amiga, 1991): x runs up and left, y up and right
-const wreckers = new IsometricProjection({ xAxis: [-2, -1], yAxis: [2, -1], origin: [2048, 3072] })
-wreckers.toScreen(1020, 356, 896)    // { x: 720, y: 800 }, as the game computes it
+// A view whose x runs up and left and y up and right, its origin low on the screen
+const view = new IsometricProjection({ xAxis: [-2, -1], yAxis: [2, -1], origin: [2048, 3072] })
+view.toScreen(1020, 356, 896)        // { x: 720, y: 800 }
 ```
 
 ## Constructor

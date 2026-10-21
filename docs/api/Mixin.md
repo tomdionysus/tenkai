@@ -27,7 +27,7 @@ class HasHealth {
   }
 }
 
-module.exports = Mixin.export(HasHealth)
+export default Mixin.export(HasHealth)
 ```
 
 ## Using a mixin

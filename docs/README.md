@@ -20,7 +20,6 @@ the code in `lib/` wins.
   Enchanter example games.
 - [Point-and-click adventures](point-and-click.md): building a Myst-style game with `BufferedScene`,
   `Video`, `Hotspots`, `Cursor`, `SoundManager` and `AssetCache`.
-- [Origin](ORIGIN.md): where Tenkai and its name come from.
 
 ## API reference
 

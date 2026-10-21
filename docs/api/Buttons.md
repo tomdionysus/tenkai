@@ -5,8 +5,8 @@
 A screen's buttons as a set shown at a time: each a box (`{ x, y, width, height }`) with what a press does
 (`act`) and whatever else the game keeps on it (its words, its row), added to the screen's
 [Hotspots](Hotspots.md) as `box` hotspots and drawn by the game's own painter. A window shows one set, then
-another in its place: a menu's rows, then a question's Yes and No. Buttons act at the press, as the original
-games' windows do, or at the release over the same button with `release`.
+another in its place: a menu's rows, then a question's Yes and No. Buttons act at the press, or at the release
+over the same button with `release`.
 
 ```js
 import { Buttons } from 'tenkai'

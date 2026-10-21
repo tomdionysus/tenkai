@@ -2,8 +2,8 @@
 
 `lib/Dissolve.js`
 
-A picture dissolving in over another, as old games faded a new picture in without touching the palette (Dune II's
-`GUI_Screen_FadeIn2`): the rectangle's columns and rows are shuffled once, and each step copies one pixel in every
+A picture dissolving in over another, as old games faded a new picture in without touching the palette: the
+rectangle's columns and rows are shuffled once, and each step copies one pixel in every
 column, each column a different shuffled row, so the new picture appears as scattered dots that fill in. After as
 many steps as the rectangle has rows, every pixel has been copied.
 

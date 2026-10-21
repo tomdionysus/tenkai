@@ -26,7 +26,7 @@ server and given to every tick until it changes), `command` (once, at the next t
 once, between ticks) and `leave`. To the client: `welcome` (the player `{ number, name, place }` and the whole
 state), `tick` (a `StateDiff` patch to the last state and the player's events, after each tick and each action)
 and `refused` (with the reason). `GameServer` in [the server kit](server.md) speaks it; so does any
-server written to it (Blood's is its own).
+server written to it.
 
 ## GameClient
 

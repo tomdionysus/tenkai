@@ -8,7 +8,7 @@ not its window: draw the scene at the offset inside a clip that stays put, and i
 the next row or column of what it shows coming into the edge rather than a gap.
 
 ```js
-// The PC Dune II's: two frames still, two a row up, twice
+// Two frames still, two a row up, twice
 const shake = new Shake({ pattern: [[0, 0], [0, 0], [0, -1], [0, -1], [0, 0], [0, 0], [0, -1], [0, -1]] })
 shake.start()                                  // a structure's explosion
 scene.y = top + shake.y                        // each frame, the clip moved back by the same

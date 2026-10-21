@@ -79,6 +79,6 @@ animation.
 
 ## Subclassing
 
-A game with its own rules extends it. Wreckers' `Mover` gives the original's table encoding as `lookup`, its
-"aliens rise without the walls" rule as `free`, and after `super.tick()` reads the script's event flags to say
-whether the character may fire.
+A game with its own rules extends it: its own table encoding as `lookup`, its own rule for steps taken without
+asking the world as `free`, and, after `super.tick()`, the running script's own flags read for what the game
+does with them (whether the character may fire, say).

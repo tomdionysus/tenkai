@@ -3,7 +3,7 @@
 `lib/Camera.js`
 
 The scroll of a flat scene that follows a target: a side-scroller's view that keeps the player a lead ahead of
-its left edge, moves at most so far a step, scrolls forward only (as the arcade's belt-scrollers did) or both
+its left edge, moves at most so far a step, scrolls forward only or both
 ways, stops at a limit (where an event holds it) and at the stage's end, and eases the other axis after the
 target on a stage taller than the view. It is numbers only: give a scene `-camera.x` and `-camera.y` each step,
 or an [IsometricScene](IsometricScene.md) its `camera`.

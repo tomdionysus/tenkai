@@ -3,9 +3,8 @@
 `lib/ScreenFit.js`
 
 Where a screen of a fixed size (an old game's 320 by 200) goes in a window of any size: as large as fits, keeping
-its shape, and where in the window it sits. The old screens were shown on 4:3 monitors with pixels taller than
-wide (320 by 200 filled a 4:3 screen, so each pixel was 1.2 times as tall as wide): `pixelAspect` keeps that
-look, so what was drawn for the original's screen comes out the shape it had.
+its shape, and where in the window it sits. `pixelAspect` shows its pixels taller than wide, as a 4:3 monitor
+showed a 320 by 200 screen (1.2), so what was drawn for that screen comes out the shape it had.
 
 ```js
 const f = ScreenFit.fit({ width: 320, height: 200 }, { width: 1920, height: 1080 }, { pixelAspect: 1.2, align: 'bottom' })

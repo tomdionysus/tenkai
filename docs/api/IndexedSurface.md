@@ -55,7 +55,7 @@ A line one pixel wide, `length` pixels from (x, y) to the right, or down when `v
 A rectangle's edges, one pixel wide, clipped to the surface: the top and left in `color`, the bottom and right in
 `color2`, which is `color` unless given (a bevel's light and dark sides; a panel's box is `fill` then `outline`).
 The bottom and right are drawn last, so the top-right and bottom-left corners are in `color2`; with
-`{ corners: 'first' }` the top and left are drawn last and those corners are in `color` (Westwood's bevels).
+`{ corners: 'first' }` the top and left are drawn last and those corners are in `color`.
 
 ### bits(rows, x, y, color, width)
 

@@ -100,5 +100,5 @@ Feeds the engine's `mousedown`, `mousemove` and `mouseup` events to the hotspots
   adjusted coordinates.
 - Hotspots have no notion of a game being busy. To ignore input during a cut-scene, either don't call
   `mouseDown`, or check a flag inside the handlers.
-- To act on release wherever the mouse ends up, which is how Myst behaves, use `onUp`. For the usual
-  button behaviour, where releasing outside cancels, use `onClick`.
+- To act on release wherever the mouse ends up, use `onUp`. For the usual button behaviour, where releasing
+  outside cancels, use `onClick`.

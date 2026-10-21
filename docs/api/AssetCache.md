@@ -50,6 +50,5 @@ already there, and to fall back to `ready` when it is not.
 
 ## Notes
 
-- Loading uses the image's `onload` event rather than `decode()`, because browsers may put off `decode()`
-  indefinitely in a background tab.
+- Loading uses the image's `onload` event, not `decode()`, which a background tab may put off.
 - Nothing is ever removed from the cache.

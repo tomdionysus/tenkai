@@ -34,7 +34,7 @@ font.draw(context, 'WARNING#PLASMODIAN WAVE', 40, 32, { colour: '#cc0000' })
 | `widths` | cellWidth | Advance per cell (array) or per character (object), for proportional fonts. |
 | `spacing` | 0 | Extra pixels between characters. |
 | `lineHeight` | cellHeight + 2 | Pixels from one line to the next. |
-| `lineBreak` | none | A character that breaks lines as `\n` does (many old games used `#`). |
+| `lineBreak` | none | A character that breaks lines as `\n` does, such as `#`. |
 | `upperCase` | false | Draw lower case with the upper-case glyphs. |
 | `ink` | `'#ffffff'` | The colour in the sheet that `colour` replaces; other colours (an outline, say) stay. |
 

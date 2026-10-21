@@ -97,7 +97,7 @@ What a tile is, with defaults filled in. `overrides` replaces the sheet's values
 | `solid` | `false` | Blocks movement. |
 
 A tile is flat unless its description gives `stand` or `elevation`, or says `flat: false`, so a tile with
-no description at all is floor. Any other fields in a description, such as Tim the Enchanter's `surface: 24`
-for something a character can stand on, are passed through for the game to use.
+no description at all is floor. Any other fields in a description (a `surface` height for something a
+character can stand on, say) are passed through for the game to use.
 
 See [TiledScene](TiledScene.md) for how these drive drawing in depth.

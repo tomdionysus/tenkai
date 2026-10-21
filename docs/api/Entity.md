@@ -40,8 +40,7 @@ gallagher.flipX = true   // face the other way
 | `alpha` | `1` | How opaque it is drawn, 0 to 1, children included; at 0 it is not drawn. |
 | `visible` | `true` | Invisible entities and their children are not drawn. |
 
-All of these are plain properties; change them at any time. Swapping `sheet` swaps the picture, as
-Arkanoid does for a cracked brick.
+All of these are plain properties; change them at any time. Swapping `sheet` swaps the picture.
 
 ## Properties
 
@@ -74,7 +73,7 @@ Asking for the clip that is already playing only updates its options, so it is s
 ### `setFrame(n)`
 
 Shows frame `n` of the current clip and starts its delay afresh. With `speed: 0`, game logic chooses
-the frames: Golden Axe holds the first frame of an attack through its wind-up, then jumps to the last.
+the frames: an attack holds its first frame through its wind-up, then jumps to the last.
 
 ### `stop()`
 
@@ -91,8 +90,8 @@ Stops animating, keeping the current tile.
 
 Time comes from the game: the [GameEngine](GameEngine.md) advances every entity in its scenes by one
 step's worth of time after each [update](GameEngine.md#updatedt), scaled by each scene's `timeScale`. So
-animation stays in step with game logic, pauses with the game, and can be frozen for one scene, as
-Golden Axe does for its hit-stop.
+animation stays in step with game logic, pauses with the game, and can be frozen for one scene (a
+hit-stop).
 
 ### `animate(ms)`
 

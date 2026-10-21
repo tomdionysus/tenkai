@@ -3,7 +3,7 @@
 `lib/PaletteFade.js`
 
 A palette fade as the old machines did it: every red, green and blue component of every colour moves one level
-towards its target at each step, so colours arrive at different times, the way an Amiga or ST fade looks.
+towards its target at each step, so colours arrive at different times.
 Components are levels from 0 to `max` (15 for the Amiga's 4 bits a component), red, green and blue for each entry
 in turn.
 

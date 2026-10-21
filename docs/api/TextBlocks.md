@@ -5,8 +5,7 @@
 Laid-out text by name, as old games keep their windows' words: each block a list of items run in order (texts and
 values at their places, numbers in so many places, changes of colour, centring and wrapping, a pen for the plain
 strings, flags that stop or skip the rest), drawn with an [IndexedText](IndexedText.md). The game gives the values
-by name when it draws a block, so one block serves every state of its window. K240's windows are drawn this way
-from the blocks its exporter read out of the original.
+by name when it draws a block, so one block serves every state of its window.
 
 ```js
 const blocks = new TextBlocks({ blocks: layout.textBlocks, text: new IndexedText({ font, lineHeight: 10 }), words: (n) => texts[n] })
