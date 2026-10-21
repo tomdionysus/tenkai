@@ -5,9 +5,9 @@
 //   node examples/duneii/tools/checks/compare-trace.mjs <trace.jsonl> [ticks-a-second 20]
 import fs from 'fs'
 const R = new URL('../../', import.meta.url).pathname
-const { BattleBuilder } = await import(R + 'src/BattleBuilder.js')
-const { DuneGame } = await import(R + 'src/DuneGame.js')
-const { ComputerPlayer } = await import(R + 'src/ComputerPlayer.js')
+const { BattleBuilder } = await import(R + 'common/BattleBuilder.js')
+const { DuneGame } = await import(R + 'common/DuneGame.js')
+const { ComputerPlayer } = await import(R + 'common/ComputerPlayer.js')
 const read = (p) => JSON.parse(fs.readFileSync(R + 'data/' + p, 'utf8'))
 const tables = {}
 for (const k of ['units', 'structures', 'landscape', 'houses', 'actions', 'iconmap']) tables[k] = read(k + '.json')

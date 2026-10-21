@@ -34,3 +34,6 @@ examples/paradroid-90/remake/data/start/*.bin
 examples/*/.venv/
 examples/**/__pycache__/
 examples/*/*.state
+
+# macOS metadata
+._*
