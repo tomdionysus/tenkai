@@ -49,7 +49,7 @@ export class ClientAssembly extends Assembly {
     const text = new TextPainter({ fonts: assets.fonts, texts: assets.texts })
     const art = new WindowArt({ pictures: assets.pictures, layout: assets.layout })
     const sounds = new SoundPlayer({ engine, table: assets.sounds })
-    const gui = new Gui({ engine, session, assets, art, text, sounds })
+    const gui = new Gui({ engine, session, assets, art, text, sounds, page: this.browser })
     gui.blocks = new TextBlock({ blocks: assets.layout.textBlocks, text })
     const view = PlayScreen.start(assets.layout)
     gui.view = view

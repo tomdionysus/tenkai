@@ -1,30 +1,14 @@
 // GAME PAUSED.: the view stays, the words on the bottom line, everything held until a key or a button.
 
-import { Screen } from '../../../../index.js'
+import { HeldScreen } from './HeldScreen.js'
 
-export class PauseScreen extends Screen {
-  constructor ({ gui }) {
-    super({ modal: true, width: 320, height: 200, shown: () => this.opened })
-    this.gui = gui
-    this.opened = false
-  }
-
-  open () {
-    if (!this.opened) this.gui.hold()
-    this.opened = true
+export class PauseScreen extends HeldScreen {
+  opening () {
     this.gui.view.paused = true
-    this.gui.engine.showScreen(this)
   }
 
-  close () {
-    if (this.opened) this.gui.release()
-    this.opened = false
+  closing () {
     this.gui.view.paused = false
-  }
-
-  click () {
-    this.close()
-    return true
   }
 
   key () {

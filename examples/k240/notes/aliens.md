@@ -1,7 +1,7 @@
 # The aliens
 
 How the six races behave, read from the listing (the aliens' tick `F_c207f4` and what it calls) and their rules
-files. The remake writes this behaviour by hand as classes (Decision 3 of the plan) and checks it statistically
+files. The remake writes this behaviour as classes and checks it statistically
 against the original; this note is the specification. Addresses stay here and in
 `notes/program-names-military.txt`. The data: `data/aliens.json` (`tools/export/military.py`). Ships,
 fleets, missiles and combat in general: `notes/military.md` (read it first: the clock, the records, the fleet
@@ -267,7 +267,7 @@ Per race:
   8 taken from the deposits. With THRUSTERS (102) and power: armed;
   if the base ($5B bit 1) and targets known: aim the asteroid at a player asteroid (`F_c1c31a`, `F_c1b178` the
   heading of 24, speed from `$C2807A`), engines on ($18 = 7). With ENERGISER (116): every 60 days each ENERGISER
-  sends an object $32 (10 to every player ship on the asteroid at its $FD frame). Near check. 20%: attack fleet
+  sends an object $32 (10 to every player ship on the asteroid at its $FD frame). Near check. One in five (random(5) == 0): attack fleet
   (min 8, a 5, b 15) with cooldown 14; its fleet in state 2 hops every 16 days to a random target.
 - **5**: timer A: at 0 (restarts at 100), with DEEP SPACE PROBES (101): one player asteroid not yet known becomes
   known (alarm); then $5B bit 3, the salvo `RIGELLIAN TIMER` at a random target. Near check. If $5B bit 3 and timer A

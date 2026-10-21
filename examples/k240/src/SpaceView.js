@@ -6,6 +6,7 @@
 // the dock's site while the dock itself is built its queue. The rest of the screen (the slot button, the status line)
 // is the main view's.
 
+import { Hotspots } from '../../../index.js'
 import { AsteroidPainter } from './AsteroidPainter.js'
 import { MainView } from './MainView.js'
 
@@ -106,9 +107,7 @@ export class SpaceView {
       const pic = name && this.pictures.get(name)
       if (!pic) continue
       const p = this.placeOf(s)
-      const left = p.x - pic.anchor[0]
-      const top = p.y - pic.anchor[1]
-      if (x >= left && x < left + pic.w && y >= top && y < top + pic.h) best = s
+      if (Hotspots.inside({ x: p.x - pic.anchor[0], y: p.y - pic.anchor[1], width: pic.w, height: pic.h }, x, y)) best = s
     }
     return best
   }
@@ -117,7 +116,7 @@ export class SpaceView {
   dockSite (a, x, y) {
     const job = a && a.colony && a.colony.dockJob
     const S = SpaceView.DOCK_SITE
-    return !!job && job.ship === SpaceView.DOCK.name && x >= S.x0 && x < S.x1 && y >= S.y0 && y < S.y1
+    return !!job && job.ship === SpaceView.DOCK.name && Hotspots.inside({ x: S.x0, y: S.y0, width: S.x1 - S.x0, height: S.y1 - S.y0 }, x, y)
   }
 
   /**

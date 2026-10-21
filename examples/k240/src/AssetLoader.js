@@ -32,7 +32,7 @@ export class AssetLoader {
     for (const name of ['game', 'window']) fonts[name] = AssetLoader.font(fontTable[name], await f.picture('data/' + fontTable[name].sheet))
     const ilbmTable = await f.json('data/ilbm.json')
     const screens = {}
-    for (const name of AssetLoader.ILBM) screens[name] = { surface: await f.picture('data/ilbm/' + name + '.png'), palette: Palette.fromCSS(ilbmTable[name].colours), cycles: ilbmTable[name].cycles }
+    for (const name of AssetLoader.ILBM) screens[name] = { surface: await f.picture('data/ilbm/' + name + '.png'), palette: Palette.fromCSS(ilbmTable[name].colours) }
     const scenarios = await f.json('data/scenarios.json')
     const races = {}
     for (const [key, s] of Object.entries(scenarios)) {

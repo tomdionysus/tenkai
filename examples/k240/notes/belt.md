@@ -301,7 +301,7 @@ ships and units in the sector and in orbit. **a<n>data4.bin** (1928 bytes, raw, 
 | $2F4 | 64 + 2 + 5 records of 16 bytes: two chip pointers relocated by $2EC12 and two words (the alien's object pictures and animation) |
 | $768 | 32 bytes: a byte table (1,1,1,1,2,2,3,3,4,4,5,-6,-1,6,-3,7,5,4,3,2,1,0,-2,0...) the alien's ... |
 
-The AI parameters belong with the alien helper; `scenarios.json` keeps them as `headerWords` and `tables`.
+The AI parameters are read in `notes/aliens.md`; `scenarios.json` keeps them as `headerWords` and `tables`.
 
 ## The random events (F_c1de40, daily at midday)
 

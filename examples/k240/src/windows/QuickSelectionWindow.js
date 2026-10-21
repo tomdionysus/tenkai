@@ -6,7 +6,6 @@
 import { GameWindow } from '../GameWindow.js'
 
 // What a key with no asteroid shows (the program's own string, not among the texts)
-const NONE = '--- NONE ---'
 
 export class QuickSelectionWindow extends GameWindow {
   constructor ({ gui }) {
@@ -51,7 +50,7 @@ export class QuickSelectionWindow extends GameWindow {
       const a = slot === null || slot === undefined ? null : known.find((x) => x.slot === slot)
       const y = 70 + i * 10
       if (a) this.write(a.name, 96, y, { colour: QuickSelectionWindow.colour(a) })
-      else this.write(NONE, 96, y, { colour: 12 })
+      else this.write(GameWindow.NONE, 96, y, { colour: 12 })
     })
   }
 }

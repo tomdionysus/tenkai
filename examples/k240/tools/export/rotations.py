@@ -15,7 +15,7 @@ The rotation turns a quarter with the arrow keys (right +1, left -1) and the vie
 Provenance (notes/graphics.md): the order is not data in the image; F_c0ede8 builds it into $C24072 (561 words,
 cell offsets x 4) from the rotation at $C36E38 each time the view is set up, and both the drawing (F_c0ea30, the
 rock piles in F_c0e540) and the pointer's pick (F_c0f13e -> $C0F1E6, then F_c0eef2 / F_c0f372) go through it. The
-builder's four loops are reproduced here (the image holds zeros there; checked 2026-10-19 against the table dumped
+builder's four loops are reproduced here (the image holds zeros there; checked against the table dumped
 from the running original in each of the four rotations: identical). The facings
 are the table at $C271CC (8 bytes a rotation, read by F_c14f52); the sub-cell offsets are F_c14f52's four cases on
 the record's +$E / +$10 words.

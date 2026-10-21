@@ -4,6 +4,18 @@ What is known of the original's program, for whoever reads the listing next. Add
 with the trapdoor, Kickstart 1.3, booted by `tools/checks/original-commands.sh`). Never copy an address into
 ``: provenance stays here.
 
+## The disks
+
+Three AmigaDOS disks (OFS), the multi-language release. Disk 1 `s/startup-sequence` runs `loader`, `k240_1:intro`,
+then `k240_2:playk240`; disk 3 holds a hard disk installer. An OS game: it loads its files through AmigaDOS, so it
+runs in the kit's A500 emulator with a Kickstart.
+
+| Disk | Files |
+|---|---|
+| 1 | `loader` (hunk executable, also on disk 2), `intro` (hunk executable), `data1-3.bin` (the intro's data) |
+| 2 | `playk240` (hunk executable: code, data, chip data), `BLH`, `english.mgl`, `french.mgl`, `german.mgl` (the game's texts), `lang.mgl`, `tetra.mgl`, `hologram.mgl`, `scenario/planet1-6.mgl` and `alienp1-6.mgl`, `aliens/a1-a5data1-4` |
+| 3 | `shop1-6.mgl`, `outro1-3.mgl`, `wireplan.mgl`, `scitek.mgl`, `satpic.mgl`, `speech/*.MGL` (23 voice lines), the installer |
+
 ## Loading
 
 - `playk240` on disk 2: three hunks, loaded at code $C089A8 ($1A9DC bytes), data $C23390 ($170C8), chip $14C20

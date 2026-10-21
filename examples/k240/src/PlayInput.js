@@ -5,6 +5,7 @@
 // selection's asteroids, the arrows to turn the view, V the version. The pointer picks one of the view's places, then the cell the
 // view's rotation draws there.
 
+import { Hotspots } from '../../../index.js'
 import { AsteroidPainter } from './AsteroidPainter.js'
 import { MainView } from './MainView.js'
 
@@ -78,12 +79,9 @@ export class PlayInput {
     return null
   }
 
-  /** The buttons on the view: the slot button, then those taken out of the menus. */
+  /** The buttons on the view: the slot button, then those taken out of the menus (33 by 16, their edges included). */
   buttonAt (x, y) {
-    for (const b of this.view.extracted) {
-      if (b.icon && x >= b.x && x <= b.x + 32 && y >= b.y && y <= b.y + 15) return b
-    }
-    return null
+    return this.view.extracted.find((b) => b.icon && Hotspots.inside({ x: b.x, y: b.y, width: 33, height: 16 }, x, y)) || null
   }
 
   mouseDown (x, y, button) {
@@ -111,12 +109,12 @@ export class PlayInput {
     if (this.view.click === 'ships') {
       const I = MainView.IMPERIAL
       const P = MainView.PARKED
-      if (a.transporter && x >= I.x && x < I.x + I.w && y >= I.y && y < I.y + I.h) {
+      if (a.transporter && Hotspots.inside({ x: I.x, y: I.y, width: I.w, height: I.h }, x, y)) {
         this.open.window('oreTransportation', { imperial: true })
         return
       }
       const parked = (a.ships || []).find((s) => MainView.parked(s))
-      if (parked && x >= P.x && x < P.x + 80 && y >= P.y && y < P.y + 39) {
+      if (parked && Hotspots.inside({ x: P.x, y: P.y, width: 80, height: 39 }, x, y)) {
         this.open.shipOrders(parked)
         return
       }
@@ -198,9 +196,5 @@ export class PlayInput {
       case 'KeyP': this.commands.run(32); break
       case 'KeyV': this.open.version(); break
     }
-  }
-
-  static place (row, column) {
-    return AsteroidPainter.place(row, column)
   }
 }

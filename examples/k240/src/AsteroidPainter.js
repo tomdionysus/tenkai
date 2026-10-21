@@ -47,15 +47,6 @@ export class AsteroidPainter {
     for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) fn(r, c, AsteroidPainter.place(r, c))
   }
 
-  /** The cell under a point of the screen (the strip whose ground holds it), or null. */
-  static cellAt (x, y, rows, columns) {
-    const row = Math.floor((y - AsteroidPainter.TOP) / AsteroidPainter.ROW)
-    if (row < 0 || row >= rows) return null
-    const column = Math.floor((x - (row % 2 ? AsteroidPainter.CELL / 2 : 0)) / AsteroidPainter.CELL)
-    if (column < 0 || column >= columns) return null
-    return { row, column }
-  }
-
   /**
    * The still part: the stars and the rock body.
    * @param {IndexedSurface} frame
@@ -107,10 +98,5 @@ export class AsteroidPainter {
   race (buildings) {
     this.aliens = {}
     for (const [type, b] of Object.entries(buildings || {})) this.aliens[type] = b.picture
-  }
-
-  draw (frame, surface, rotation = 0) {
-    this.background(frame, surface, rotation)
-    this.cells(frame, surface, null, rotation)
   }
 }

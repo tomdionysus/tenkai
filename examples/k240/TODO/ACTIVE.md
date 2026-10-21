@@ -36,10 +36,8 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
 
 ## Layout
 
-- `notes/`: what was found in the original: `BRIEF.md` (the disks and how it starts), `program.md` (the program,
   its loader and records), `belt.md`, `rules.md`, `military.md`, `aliens.md`, `graphics.md`, `screens.md` (every
   window, the input, what stops the clock), `sound.md`, `checks.md` (the checks against the original and what is
-  not ported), `HELPERS.md` and `CLIENT.md` (briefings for helpers), and `program-names-*.txt` (the listing's names).
 - `tools/`: `mgl.py` (unpacks every `.mgl` with the game's own routine run in the kit's 68000 machine), `image.py`
   (relocates `playk240` into memory images), `export/` (the exporters writing `data/` by name), `checks/`
   (the way into the original, the draw logs and their comparison, the monte carlo, the client smoke, the soak,

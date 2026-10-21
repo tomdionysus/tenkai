@@ -2,7 +2,7 @@
 
 How playk240 draws what the player sees during play, the tables the pictures come from, and what the exporter
 (`tools/export/graphics.py`) writes. Addresses are the emulator's (chip hunk at $14C20, code/data from $C089A8);
-they stay here. Read 2026-10-19 from the listing, checked in the emulator (port 8081) and by recomposing the first
+they stay here. Read from the listing, checked in the emulator (port 8081) and by recomposing the first
 asteroid screen from the exported pictures (identical to the game's back buffer bar the building and 36 pixels of
 stars hidden under rock).
 
@@ -118,7 +118,7 @@ The exporter writes every picture as 8-bit indexed PNG sheets whose pixel values
   entry and the game's put back on exit by exactly five full screens: F_c0b51e the intelligence reports, F_c0b7fc
   the encoded message (outros), F_c0b98e the setup screen (with its load/save prompts), F_c0c3da Sci-Tek, F_c0d0e0
   the alien choice. Everything else, **every window and pop-up included**, the mission start (F_c0cb72), the
-  authorisation code and the play screens, uses the game's font. Checked pixel for pixel (2026-10-19): the colony
+  authorisation code and the play screens, uses the game's font. Checked pixel for pixel: the colony
   analysis title (ui-03) is the game's font; the alien description (ui-28, ui-29), the setup menu (ui-26) and
   Sci-Tek's menu (ui-31) are the bold font exactly. There is no third font: the "lower-case-looking" letters are
   the game font's M, N and W (drawn like m, n, w); the small labels on Sci-Tek's research pictures are part of the
@@ -149,7 +149,7 @@ The exporter writes every picture as 8-bit indexed PNG sheets whose pixel values
   get the fire marker (space entry 80) blinking over the building. Several alien strips have no name in their
   table (exported as `building<N>`): perhaps damaged forms.
 - The space types' labels (shipA-D, the explosions, the alien ship kinds) are by sight; which ship is a scout,
-  transporter or battleship is for the rules helper to tie to the object types.
+  transporter or battleship is tied to the object types in `notes/rules.md`.
 - Menu and window layouts (the window records at $C37248, $C3739E..., the button lists) are not exported; the
   pieces they are drawn from are.
 - The 4 rotations' per-type picture offsets in F_c14f52 (types $37, $38, $42, $43, $34, $44) are summarised, not

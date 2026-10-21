@@ -34,6 +34,15 @@ export class GameWindow extends IndexedScreen {
     return this.gui.text.text(n)
   }
 
+  /** The row shown for nothing chosen or nothing there. */
+  static get NONE () { return '--- NONE ---' }
+
+  /** How many of a kind of building (by its name in the rules) stand finished on the watched asteroid. */
+  built (name) {
+    const kind = this.gui.assets.rules.buildings[name]
+    return (this.state.watching.buildings || []).filter((b) => b.type === kind.id && !b.days).length
+  }
+
   /** On the stack, its buttons laid out, the time held. */
   show () {
     if (!this.open) this.gui.hold()

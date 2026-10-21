@@ -14,6 +14,7 @@ import { ClientAssembly } from '../../src/ClientAssembly.js'
 import { K240Client } from '../../src/K240Client.js'
 import { WINDOWS } from '../../src/windows/index.js'
 import { FULL_SCREENS } from '../../src/screens/index.js'
+import { AsteroidPainter } from '../../src/AsteroidPainter.js'
 import { ClientFiles } from './ClientFiles.mjs'
 import { HeadlessCanvas } from '../../../../index.js'
 
@@ -169,7 +170,7 @@ export class ClientSmoke {
       this.doing = 'clicking buildings in rotation ' + rotation
       const a = this.state.watching
       for (const b of (a && a.buildings) || []) {
-        const p = this.parts.input.constructor.place(b.cells[0][0], b.cells[0][1])
+        const p = AsteroidPainter.place(b.cells[0][0], b.cells[0][1])
         await this.click(p.x + 8, p.y - 2)
         await this.closeAll()
       }

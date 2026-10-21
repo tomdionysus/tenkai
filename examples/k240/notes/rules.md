@@ -6,7 +6,7 @@ texts into `data/texts.json`, `french.json`, `german.json`). Addresses are the e
 Literal reference functions for the intricate parts are in `tools/reference/` (`random.mjs`, `colonyDay.mjs`,
 `buildingsDay.mjs`, `market.mjs`). Names of routines and variables: `notes/program-names-rules.txt`.
 
-Related exports by the other helpers: `data/belt.json` (the belt, the clock's other counters, the random
+Related exports: `data/belt.json` (the belt, the clock's other counters, the random
 events, comets) and `data/scenarios.json` (the races, their scenario files: the alien buildings and ships).
 
 **Checked against the running original** (session on 8082, scenario 1, the starting CPU colony, days 29 to 69 of

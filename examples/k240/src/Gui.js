@@ -15,7 +15,9 @@ export class Gui {
    * @param {TextPainter} options.text
    * @param {SoundPlayer} options.sounds (optional)
    */
-  constructor ({ engine, session, assets, art, text, sounds = null }) {
+  constructor ({ engine, session, assets, art, text, sounds = null, page = null }) {
+    /** The page's globals (a Tenkai Page), for its random; null in the Node checks. */
+    this.page = page
     this.engine = engine
     this.session = session
     this.assets = assets
@@ -44,6 +46,11 @@ export class Gui {
     p.load(palettes.game.colors, 0, 31)
     p.load(palettes.window.colors, 0, 15, 32)
     return p
+  }
+
+  /** A random fraction, 0 up to 1: the page's (Math.random where the page is a check's stand-in). */
+  fraction () {
+    return this.page && this.page.fraction ? this.page.fraction() : Math.random()
   }
 
   /** A window or screen opened over the view: the belt's time held while any is (one player; never when several). */

@@ -3,7 +3,7 @@
 // palette, painted afresh each frame); shown while `shown()` says (the game's phase) or while opened. Text may come
 // a letter a frame on a Tenkai Typewriter, as the original's writes.
 
-import { IndexedScreen, Typewriter } from '../../../index.js'
+import { IndexedScreen, Typewriter, Hotspots } from '../../../index.js'
 
 export class FullScreen extends IndexedScreen {
   /**
@@ -23,6 +23,8 @@ export class FullScreen extends IndexedScreen {
     this.art = art
     this.frames = 0
     this.typewriter = new Typewriter()
+    // The text menus' choices (screens.json textMenus) as hotspots, a set a menu, made as a menu is first asked
+    this.menus = {}
   }
 
   get state () {
@@ -72,11 +74,14 @@ export class FullScreen extends IndexedScreen {
     this.typewriter.tick(total)
   }
 
-  /** The choice of a text menu (screens.json textMenus) under a point, or null. */
+  /** The choice of a text menu (screens.json textMenus) under a point, or null; the rectangles' edges are inside. */
   choice (menu, x, y) {
-    const m = this.gui.layout.textMenus[menu]
-    const c = m.choices.find((c) => x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1)
-    return c ? c.choice : null
+    if (!this.menus[menu]) {
+      const spots = this.menus[menu] = new Hotspots()
+      for (const c of this.gui.layout.textMenus[menu].choices) spots.add({ box: { x: c.x0, y: c.y0, width: c.x1 - c.x0 + 1, height: c.y1 - c.y0 + 1 }, choice: c.choice })
+    }
+    const spot = this.menus[menu].at(x, y)
+    return spot ? spot.choice : null
   }
 
   /** A click on the screen (in its own coordinates): override; true when taken. */

@@ -21,8 +21,6 @@ export class WindowArt {
     this.dark = new Array(256).fill(0).map((_, n) => WindowArt.DARK + (n & 15))
   }
 
-  static get TILE () { return [16, 8] }
-
   // The inside tile: the view shows through it, darkened
   static get INSIDE () { return 25 }
   // Where the darkened colours start in a window's palette

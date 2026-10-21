@@ -5,6 +5,7 @@
 // there (or takes off what is there); 25 steps how many to build, 24 the page, 41 clears, 36/35 the kind; EXIT
 // orders them. A subclass gives the kinds, how many at most, what may be fitted and the order sent.
 
+import { Hotspots } from '../../../../index.js'
 import { GameWindow } from '../GameWindow.js'
 import { ShipCatalogue } from '../ShipCatalogue.js'
 import { ShipPlan } from '../ShipPlan.js'
@@ -86,7 +87,7 @@ export class ShipDesignWindow extends GameWindow {
     const pieces = ShipDesignWindow.EQUIPMENT
     for (let i = 0; i < pieces.length; i++) {
       const [px, py] = pieces[i]
-      if (x >= px && x < px + 24 && y >= py - 32 && y < py) {
+      if (Hotspots.inside({ x: px, y: py - 32, width: 24, height: 32 }, x, y)) {
         const n = i + this.page * 8
         this.chosen = this.offered(n) ? n : -1
         if (this.chosen >= 0) this.gui.effect(4)

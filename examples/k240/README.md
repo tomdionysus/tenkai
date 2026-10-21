@@ -10,15 +10,14 @@ its `.mgl` files, and checked against the original running in the Amiga kit's em
 
 The original is copyrighted and is not in this repository. `original/` (the three disk images), `build/` (what is
 extracted or built from them) and `listings/` (the program's disassembly) are git-ignored, as a `reference/` folder
-would be: they must never be committed or published. The remake needs the user's own copy of the disks.
+would be: they must never be committed or published. The remake needs your own copy of the disks.
 
 ## Getting the data out of the original
 
 Put the three disk images in `examples/k240/original/` as `K240 (1994)(Gremlin)(M3)[cr PDX](Disk 1 of 3).adf`,
-`(Disk 2 of 3)` and `(Disk 3 of 3)`. The tools use the Amiga kit (its Python venv, `adf.py`, `hunk.py`, the A500
-emulator `native/a500` with `~/Amiga/Kickstart 1.3.rom`, `AddressLint.mjs`), which they name as `../../tools/amiga`.
-That path no longer exists beside this folder: the kit is at `tools/amiga` in the repository root
-(`../../tools/amiga` from `examples/k240`), so either put a symlink or point the scripts at it before running them.
+`(Disk 2 of 3)` and `(Disk 3 of 3)`. The tools use the Amiga kit at `tools/amiga` in the repository root (its Python venv,
+`adf.py`, `hunk.py`, the A500 emulator `native/a500` with `~/Amiga/Kickstart 1.3.rom`, `AddressLint.mjs`), as
+`../../tools/amiga` from this folder.
 
 ```
 cd examples/k240
@@ -44,13 +43,14 @@ node server/index.mjs 8081 127.0.0.1                 # the page at http://127.0.
 The server takes a port and a host, `--players <n>` (default 1: the original's single player; with several the
 belt's time is never held and a player's seat is kept under their name, each page joining as `?name=Ann`) and
 `--resume build/saves/server-<port>.json` (the game saved when the server last stopped; it saves on SIGINT, SIGTERM
-and SIGUSR2). Port 8080 is the user's own server; checks use 8081-8085.
+and SIGUSR2). Port 8080 is the server's usual port; the checks use 8081-8085.
 
 Checks: `npm test` runs the specs; `sh tools/checks/gates.sh`
 runs everything (specs, lint, the address lint, the exporters' rerun, the bundle, the monte carlo of every race,
 the client played in Node, two pages on one server, the soak; logs in `build/gates/`). The checks against the
 original (`tools/checks/original-*.sh`, `original-draws.mjs`, `monte-original.mjs`, `session.mjs`) need the disks
-and the kit's emulator.
+and the kit's emulator. `node tools/checks/client-smoke.mjs` plays the page in Node (every key, click, window
+and screen), `client-several.mjs` two pages on one server, `soak.mjs` minutes of play.
 
 ## Controls
 
@@ -87,10 +87,34 @@ Return.
 
 ## Layout
 
-- `notes/`: what was found in the original (the program, the belt, the rules, the military, the aliens, graphics,
-  the screens and input, sound, the checks); `tools/`: the unpacker and relocator, the exporters, the checks, the
-  reference functions; ``: the game, the shared decoders, the server kit, the client, the data; `spec/`: the
-  specs; `TODO/`: the plan (`ACTIVE.md`) and the record of what was done and found (`COMPLETED.md`).
+- `notes/`: the original read (the program, the belt, the rules, the military, the aliens, graphics, the screens
+  and input, sound, the checks); `tools/`: the unpacker and relocator, the exporters, the checks, the reference
+  functions; `server/`: the composition root on Tenkai's server kit and the game (`server/game/`); `common/`: the
+  data's readers, shared by both sides; `src/`: the client; `data/`: the exported data; `spec/`: the specs;
+  `TODO/`: `ACTIVE.md` and `COMPLETED.md`.
+
+## The client's shape
+
+- `src/main.js` makes the Page, the `ClientAssembly` and the `K240Client` (the engine) and starts it; the assembly
+  builds every part and joins the server (Tenkai's Assembly).
+- `Gui` is what every screen and window shares: the engine, the session with the server, the assets, the painters
+  (`WindowArt`, `TextPainter`, `TextBlock`, `Pictures`), the sounds, the message line, and the belt's time held
+  while something modal is open (`hold`, `release`).
+- A window is a class in `src/windows/` extending `GameWindow` (a modal Tenkai `IndexedScreen` with its own
+  320 x 200 surface), laid out from its descriptor in `data/screens.json` (`windows.<name>`: title, body and bar
+  frames, icon buttons as Tenkai `Buttons`). It gives `openWith(options)` (what it is about, then `this.show()`),
+  `acts()` (`{ icon: () => ... }` for its bar; EXIT, 10, closes by default), `content(surface)` (the body:
+  `this.gui.blocks.draw(surface, '<textBlock>', values)` runs one of the original's text blocks, `this.write`,
+  `this.number`, `BarPatterns.draw` the bar gauges, `this.gui.pictures.draw` with `map: this.gui.art.upWindow`),
+  `press(x, y)` and `right(x, y)` for presses in the body, `key(code)`; `this.state` is the server's view
+  (`server/game/WorldView.js`), `this.session.act({ type, ... })` an order (`server/game/Orders.js`). Windows are
+  registered by name in `src/windows/index.js`.
+- A full screen (the setup, the alien choice, Sci-Tek, intelligence, the spy map, the outros) extends `FullScreen`
+  (an `IndexedScreen` with a picture, text typed on a Tenkai `Typewriter`, and a text menu's choices as hotspots);
+  the pause and the version line are `HeldScreen`s (plain Tenkai `Screen`s that hold the time). Both are registered
+  in `src/screens/index.js`.
+- `tools/checks/look.mjs` and `look-window.mjs` draw the view, a window or a screen in Node with the client's own
+  painters, to set beside the original's shots in `build/screens/`.
 
 ## Credits
 

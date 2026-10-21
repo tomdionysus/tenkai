@@ -12,11 +12,11 @@ export class ClientFiles {
   static get root () { return root }
 
   json (file) {
-    return JSON.parse(fs.readFileSync(path.join(root, 'remake', file), 'utf8'))
+    return JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
   }
 
   picture (file) {
-    const n = Png.numbers(path.join(root, 'remake', file))
+    const n = Png.numbers(path.join(root, file))
     return new IndexedSurface({ width: n.width, height: n.height, transparent: true, pixels: n.pixels })
   }
 }

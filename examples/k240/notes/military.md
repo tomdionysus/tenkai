@@ -7,7 +7,7 @@ they stay here and in `notes/program-names-military.txt`, never in ``. The data 
 calculations have literal reference functions in `tools/reference/military/*.mjs`.
 
 The costs, ores and build days of ships, weapons and missiles are also in `data/rules.json` (the rules
-helper reads the same tables); `military.json` adds what fighting needs.
+`notes/rules.md` reads the same tables); `military.json` adds what fighting needs.
 
 Text numbers below are the game's own (1-based, `data/texts.json`). The brief's numbers were one off in
 places: the ship orders are texts 174-183, the fleet window 211-216, the large alien ship 536-537, the ghost fleet
@@ -182,7 +182,7 @@ next random numbers too). A one-ship list gives that ship. Damage `d`; if the ta
 1`; for the aliens' shots, if the target's warp shield is on, `d = 1`. Armour -= d; at 0 or less the target's verb
 becomes 13 (explode, `F_c16f26`) and it is removed (its fleet's losses $1B + 1).
 
-The random numbers (`F_c095b4`, `rand(n)`) are the game's one generator (another helper's: notes on the random).
+The random numbers (`F_c095b4`, `rand(n)`) are the game's one generator (`notes/belt.md`).
 
 ### Space battles
 
@@ -399,7 +399,7 @@ The comet (texts 558, 72): a missile at the comet that arrives within 4 destroys
 | CONSTRUCTION YARD (26), LANDING PAD (27) | above |
 | C.P.U. (21) | counts down $2D2, $2D4, $2D6 |
 | GRAVITY NULLIFIER (13) | clears bit 2 of $59 when $2CE >= 3 |
-| MINE, DEEP BORE MINE, SEISMIC PENETRATOR, ASTEROID ENGINES | the economy's (rules helper) |
+| MINE, DEEP BORE MINE, SEISMIC PENETRATOR, ASTEROID ENGINES | the economy's (`notes/rules.md`) |
 
 Turrets stop while the power shortfall $2CE >= 13. The aliens' turrets: aliens.md.
 

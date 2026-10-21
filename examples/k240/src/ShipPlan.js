@@ -2,6 +2,7 @@
 // kind's wire plan at (16, 8), the equipment chosen drawn on its hardpoints, the ship itself top right, and the
 // numbers the windows write beside it (armour with the shields, speed, days, ores, costs).
 
+import { Hotspots } from '../../../index.js'
 import { ShipCatalogue } from './ShipCatalogue.js'
 
 export class ShipPlan {
@@ -53,7 +54,7 @@ export class ShipPlan {
     const list = this.hardpoints(name)
     for (let i = 0; i < list.length; i++) {
       const [hx, hy] = list[i]
-      if (x >= hx + 4 && x < hx + 28 && y >= hy - 12 && y < hy + 20) return i
+      if (Hotspots.inside({ x: hx + 4, y: hy - 12, width: 24, height: 32 }, x, y)) return i
     }
     return -1
   }

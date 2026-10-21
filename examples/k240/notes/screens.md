@@ -1,7 +1,7 @@
 # The screens, windows and controls
 
 What the player sees and does in the original, for a client rebuilt pixel for pixel. Read from the listing and played
-in the emulator (2026-10-19). The layouts themselves are exported by `tools/export/screens.py` into
+in the emulator. The layouts themselves are exported by `tools/export/screens.py` into
 `data/screens.json` (the window descriptors, frames, text blocks, button lists and hit boxes read from the
 program image; the code's fixed text positions listed by hand there, each checked against its instruction). Text
 numbers are english.mgl's, as `data/texts.json` keys them (557 is GAME PAUSED.; the brief's 150-152 and 160 are
@@ -25,7 +25,7 @@ file where they matter); `build/` is not committed, so what matters is written h
 - **Frames**: every window, title bar, button bar and pop-up is a map of 16 x 8 tiles (tile string: 1 top left,
   2 top right, 3 top, 4 bottom, 5 bottom left, 6 bottom right, 7 left, 8 right, 25 inside (black), 0 nothing, `$FD n`
   a run of inside tiles, `$FE` next row, `$FF` end). The tiles' pictures (4 planes and a mask, `$60` bytes each, at
-  chip `$15AA6`) are the graphics helper's. A frame's size is its tile string's, not the descriptor's width (which
+  chip `$15AA6`) are in `notes/graphics.md`. A frame's size is its tile string's, not the descriptor's width (which
   bounds the area saved and cleared). In JSON: `frames` (rows of tile numbers) and each placed frame's
   `frameX/frameY/frameWidth/frameHeight`.
 - **Icon buttons**: one number is both the picture and the button. Ids 1-50 are 32 x 15 (4 planes + mask, `$F0`
@@ -420,7 +420,7 @@ report, authorisation. The long session's way: set the funds in the colony analy
 command centre slot) and a click on free ground, run 25000 frames clicking EXIT (245, 68) / (278, 12) whenever the
 window flag (`$C36E0C`) is set.
 
-## The windows set beside the original (2026-10-19)
+## The windows set beside the original
 
 The windows the first screen does not reach were shot from one emulator session (the boot of `original-commands.sh`,
 then the commands over HTTP as `session.mjs` takes them) with a check's patch instead of a long play, all on the first
@@ -447,28 +447,12 @@ asteroid (slot 0, record `$C53690`) of the scripted boot's game, from day 29:
   the same), the window opened with the same building and the same clicks. Compared pixel by pixel (both RGB; the
   dimmed view behind ignored), then by eye on 2x crops.
 
-What matched as it was: satellite construction (both states), the ore teleporter (no destination), the command
-centre (market and transport locations, both bars), the ore transportation, the ship orders' layout and bar, the
-information window, missile control's frame, rows, bars and counts.
-
-What differed and was changed (the exporter where the data was missing, else the client):
-
-- Every centred text was a pixel left of the original's when the text's width was odd: the original halves the
-  width and the text's width separately (`TextPainter`).
-- Engineering and weaponeering: the names centred 16 pixels too far left and the descriptions wrapped 36 too wide
-  (the callers' shift and indent, now exported as `centreShift` / `wrapIndent` and used by `TextBlock`); the gravity
-  nullifier's indent likewise.
-- The ship yard's block (`$C39270`) was not exported (the exporter's plain-string slice was wrong, and its values had
-  no names); the remake had drawn a guess (with a BUILDING line, the ores the other way round, other places). Now
-  exported as `shipYard`, drawn by `ShipDesignWindow` (the space dock's order and ships too); `TextBlock` draws the
-  pen position and plain strings; the `yard.*` names now say what each is (the queue window's values renamed).
-- Missile control showed accuracy 0 with no target: the original keeps one accuracy, 100 until a target is picked.
-- The ship inventory's counts "0/0": the original's "%3d/%2d".
-- The asteroid engines: the asteroid picture over the dial was missing (exported as the window's `picture`), and the
-  held course's dashes were a pixel off.
-- The ship orders: the orders were orange; the original's are white.
-- The security report: one free layout; now the five incidents' blocks (exported), the label white and the name
-  yellow, the text wrapped at the block's width.
+Exported for them: the centred texts' shift (`centreShift`) and the descriptions' indent (`wrapIndent`, used by
+`TextBlock`), the ship yard's block (`shipYard`, drawn by `ShipDesignWindow`: the space dock's order and ships too,
+with the pen position and plain strings), the asteroid engines' picture, the security report's five incidents'
+blocks. `TextPainter` centres as the original does (the width and the text's width halved separately). Missile
+control keeps one accuracy, 100 until a target is picked; the ship inventory's counts are "%3d/%2d"; the ship
+orders are white. Every window named above matches its shot pixel for pixel.
 
 Still different: the view behind the windows (the remake's ground tiles, building pictures and the parked
 transporter differ in places, and the slot box under a strip is not dimmed as the original's is); the remake has no

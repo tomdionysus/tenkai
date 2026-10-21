@@ -28,7 +28,7 @@ export class MissileControlWindow extends GameWindow {
 
   /** What shows with no target (the program's own string, not among the texts). */
   static get NONE () {
-    return '--- NONE ---'
+    return GameWindow.NONE
   }
 
   get colony () {
@@ -48,11 +48,6 @@ export class MissileControlWindow extends GameWindow {
     this.show()
   }
 
-  /** Completed buildings of a kind on the asteroid. */
-  built (name) {
-    const kind = this.gui.assets.rules.buildings[name]
-    return (this.state.watching.buildings || []).filter((b) => b.type === kind.id && !b.days).length
-  }
 
   /** All of a warhead there is: in store and already loaded. */
   total (i) {

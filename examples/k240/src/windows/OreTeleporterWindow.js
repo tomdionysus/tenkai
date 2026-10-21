@@ -21,7 +21,7 @@ export class OreTeleporterWindow extends GameWindow {
 
   /** What shows with no destination (the program's own string, not among the texts). */
   static get NONE () {
-    return '--- NONE ---'
+    return GameWindow.NONE
   }
 
   /** From the building (no destination yet), or again after the belt map (`picked`: the asteroid clicked). */

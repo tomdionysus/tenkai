@@ -35,7 +35,7 @@ export class SetupScreen extends FullScreen {
     if (this.note) {
       this.gui.text.draw(s, this.text(this.note), 16, 32, { font, colour, window: true })
     } else if (!this.starting && !this.state.scenario) total += this.type(s, this.text(69), 16, 32, { font, colour, window: true, from: total })
-    if (this.frames % this.code.advert.everyFrames === 0) this.advert = this.code.advert.texts[Math.floor(Math.random() * this.code.advert.texts.length)]
+    if (this.frames % this.code.advert.everyFrames === 0) this.advert = this.code.advert.texts[Math.floor(this.gui.fraction() * this.code.advert.texts.length)]
     if (this.advert && this.frames > 120) this.gui.text.draw(s, this.text(this.advert), 16, 40, { font, colour, window: true })
     this.tick(total)
     if (this.frames > 60) this.gui.text.draw(s, this.text(593), 16, 182, { font, colour, window: true })

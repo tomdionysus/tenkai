@@ -57,11 +57,6 @@ export class WeaponeeringWindow extends GameWindow {
     }
   }
 
-  /** Completed buildings of a kind on the asteroid. */
-  built (name) {
-    const kind = this.gui.assets.rules.buildings[name]
-    return (this.state.watching.buildings || []).filter((b) => b.type === kind.id && !b.days).length
-  }
 
   content (s) {
     const c = this.colony

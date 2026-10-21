@@ -27,7 +27,6 @@ export class FleetsWindow extends GameWindow {
   // The orders' icons and their texts (the order's description, 212 + state)
   static get ORDERS () { return { 52: 'deploy', 53: 'attack', 54: 'intercept', 55: 'guard' } }
   static get TEXTS () { return { deploy: 213, attack: 214, intercept: 215, guard: 216 } }
-  static get NONE () { return '--- NONE ---' }
   static get PROMPTS () { return { asteroid: 103, fleet: 311 } }
   // How near (on the belt map) a click must be to an enemy fleet
   static get REACH () { return 12 }
@@ -187,7 +186,7 @@ export class FleetsWindow extends GameWindow {
     let position = this.named(watched)
     if (f.at !== null) position = this.named(f.at)
     else if (f.ships.length) position = this.text(555)
-    let destination = FleetsWindow.NONE
+    let destination = GameWindow.NONE
     if (f.state === 'intercept') destination = this.text(556)
     else if ((f.state === 'deploy' || f.state === 'attack') && f.destination !== null) destination = this.named(f.destination)
     const said = this.said || FleetsWindow.TEXTS[f.state] || 0

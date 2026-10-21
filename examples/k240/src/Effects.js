@@ -27,7 +27,7 @@ export class Effects {
         // A colony's buildings blown up come with the frame and sound the server drew (none for all but a building's first cell)
         this.list.push({ picture: 'explosion', cell: h.cell, height: h.height || 0, frame: h.frame || 0, frames: 8 })
         if (h.sound) this.gui.effect(h.sound)
-        else if (h.sound === undefined) this.gui.effect(Effects.EXPLOSIONS[Math.floor(Math.random() * 4)])
+        else if (h.sound === undefined) this.gui.effect(Effects.EXPLOSIONS[Math.floor(this.gui.fraction() * 4)])
         break
       case 'hit':
         this.list.push({ picture: 'sparkle', cell: h.cell, height: h.height || 0, frame: 0, frames: 4 })
