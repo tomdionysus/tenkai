@@ -37,8 +37,8 @@ Every frame of the ripped character sheets is a PNG of its own in `assets/frames
 `[N, 'mirror']` for a frame drawn facing the other way, `[N, dx, dy]` to move it from where its feet put it.
 `tools/build_atlases.py` packs every frame they use, and the screen pieces, into one picture, `data/sprites.png`;
 `data/atlases.json` gives each frame's rectangle and its offset from the character's feet (or, standing and moving,
-from under the shoulders), and each animation as a list of frame indexes. The game draws a frame by its rectangle
-(`src/CharacterSheets.js`). To change an animation, edit its
+from under the shoulders), and each animation as a list of frame indexes. The characters' sheets are Tenkai `Sheet`s of packed
+frames (`src/CharacterSheets.js`). To change an animation, edit its
 numbers and run the builder (a second; it needs Pillow and numpy):
 
 ```

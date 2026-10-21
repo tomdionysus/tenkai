@@ -68,3 +68,17 @@ describe('Sheet', () => {
     expect(sheet.info([1, 0], { solid: false })).toEqual({ flat: false, elevation: 24, stand: 0, solid: false })
   })
 })
+
+describe('Sheet packed frames', () => {
+  it('should draw a frame by its rectangle at its offset', () => {
+    const image = { width: 100, height: 50 }
+    const sheet = new Sheet({ image, frames: [[0, 0, 10, 20, 2, 3], [10, 0, 30, 8]], anchor: [5, 20], clips: { go: { frames: [[1, 0], [0, 0]] } } })
+    expect(sheet.source([1, 0])).toEqual([10, 0, 30, 8])
+    expect([sheet.tileWidth, sheet.tileHeight, sheet.columns, sheet.rows]).toEqual([30, 20, 2, 1])
+    const calls = []
+    sheet.draw({ drawImage (...a) { calls.push(a) } }, [0, 0], 100, 200)
+    sheet.draw({ drawImage (...a) { calls.push(a) } }, [1, 0], 0, 0)
+    expect(calls).toEqual([[image, 0, 0, 10, 20, 102, 203, 10, 20], [image, 10, 0, 30, 8, 0, 0, 30, 8]])
+    expect(sheet.clip('go').frames).toEqual([[1, 0], [0, 0]])
+  })
+})

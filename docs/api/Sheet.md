@@ -41,6 +41,7 @@ the constructor: `new Sheet(Object.assign({ image }, tileset))`, after
 | `tileWidth`, `tileHeight` | the whole image | The size of a tile. |
 | `offsetX`, `offsetY` | `0` | Pixel position of the first tile in the image. |
 | `spacing` | `0` | Pixels between neighbouring tiles. |
+| `frames` | none | Packed frames instead of a grid: each `[x, y, width, height, offsetX, offsetY]`, the rectangle in the image and where its top left goes from the tile's origin; tile `[n, 0]` is frame n. A frame's picture is only its opaque part, so a sheet packs tightly; the offset puts it where it belongs about the anchor. |
 | `anchor` | `[0, 0]` | `[x, y]` within a tile that entity positions refer to. It may lie outside the tile. |
 | `clips` | none | Named animation clips (see `addClip`). |
 | `tiles` | none | Tile descriptions keyed `"column,row"` (see `info`). |
@@ -55,7 +56,7 @@ Tile `[c, r]` is the rectangle at
 |----------|---------|
 | `element` | The image element. |
 | `tileWidth`, `tileHeight`, `anchor` | As given. |
-| `columns`, `rows` | How many tiles fit across and down the image. |
+| `columns`, `rows` | How many tiles fit across and down the image (with `frames`, how many frames, and 1). |
 | `clips`, `tiles`, `objects` | As given; clips are normalised by `addClip`. |
 
 ## Methods
