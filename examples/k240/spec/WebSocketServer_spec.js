@@ -1,12 +1,12 @@
 // From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
 /* global WebSocket */
 import http from 'http'
-import { GameServer } from '../remake/server/GameServer.js'
+import { GameServer } from '../server/GameServer.js'
 import { GameClient } from '../../../index.js'
-import { GameState } from '../remake/src/GameState.js'
-import { Place } from '../remake/src/Place.js'
-import { WebSocketServer } from '../remake/server/WebSocketServer.js'
-import { WebSocketConnection } from '../remake/server/WebSocketConnection.js'
+import { GameState } from '../common/GameState.js'
+import { Place } from '../common/Place.js'
+import { WebSocketServer } from '../server/WebSocketServer.js'
+import { WebSocketConnection } from '../server/WebSocketConnection.js'
 
 describe('WebSocketServer (Node)', () => {
   const until = (test) => new Promise((resolve) => {

@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs'
-import { GameData } from '../remake/src/GameData.js'
-import { K240Game } from '../remake/game/K240Game.js'
+import { GameData } from '../common/GameData.js'
+import { K240Game } from '../server/game/K240Game.js'
 
-const data = GameData.read((f) => readFileSync(new URL('../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'))
 const hex = (bytes) => bytes.map((b) => b.toString(16).padStart(2, '0')).join('')
 
 // The original's own draws (notes/checks.md: tools/checks/original-draws.mjs and compare-draws.mjs)

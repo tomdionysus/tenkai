@@ -3,12 +3,12 @@ tools/checks/original-commands.sh): the code at $C089A8, the data at $C23390, th
 listing's addresses are the ones traces and probes see. Writes build/image/slow.bin (the code and data, from
 $C089A8) and build/image/chip.bin (the chip data, from $14C20).
 
-    ../amiga-tools/.venv/bin/python -I tools/image.py [build/disks/2/playk240]
+    ../../tools/amiga/.venv/bin/python -I tools/image.py [build/disks/2/playk240]
 """
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../amiga-tools/tools'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../../tools/amiga/tools'))
 import kitpath  # noqa: E402,F401
 from hunk import parse  # noqa: E402
 

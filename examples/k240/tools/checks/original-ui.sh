@@ -106,7 +106,7 @@ ui () {
 
 if [ -n "$PRINT" ]; then ui; exit 0; fi
 
-KIT=$HERE/../amiga-tools/native/a500
+KIT=$HERE/../../tools/amiga/native/a500
 ROM="$HOME/Amiga/Kickstart 1.3.rom"
 A=$HERE/build/a500
 mkdir -p "$OUT" "$A"

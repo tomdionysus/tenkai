@@ -8,7 +8,7 @@ Three AmigaDOS disks (OFS, DOS bootblocks), the PDX crack of the multi-language 
   `BLH`. Disk 3 has a hard disk install (`Installer`, `Install-k240`, its startup `k240` assigning `k240_1:` to
   `k240_3:` to one folder). `idfile` on disks 1 and 2: "Hard disk ID file".
 - An OS game: it loads files through AmigaDOS, so it runs in the kit's A500 emulator with a real Kickstart
-  (`../amiga-tools/native/a500`, `docs/09-a500-kickstart.md`), not the bare machine of the trackloaded games.
+  (`../../tools/amiga/native/a500`, `docs/09-a500-kickstart.md`), not the bare machine of the trackloaded games.
 
 ## Files
 

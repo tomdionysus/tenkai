@@ -9,14 +9,14 @@
 //   node --expose-gc tools/checks/soak.mjs [days 200] [seed 4242]
 import fs from 'fs'
 import { GameClient } from '../../../../index.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
-import { GameServer } from '../../remake/server/GameServer.js'
-import { LocalSocket } from '../../remake/server/LocalSocket.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
+import { GameServer } from '../../server/GameServer.js'
+import { LocalSocket } from '../../server/LocalSocket.js'
 
 const days = Number(process.argv[2] || 200)
 const seed = Number(process.argv[3] || 4242)
-const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
 const game = new K240Game({ data, seed, players: 4 })
 const server = new GameServer({ state: game })
 const PLAN = ['LIVING QUARTERS', 'SOLAR PANEL', 'LIFE SUPPORT', 'HYDROPONICS', 'HYDRATION PLANT', 'STORAGE FACILITY', 'MINE', 'SOLAR GENERATOR', 'RESIBLOCK', 'POWER STORE', 'WEAPONS FACTORY']

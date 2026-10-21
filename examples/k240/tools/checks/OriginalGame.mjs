@@ -4,7 +4,7 @@
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { A500 } from '../../../amiga-tools/js/A500.mjs'
+import { A500 } from '../../../../tools/amiga/js/A500.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -22,7 +22,7 @@ const linked = (n) => {
 export class OriginalGame {
   constructor ({ log = () => {} } = {}) {
     this.a500 = new A500({
-      binary: path.resolve(root, '../amiga-tools/native/a500/a500'),
+      binary: path.resolve(root, '../../tools/amiga/native/a500/a500'),
       rom: path.join(process.env.HOME, 'Amiga/Kickstart 1.3.rom'),
       disks: [disk(1), disk(2)],
       log

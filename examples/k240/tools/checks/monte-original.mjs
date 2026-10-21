@@ -16,8 +16,8 @@ import { OriginalRun } from './OriginalRun.mjs'
 import { OriginalAliens } from './OriginalAliens.mjs'
 import { OriginalPlayer } from './OriginalPlayer.mjs'
 import { PlayActions } from './PlayActions.mjs'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
 
 const [out, runs = '8', days = '260', first = '0', every = '5'] = process.argv.slice(2)
 if (!out) {
@@ -28,7 +28,7 @@ fs.mkdirSync(out, { recursive: true })
 // Where the belt's layout draws its first number (the player's region): the state then is the run's seed
 const LAYOUT_DRAW = 0xc0aa52
 const play = process.env.PLAY ? JSON.parse(fs.readFileSync(process.env.PLAY, 'utf8')) : null
-const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
 
 /**
  * The play for a run: its buildings but those whose cell is on the C.P.U. or just above it (a click there would open
@@ -62,7 +62,7 @@ for (let k = Number(first); k < Number(first) + Number(runs); k++) {
     // (The log is written as the draw is reached, before a seed is put in)
     const state = seeded ? seed.toString(16).padStart(6, '0') : fs.readFileSync(log, 'utf8').trim().split('\n')[0].split(' m ')[1].slice(2)
     const aliens = new OriginalAliens(run)
-    const player = new OriginalPlayer(run, JSON.parse(fs.readFileSync(new URL('../../remake/data/rules.json', import.meta.url))).quickKeys)
+    const player = new OriginalPlayer(run, JSON.parse(fs.readFileSync(new URL('../../data/rules.json', import.meta.url))).quickKeys)
     const runPlay = playFor(state)
     const actions = new PlayActions(runPlay)
     const lines = [JSON.stringify({ delay, state, play: runPlay })]

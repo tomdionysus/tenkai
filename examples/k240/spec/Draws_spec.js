@@ -1,10 +1,10 @@
 import { readFileSync } from 'fs'
-import { Random } from '../remake/src/Random.js'
-import { RandomEvents } from '../remake/game/RandomEvents.js'
-import { Combat } from '../remake/game/Combat.js'
+import { Random } from '../common/Random.js'
+import { RandomEvents } from '../server/game/RandomEvents.js'
+import { Combat } from '../server/game/Combat.js'
 
-const belt = JSON.parse(readFileSync(new URL('../remake/data/belt.json', import.meta.url)))
-const military = JSON.parse(readFileSync(new URL('../remake/data/military.json', import.meta.url)))
+const belt = JSON.parse(readFileSync(new URL('../data/belt.json', import.meta.url)))
+const military = JSON.parse(readFileSync(new URL('../data/military.json', import.meta.url)))
 
 /** A generator that notes the n of every draw. */
 const noting = (seed) => {

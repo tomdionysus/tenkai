@@ -7,8 +7,8 @@
 //   node tools/checks/monte-remake.mjs <out-dir> [days 260] [every 5]      (a run for each original-<k>.jsonl there)
 import fs from 'fs'
 import path from 'path'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
 import { PlayActions } from './PlayActions.mjs'
 
 const [out, days = '260', every = '5'] = process.argv.slice(2)
@@ -16,7 +16,7 @@ if (!out) {
   console.log('usage: monte-remake.mjs <out-dir> [days] [every]')
   process.exit(2)
 }
-const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
 
 /** The aliens' facts in the remake, as OriginalAliens gives them for the original. */
 const facts = (world) => {

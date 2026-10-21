@@ -39,7 +39,7 @@
   `sound.md`, `checks.md`) with the listing's names in `notes/program-names-*.txt`.
 - The data: `tools/mgl.py` runs the game's own unpacking routine in the kit's 68000 machine on every `.mgl` (all 48
   named by the file tables unpack to the length the tables give); the exporters in `tools/export/` (pictures,
-  sounds, graphics, rules, belt, military, screens, rotations) write everything into `remake/data/` by name: JSON
+  sounds, graphics, rules, belt, military, screens, rotations) write everything into `data/` by name: JSON
   (texts numbered from 1, scenarios, rules, belt, military, aliens, screens with the original's text blocks,
   palettes, rotations), PNG sheets of palette numbers with their pictures' rectangles and anchors, FLAC for the
   sounds; the French and German texts beside the English. `gates.sh` reruns them and checks the data comes out the
@@ -47,13 +47,13 @@
 
 ## Steps 4 and 5: the game on the server and the client (2026-10-19)
 
-- `remake/game/`: `World` on the original's clock, the belt, colonies and their day, buildings, the market and the
+- `server/game/`: `World` on the original's clock, the belt, colonies and their day, buildings, the market and the
   Imperial transporter, the random events, sensors, ships, their orders and their flight over surfaces and in space,
   fleets, combat, missiles and warheads, surface damage, explosions, intelligence, the six alien races; the player's
-  orders; each player's view (`WorldView`); saves in named slots. `remake/server.mjs` with the server kit
+  orders; each player's view (`WorldView`); saves in named slots. `server/index.mjs` with the server kit
   (`GameServer`, `TickClock`, `WebSocketServer`, `StaticFiles`, `StatusReport`, `GameSaves`, `SaveSlots`,
   `Logger`), the game saved to `build/saves/server-<port>.json` when the server stops and taken up with `--resume`.
-- `remake/client/`: `K240Client` (a `GameEngine` stepping 50 times a second, the original's 320 x 200 screen kept
+- `src/`: `K240Client` (a `GameEngine` stepping 50 times a second, the original's 320 x 200 screen kept
   whole and centred at the largest whole scale), `ClientAssembly` the composition root; the start page, the setup,
   alien choice and briefing, the asteroid view in four rotations with its overlay and space view, the belt map,
   the pop-up menus, every window of the original (`windows/`, each a `GameWindow` on an `IndexedScreen` laid out

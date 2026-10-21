@@ -1,22 +1,22 @@
 # Briefing for helpers building the client's windows
 
 Read `notes/HELPERS.md` first (the rules you must keep: no grep/cat in Bash, use basemind and Read; never publish;
-no emoji; do not commit; no 68000 addresses in `remake/`). Then `notes/screens.md` (every window of the original:
+no emoji; do not commit; no 68000 addresses in ``). Then `notes/screens.md` (every window of the original:
 layout, texts, buttons, what they do) and this file.
 
 ## How the remake is built
 
-- The game runs on the server (`remake/game/`, `remake/server.mjs`); the page (`remake/client/`) is a client: it
-  draws the state the server sends (`remake/game/WorldView.js` makes it: read it to know every field) and sends
-  orders (`remake/game/Orders.js`: every order the server knows, `{ type, ... }`).
-- Each window is a class in `remake/client/windows/`, extending `GameWindow` (`remake/client/GameWindow.js`): a
-  modal Tenkai Screen with its own 320 x 200 surface, laid out from its descriptor in `remake/data/screens.json`
+- The game runs on the server (`server/game/`, `server/index.mjs`); the page (`src/`) is a client: it
+  draws the state the server sends (`server/game/WorldView.js` makes it: read it to know every field) and sends
+  orders (`server/game/Orders.js`: every order the server knows, `{ type, ... }`).
+- Each window is a class in `src/windows/`, extending `GameWindow` (`src/GameWindow.js`): a
+  modal Tenkai Screen with its own 320 x 200 surface, laid out from its descriptor in `data/screens.json`
   (`windows.<name>`: title, body and bar frames, icon buttons). Read `EngineeringWindow.js`, `FundsWindow.js`,
   `DemolishWindow.js` and `MessageWindow.js` as examples. What a window does:
   - `openWith(options)` (what it is about: `{ building }`, `{ ship }`...) then `this.show()`;
   - `acts()` returns `{ icon: () => ... }` for its bar's buttons (EXIT, 10, closes by default);
   - `content(surface)` draws the body: `this.gui.blocks.draw(surface, '<textBlock>', values)` runs one of the
-    original's text blocks (screens.json `textBlocks`, `remake/client/TextBlock.js`) with its values (param1..6,
+    original's text blocks (screens.json `textBlocks`, `src/TextBlock.js`) with its values (param1..6,
     rows[i], ...); `this.write(text, x, y, { colour, centre, wrap })` and `this.number(n, x, y, digits)` draw text in
     the window's colours (a colour number 0-15 as the original's; 7 yellow, 11 green, 12 white);
     `this.gui.art.bar(surface, x, y, steps, colour)` the bar gauges; `this.gui.art.button(...)`;
@@ -27,15 +27,15 @@ layout, texts, buttons, what they do) and this file.
   - `this.state` the server's view; `this.session.act({ type, ... })` an order; `this.gui.say(textNumber)` the
     message line; `this.gui.pick(promptTextNumber, (slot) => ...)` opens the belt map for the player to click an
     asteroid (closing your window if it should not stay: reopen it in the callback); `this.gui.effect(n)` and
-    `this.gui.speech(n)` sounds; `this.text(n)` a text by number (`remake/data/texts.json`, numbered from 1).
-  - Full screens (Sci-Tek, the spy map, intelligence) extend `FullScreen` (`remake/client/FullScreen.js`; see
+    `this.gui.speech(n)` sounds; `this.text(n)` a text by number (`data/texts.json`, numbered from 1).
+  - Full screens (Sci-Tek, the spy map, intelligence) extend `FullScreen` (`src/FullScreen.js`; see
     `SetupScreen.js`, `AlienChoiceScreen.js`, `BeltMap.js`): `content(surface)`, `press(x, y, right)`, `open()`,
     `close()`.
 - Register nothing yourself: do not edit `windows/index.js`, `screens/index.js` or `ClientAssembly.js` (several
   helpers work at once). Report the lines to add (`name: (gui) => new XWindow({ gui })`).
 - If a window needs something from the server that the view or the orders lack, add it with small, separate edits
   to `WorldView.js` or `Orders.js` (Edit tool, unique strings; others may edit the same files) and keep the
-  server's specs passing (`npx jasmine --config=spec/support/jasmine.json` from `local/k240`). Say what you changed.
+  server's specs passing (`npx jasmine --config=spec/support/jasmine.json` from `examples/k240`). Say what you changed.
 
 ## Checking your windows against the original
 
@@ -48,8 +48,8 @@ layout, texts, buttons, what they do) and this file.
   script `[{"type":"fund","fund":"CONSTRUCTION","amount":300000},{"type":"build","slot":"$home","name":"COMMAND
   CENTRE","row":14,"column":8},{"type":"run","frames":4000}]`.
 - Do not use the browser (the lead tries the page in the visible tab).
-- To build the page bundle (to check it compiles): `npx esbuild remake/client/main.js --bundle --format=esm
-  --outfile=build/check-<you>.js` (not remake/out). Lint: `npx standard <your files>` from `local/k240`.
+- To build the page bundle (to check it compiles): `npx esbuild src/main.js --bundle --format=esm
+  --outfile=build/check-<you>.js` (not dist). Lint: `npx standard <your files>` from `examples/k240`.
 
 ## When you finish
 

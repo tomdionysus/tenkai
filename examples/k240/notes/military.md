@@ -2,14 +2,14 @@
 
 What the original does with ships, fleets, missiles, satellites and fighting, read from the listing
 (`listings/game/*.asm`) and checked where cheap in the running original (port 8084). Addresses are the emulator's;
-they stay here and in `notes/program-names-military.txt`, never in `remake/`. The data is exported by
-`tools/export/military.py` into `remake/data/military.json`; the aliens' side is in `notes/aliens.md`. Intricate
+they stay here and in `notes/program-names-military.txt`, never in ``. The data is exported by
+`tools/export/military.py` into `data/military.json`; the aliens' side is in `notes/aliens.md`. Intricate
 calculations have literal reference functions in `tools/reference/military/*.mjs`.
 
-The costs, ores and build days of ships, weapons and missiles are also in `remake/data/rules.json` (the rules
+The costs, ores and build days of ships, weapons and missiles are also in `data/rules.json` (the rules
 helper reads the same tables); `military.json` adds what fighting needs.
 
-Text numbers below are the game's own (1-based, `remake/data/texts.json`). The brief's numbers were one off in
+Text numbers below are the game's own (1-based, `data/texts.json`). The brief's numbers were one off in
 places: the ship orders are texts 174-183, the fleet window 211-216, the large alien ship 536-537, the ghost fleet
 538-539, the cloak 540, the end texts 250 (lost), 251 (Swixarans beaten), 310 (other races beaten), 316 (an enemy
 asteroid destroyed).

@@ -1,19 +1,19 @@
 """The belt and the scenarios, exported by name from the original's program image and its scenario files:
 
-  remake/data/belt.json       the sector (its 40 sectors, the 40 spawn regions, the 24 directions and the speeds),
+  data/belt.json       the sector (its 40 sectors, the 40 spawn regions, the 24 directions and the speeds),
                               the 24 asteroid kinds (radius), the ores and their deposits, the 24 asteroid surfaces
                               (tile, edge and interior of each of the 17 x 33 cells), the sensor ranges, the start of
                               a game, the clock, the random events.
-  remake/data/scenarios.json  the six alien races by name: their texts, difficulty, the last-minute intelligence, the
+  data/scenarios.json  the six alien races by name: their texts, difficulty, the last-minute intelligence, the
                               equipment given, the pictures on the choice screen, the alien start (layouts, units,
                               money, the first event) and their scenario file (a<n>data4.bin) decoded.
-  remake/data/races/<race>-portrait.png, <race>-planet.png
+  data/races/<race>-portrait.png, <race>-planet.png
                               the choice screen's pictures as palette numbers (255 where the mask is clear); the
                               planet is a sheet of its 16 turning frames side by side.
 
 Where things are in the original is in notes/belt.md; this file keeps the provenance (addresses) as comments.
 
-    ../amiga-tools/.venv/bin/python -I tools/export/belt.py      (after tools/mgl.py and tools/image.py)
+    ../../tools/amiga/.venv/bin/python -I tools/export/belt.py      (after tools/mgl.py and tools/image.py)
 """
 import json
 import os
@@ -343,7 +343,7 @@ def scenario_file(n, texts):
 
 def scenarios(img, texts):
     out = {}
-    pic_dir = os.path.join(ROOT, 'remake/data/races')
+    pic_dir = os.path.join(ROOT, 'data/races')
     os.makedirs(pic_dir, exist_ok=True)
     for n in range(1, 7):
         name, home, desc, diff = (img.u16(0xC23B4E + 8 * (n - 1) + 2 * k) for k in range(4))
@@ -390,7 +390,7 @@ def scenarios(img, texts):
 def main():
     img = Image()
     texts = Texts()
-    data = os.path.join(ROOT, 'remake/data')
+    data = os.path.join(ROOT, 'data')
     with open(os.path.join(data, 'belt.json'), 'w') as f:
         json.dump(belt(img, texts), f, indent=1)
         f.write('\n')

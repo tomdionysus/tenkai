@@ -5,13 +5,13 @@
 //   node tools/checks/look.mjs <out.png> [frames 0] [scenario 1] [seed f809f6] [rotation 0]
 import fs from 'fs'
 import { IndexedSurface } from '../../../../index.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
-import { AssetLoader } from '../../remake/client/AssetLoader.js'
-import { AsteroidPainter } from '../../remake/client/AsteroidPainter.js'
-import { WindowArt } from '../../remake/client/WindowArt.js'
-import { TextPainter } from '../../remake/client/TextPainter.js'
-import { MainView } from '../../remake/client/MainView.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
+import { AssetLoader } from '../../src/AssetLoader.js'
+import { AsteroidPainter } from '../../src/AsteroidPainter.js'
+import { WindowArt } from '../../src/WindowArt.js'
+import { TextPainter } from '../../src/TextPainter.js'
+import { MainView } from '../../src/MainView.js'
 import { ClientFiles } from './ClientFiles.mjs'
 import { ClientPictures } from './ClientPictures.mjs'
 
@@ -19,7 +19,7 @@ const [out, framesArg, scenarioArg, seedArg, rotationArg] = process.argv.slice(2
 const frames = Number(framesArg || 0)
 const seedHex = seedArg || 'f809f6'
 const seed = [0, 2, 4].map((i) => parseInt(seedHex.slice(i, i + 2), 16))
-const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
 const game = new K240Game({ data, seed })
 const player = game.join('look')
 game.act(player, { type: 'scenario', scenario: Number(scenarioArg || 1) })

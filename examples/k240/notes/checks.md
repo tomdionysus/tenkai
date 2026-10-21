@@ -1,11 +1,11 @@
 # Checks against the original
 
 What was compared with the running original, how, what was found and what was changed. Addresses are the
-emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in `remake/`.
+emulator's (notes/program.md); they stay in `notes/` and `tools/`, never in ``.
 
 ## The tools
 
-- The kit's emulator has a `calls <addr[,addr...]> <path> [longs] [mem]` command (`../amiga-tools/native/a500/main.c`,
+- The kit's emulator has a `calls <addr[,addr...]> <path> [longs] [mem]` command (`../../tools/amiga/native/a500/main.c`,
   uncommitted there): every time one of up to eight instructions runs, a line with the frame, the line, d0, d1, sr,
   the top longs of the stack (the callers' return addresses), the long at `mem`, and with several addresses the
   address and a6. Nothing stops: a whole game is logged at full speed.

@@ -1,6 +1,6 @@
 """The asteroid view's four rotations, exported from the original's program image:
 
-  remake/data/rotations.json
+  data/rotations.json
     places      the 561 places of the view (17 a row, 33 rows): place p = row * 17 + column stands at
                 x = 16 column (8 more on odd rows), y = 50 + 4 row.
     order       for each rotation 0-3, the 561 places in drawing order (the order is the places' own: place 0 first),
@@ -20,7 +20,7 @@ from the running original in each of the four rotations: identical). The facings
 are the table at $C271CC (8 bytes a rotation, read by F_c14f52); the sub-cell offsets are F_c14f52's four cases on
 the record's +$E / +$10 words.
 
-    ../amiga-tools/.venv/bin/python -I tools/export/rotations.py      (after tools/image.py)
+    ../../tools/amiga/.venv/bin/python -I tools/export/rotations.py      (after tools/image.py)
 """
 import json
 import os
@@ -104,7 +104,7 @@ class Rotations:
 
 def main():
     data = Rotations().export()
-    path = os.path.join(ROOT, 'remake/data/rotations.json')
+    path = os.path.join(ROOT, 'data/rotations.json')
     with open(path, 'w') as f:
         f.write('{\n')
         f.write('  "places": ' + json.dumps(data['places']) + ',\n')

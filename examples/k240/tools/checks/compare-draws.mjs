@@ -11,7 +11,7 @@
 //   node tools/checks/compare-draws.mjs <dir> [context 12]          (BYDAY=2,3,... counts those days' draws by caller)
 import fs from 'fs'
 import path from 'path'
-import { Random } from '../../remake/src/Random.js'
+import { Random } from '../../common/Random.js'
 
 const dir = path.resolve(process.argv[2] || 'build/draws')
 const context = Number(process.argv[3] || 12)

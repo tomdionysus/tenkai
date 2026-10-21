@@ -7,26 +7,26 @@
 //   e.g. node tools/checks/look-window.mjs build/w.png colonyAnalysis '{}' '[{"type":"fund","fund":"CONSTRUCTION","amount":100000}]' 400
 import fs from 'fs'
 import { IndexedSurface } from '../../../../index.js'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
-import { AssetLoader } from '../../remake/client/AssetLoader.js'
-import { AsteroidPainter } from '../../remake/client/AsteroidPainter.js'
-import { WindowArt } from '../../remake/client/WindowArt.js'
-import { TextPainter } from '../../remake/client/TextPainter.js'
-import { TextBlock } from '../../remake/client/TextBlock.js'
-import { MainView } from '../../remake/client/MainView.js'
-import { PlayScreen } from '../../remake/client/PlayScreen.js'
-import { Gui } from '../../remake/client/Gui.js'
-import { Windows } from '../../remake/client/Windows.js'
-import { WINDOWS } from '../../remake/client/windows/index.js'
-import { FULL_SCREENS } from '../../remake/client/screens/index.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
+import { AssetLoader } from '../../src/AssetLoader.js'
+import { AsteroidPainter } from '../../src/AsteroidPainter.js'
+import { WindowArt } from '../../src/WindowArt.js'
+import { TextPainter } from '../../src/TextPainter.js'
+import { TextBlock } from '../../src/TextBlock.js'
+import { MainView } from '../../src/MainView.js'
+import { PlayScreen } from '../../src/PlayScreen.js'
+import { Gui } from '../../src/Gui.js'
+import { Windows } from '../../src/Windows.js'
+import { WINDOWS } from '../../src/windows/index.js'
+import { FULL_SCREENS } from '../../src/screens/index.js'
 import { ClientFiles } from './ClientFiles.mjs'
 import { ClientPictures } from './ClientPictures.mjs'
 
 export class WindowLook {
   /** A game and the client's parts over it, in Node. */
   static async make ({ seed = [0xf8, 0x09, 0xf6], scenario = 1, script = [], frames = 200 } = {}) {
-    const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+    const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
     const game = new K240Game({ data, seed })
     const player = game.join('look')
     game.act(player, { type: 'scenario', scenario })

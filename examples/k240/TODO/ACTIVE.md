@@ -17,11 +17,11 @@ Rules that hold for all of it:
   material and are never committed or published.
 - Every mechanism is found in the original before it is written: the listing (`listings/game/*.asm`), the records
   read from the emulator's memory, the draws and screens logged from scripted play. Provenance (addresses, labels)
-  lives in `notes/`; no 68000 address or constant goes in `remake/` (`AddressLint` runs on every folder in the
+  lives in `notes/`; no 68000 address or constant goes in `` (`AddressLint` runs on every folder in the
   gates). The remake is written as the game's own concepts (an asteroid, a colony, a ship, an alien race), not as a
   translation; an intricate calculation gets a literal reference function in `tools/reference/` to compare against.
 - Data is exported by name from the disks alone by runnable exporters (`tools/export/`), as JSON, PNG sheets of
-  palette numbers and FLAC; the gates rerun them and the committed `remake/data/` must come out the same.
+  palette numbers and FLAC; the gates rerun them and the committed `data/` must come out the same.
 - The checks are the gate: `sh tools/checks/gates.sh` (specs, lint, the address lint, the exporters' rerun, the
   bundle, the monte carlo of every race, the client smoke, two pages on one server, the soak) before a step is
   called done. Specs run with `npx jasmine --config=spec/support/jasmine.json`, never `npm test`.
@@ -30,7 +30,7 @@ Rules that hold for all of it:
 - Single player stays the archived original draw for draw: the d0 and p1 replays and every spec hold through every
   change.
 - One class per file, collaborators injected, no god classes; comments speak of the game, not the 68000. The server
-  kit (`remake/server/`) is copied game to game, unchanged where it can be: Tenkai itself is client-only.
+  kit (`server/`) is copied game to game, unchanged where it can be: Tenkai itself is client-only.
 
 Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
 
@@ -41,36 +41,36 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
   window, the input, what stops the clock), `sound.md`, `checks.md` (the checks against the original and what is
   not ported), `HELPERS.md` and `CLIENT.md` (briefings for helpers), and `program-names-*.txt` (the listing's names).
 - `tools/`: `mgl.py` (unpacks every `.mgl` with the game's own routine run in the kit's 68000 machine), `image.py`
-  (relocates `playk240` into memory images), `export/` (the exporters writing `remake/data/` by name), `checks/`
+  (relocates `playk240` into memory images), `export/` (the exporters writing `data/` by name), `checks/`
   (the way into the original, the draw logs and their comparison, the monte carlo, the client smoke, the soak,
   `gates.sh`, `plays/`), `reference/` (literal reference functions: the belt, the colony's day, the market, the
   random generator, combat and space flight).
-- `remake/game/`: the game: `World` on the original's clock, the belt, asteroids and colonies, buildings, the
+- `server/game/`: the game: `World` on the original's clock, the belt, asteroids and colonies, buildings, the
   market, ships and their orders, flight over surfaces and in space, fleets, combat, missiles, surface damage,
   explosions, sensors, intelligence, the random events, the six alien races (`races/`), `Corporations` (the seats),
   `WorldView` (each player's view), `Orders`, `NewGame`, `K240Game`.
-- `remake/src/`: what both sides share: `GameData`, `Catalogue`, `Random`, `GameState`, `Place`.
-- `remake/server/` and `remake/server.mjs`: the server kit (`GameServer`, `TickClock`, `WebSocketServer`,
+- `common/`: what both sides share: `GameData`, `Catalogue`, `Random`, `GameState`, `Place`.
+- `server/` and `server/index.mjs`: the server kit (`GameServer`, `TickClock`, `WebSocketServer`,
   `StaticFiles`, `StatusReport`, `GameSaves`, `SaveSlots`, `LocalSocket`, `Logger`).
-- `remake/client/`: the client on Tenkai: `K240Client`, `ClientAssembly`, the main view, the belt map, the space
+- `src/`: the client on Tenkai: `K240Client`, `ClientAssembly`, the main view, the belt map, the space
   view, the pop-up menus, `windows/` (every window of the original), `screens/` (Sci-Tek, intelligence, the spy
   map, pause, version, the outros), the setup, alien choice and briefing screens, sounds and speech.
-- `remake/data/`: the exported data (texts, scenarios, rules, belt, military, aliens, screens, pictures, fonts,
-  palettes, rotations, sounds); `remake/index.html` and `remake/out/` (the bundle, ignored).
+- `data/`: the exported data (texts, scenarios, rules, belt, military, aliens, screens, pictures, fonts,
+  palettes, rotations, sounds); `index.html` and `dist/` (the bundle, ignored).
 - `spec/`: Jasmine specs for the game and the server kit.
 - `original/`, `build/`, `listings/`: ignored (above).
 
 ## Where it stands
 
 - 2026-10-19: the single-player original complete and playable in the browser, archived (plan step 6) as the tags
-  `1.0.0` and `original` in the folder's own repository of the time (`local/k240`). The folder is now part of the
+  `1.0.0` and `original` in the folder's own repository of the time (`examples/k240`). The folder is now part of the
   Tenkai repository; whether those tags came with it is not recorded here.
 - 2026-10-19: multiplayer (step 7) begun: several corporations in one belt built and checked (`COMPLETED.md`);
-  `node remake/server.mjs 8082 127.0.0.1 --players 2`, each page `?name=Ann`. Tried by hand in two tabs; the gates
+  `node server/index.mjs 8082 127.0.0.1 --players 2`, each page `?name=Ann`. Tried by hand in two tabs; the gates
   run several scripted corporations, two pages on one server and a soak. Single play unchanged draw for draw.
 - 2026-10-20: the last library gaps moved into Tenkai (`IndexedFont.fromSheet`, `Typewriter`, `NameEntry`,
   `SoundBoard.enable`, `Palette.load`, `TextBlocks` skips); the intelligence screen moved onto `TextBlocks`.
-- The kit the tools call `../amiga-tools` (the Python venv, `adf.py`, `hunk.py`, `native/a500`, `AddressLint.mjs`)
+- The kit the tools call `../../tools/amiga` (the Python venv, `adf.py`, `hunk.py`, `native/a500`, `AddressLint.mjs`)
   no longer lives beside this folder: it is at `tools/amiga` in the repository root (`../../tools/amiga` from here).
   The scripts (`gates.sh`, `mgl.py`, `image.py`, the exporters, `original-play.sh`, `original-commands.sh`,
   `original-ui.sh`, `OriginalGame.mjs`, `random_check.py`) still name the old path and will not find it until
@@ -118,7 +118,7 @@ Finished work is recorded in `COMPLETED.md`; the findings are in `notes/`.
       transportation with the Imperial transporter, missile control with a target, the teleporter with a
       destination, the inventory with ships in the hangar.
 - [ ] Sound is compared by what is asked for, not by ear against the original.
-- [ ] The tools' `../amiga-tools` paths pointed at `../../tools/amiga` (above), and `gates.sh` run green again.
+- [ ] The tools' `../../tools/amiga` paths pointed at `../../tools/amiga` (above), and `gates.sh` run green again.
 
 ## Library gaps
 

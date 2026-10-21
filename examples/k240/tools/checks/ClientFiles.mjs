@@ -1,4 +1,4 @@
-// The client's asset port in Node: remake/data's JSON files and pictures (as IndexedSurfaces of colour numbers), for
+// The client's asset port in Node: data's JSON files and pictures (as IndexedSurfaces of colour numbers), for
 // the checks that draw the page's screens with the client's own painters.
 import fs from 'fs'
 import path from 'path'

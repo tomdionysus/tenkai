@@ -1,9 +1,9 @@
 """The rules data and the colony economy, exported by name from the original's program image and its text files:
 
-  remake/data/texts.json     the 605 English texts by number ("1" .. "605"); a line break is "\\n"
-  remake/data/french.json    the French texts by the same numbers (unused by the remake for now)
-  remake/data/german.json    the German texts by the same numbers (unused)
-  remake/data/rules.json     the player's buildings, the build menu, power, the colony's daily numbers, the ores and
+  data/texts.json     the 605 English texts by number ("1" .. "605"); a line break is "\\n"
+  data/french.json    the French texts by the same numbers (unused by the remake for now)
+  data/german.json    the German texts by the same numbers (unused)
+  data/rules.json     the player's buildings, the build menu, power, the colony's daily numbers, the ores and
                              the market, the missiles, the ships, the ship weapons, the Sci-Tek blueprints, the funds,
                              the intelligence reports, the security (crime) table, the scenarios' starting
                              blueprints and money: everything keyed by the game's own English names.
@@ -11,9 +11,9 @@
 Tables are read from the program image; numbers that are immediates in the code are read from their instructions,
 each checked against the opcode it must sit in, so a different image fails loudly instead of exporting nonsense.
 Where everything is and how it is used: notes/rules.md. Provenance (addresses) stays here and in notes/, never in
-remake/.
+.
 
-    ../amiga-tools/.venv/bin/python -I tools/export/rules.py      (after tools/mgl.py and tools/image.py)
+    ../../tools/amiga/.venv/bin/python -I tools/export/rules.py      (after tools/mgl.py and tools/image.py)
 """
 import json
 import os
@@ -22,7 +22,7 @@ import struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SLOW_BASE = 0xC089A8
-OUT = os.path.join(ROOT, 'remake/data')
+OUT = os.path.join(ROOT, 'data')
 
 # The font's own codes for the accented capitals in the French and German texts
 GLYPHS = {1: 'Ç', 2: 'Ü', 3: 'Ä', 4: 'Ö'}

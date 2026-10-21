@@ -7,14 +7,14 @@
 //
 //   node tools/checks/client-smoke.mjs [seed 1234] [race 1] [days 60]
 import fs from 'fs'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
-import { GameServer } from '../../remake/server/GameServer.js'
-import { LocalSocket } from '../../remake/server/LocalSocket.js'
-import { ClientAssembly } from '../../remake/client/ClientAssembly.js'
-import { K240Client } from '../../remake/client/K240Client.js'
-import { WINDOWS } from '../../remake/client/windows/index.js'
-import { FULL_SCREENS } from '../../remake/client/screens/index.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
+import { GameServer } from '../../server/GameServer.js'
+import { LocalSocket } from '../../server/LocalSocket.js'
+import { ClientAssembly } from '../../src/ClientAssembly.js'
+import { K240Client } from '../../src/K240Client.js'
+import { WINDOWS } from '../../src/windows/index.js'
+import { FULL_SCREENS } from '../../src/screens/index.js'
 import { ClientFiles } from './ClientFiles.mjs'
 import { HeadlessCanvas } from '../../../../index.js'
 
@@ -31,7 +31,7 @@ export class ClientSmoke {
   async start () {
     HeadlessCanvas.install()
     process.on('uncaughtException', (e) => this.error(e))
-    const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+    const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
     this.game = new K240Game({ data, seed: this.seed })
     this.server = new GameServer({ state: this.game })
     const keys = []

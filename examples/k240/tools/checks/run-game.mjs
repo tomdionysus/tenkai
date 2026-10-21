@@ -10,15 +10,15 @@
 //   node tools/checks/run-game.mjs [runs 6] [days 300] [race 0 = each in turn]
 //   SEATS=3 node tools/checks/run-game.mjs 6 300
 import fs from 'fs'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
 
 const runs = Number(process.argv[2] || 6)
 const first = Number(process.env.FIRST || 0)
 const days = Number(process.argv[3] || 300)
 const only = Number(process.argv[4] || 0)
 const seats = Math.max(1, Number(process.env.SEATS || 1))
-const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
 
 const PLAN = ['LIVING QUARTERS', 'SOLAR PANEL', 'SOLAR PANEL', 'LIFE SUPPORT', 'HYDROPONICS', 'HYDRATION PLANT', 'STORAGE FACILITY', 'MINE', 'MINE', 'SOLAR GENERATOR',
   'RESIBLOCK', 'POWER STORE', 'WEAPONS FACTORY', 'MISSILE SILO', 'COMMAND CENTRE', 'CONSTRUCTION YARD', 'LASER TURRET', 'SECURITY CENTRE', 'MEDICAL CENTRE', 'SOLAR GENERATOR', 'RESIBLOCK', 'ENVIRONMENT CONTROL']

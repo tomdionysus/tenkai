@@ -16,29 +16,29 @@ would be: they must never be committed or published. The remake needs the user's
 
 Put the three disk images in `examples/k240/original/` as `K240 (1994)(Gremlin)(M3)[cr PDX](Disk 1 of 3).adf`,
 `(Disk 2 of 3)` and `(Disk 3 of 3)`. The tools use the Amiga kit (its Python venv, `adf.py`, `hunk.py`, the A500
-emulator `native/a500` with `~/Amiga/Kickstart 1.3.rom`, `AddressLint.mjs`), which they name as `../amiga-tools`.
+emulator `native/a500` with `~/Amiga/Kickstart 1.3.rom`, `AddressLint.mjs`), which they name as `../../tools/amiga`.
 That path no longer exists beside this folder: the kit is at `tools/amiga` in the repository root
 (`../../tools/amiga` from `examples/k240`), so either put a symlink or point the scripts at it before running them.
 
 ```
 cd examples/k240
-K=../amiga-tools/.venv/bin/python
-for i in 1 2 3; do $K -I ../amiga-tools/tools/adf.py "original/K240 (1994)(Gremlin)(M3)[cr PDX](Disk $i of 3).adf" --extract=build/disks/$i; done
-$K -I ../amiga-tools/tools/disk/hunk.py build/disks/2/playk240      # the main program's hunks
+K=../../tools/amiga/.venv/bin/python
+for i in 1 2 3; do $K -I ../../tools/amiga/tools/adf.py "original/K240 (1994)(Gremlin)(M3)[cr PDX](Disk $i of 3).adf" --extract=build/disks/$i; done
+$K -I ../../tools/amiga/tools/disk/hunk.py build/disks/2/playk240      # the main program's hunks
 $K -I tools/mgl.py                                                   # unpacks every .mgl into build/mgl/ with the game's own routine
 $K -I tools/image.py                                                 # relocates playk240 into build/image/slow.bin and chip.bin
-for e in pictures sounds graphics rules belt military screens rotations; do $K -I tools/export/$e.py; done   # remake/data/ by name
+for e in pictures sounds graphics rules belt military screens rotations; do $K -I tools/export/$e.py; done   # data/ by name
 ```
 
-The exported data in `remake/data/` is committed (JSON, PNG sheets of palette numbers, FLAC); the exporters are
+The exported data in `data/` is committed (JSON, PNG sheets of palette numbers, FLAC); the exporters are
 rerun by the gates and must reproduce it exactly.
 
 ## Build and run
 
 ```
 cd examples/k240
-npx esbuild remake/client/main.js --bundle --format=esm --outfile=remake/out/main.js
-node remake/server.mjs 8081 127.0.0.1                 # the page at http://127.0.0.1:8081/, the game's socket at /game, /status
+npm run build                                     # dist/main.js
+node server/index.mjs 8081 127.0.0.1                 # the page at http://127.0.0.1:8081/, the game's socket at /game, /status
 ```
 
 The server takes a port and a host, `--players <n>` (default 1: the original's single player; with several the
@@ -46,7 +46,7 @@ belt's time is never held and a player's seat is kept under their name, each pag
 `--resume build/saves/server-<port>.json` (the game saved when the server last stopped; it saves on SIGINT, SIGTERM
 and SIGUSR2). Port 8080 is the user's own server; checks use 8081-8085.
 
-Checks: `npx jasmine --config=spec/support/jasmine.json` runs the specs (not `npm test`); `sh tools/checks/gates.sh`
+Checks: `npm test` runs the specs; `sh tools/checks/gates.sh`
 runs everything (specs, lint, the address lint, the exporters' rerun, the bundle, the monte carlo of every race,
 the client played in Node, two pages on one server, the soak; logs in `build/gates/`). The checks against the
 original (`tools/checks/original-*.sh`, `original-draws.mjs`, `monte-original.mjs`, `session.mjs`) need the disks
@@ -64,11 +64,11 @@ Return.
 
 ## What is in the remake, and where it differs
 
-- `remake/game/`: the belt and its asteroids, colonies and their day, buildings, the market and the Imperial
+- `server/game/`: the belt and its asteroids, colonies and their day, buildings, the market and the Imperial
   transporter, Sci-Tek, ships and their orders, flight over surfaces and in space, fleets, combat, missiles,
   surface damage, explosions, sensors, intelligence, the random events, the six alien races, saves; several
   corporations in one belt (seats).
-- `remake/client/`: the setup, alien choice and briefing, the asteroid view in four rotations with its overlay and
+- `src/`: the setup, alien choice and briefing, the asteroid view in four rotations with its overlay and
   space view, the belt map, the menus, every window of the original, Sci-Tek, intelligence, the spy map, saves,
   pause, the version line, the outros, effects and speech.
 - Checked against the original: the start's 381 random draws and whole games replayed draw for draw on the
@@ -89,7 +89,7 @@ Return.
 
 - `notes/`: what was found in the original (the program, the belt, the rules, the military, the aliens, graphics,
   the screens and input, sound, the checks); `tools/`: the unpacker and relocator, the exporters, the checks, the
-  reference functions; `remake/`: the game, the shared decoders, the server kit, the client, the data; `spec/`: the
+  reference functions; ``: the game, the shared decoders, the server kit, the client, the data; `spec/`: the
   specs; `TODO/`: the plan (`ACTIVE.md`) and the record of what was done and found (`COMPLETED.md`).
 
 ## Credits

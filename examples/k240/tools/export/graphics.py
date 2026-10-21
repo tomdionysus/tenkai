@@ -3,18 +3,18 @@
 Reads build/image/slow.bin and chip.bin (playk240 relocated by tools/image.py), the alien files on disk 2
 (aliens/aNdata1-4) and the unpacked wireplan and shop files (build/mgl/3, from tools/mgl.py). Writes:
 
-    remake/data/pictures/*.png   8-bit indexed PNG sheets: each pixel's value is the game's colour number
+    data/pictures/*.png   8-bit indexed PNG sheets: each pixel's value is the game's colour number
                                  (0-31); 255 is "no pixel" (transparent in tRNS). The PLTE holds the sheet's
                                  palette for viewing only; the colour numbers are the data.
-    remake/data/pictures.json    every picture by name: sheet, x, y, w, h, anchor, palette, and the groups
+    data/pictures.json    every picture by name: sheet, x, y, w, h, anchor, palette, and the groups
                                  (buildings by type, the surface grid, the sector objects by type...)
-    remake/data/palettes.json    the palettes by name (colour cycling and the copper's changes baked as named
+    data/palettes.json    the palettes by name (colour cycling and the copper's changes baked as named
                                  palettes and a cycle list)
-    remake/data/fonts.json       the two text fonts (+ fonts/*.png): each glyph's place and width, the line height
+    data/fonts.json       the two text fonts (+ fonts/*.png): each glyph's place and width, the line height
 
 How the game draws all this is in notes/graphics.md; the program's addresses stay in the notes and in this file.
 
-    ../amiga-tools/.venv/bin/python -I tools/export/graphics.py
+    ../../tools/amiga/.venv/bin/python -I tools/export/graphics.py
 """
 import json
 import os
@@ -26,13 +26,13 @@ sys.path.insert(0, HERE)
 import pngio  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, '../..'))
-OUT = os.path.join(ROOT, 'remake/data')
+OUT = os.path.join(ROOT, 'data')
 NONE = 255                      # "no pixel" in the sheets
 
 SLOW_BASE = 0xC089A8            # build/image/slow.bin: code and data hunks
 CHIP_BASE = 0x14C20             # build/image/chip.bin: the chip hunk
 
-# The races by alien file number (aliens/aNdata*), keyed as remake/data/scenarios.json keys them.
+# The races by alien file number (aliens/aNdata*), keyed as data/scenarios.json keys them.
 RACES = {1: 'kllKpQua', 2: 'lakMajTraal', 3: 'axZilanth', 4: 'tylaranEmpire', 5: 'rigellianConfederation',
          6: 'swixarans'}
 

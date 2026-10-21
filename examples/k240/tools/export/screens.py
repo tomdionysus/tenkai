@@ -1,6 +1,6 @@
 """The screens, windows and controls, exported by name from the original's program image:
 
-  remake/data/screens.json   the main view's controls, the pop-up menus, the 28 windows (their frames, title, text
+  data/screens.json   the main view's controls, the pop-up menus, the 28 windows (their frames, title, text
                              blocks, buttons and hit boxes), the icon buttons and what each does, the text menus of
                              the full screens (setup, Sci-Tek, the alien choice), and the fixed text positions of the
                              screens drawn by code.
@@ -10,9 +10,9 @@ read from the program's own tables (window descriptors, frame tile strings, text
 rectangles) is decoded here; what is an immediate in the code (the screens drawn by code, the main view's message and
 status lines, the list rows windows hit by the pointer) is listed by hand below with the instruction it comes from,
 and each of those is checked against the image, so a different image fails loudly. Where everything is and what it
-does: notes/screens.md. Provenance (addresses) stays here and in notes/, never in remake/.
+does: notes/screens.md. Provenance (addresses) stays here and in notes/, never in .
 
-    ../amiga-tools/.venv/bin/python -I tools/export/screens.py      (after tools/image.py)
+    ../../tools/amiga/.venv/bin/python -I tools/export/screens.py      (after tools/image.py)
 """
 import json
 import os
@@ -21,7 +21,7 @@ import struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SLOW_BASE = 0xC089A8
-OUT = os.path.join(ROOT, 'remake/data/screens.json')
+OUT = os.path.join(ROOT, 'data/screens.json')
 
 
 class Image:
@@ -457,7 +457,7 @@ def code_screens():
 
 def space_picture(entry):
     """The name graphics.py gave a picture of the space table ($C262AA) in pictures.json."""
-    with open(os.path.join(ROOT, 'remake/data/pictures.json')) as f:
+    with open(os.path.join(ROOT, 'data/pictures.json')) as f:
         pictures = json.load(f)['pictures']
     return next(name for name, p in pictures.items() if p.get('sheet') == 'space' and p.get('entry') == entry)
 

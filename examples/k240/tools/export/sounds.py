@@ -1,13 +1,13 @@
 """The original's sounds for the remake: the effects (signed 8-bit samples in the program's chip data, each with its
 period, volume and how many times it plays, from the sound driver's table) and the speech (the speech/*.mgl files,
 unpacked, raw signed 8-bit samples played at one period). Each is written as a WAV in build/sound and encoded
-losslessly with the `flac` tool into remake/data/sounds/: effect-<n>.flac (played as many times as the table says,
-baked in) and <speech name>.flac. remake/data/sounds.json says, by the game's numbers, which file each is, its rate
+losslessly with the `flac` tool into data/sounds/: effect-<n>.flac (played as many times as the table says,
+baked in) and <speech name>.flac. data/sounds.json says, by the game's numbers, which file each is, its rate
 and its length; speech by its number and its file's name.
 
 The driver's table is notes/sound.md's. A period is the Paula's: the rate is the PAL clock (3546895) over it.
 
-    ../amiga-tools/.venv/bin/python -I tools/export/sounds.py      (after tools/image.py and tools/mgl.py)
+    ../../tools/amiga/.venv/bin/python -I tools/export/sounds.py      (after tools/image.py and tools/mgl.py)
 """
 import json
 import os
@@ -44,7 +44,7 @@ def flac(src, dest):
 def main():
     slow = open(os.path.join(ROOT, 'build/image/slow.bin'), 'rb').read()
     chip = open(os.path.join(ROOT, 'build/image/chip.bin'), 'rb').read()
-    out = os.path.join(ROOT, 'remake/data/sounds')
+    out = os.path.join(ROOT, 'data/sounds')
     work = os.path.join(ROOT, 'build/sound')
     os.makedirs(out, exist_ok=True)
     os.makedirs(work, exist_ok=True)
@@ -79,7 +79,7 @@ def main():
             flac(os.path.join(work, name + '.wav'), os.path.join(out, name + '.flac'))
         table['speech'][n] = {'name': name, 'file': name + '.flac', 'rate': rate, 'seconds': round(len(samples) / rate, 4)}
 
-    with open(os.path.join(ROOT, 'remake/data/sounds.json'), 'w') as f:
+    with open(os.path.join(ROOT, 'data/sounds.json'), 'w') as f:
         json.dump(table, f, indent=1)
         f.write('\n')
     print('%d effects, %d speech lines' % (len(table['effects']), len(table['speech'])))

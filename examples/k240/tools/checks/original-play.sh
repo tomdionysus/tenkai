@@ -1,5 +1,5 @@
 #!/bin/sh
-# The original's first game screen from the kit's A500 emulator (../amiga-tools/native/a500, built), with DF0 and
+# The original's first game screen from the kit's A500 emulator (../../tools/amiga/native/a500, built), with DF0 and
 # DF1 fitted and the disk changer told every disk: boots through original-commands.sh and saves the screen as a PNG
 # and its per-line palettes as JSON.
 #
@@ -12,7 +12,7 @@ set -e
 OUT=${1:?usage: original-play.sh <out-dir> [extra-frames]}
 EXTRA=${2:-0}
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-KIT=$HERE/../amiga-tools/native/a500
+KIT=$HERE/../../tools/amiga/native/a500
 ROM="$HOME/Amiga/Kickstart 1.3.rom"
 A=$HERE/build/a500
 mkdir -p "$OUT" "$A"

@@ -1,5 +1,5 @@
 // From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
-import { Place } from '../remake/src/Place.js'
+import { Place } from '../common/Place.js'
 
 describe('Place', () => {
   // An agent that counts its ticks, remembers its commands and reports every second tick

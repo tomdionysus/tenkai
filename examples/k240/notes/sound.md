@@ -22,7 +22,7 @@ A long address of the samples (in the chip data), a word length in words, a word
 byte count (the plays are the count less one). 23 effects (1-23), the speech's entry (24: period 269, 13185 Hz).
 The alert (speech line 1) asks for one play more: it is heard twice.
 
-`tools/export/sounds.py` writes them: remake/data/sounds/effect-<n>.flac and <speech>.flac, and sounds.json.
+`tools/export/sounds.py` writes them: data/sounds/effect-<n>.flac and <speech>.flac, and sounds.json.
 
 ## Speech lines (by number)
 

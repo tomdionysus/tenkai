@@ -1,9 +1,9 @@
 import fs from 'fs'
-import { GameData } from '../remake/src/GameData.js'
-import { K240Game } from '../remake/game/K240Game.js'
+import { GameData } from '../common/GameData.js'
+import { K240Game } from '../server/game/K240Game.js'
 import { GraphDifference } from './support/GraphDifference.js'
 
-const data = GameData.read((f) => fs.readFileSync(new URL('../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'))
 
 const PLAN = ['LIVING QUARTERS', 'SOLAR PANEL', 'SOLAR PANEL', 'LIFE SUPPORT', 'HYDROPONICS', 'HYDRATION PLANT', 'STORAGE FACILITY', 'MINE', 'MINE',
   'SOLAR GENERATOR', 'RESIBLOCK', 'POWER STORE', 'WEAPONS FACTORY', 'MISSILE SILO', 'COMMAND CENTRE', 'CONSTRUCTION YARD', 'LASER TURRET',

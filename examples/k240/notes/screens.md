@@ -2,9 +2,9 @@
 
 What the player sees and does in the original, for a client rebuilt pixel for pixel. Read from the listing and played
 in the emulator (2026-10-19). The layouts themselves are exported by `tools/export/screens.py` into
-`remake/data/screens.json` (the window descriptors, frames, text blocks, button lists and hit boxes read from the
+`data/screens.json` (the window descriptors, frames, text blocks, button lists and hit boxes read from the
 program image; the code's fixed text positions listed by hand there, each checked against its instruction). Text
-numbers are english.mgl's, as `remake/data/texts.json` keys them (557 is GAME PAUSED.; the brief's 150-152 and 160 are
+numbers are english.mgl's, as `data/texts.json` keys them (557 is GAME PAUSED.; the brief's 150-152 and 160 are
 151-153 and 161 here). Addresses are the emulator's (`notes/program.md`); names in `notes/program-names-screens.txt`.
 
 Shots: `sh tools/checks/original-ui.sh` (about 20 s) boots the original and opens every window the first game screen

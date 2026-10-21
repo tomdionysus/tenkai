@@ -10,11 +10,11 @@
 //   node tools/checks/remake-draws.mjs <out-dir> [days 120] [seed f809f6] [scenario 1]
 import fs from 'fs'
 import path from 'path'
-import { GameData } from '../../remake/src/GameData.js'
-import { K240Game } from '../../remake/game/K240Game.js'
-import { Random } from '../../remake/src/Random.js'
-import { World } from '../../remake/game/World.js'
-import { Combat } from '../../remake/game/Combat.js'
+import { GameData } from '../../common/GameData.js'
+import { K240Game } from '../../server/game/K240Game.js'
+import { Random } from '../../common/Random.js'
+import { World } from '../../server/game/World.js'
+import { Combat } from '../../server/game/Combat.js'
 import { PlayActions } from './PlayActions.mjs'
 
 const out = path.resolve(process.argv[2] || 'build/draws')
@@ -22,7 +22,7 @@ const days = Number(process.argv[3] || 120)
 const seed = parseInt(process.argv[4] || 'f809f6', 16)
 const scenario = Number(process.argv[5] || 1)
 fs.mkdirSync(out, { recursive: true })
-const data = GameData.read((f) => fs.readFileSync(new URL('../../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => fs.readFileSync(new URL('../../data/' + f, import.meta.url), 'utf8'))
 
 const game = new K240Game({ data, seed })
 const player = game.join('scripted')

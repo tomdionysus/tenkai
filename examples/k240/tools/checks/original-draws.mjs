@@ -38,7 +38,7 @@ const run = new OriginalRun({ delay, seed: process.env.SEED ? parseInt(process.e
 await run.boot([`calls ${[RANDOM, NEW_DATE, PASS, QUARTER, HALF, OTHERS, SCRIPT, STEP].map((a) => a.toString(16)).join(',')} ${path.join(out, 'calls.txt')} 8 ${STATE.toString(16)}`])
 
 const actions = new PlayActions(process.env.PLAY ? JSON.parse(fs.readFileSync(process.env.PLAY, 'utf8')) : null)
-const player = new OriginalPlayer(run, JSON.parse(fs.readFileSync(new URL('../../remake/data/rules.json', import.meta.url))).quickKeys)
+const player = new OriginalPlayer(run, JSON.parse(fs.readFileSync(new URL('../../data/rules.json', import.meta.url))).quickKeys)
 const record = []
 const result = await run.play(days, async ({ day, frame }) => {
   const year = (await run.peek(OriginalRun.YEAR, 2)).readUInt16BE(0)

@@ -2,7 +2,7 @@
 
 What is known of the original's program, for whoever reads the listing next. Addresses are the emulator's (the A500
 with the trapdoor, Kickstart 1.3, booted by `tools/checks/original-commands.sh`). Never copy an address into
-`remake/`: provenance stays here.
+``: provenance stays here.
 
 ## Loading
 

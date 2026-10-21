@@ -3,7 +3,7 @@
 How the six races behave, read from the listing (the aliens' tick `F_c207f4` and what it calls) and their rules
 files. The remake writes this behaviour by hand as classes (Decision 3 of the plan) and checks it statistically
 against the original; this note is the specification. Addresses stay here and in
-`notes/program-names-military.txt`. The data: `remake/data/aliens.json` (`tools/export/military.py`). Ships,
+`notes/program-names-military.txt`. The data: `data/aliens.json` (`tools/export/military.py`). Ships,
 fleets, missiles and combat in general: `notes/military.md` (read it first: the clock, the records, the fleet
 states).
 

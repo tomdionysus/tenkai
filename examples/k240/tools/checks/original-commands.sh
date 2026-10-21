@@ -5,7 +5,7 @@
 # END on the setup screen (Presenting Tetracorp), the last-minute intelligence clicked away. The pointer then is at
 # (275, 187). Used by original-play.sh and the checks.
 #
-#   sh tools/checks/original-commands.sh | ../amiga-tools/native/a500/a500 ~/Amiga/Kickstart\ 1.3.rom build/a500/k240-1.adf build/a500/k240-2.adf
+#   sh tools/checks/original-commands.sh | ../../tools/amiga/native/a500/a500 ~/Amiga/Kickstart\ 1.3.rom build/a500/k240-1.adf build/a500/k240-2.adf
 #
 # The pointer moves a pixel a count, in steps of four counts a frame; the timings were found by shooting. The disks
 # are linked under plain names in build/a500 (the emulator's commands split on spaces): original-play.sh links them.

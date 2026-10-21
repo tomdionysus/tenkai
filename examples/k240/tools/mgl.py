@@ -4,13 +4,13 @@ self-contained (its branch table is PC-relative), so the code hunk is placed in 
 called on each file. Every .mgl on the disks is unpacked into build/mgl/<path>, and its length is checked against
 the length the game's file tables give where they name it.
 
-    ../amiga-tools/.venv/bin/python -I tools/mgl.py [file.mgl ...]
+    ../../tools/amiga/.venv/bin/python -I tools/mgl.py [file.mgl ...]
 """
 import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../amiga-tools/tools'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../../tools/amiga/tools'))
 import kitpath  # noqa: E402,F401
 from hunk import parse  # noqa: E402
 import amiga  # noqa: E402

@@ -3,11 +3,11 @@
 K240 (Gremlin, Amiga 1994) is being remade on Tenkai (`/Users/tom/devroot/tenkai`, the engine in `lib/`) as a
 server-authoritative game: the rules in plain JavaScript classes ticked by a Node server, the page a client. Your job
 is to read the original and write down what the remake needs, with the data exported. Start by reading
-`notes/program.md`, `notes/BRIEF.md` and `TODO/ACTIVE/02-remake-plan.md` in `local/k240`.
+`notes/program.md`, `notes/BRIEF.md` and `TODO/ACTIVE/02-remake-plan.md` in `examples/k240`.
 
 ## The tools
 
-- The listing: `local/k240/listings/game/*.asm` (40k lines; F_xxxxxx functions with their callers, L_ labels).
+- The listing: `examples/k240/listings/game/*.asm` (40k lines; F_xxxxxx functions with their callers, L_ labels).
   Search it with basemind: `basemind -q code grep "<pattern>" --path-contains k240/listings` (from
   `/Users/tom/devroot/tenkai`), and read spans with the Read tool (offset and limit).
 - The program's memory images: `build/image/slow.bin` (code and data from $C089A8) and `build/image/chip.bin` (from
@@ -20,8 +20,8 @@ is to read the original and write down what the remake needs, with the data expo
   which is what the game reads well), `click [frames]` (left), `button right down|up` (see main.c), `key <code>`,
   `shot <png>`, `palettes <json>`, `peekhex <addr hex> <len hex>`, `dump <addr> <len> <file>`, `watch <lo> <hi>`
   then `accesses`, `history <n>`, `regs`, `runto <addr> <frames>`, `trace <n>`. The commands are in
-  `../amiga-tools/native/a500/main.c` (top comment). Or batch: `original-play.sh <out-dir>` with `MORE=<file>`.
-- Python: `../amiga-tools/.venv/bin/python -I <script>`; the kit's modules in `../amiga-tools/tools` (gfx/planar.py,
+  `../../tools/amiga/native/a500/main.c` (top comment). Or batch: `original-play.sh <out-dir>` with `MORE=<file>`.
+- Python: `../../tools/amiga/.venv/bin/python -I <script>`; the kit's modules in `../../tools/amiga/tools` (gfx/planar.py,
   gfx/ilbm.py, pic.py's png helpers, program/strings.py, amiga.py the Python 68000 machine).
 - Look at a PNG with the Read tool.
 
@@ -32,7 +32,7 @@ is to read the original and write down what the remake needs, with the data expo
 - Do not commit; leave your files in the working tree (the lead commits). Do not touch other helpers' files.
 - Your own emulator only, on the port you were given; stop it (kill the node process) when you finish. Never use
   port 8080. No headless browsers.
-- No 68000 addresses or machine terms in `remake/`; they belong in `notes/`. Data is exported by name (JSON keyed by
+- No 68000 addresses or machine terms in ``; they belong in `notes/`. Data is exported by name (JSON keyed by
   the game's names, PNG sheets of palette indices with the palette in JSON), from the disks by a runnable exporter
   in `tools/export/` (Python or Node), so a rerun reproduces it.
 - Time-box: aim for completeness on what the remake needs to play the game the same, not for a reading of every

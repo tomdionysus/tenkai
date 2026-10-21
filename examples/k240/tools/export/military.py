@@ -1,19 +1,19 @@
 """Ships, fleets, missiles, satellites, intelligence and the aliens, exported by name from the original's program image
 and the six race files on disk 2:
 
-  remake/data/military.json   the ship types, the hardpoint equipment and what each does when fired, the missiles and
+  data/military.json   the ship types, the hardpoint equipment and what each does when fired, the missiles and
                               their warheads' effects, the combat, fleet, missile-flight and defence constants, the
                               intelligence reports, the satellites, the ship orders, the sectors of space
-  remake/data/aliens.json     per race (by its name): its parameters, its building types, its building plans, its
+  data/aliens.json     per race (by its name): its parameters, its building types, its building plans, its
                               ship types and how often it builds each, its missile weights and yield classes, its
                               salvo tables and its special rules
 
 Tables are read from build/image/slow.bin (tools/image.py) and build/disks/2/aliens/a<n>data4.bin (the race files,
 loaded whole by the game at $C28CB4); numbers that are immediates in the code are read from their instructions, each
 checked against the opcode it must sit in, so a different image fails loudly. Where everything is and how it is used:
-notes/military.md and notes/aliens.md. Provenance (addresses) stays here and in notes/, never in remake/.
+notes/military.md and notes/aliens.md. Provenance (addresses) stays here and in notes/, never in .
 
-    ../amiga-tools/.venv/bin/python -I tools/export/military.py      (after tools/image.py)
+    ../../tools/amiga/.venv/bin/python -I tools/export/military.py      (after tools/image.py)
 """
 import json
 import os
@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '../..')
 SLOW_BASE = 0xC089A8
 RACE_BASE = 0xC28CB4
-OUT = os.path.join(ROOT, 'remake/data')
+OUT = os.path.join(ROOT, 'data')
 
 ORES = ['SELENIUM', 'ASTEROS', 'BARIUM', 'CRYSTALITE', 'QUAZINC', 'BYTANIUM', 'KORELLIUM', 'DRAGONIUM', 'TRAXIUM',
         'NEXOS']

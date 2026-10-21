@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs'
-import { GameData } from '../remake/src/GameData.js'
-import { K240Game } from '../remake/game/K240Game.js'
+import { GameData } from '../common/GameData.js'
+import { K240Game } from '../server/game/K240Game.js'
 
-const data = GameData.read((f) => readFileSync(new URL('../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'))
 
 const start = () => {
   const game = new K240Game({ data, seed: 0xf809f6 })

@@ -2,8 +2,8 @@
 
 What the remake needs of the sector, its asteroids, the six scenarios, the start of a game, the random events and
 the clock. Addresses are the emulator's (notes/program.md); names of routines in `notes/program-names-belt.txt`.
-Data: `tools/export/belt.py` writes `remake/data/belt.json`, `remake/data/scenarios.json` and
-`remake/data/races/*.png`. A literal reading of the intricate parts is `tools/reference/belt.mjs` (the random
+Data: `tools/export/belt.py` writes `data/belt.json`, `data/scenarios.json` and
+`data/races/*.png`. A literal reading of the intricate parts is `tools/reference/belt.mjs` (the random
 generator, the distance, an asteroid's appearance, the movement round, collisions, the nullifiers' hold, the
 collision warning), checked against the original (below, "Checked").
 

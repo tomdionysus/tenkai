@@ -1,8 +1,8 @@
 import { readFileSync } from 'fs'
-import { Belt } from '../remake/game/Belt.js'
-import { Random } from '../remake/src/Random.js'
+import { Belt } from '../server/game/Belt.js'
+import { Random } from '../common/Random.js'
 
-const data = JSON.parse(readFileSync(new URL('../remake/data/belt.json', import.meta.url)))
+const data = JSON.parse(readFileSync(new URL('../data/belt.json', import.meta.url)))
 
 describe('Belt', () => {
   it('makes the original\'s first asteroid from the seed it had at the start of a scripted game', () => {

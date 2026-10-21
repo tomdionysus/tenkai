@@ -1,13 +1,13 @@
 # The rules data and the colony economy
 
 What the original's colony simulation does, read from the listing (`listings/game/`) and the image
-(`build/image/slow.bin`), with the tables exported by `tools/export/rules.py` into `remake/data/rules.json` (and the
-texts into `remake/data/texts.json`, `french.json`, `german.json`). Addresses are the emulator's; they stay here.
+(`build/image/slow.bin`), with the tables exported by `tools/export/rules.py` into `data/rules.json` (and the
+texts into `data/texts.json`, `french.json`, `german.json`). Addresses are the emulator's; they stay here.
 Literal reference functions for the intricate parts are in `tools/reference/` (`random.mjs`, `colonyDay.mjs`,
 `buildingsDay.mjs`, `market.mjs`). Names of routines and variables: `notes/program-names-rules.txt`.
 
-Related exports by the other helpers: `remake/data/belt.json` (the belt, the clock's other counters, the random
-events, comets) and `remake/data/scenarios.json` (the races, their scenario files: the alien buildings and ships).
+Related exports by the other helpers: `data/belt.json` (the belt, the clock's other counters, the random
+events, comets) and `data/scenarios.json` (the races, their scenario files: the alien buildings and ships).
 
 **Checked against the running original** (session on 8082, scenario 1, the starting CPU colony, days 29 to 69 of
 year 380 and 29 to 69 of 381): `colonyDay.mjs` run from the record and the random state read at the colony

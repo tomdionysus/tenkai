@@ -1,9 +1,9 @@
 // From Wreckers (local/wreckers/spec), 2026-10-19: the server kit's specs (the kit is the same files in both games).
-import { GameServer } from '../remake/server/GameServer.js'
+import { GameServer } from '../server/GameServer.js'
 import { GameClient } from '../../../index.js'
-import { GameState } from '../remake/src/GameState.js'
-import { LocalSocket } from '../remake/server/LocalSocket.js'
-import { Place } from '../remake/src/Place.js'
+import { GameState } from '../common/GameState.js'
+import { LocalSocket } from '../server/LocalSocket.js'
+import { Place } from '../common/Place.js'
 
 describe('GameServer, GameClient and LocalSocket', () => {
   // Messages wait in a queue until flushed, so the specs see exactly when each arrives

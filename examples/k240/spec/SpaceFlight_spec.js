@@ -1,9 +1,9 @@
 import { readFileSync } from 'fs'
-import { GameData } from '../remake/src/GameData.js'
-import { K240Game } from '../remake/game/K240Game.js'
-import { Course } from '../remake/game/Course.js'
+import { GameData } from '../common/GameData.js'
+import { K240Game } from '../server/game/K240Game.js'
+import { Course } from '../server/game/Course.js'
 
-const data = GameData.read((f) => readFileSync(new URL('../remake/data/' + f, import.meta.url), 'utf8'))
+const data = GameData.read((f) => readFileSync(new URL('../data/' + f, import.meta.url), 'utf8'))
 
 // The original's space lists at the quarter days (notes/checks.md: the replays of the original's passes)
 describe('Ships alone in space', () => {

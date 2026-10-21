@@ -1,14 +1,14 @@
-// The client's pictures and palettes made in Node from remake/data, as the page's AssetLoader makes them, so the
+// The client's pictures and palettes made in Node from data, as the page's AssetLoader makes them, so the
 // client's own painters can draw screens in the checks; and a frame written to a PNG through a palette.
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { IndexedSurface, Palette } from '../../../../index.js'
-import { Pictures } from '../../remake/client/Pictures.js'
+import { Pictures } from '../../src/Pictures.js'
 import { Png } from './Png.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const data = (file) => path.join(root, 'remake/data', file)
+const data = (file) => path.join(root, 'data', file)
 
 export class ClientPictures {
   static json (file) {

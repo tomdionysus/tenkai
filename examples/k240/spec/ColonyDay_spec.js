@@ -1,14 +1,14 @@
 import { readFileSync } from 'fs'
-import { Catalogue } from '../remake/src/Catalogue.js'
-import { Random } from '../remake/src/Random.js'
-import { Colony } from '../remake/game/Colony.js'
-import { Building } from '../remake/game/Building.js'
-import { ColonyDay } from '../remake/game/ColonyDay.js'
-import { Corporation } from '../remake/game/Corporation.js'
+import { Catalogue } from '../common/Catalogue.js'
+import { Random } from '../common/Random.js'
+import { Colony } from '../server/game/Colony.js'
+import { Building } from '../server/game/Building.js'
+import { ColonyDay } from '../server/game/ColonyDay.js'
+import { Corporation } from '../server/game/Corporation.js'
 import { ColonyDayReference } from '../tools/reference/colonyDay.mjs'
 import { OriginalRandom } from '../tools/reference/random.mjs'
 
-const json = (f) => JSON.parse(readFileSync(new URL('../remake/data/' + f, import.meta.url)))
+const json = (f) => JSON.parse(readFileSync(new URL('../data/' + f, import.meta.url)))
 const catalogue = new Catalogue({ rules: json('rules.json'), military: json('military.json') })
 
 // Colonies of random make-up run day by day through the game's ColonyDay and the literal reference of the original's
