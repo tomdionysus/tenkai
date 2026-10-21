@@ -53,6 +53,7 @@ new MyGame({ targetId: 'game' }).start()
 | `enableScroll` | `true` | The mouse wheel pans the viewport. |
 | `enableZoom` | `true` | Shift with the mouse wheel zooms. |
 | `startScreen` | none | Before `init`, show a [StartScreen](StartScreen.md) asking the player to click or press a key, so sound can play: `true`, or its options (`{ title, year, publisher, prompt, logo, ... }`). See [Sound and the start screen](#sound-and-the-start-screen). |
+| `assembly` | none | The game's [Assembly](Assembly.md): the default `init` builds its parts and connects to its server. |
 | `audioContext` | none | An `AudioContext` to share, instead of the one `unlockAudio` creates. |
 
 ## Properties

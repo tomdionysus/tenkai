@@ -2,7 +2,7 @@
 // data, it builds every part and hands the game the flow. Nothing here decides anything; it only says who is
 // given what.
 
-import { Scene, BackgroundScene, PictureAtlas } from '../../../index.js'
+import { Assembly, Scene, BackgroundScene, PictureAtlas } from '../../../index.js'
 import { Sound } from './Sound.js'
 import { Fonts } from './Fonts.js'
 import { CharacterSheets } from './CharacterSheets.js'
@@ -10,7 +10,7 @@ import { StageHud } from './StageHud.js'
 import { StageFactory } from './StageFactory.js'
 import { Flow } from './Flow.js'
 
-export class GameAssembly {
+export class GameAssembly extends Assembly {
   /**
    * @param {object} parts
    * @param {GoldenAxe} parts.engine
@@ -20,8 +20,8 @@ export class GameAssembly {
    * @param {object} parts.data `stages`, `enemies`, `heroes` (data/*.json)
    */
   constructor ({ engine, page, random, atlases, data }) {
+    super({ page })
     this.engine = engine
-    this.page = page
     this.random = random
     this.atlases = atlases
     this.data = data

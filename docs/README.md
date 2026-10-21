@@ -161,6 +161,8 @@ Tenkai is client side: a game whose logic runs on a server (its own code) is a c
   (with `GameEngine.attach`).
 - [ServerFinder](api/ServerFinder.md): finding the server for the page, and `ServerConfig`, the screen that asks
   the player for its address.
+- [Assembly](api/Assembly.md): the one place a game is put together: its parts built with what they are given,
+  the client made, the server found and joined, the callbacks wired.
 
 ### Building blocks
 

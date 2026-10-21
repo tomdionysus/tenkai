@@ -2,7 +2,7 @@
 // what the AssetLoader loaded, it builds every part of the client and hands the game (src/Wreckers.js) what its
 // frame needs. Nothing here decides anything; it only says who is given what.
 
-import { Scene, IsometricScene, SoundManager, Trails, Sheet, ServerFinder, ServerConfig, Ticker } from '../../../index.js'
+import { Assembly, Scene, IsometricScene, SoundManager, Trails, Sheet, ServerFinder, ServerConfig, Ticker } from '../../../index.js'
 import { Archive } from './Archive.js'
 import { Hud } from './Hud.js'
 import { Screens } from './Screens.js'
@@ -53,7 +53,7 @@ import { Gauges } from './Gauges.js'
 const SLOTS = [[8, 136], [8, 160], [24, 176], [40, 160], [56, 176], [72, 160], [88, 176], [104, 160], [120, 176], [136, 160]]
 const FRAMES = 28
 
-export class ClientAssembly {
+export class ClientAssembly extends Assembly {
   /**
    * @param {object} parts
    * @param {Wreckers} parts.game The engine: its assets, scenes, input, screens and pointer, and the calls the
@@ -65,8 +65,8 @@ export class ClientAssembly {
    * @param {object} parts.frontend The front end's pictures and data
    */
   constructor ({ game, page, pictures, tables, fonts, frontend }) {
+    super({ page })
     this.game = game
-    this.page = page
     this.pictures = pictures
     this.tables = tables
     this.fonts = fonts

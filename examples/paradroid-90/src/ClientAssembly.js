@@ -1,7 +1,7 @@
 // The one place the client is built: the assets loaded, the GameClient made before the server is found, every part
 // given what it uses, and the server found and joined.
 
-import { GameClient, ServerFinder, ServerConfig, IndexedSurface } from '../../../index.js'
+import { Assembly, GameClient, IndexedSurface } from '../../../index.js'
 import { AssetLoader } from './AssetLoader.js'
 import { DeckPicture } from './DeckPicture.js'
 import { CellPainter } from './CellPainter.js'
@@ -13,16 +13,15 @@ import { PlayInput } from './PlayInput.js'
 import { PlayScreen } from './PlayScreen.js'
 import { SoundPlayer } from './SoundPlayer.js'
 
-export class ClientAssembly {
+export class ClientAssembly extends Assembly {
   /**
    * @param {object} options
    * @param {Page} options.browser the page's globals
    * @param {string} options.server the server's suggested address
    */
   constructor ({ browser, server }) {
+    super({ page: browser, server, key: 'paradroid90-server', title: 'Paradroid 90 server' })
     this.browser = browser
-    this.server = server
-    this.parts = null
   }
 
   async build (engine) {
@@ -46,17 +45,5 @@ export class ClientAssembly {
     if (sound) client.onEvent = (event) => sound.cue(event)
     this.parts = { client, surface, play, input, sound }
     return this.parts
-  }
-
-  async connect () {
-    const browser = this.browser
-    const { client } = this.parts
-    const finder = new ServerFinder({ key: 'paradroid90-server', config: new ServerConfig({ document: browser.document, title: 'Paradroid 90 server' }), suggestion: this.server })
-    const { socket, address } = await finder.find()
-    client.onClose = async () => {
-      await finder.lost(address)
-      browser.reload()
-    }
-    client.connect(socket)
   }
 }

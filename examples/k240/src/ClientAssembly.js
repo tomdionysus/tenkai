@@ -2,7 +2,7 @@
 // session reads and sends through it), every part given what it uses, the full screens and windows made, the
 // server found and joined with the client's callbacks wired to the parts.
 
-import { GameClient, ServerFinder, ServerConfig, Cursor } from '../../../index.js'
+import { Assembly, GameClient, Cursor } from '../../../index.js'
 import { AssetLoader } from './AssetLoader.js'
 import { Session } from './Session.js'
 import { Gui } from './Gui.js'
@@ -26,7 +26,7 @@ import { BeltMap } from './BeltMap.js'
 import { SoundPlayer } from './SoundPlayer.js'
 import { FULL_SCREENS } from './screens/index.js'
 
-export class ClientAssembly {
+export class ClientAssembly extends Assembly {
   /**
    * @param {object} options
    * @param {Page} options.browser
@@ -36,11 +36,9 @@ export class ClientAssembly {
    *   server found from the page)
    */
   constructor ({ browser, server, files = null, socket = null }) {
+    super({ page: browser, server, socket, key: 'k240-server', title: 'K240 server' })
     this.browser = browser
-    this.server = server
     this.files = files
-    this.socket = socket
-    this.parts = null
   }
 
   async build (engine) {
@@ -147,20 +145,10 @@ export class ClientAssembly {
     }
   }
 
-  async connect () {
-    const browser = this.browser
-    const client = this.parts.session.client
+  /** The client lives in the session */
+  get client () { return this.parts ? this.parts.session.client : null }
+
+  wire (client) {
     client.onEvent = (event) => this.event(event)
-    if (this.socket) {
-      client.connect(this.socket)
-      return
-    }
-    const finder = new ServerFinder({ key: 'k240-server', config: new ServerConfig({ document: browser.document, title: 'K240 server' }), suggestion: this.server })
-    const { socket, address } = await finder.find()
-    client.onClose = async () => {
-      await finder.lost(address)
-      browser.reload()
-    }
-    client.connect(socket)
   }
 }

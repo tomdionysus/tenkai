@@ -1,12 +1,10 @@
-// Blood remade on Tenkai: the client. It shows Tenkai's start screen, finds the game's server (ServerFinder), joins
-// it (GameClient), and draws what the server says through a WebGL scene (BuildView). Its only own state is where the
-// player looks (sent with the keys held); everything else, every step of the game, is the server's.
-import { GameEngine, GameClient, ServerFinder, ServerConfig, MouseLook } from '../../../index.js'
-import BuildView from './view/BuildView.js'
+// Blood remade on Tenkai: the client. It shows Tenkai's start screen, and draws what the server says through a WebGL
+// scene (BuildView). Its parts are built, and the server found and joined, by src/ClientAssembly.js. Its only own
+// state is where the player looks (sent with the keys held); everything else, every step of the game, is the server's.
+import { GameEngine } from '../../../index.js'
 import World from './net/World.js'
-import Hud from './view/Hud.js'
-import Sounds from './Sounds.js'
-import { json, addImages, image } from './data.js'
+import ClientAssembly from './ClientAssembly.js'
+import { json, addImages } from './data.js'
 
 // (no Ctrl key: with W it is the browser's close-tab, which a page cannot stop)
 const KEYS = {
@@ -32,23 +30,9 @@ export default class BloodClient extends GameEngine {
     this.worlds = {}
   }
 
+  /** The parts the assembly built (view, hud, sounds, mouse, client), once it has found and joined the server */
   async init () {
-    this.view = this.addScene('view', new BuildView({ tiles: this.indexes.tiles, palettes: this.indexes.palettes, image: image(this) }))
-    json('data/voxels.json').then((v) => this.view.setVoxels(v)).catch(() => {})
-    this.hud = new Hud(this)
-    this.sounds = new Sounds(this, this.indexes.sounds)
-    this.sounds.manager.base = ''
-    // The mouse turns and looks: the game's from the start (the start screen's click gave it), on the view's canvas
-    // (the frame all WebGL) or the engine's
-    this.mouse = new MouseLook({ elements: [this.element, this.view.canvas], held: true })
-    const finder = new ServerFinder({ key: 'blood-server', config: new ServerConfig({ document, title: 'Blood server' }) })
-    this.client = new GameClient({ name: localStorage.getItem('blood-name') || 'Caleb', tickTime: 1 / 30 })
-    this.client.onWelcome = (c) => this.welcome(c)
-    this.client.onEvent = (e) => this.event(e)
-    this.client.onClose = async () => { this.hud.say('The connection to the server was lost.'); await finder.lost(this.address); window.location.reload() }
-    const { socket, address } = await finder.find()
-    this.address = address
-    this.client.connect(socket)
+    Object.assign(this, await this.assembly.start(this))
     window.blood = this
   }
 
@@ -178,4 +162,4 @@ export default class BloodClient extends GameEngine {
   }
 }
 
-Promise.all([json('data/tiles.json'), json('data/palettes.json'), json('data/sounds.json')]).then(([tiles, palettes, sounds]) => new BloodClient({ tiles, palettes, sounds }).start())
+Promise.all([json('data/tiles.json'), json('data/palettes.json'), json('data/sounds.json')]).then(([tiles, palettes, sounds]) => new BloodClient({ tiles, palettes, sounds }, { assembly: new ClientAssembly({ page: window, indexes: { tiles, palettes, sounds } }) }).start())

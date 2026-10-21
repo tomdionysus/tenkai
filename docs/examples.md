@@ -21,7 +21,7 @@ Every game in `examples/` is laid out the same way, so that one is read like ano
 | `README.md` | what the game is, how to get its data, build, run and test it, controls, what is in it and how it differs from the original, the layout |
 | `package.json` | the scripts, run from the game's folder: `npm run build` (the page into `dist/`), `npm start` (the game's server, or esbuild serving the page), `npm test` (the specs, where there are any), and the data tools where the game has them |
 | `index.html` | the page; it loads `dist/main.js` |
-| `src/` | the client on Tenkai, entered at `src/main.js` |
+| `src/` | the client on Tenkai, entered at `src/main.js`; its parts built in one place by `src/ClientAssembly.js` (Tenkai's [Assembly](api/Assembly.md)) |
 | `server/` | the game's server on Node, entered at `server/index.mjs`, with the game's rules beneath it (`server/game/`); Tenkai only as a library there, if at all |
 | `common/` | what the client and the server both import: no Tenkai, no browser |
 | `data/` | the converted assets the game loads, made from the original by the tools: tracked, so a clone runs without the original |

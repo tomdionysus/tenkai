@@ -5,7 +5,7 @@
 // scenes added, and the server found and joined with its client's callbacks wired to the parts. Nothing else makes
 // a collaborator: a part makes only its own value objects.
 
-import { GameClient, ServerFinder, ServerConfig, IndexedTileMap, Shake } from '../../../index.js'
+import { Assembly, GameClient, IndexedTileMap, Shake } from '../../../index.js'
 import { LandscapeTypes } from '../common/LandscapeTypes.js'
 import { AssetLoader } from './AssetLoader.js'
 import { Layout } from './Layout.js'
@@ -62,16 +62,15 @@ import { MentatScreen } from './MentatScreen.js'
 import { MapScreen } from './MapScreen.js'
 import { CampaignView } from './CampaignView.js'
 
-export class ClientAssembly {
+export class ClientAssembly extends Assembly {
   /**
    * @param {object} options
    * @param {Page} options.browser The page's globals
    * @param {string} options.server The server's suggested address, when none is remembered
    */
   constructor ({ browser, server }) {
+    super({ page: browser, server, key: 'dune2-server', title: 'Dune II server' })
     this.browser = browser
-    this.server = server
-    this.parts = null
   }
 
   // The screen shake, a GUI tick a step: the PC's pattern (Explosion_Func_ScreenShake: two frames still, two a row up)
@@ -222,19 +221,11 @@ export class ClientAssembly {
     return this.parts
   }
 
-  /** The server found (ServerFinder) and joined: the client's callbacks wired to the play screen and its events. */
-  async connect () {
-    const browser = this.browser
-    const { client, play, events } = this.parts
-    const finder = new ServerFinder({ key: 'dune2-server', config: new ServerConfig({ document: browser.document, title: 'Dune II server' }), suggestion: this.server })
-    const { socket, address } = await finder.find()
+  /** The client's callbacks wired to the play screen and its events before it joins */
+  wire (client) {
+    const { play, events } = this.parts
     client.onWelcome = () => play.welcome()
     client.onTick = () => play.tick()
     client.onEvent = (event) => events.event(event)
-    client.onClose = async () => {
-      await finder.lost(address)
-      browser.reload()
-    }
-    client.connect(socket)
   }
 }
