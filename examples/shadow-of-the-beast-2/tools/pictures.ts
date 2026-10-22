@@ -9,6 +9,8 @@
 //
 //   data/pictures/<name>.png     the picture in the Amiga's colour numbers (0 to 31), with its palette
 //   data/pictures.json           { <name>: { file, width, height, palette } }: palette the 32 colours ($RGB words)
+//   data/pictures/title-pieces.bin  file 12 as the title loads it to $70400: the pieces it blits over its picture
+//                                (five planes each, one after another), which src/TitleMode.ts reads by address
 //
 //   npx tsx tools/pictures.ts
 
@@ -59,6 +61,7 @@ function main (): void {
     console.log(name + ': file ' + p.file + ', ' + bytes.length + ' bytes')
   }
   fs.writeFileSync(path.join(DATA, 'pictures.json'), JSON.stringify(out))
+  fs.copyFileSync(path.join(FILES, '12.unpacked.bin'), path.join(DATA, 'pictures', 'title-pieces.bin'))
 }
 
 main()

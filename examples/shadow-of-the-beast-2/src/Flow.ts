@@ -2,7 +2,9 @@ import type { IndexedSurface } from '../../../index.ts'
 import type { Beast } from './Beast.ts'
 import type { PictureMode } from './PictureMode.ts'
 import type { PlayMode } from './PlayMode.ts'
+import type { Ram } from './Ram.ts'
 import type { Soundtrack } from './Soundtrack.ts'
+import { TitleMode } from './TitleMode.ts'
 import type { PictureData } from './types.ts'
 
 /** A full picture, loaded. */
@@ -24,29 +26,37 @@ export class Flow {
   static readonly LOADING_FRAMES = 100
   /** The tune of the ending */
   static readonly ENDING_TUNE = 1
+  /** A picture's fade's frames */
+  static readonly FADE_FRAMES = 80
 
   declare engine: Beast
+  declare ram: Ram
+  declare titleMode: TitleMode
   declare pictureMode: PictureMode
   declare pictures: Map<string, Picture>
   declare soundtrack: Soundtrack
   /** A new game's play, its variables as the original sets them for one */
   declare newGame: () => PlayMode
 
-  constructor ({ engine, pictureMode, pictures, soundtrack, newGame }: { engine: Beast, pictureMode: PictureMode, pictures: Map<string, Picture>, soundtrack: Soundtrack, newGame: () => PlayMode }) {
+  constructor ({ engine, ram, title, pictureMode, pictures, soundtrack, newGame }: { engine: Beast, ram: Ram, title: (flow: Flow) => TitleMode, pictureMode: PictureMode, pictures: Map<string, Picture>, soundtrack: Soundtrack, newGame: () => PlayMode }) {
     this.engine = engine
+    this.ram = ram
+    this.titleMode = title(this)
     this.pictureMode = pictureMode
     this.pictures = pictures
     this.soundtrack = soundtrack
     this.newGame = newGame
   }
 
-  /** The title, faded in; fire starts a game. */
+  /** The title, its tune with the music on. */
   title (): void {
-    this.show('title', Flow.WIDE_AT, true, 'fire', () => this.start())
+    this.soundtrack.title()
+    this.engine.setMode(this.titleMode)
   }
 
-  /** A new game, played. */
+  /** A new game, played (the title's tune ended, and the place's started only with the music on). */
   start (): void {
+    this.soundtrack.stop()
     this.engine.setMode(this.newGame().with(this))
   }
 
@@ -60,9 +70,16 @@ export class Flow {
     this.show(name, Flow.LOADING_AT, false, Flow.LOADING_FRAMES, () => this.engine.setMode(play))
   }
 
-  /** Dead: the game over picture faded in until fire, faded out, and the title again ($4E64). */
+  /** Dead, the tune faded: with the title's game over sequence on, the game over picture faded in over its tune,
+   * until the tune has ended (with the music off, until fire), faded out; then the title again ($4E64). */
   gameOver (): void {
-    this.show('game-over', Flow.WIDE_AT, true, 'fire', () => this.title())
+    if (!this.ram.b(TitleMode.GAME_OVER)) {
+      this.soundtrack.stop()
+      this.title()
+      return
+    }
+    const tune = this.soundtrack.gameOver()
+    this.show('game-over', Flow.WIDE_AT, true, tune === null ? 'fire' : Math.max(0, tune - Flow.FADE_FRAMES), () => this.title())
   }
 
   /** Zelek beaten: the ending's tune and picture, for good ($84A4). */

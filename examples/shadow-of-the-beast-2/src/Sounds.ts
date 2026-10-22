@@ -17,6 +17,8 @@ export class Sounds {
   declare music: SoundHandle | null
   /** The effect playing on each Paula channel */
   declare channels: Array<SoundHandle | null>
+  /** Whether effects are heard (the title's "Music & Fx") */
+  declare on: boolean
 
   constructor ({ manager, data }: { manager: SoundManager | null, data: SoundsData }) {
     this.manager = manager
@@ -24,6 +26,7 @@ export class Sounds {
     this.tune = null
     this.music = null
     this.channels = [null, null, null, null]
+    this.on = true
   }
 
   /** Play a tune (from its start, unless it is playing already), or none. */
@@ -40,10 +43,21 @@ export class Sounds {
       : { channel: 'music' })
   }
 
+  /** The tune's volume, 0 to 1. */
+  musicVolume (v: number): void {
+    if (this.music) this.music.volume = v
+  }
+
+  /** A tune's length in frames of 50 a second. */
+  frames (tune: string): number {
+    const t = this.data.music[tune]
+    return t ? Math.ceil(t.samples / this.data.rate * 50) : 0
+  }
+
   /** Play an effect on its channel. */
   effect (name: string): void {
     const e = this.data.effects[name]
-    if (!e || !this.manager) return
+    if (!e || !this.manager || !this.on) return
     const channel = e.channels[0] ?? 1
     this.channels[channel]?.stop()
     const rate = this.data.rate

@@ -12,6 +12,7 @@ import { Creatures } from './Creatures.ts'
 import { Flow } from './Flow.ts'
 import type { Picture } from './Flow.ts'
 import { PictureMode } from './PictureMode.ts'
+import { TitleMode } from './TitleMode.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
 import { Ground } from './Ground.ts'
@@ -93,13 +94,14 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const [creaturePictures, regions, objectPictures, common, variables, fullPictures] = await Promise.all([
+    const [creaturePictures, regions, objectPictures, common, variables, fullPictures, titlePieces] = await Promise.all([
       this.creaturePictures(pictures, creaturesData),
       this.regions(creaturesData),
       this.objectPictures(pictures, objectsData),
       page.bytes('data/objects/common.bin'),
       page.bytes('data/start.bin'),
-      this.fullPictures(pictures)
+      this.fullPictures(pictures),
+      page.bytes('data/pictures/title-pieces.bin')
     ])
     // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
     const quiet = /[?&]nosound\b/.test(page.window.location.search)
@@ -202,7 +204,22 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       return new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, arms, input: engine.input, heroOnScreen })
     }
     const pictureMode = new PictureMode({ frame, display, input: engine.input })
-    const flow = new Flow({ engine, pictureMode, pictures: fullPictures, soundtrack, newGame })
+    // The title's menu as the original starts it: the arrow on its last line, the game over sequence and music on
+    ram.setB(TitleMode.ARROW, TitleMode.LINES[2])
+    ram.setB(TitleMode.GAME_OVER, 0xff)
+    ram.setB(TitleMode.MUSIC, 0xff)
+    const titlePicture = fullPictures.get('title')!
+    const title = (f: Flow): TitleMode => new TitleMode({
+      frame,
+      display,
+      input: engine.input,
+      ram,
+      picture: titlePicture.surface,
+      palette: titlePicture.data.palette,
+      pieces: titlePieces,
+      world: { start: () => f.start(), music: (on) => { soundtrack.on = on } }
+    })
+    const flow = new Flow({ engine, ram, title, pictureMode, pictures: fullPictures, soundtrack, newGame })
     return { display, flow, sounds }
   }
 

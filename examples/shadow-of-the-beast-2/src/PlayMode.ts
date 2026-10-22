@@ -123,8 +123,9 @@ export class PlayMode implements Mode {
     r.setB(Arms.FACING, hero.facing === 'right' ? 1 : 0)
     const swung = hero.swinging !== null
     hero.update(this.input)
+    // Dead: the tune faded ($4E64), then the game over
     if (hero.dead) {
-      this.end(() => this.flow?.gameOver())
+      if (this.soundtrack.fade()) this.end(() => this.flow?.gameOver())
       return
     }
     // A swing of the mace makes it the weapon in use, in its colours ($434AA)
