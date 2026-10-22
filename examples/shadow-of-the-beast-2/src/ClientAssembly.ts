@@ -26,6 +26,7 @@ import { Panel } from './Panel.ts'
 import { ObjectRoutines } from './ObjectRoutines.ts'
 import { Place } from './Place.ts'
 import { Ram } from './Ram.ts'
+import { RamWorld } from './RamWorld.ts'
 import { Routines } from './Routines.ts'
 import { Sounds } from './Sounds.ts'
 import { SpriteObject } from './SpriteObject.ts'
@@ -162,6 +163,19 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           map: { setMap }
         })
         : null
+      // What the creatures reach outside their slots: the map, the ground, the tune, the sprite object, the camera
+      const outside = {
+        setMap,
+        tile: (address: number) => map.tiles[address - ClientAssembly.MAP] ?? 0,
+        setHeight: (address: number, height: number) => ground.setHeight(address, height),
+        tune: (n: number) => {
+          // The tune noted where the original notes it, and asked for
+          ram.setB(ClientAssembly.TUNE, n)
+          soundtrack.request(data.name, n)
+        },
+        object: (definition: number, x: number, y: number) => object?.start(definition, x, y),
+        raise: (lines: number) => play?.raise(lines)
+      }
       const own = creaturesData.places[data.name]
       const creatures = own
         ? new Creatures({
@@ -173,19 +187,8 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           sheet: IndexedSheet.atlas(creaturePictures.get(data.name)!, Object.values(placeCreatures.get(data.name)!.frames)),
           routines: Routines.of(data.name),
           kinds: Kinds.of(data.name),
-          world: {
-            hero: { get onLadder (): boolean { return ram.b(PlayMode.ON_LADDER) !== 0 } },
-            setMap,
-            tile: (address: number) => map.tiles[address - ClientAssembly.MAP] ?? 0,
-            setHeight: (address: number, height: number) => ground.setHeight(address, height),
-            tune: (n: number) => {
-              // The tune noted where the original notes it, and asked for
-              ram.setB(ClientAssembly.TUNE, n)
-              soundtrack.request(data.name, n)
-            },
-            object: (definition: number, x: number, y: number) => object?.start(definition, x, y),
-            raise: (lines: number) => play?.raise(lines)
-          }
+          world: new RamWorld(ram, { ...outside, random: () => places.get(data.name)!.creatures!.random(), things: placeCreatures.get(data.name)!.things }),
+          routineWorld: outside
         })
         : null
       places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures, object }))

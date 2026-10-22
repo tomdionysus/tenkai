@@ -4,8 +4,12 @@
 // written as classes (src/creatures/<place>/), when their names are given here.
 
 export interface PlaceNames {
+  /** A kind by its script's address, a frame by its address, a spawn definition by its address, a sprite object
+   * definition by its address */
   kinds: Record<number, string>
   frames: Record<number, string>
+  spawns?: Record<number, string>
+  things?: Record<number, string>
 }
 
 /** Names in a run: name-0, name-1, ... from a first address, a step apart. */

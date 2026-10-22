@@ -6,21 +6,14 @@ import type { Ram } from './Ram.ts'
 import { Talk } from './Talk.ts'
 import { Redirected } from './creatures/Kind.ts'
 import type { KindClass, Turns } from './creatures/Kind.ts'
+import type { CreatureWorld as KindWorld } from './creatures/World.ts'
 import type { Clip, CreatureDefinition, CreatureFrame, CreatureGroup, CreaturesData, PlaceCreatures, PlaceCreaturesData } from './types.ts'
 
-/** What the creatures know of the hero. */
-export interface HeroState {
-  /** On a ladder or a rope */
-  onLadder: boolean
-}
-
-/** What a place's creatures and their routines work with: the original's memory, its random numbers, the hero, and
- * the parts of the game outside the creatures that they reach (the map, the ground, the tune, the sprite object, the
- * camera). */
+/** What the scripts' routines work with: the original's memory, its random numbers, and the parts of the game
+ * outside the creatures that they reach (the map, the ground, the tune, the sprite object, the camera). */
 export interface CreatureWorld {
   ram: Ram
   random (): number
-  hero: HeroState
   /** Change a byte of the map (a tile), by its address in the original */
   setMap (address: number, tile: number): void
   /** A byte of the map (a tile), by its address in the original */
@@ -99,11 +92,13 @@ export class Creatures {
   /** Each frame's number in the sheet and its size, by its address in the original */
   declare frameNumbers: Map<number, number>
   declare frames: Map<number, CreatureFrame>
-  declare world: CreatureWorld
+  /** What the scripts' routines work with, and what the kinds written again work with */
+  declare routineWorld: CreatureWorld
+  declare world: KindWorld
   /** The camera as last given */
   declare camera: Camera
 
-  constructor ({ ram, commands, data, legacy, region, sheet, routines, kinds, world }: { ram: Ram, commands: CreaturesData['commands'], data: PlaceCreatures, legacy: PlaceCreaturesData, region: Uint8Array, sheet: IndexedSheet, routines: Map<number, Routine>, kinds: Map<string, KindClass>, world: Omit<CreatureWorld, 'ram' | 'random'> }) {
+  constructor ({ ram, commands, data, legacy, region, sheet, routines, kinds, world, routineWorld }: { ram: Ram, commands: CreaturesData['commands'], data: PlaceCreatures, legacy: PlaceCreaturesData, region: Uint8Array, sheet: IndexedSheet, routines: Map<number, Routine>, kinds: Map<string, KindClass>, world: KindWorld, routineWorld: Omit<CreatureWorld, 'ram' | 'random'> }) {
     this.ram = ram
     this.commands = new Map(Object.entries(commands).map(([code, [name, args]]) => [parseInt(code.slice(1), 16), [name, Creatures.length(args)]]))
     this.data = data
@@ -116,7 +111,8 @@ export class Creatures {
     const frames = Object.values(data.frames)
     this.frameNumbers = new Map(frames.map((f, n) => [f.address, n]))
     this.frames = new Map(frames.map((f) => [f.address, f]))
-    this.world = { ...world, ram, random: () => this.random() }
+    this.world = world
+    this.routineWorld = { ...routineWorld, ram, random: () => this.random() }
     this.camera = { x: 0, y: 0 }
   }
 
@@ -232,13 +228,15 @@ export class Creatures {
     words.forEach((w, i) => Copper.set(r, Copper.CREATURE_WORDS + i * 4, w))
   }
 
-  /** A creature's definition into a slot, as the spawner copies it ($5B04). */
-  place (slot: number, c: CreatureDefinition): void {
+  /** A creature's definition into a slot, as the spawner copies it ($5B04); from (x, y) on, as the command spawn
+   * puts a definition relative to the spawner's place ($60D6). */
+  place (slot: number, c: CreatureDefinition, x = 0, y = 0): void {
     const r = this.ram
     const l = c.legacy
     r.setW(slot + 0x60, c.kill)
-    r.setW(slot, c.x)
-    r.setW(slot + 2, c.y)
+    if (r.w(slot) === 0) r.setB(Creatures.ALIVE, r.b(Creatures.ALIVE) + 1)
+    r.setW(slot, c.x + x)
+    r.setW(slot + 2, c.y + y)
     r.setW(slot + 4, c.width / 8)
     r.setW(slot + 6, c.height)
     r.setB(slot + 8, c.damage)
@@ -265,13 +263,28 @@ export class Creatures {
     r.setW(slot + 0x70, c.remove[1].y[1])
     r.setW(slot + 0x66, c.removeAt)
     r.setW(slot + 0x68, 0)
-    r.setB(Creatures.ALIVE, r.b(Creatures.ALIVE) + 1)
+  }
+
+  /** The command spawn as a kind written again gives it: the definition by name into a slot (by its number),
+   * relative to the spawner's place, unless its kill flag is set. */
+  spawnNamed (c: Creature, slot: number, name: string): void {
+    const d = this.data.spawns[name]
+    if (!d) throw new Error('no spawn definition named ' + name)
+    if (this.killed(d.kill)) return
+    const at = Creatures.FIRST_SLOT + slot * Creature.BYTES
+    this.place(at, d, c.x, c.y)
+    this.animate(this.slots[slot], d)
   }
 
   /** A creature of a kind written again as a class: the kind over the slot, its first frame, its touch, its life. */
   animate (c: Creature, d: CreatureDefinition): void {
     const K = this.kinds.get(d.kind)
-    if (!K) return
+    if (!K) {
+      c.kind = null
+      c.behaviour = null
+      c.touchScript = null
+      return
+    }
     c.kind = new K(c, this)
     c.pc = 0
     if (d.frame) this.show(c, d.frame)
@@ -357,7 +370,7 @@ export class Creatures {
       switch (name) {
         case 'call': {
           const routine = this.routines.get(rel)
-          if (routine) routine(c, this.world)
+          if (routine) routine(c, this.routineWorld)
           break
         }
         case 'flag0': c.flag = 0; break
@@ -412,7 +425,7 @@ export class Creatures {
         case 'returnA': c.pc = c.returnA; break
         case 'returnB': c.pc = c.returnB; break
         case 'spawn': this.spawned(c, Creatures.FIRST_SLOT + word, (at + r.sw(at + 4)) >>> 0); break
-        case 'object': this.world.object(rel, c.x, c.y); break
+        case 'object': this.routineWorld.object(rel, c.x, c.y); break
         case 'kill': this.remove(c); return
         case 'vanish': this.vanish(c); return
         case 'killed': this.mark(c); break

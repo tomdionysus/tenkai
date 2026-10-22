@@ -22,6 +22,9 @@
 //     groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures }]: a group spawns when the camera's x is a
 //              trigger's and its y is from lo up to (not including) hi; its creatures go into the slots from slot on;
 //              colours are playfield 2's 10 to 15 (9 to 15 in the pit and the keep) as [r, g, b] of 0 to 15
+//     spawns   { <name>: a creature }: the definitions the creatures' command spawn puts into a slot, by name, their x
+//              and y relative to the spawner
+//     things   { <name>: address }: the sprite object's definitions the creatures' command object starts, by name
 //     a creature  { kind, kill, x, y, width, height, damage, mode, energy, drawn, frame, box, remove, removeAt, legacy }:
 //              its kind (the class in src/creatures/), its kill flag's number in the place's, where it starts (the
 //              original's world values: on the screen at x - camera x - 256, y - camera y), its size, the damage it
@@ -382,7 +385,7 @@ const rgb = (c: number): number[] => [(c >> 8) & 15, (c >> 4) & 15, c & 15]
 
 /** The place's groups and frames as the game reads them: named, in decimal, the scripts' addresses kept under
  * `legacy` for the kinds not yet written again. */
-function named (place: string, gs: Group[], frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>): unknown {
+function named (place: string, gs: Group[], frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>, spawns: Map<number, Creature>, objects: Set<number>): unknown {
   const names = NAMES[place] ?? { kinds: {}, frames: {} }
   const frameNames = new Map<number, string>()
   const out: Record<string, unknown> = {}
@@ -401,30 +404,40 @@ function named (place: string, gs: Group[], frames: Record<string, { x: number, 
     }
     return k
   }
+  const definition = (c: Creature): unknown => ({
+    kind: kind(c.script),
+    kill: c.kill,
+    x: signed(c.x),
+    y: signed(c.y),
+    width: c.w * 8,
+    height: c.h,
+    damage: c.damage,
+    mode: c.mode,
+    energy: c.energy,
+    drawn: c.flag,
+    frame: frameNames.get(c.frame) ?? null,
+    box: [c.field1a >>> 16, c.field1a & 0xffff],
+    remove: c.remove,
+    removeAt: c.removeAt,
+    legacy: { script: c.script, death: c.death, touch: c.touch === 0xffffffff ? -1 : c.touch, frame: c.frame, message: c.message, talk: c.field22, offers: c.special }
+  })
   const groups = gs.map((g) => ({
     triggers: g.triggers,
     slot: (g.slot - 0x466) / SLOT_BYTES,
     colours: g.colours.map(rgb),
-    creatures: g.creatures.map((c) => ({
-      kind: kind(c.script),
-      kill: c.kill,
-      x: c.x,
-      y: c.y,
-      width: c.w * 8,
-      height: c.h,
-      damage: c.damage,
-      mode: c.mode,
-      energy: c.energy,
-      drawn: c.flag,
-      frame: frameNames.get(c.frame) ?? null,
-      box: [c.field1a >>> 16, c.field1a & 0xffff],
-      remove: c.remove,
-      removeAt: c.removeAt,
-      legacy: { script: c.script, death: c.death, touch: c.touch === 0xffffffff ? -1 : c.touch, frame: c.frame, message: c.message, talk: c.field22, offers: c.special }
-    }))
+    creatures: g.creatures.map(definition)
   }))
-  return { frames: out, groups }
+  const spawnNames: Record<string, unknown> = {}
+  let n = 0
+  for (const [at, c] of [...spawns].sort((a, b) => a[0] - b[0])) spawnNames[names.spawns?.[at] ?? 'spawn-' + n++] = definition(c)
+  const things: Record<string, number> = {}
+  n = 0
+  for (const at of [...objects].sort((a, b) => a - b)) things[names.things?.[at] ?? 'thing-' + n++] = at
+  return { frames: out, groups, spawns: spawnNames, things }
 }
+
+/** A word as a signed number. */
+const signed = (v: number): number => (v << 16) >> 16
 
 function main (): void {
   const out: { commands: Record<string, [string, string]>, places: Record<string, unknown> } = {
@@ -454,7 +467,7 @@ function main (): void {
     const { png, places } = pack(m, sorted)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.bin'), m.bytes.subarray(REGION[0], REGION[1]))
-    fs.writeFileSync(path.join(DATA, 'creatures', place + '.json'), JSON.stringify(named(place, gs, places)))
+    fs.writeFileSync(path.join(DATA, 'creatures', place + '.json'), JSON.stringify(named(place, gs, places, spawns, objects)))
     out.places[place] = {
       killed: m.w(SPAWNER_KILLED),
       region: REGION,

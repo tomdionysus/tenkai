@@ -214,10 +214,14 @@ export interface CreatureFrame {
   address: number
 }
 
-/** A place's creatures (data/creatures/<place>.json): its frames by name, and its groups. */
+/** A place's creatures (data/creatures/<place>.json): its frames by name, its groups, the definitions its creatures
+ * spawn by name (their x and y relative to the spawner), and the sprite object's definitions they start, by name
+ * (addresses, for as long as the object runs the original's scripts). */
 export interface PlaceCreatures {
   frames: Record<string, CreatureFrame>
   groups: CreatureGroup[]
+  spawns: Record<string, CreatureDefinition>
+  things: Record<string, number>
 }
 
 /** What a place's creatures not yet written again run on (in data/creatures.json): its kill flags' address, the

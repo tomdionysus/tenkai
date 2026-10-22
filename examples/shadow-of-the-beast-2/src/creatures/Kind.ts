@@ -1,6 +1,7 @@
 import type { Creature } from '../Creature.ts'
-import type { Creatures, HeroState } from '../Creatures.ts'
+import type { Creatures } from '../Creatures.ts'
 import type { Camera } from '../Place.ts'
+import type { CreatureWorld, HeroState } from './World.ts'
 
 /** What a creature does over its turns: a generator, each yield the end of a frame's turn. */
 export type Turns<Result = void> = Generator<void, Result, unknown>
@@ -42,10 +43,21 @@ export abstract class Kind {
   /** The camera, as the creatures last saw it. */
   get camera (): Camera { return this.creatures.camera }
 
-  get hero (): HeroState { return this.creatures.world.hero }
+  /** The world outside the slot: the hero, the walls, the sprite object, the flags, the map and the ground. */
+  get world (): CreatureWorld { return this.creatures.world }
+
+  get hero (): HeroState { return this.world.hero }
 
   /** The original's random number. */
   random (): number { return this.creatures.random() }
+
+  /** The creature in a slot, by number. */
+  slot (n: number): Creature { return this.creatures.slots[n] }
+
+  /** The command spawn: a definition of the place's (by name) into a slot (by number), relative to this creature. */
+  spawn (slot: number, definition: string): void {
+    this.creatures.spawnNamed(this.c, slot, definition)
+  }
 
   /** The creature's x less the camera's: where it is from the screen's left plus 256. */
   get fromCamera (): number { return signed(this.c.x - this.camera.x) }

@@ -55,18 +55,24 @@ and `npm test`.
 
 Each stage is a commit or a few; after each the game plays in full.
 
-- [ ] **0. Listings for the writers.** `tools/listings.ts` writes, from the data files as they are, every place's
+- [x] **0. Listings for the writers.** `tools/listings.ts` writes, from the data files as they are, every place's
       creature scripts as readable listings (`build/listings/creatures/<place>.txt`: each group, each creature, its
-      script decoded command by command with the frames named by their place in the picture and the routines marked),
-      the sprite object's scripts and definitions, the talk's messages and words, the triggers, and the intro's
-      script. These are the source the stages below are written from, beside the notes and the 68000 code.
-- [ ] **1. Spawning as data.** `tools/creatures.ts` writes `data/creatures/<place>.json` (groups, triggers, colours,
-      creatures by kind) in decimal with names; `Spawner` reads it. The creatures still run as now underneath.
-- [ ] **2. The creatures as entities, place by place**: the lake first (2 scripts, 3 routines) as the pattern, then
-      the plains, their east and the pit (19 scripts, 23 routines), Karamoon (20, 54), the crags and the hall (23,
-      47), the goblins' caves (23, 55), Barloom's (34, 85), the keep (1). Each place's classes in
-      `src/creatures/<place>/`, checked against the original's traces where there are states, and against the
-      recorded baselines.
+      script decoded command by command with the frames named by their place in the picture, the routines marked and
+      where they send the script), the sprite object's scripts and definitions, the talk's messages and words, and the
+      intro's script. These are the source the stages below are written from, beside the notes and the 68000 code.
+- [x] **1. Spawning as data.** `tools/creatures.ts` writes `data/creatures/<place>.json` (groups, triggers, colours,
+      creatures by kind, frames, spawn definitions and the sprite object's definitions by name, the names from
+      `tools/creature-names.ts`) in decimal; `Creatures` spawns from it. A kind not yet a class still runs as the
+      original's script, from the addresses kept under `legacy`.
+- [ ] **2. The creatures as classes, place by place.** A kind is a class over `src/creatures/Kind.ts`: its life, its
+      death and its touch as generators (one yield a frame, the counters A and B kept as the scripts keep them),
+      seeing the world through `src/creatures/World.ts` (the hero, the walls, the sprite object, the flags of
+      `src/Variables.ts`, the map and the ground by column and row, the colours), which `src/RamWorld.ts` serves from
+      the original's memory until stage 9. The lake is done (`Flyer`, `Boatman`) and is the pattern; the brief for a
+      place's writer is `build/helpers/KINDS-BRIEF.md`. Left, in order: the plains, their east and the pit (19
+      scripts, 23 routines), Karamoon (20, 54), the crags and the hall (23, 47), the goblins' caves (23, 55),
+      Barloom's (34, 85), the keep (1). Each place checked against the original's traces (`build/rt/orig-*.json`)
+      in Node (`replay.ts`) and in the browser (`rrun.sh`).
 - [ ] **3. The sprite object and the arms**: the things lying about, the items, the thrown weapons, the missiles, as
       entities with their behaviours; the items' table as data.
 - [ ] **4. Talking**: the messages and the people's words and answers as data; `Talk` without the `Ram`.
