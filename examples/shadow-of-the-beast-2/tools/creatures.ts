@@ -186,7 +186,8 @@ function groups (m: Memory): Group[] {
 function command (m: Memory, at: number): { code: number, name: string, args: number[], length: number } | null {
   const code = m.w(at)
   const c = COMMANDS[code]
-  if (!c) return null
+  // A call to itself is no command: it is zeroed memory, where a script has ended without a word to say so
+  if (!c || (code === 0 && m.w(at + 2) === 0)) return null
   const args: number[] = []
   let q = at + 2
   for (const kind of c[1]) {
