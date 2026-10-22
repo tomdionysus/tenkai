@@ -22,6 +22,8 @@ export class PlayMode implements Mode {
   /** The hero's jump and carry, and the camera's walls (left, then right: x, y from, y to), in the original's memory */
   static readonly JUMP_LEFT = 0x34e
   static readonly CARRIED = 0x34c
+  /** The hero on a ladder */
+  static readonly ON_LADDER = 0x3c4
   static readonly WALLS = 0x3b8
   /** BPLCON2 for the screen's rows 72 to 128 and 129 to 191, in the copper lists; its bit setting playfield 2 in
    * front of the foreground */
@@ -139,6 +141,7 @@ export class PlayMode implements Mode {
       const camera = this.place.camera(this.cameraX, this.cameraY)
       this.ram.setB(PlayMode.JUMP_LEFT, this.hero.jumpLeft)
       this.ram.setB(PlayMode.CARRIED, this.hero.carried)
+      this.ram.setB(PlayMode.ON_LADDER, this.hero.climbing ? 1 : 0)
       creatures.update(camera)
       creatures.fight(camera, { ...this.hero.toCreatures, heavy: r.b(Arms.THROWN) === 16 })
       this.walls()
