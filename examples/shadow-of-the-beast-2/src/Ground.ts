@@ -7,7 +7,7 @@ export type Side = 'left' | 'right'
 /**
  * What the place's foreground is to walk on: the tiles from the first ground tile on carry a height in each
  * two-pixel column, the line the ground starts at from the tile's top; some of the later tiles are walls, met from
- * one side or the other; others are ladders and ropes.
+ * one side or the other; others are ladders and ropes. A place may also have invisible walls.
  */
 export class Ground {
   /** A column's height where the tile has no ground in it */
@@ -22,10 +22,20 @@ export class Ground {
 
   declare foreground: Foreground
   declare data: GroundData
+  /** The place's invisible walls, in the hero's place: the x he stops at going each way, while his y is in a
+   * range */
+  declare limits: Partial<Record<Side, { x: number, y: [number, number] }>>
 
-  constructor ({ foreground, data }: { foreground: Foreground, data: GroundData }) {
+  constructor ({ foreground, data, limits = {} }: { foreground: Foreground, data: GroundData, limits?: Partial<Record<Side, { x: number, y: [number, number] }>> }) {
     this.foreground = foreground
     this.data = data
+    this.limits = limits
+  }
+
+  /** Whether an invisible wall stops the hero at (x, y) going to that side. */
+  isLimit (x: number, y: number, side: Side): boolean {
+    const limit = this.limits[side]
+    return !!limit && x === limit.x && y >= limit.y[0] && y <= limit.y[1]
   }
 
   /** The tile at world pixel x in a map row. */

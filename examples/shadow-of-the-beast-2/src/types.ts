@@ -63,3 +63,52 @@ export interface AtlasData {
   right: number[]
   left: number[]
 }
+
+/** A camera range or value: one number, or [first, last]. */
+export type CameraRange = number | [number, number]
+
+/** An invisible wall: the camera's x where the hero stops, while the camera's y is in the range. */
+export interface LimitData {
+  x: number
+  y: [number, number]
+}
+
+/**
+ * A way out of a place: where (the camera's x and y, a value or a range), how (walking there, up held there, the
+ * water, a jump within the place, an event), and where the camera is after: the same ("continuous"), a camera
+ * [x, y], or moved by { dx, dy }.
+ */
+export interface ExitData {
+  to: string
+  kind: 'walk' | 'up' | 'water' | 'teleport' | 'event'
+  at: { x?: CameraRange, y?: CameraRange, talk?: string, flag?: string }
+  arrive: 'continuous' | [number, number] | { dx: number, dy: number } | null
+}
+
+/**
+ * A place (data/places.json): its name and number in the game, the folder of its pictures and maps, how its camera
+ * gives world pixels (the screen's left is camera x - screenLeft, its top camera y - screenTop), the camera it starts
+ * at and the way the hero faces then (or null: kept), its landscape's file and mode (null and -1 for none), its
+ * invisible walls and its exits.
+ */
+export interface PlaceData {
+  name: string
+  number: number
+  folder: string
+  screenLeft: number
+  screenTop: number
+  columns: [number, number] | null
+  start: [number, number] | null
+  facing: 'left' | 'right' | null
+  landscape: number | null
+  mode: number
+  limits: { left: LimitData | null, right: LimitData | null } | null
+  exits: ExitData[]
+}
+
+/** The world (data/places.json): the camera frame, the places, and the place a new game starts in. */
+export interface PlacesData {
+  frame: { screenLeft: number, screenTop: number, hero: [number, number] }
+  places: PlaceData[]
+  start: string
+}

@@ -6,18 +6,19 @@ import type { AssemblyParts } from '../../../lib/Assembly.ts'
 import type GameClient from '../../../lib/GameClient.ts'
 import type Page from '../../../lib/Page.ts'
 import type { Beast } from './Beast.ts'
-import { Colours } from './Colours.ts'
 import { Copper } from './Copper.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
 import { Ground } from './Ground.ts'
+import type { Side } from './Ground.ts'
 import { Hero } from './Hero.ts'
 import { Landscape } from './Landscape.ts'
 import { Mace } from './Mace.ts'
 import { Panel } from './Panel.ts'
+import { Place } from './Place.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, FontData, GroundData, MapData, PanelData, ScreenData } from './types.ts'
+import type { AtlasData, FontData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -48,13 +49,8 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const place = 'data/places/karamoon/'
-    const [tiles, map, groundData, screen, landscapePicture, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
-      pictures.surface(place + 'tiles.png'),
-      page.json(place + 'map.json') as Promise<MapData>,
-      page.json(place + 'ground.json') as Promise<GroundData>,
-      page.json(place + 'screen.json') as Promise<ScreenData>,
-      pictures.surface(place + 'landscape.png'),
+    const [world, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
+      page.json('data/places.json') as Promise<PlacesData>,
       pictures.surface('data/hero.png'),
       pictures.surface('data/death.png'),
       page.json('data/panel/panel.json') as Promise<PanelData>,
@@ -65,23 +61,67 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       pictures.surface('data/mace.png'),
       page.json('data/mace.json') as Promise<AtlasData>
     ])
-    // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
-    const frame = new IndexedSurface({ width: engine.width, height: engine.height })
-    const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: Colours.palette(screen.rows[0][1]) }))
-    const font = ClientAssembly.font(fontData)
-    const copper = new Copper({ screen, textRows: layout.text.rows, textHeight: fontData.height })
-    const text = new TextStrip({ font, colours: layout.text.colours, rows: layout.text.rows, left: layout.text.left })
-    const panel = new Panel({ layout, flask, icons: IndexedSheet.grid(icons, Panel.ICON_W, Panel.ICON_H), arrow })
-    const landscape = new Landscape({ picture: landscapePicture, speed: screen.landscape.speed, phase: screen.landscape.phase })
-    const foreground = new Foreground({ tiles, map })
-    const ground = new Ground({ foreground, data: groundData })
     // The hero stands where the original keeps him: the ground felt 144 pixels from the window's left, his feet on
     // its line 128
-    const heroOnScreen = { x: 144, y: 128 }
-    // Where the original has him at the start of play: in map column 171 and row 12, 26 pixels across and 30 down
+    const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
+    const folders = await this.folders(pictures, world.places)
+    const places = new Map<string, Place>()
+    for (const data of world.places) {
+      const folder = folders.get(data.folder)!
+      // The invisible walls, from the camera's values to the hero's place
+      const limits: Partial<Record<Side, { x: number, y: [number, number] }>> = {}
+      for (const side of ['left', 'right'] as const) {
+        const limit = data.limits?.[side]
+        if (limit) limits[side] = { x: limit.x - data.screenLeft + heroOnScreen.x, y: [limit.y[0] - data.screenTop + heroOnScreen.y, limit.y[1] - data.screenTop + heroOnScreen.y] }
+      }
+      const ground = new Ground({ foreground: folder.foreground, data: folder.ground, limits })
+      const landscape = folder.landscape && data.mode >= 0
+        ? new Landscape({ picture: folder.landscape, speed: folder.screen.landscape.speed, phase: folder.screen.landscape.phase })
+        : null
+      const copper = new Copper({ screen: folder.screen, textRows: layout.text.rows, textHeight: fontData.height })
+      places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind }))
+    }
+    const start = places.get(world.start)!
+    // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
+    const frame = new IndexedSurface({ width: engine.width, height: engine.height })
+    const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: start.copper.palette(start.copper.data.rows[0][1]) }))
+    const font = ClientAssembly.font(fontData)
+    const text = new TextStrip({ font, colours: layout.text.colours, rows: layout.text.rows, left: layout.text.left })
+    const panel = new Panel({ layout, flask, icons: IndexedSheet.grid(icons, Panel.ICON_W, Panel.ICON_H), arrow })
     const mace = new Mace({ sheet: IndexedSheet.atlas(macePicture, maceAtlas.frames), pieces: { right: maceAtlas.right, left: maceAtlas.left } })
-    const hero = new Hero({ sheet: heroSheet, deathSheet, ground, mace, x: 171 * 32 + 26, y: 12 * 32 + 30 })
-    const play = new PlayMode({ frame, display, copper, landscape, foreground, hero, panel, text, input: engine.input, heroOnScreen, heroBehind: screen.heroBehind })
+    // Where a new game starts: the start place's camera
+    const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
+    const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
+    if (start.data.facing) hero.facing = start.data.facing
+    const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, input: engine.input, heroOnScreen })
     return { display, play }
   }
+
+  /** Each folder of places' pictures and maps, loaded once. */
+  async folders (pictures: Pictures, places: PlaceData[]): Promise<Map<string, PlaceFolder>> {
+    const page = this.site
+    const out = new Map<string, PlaceFolder>()
+    const names = [...new Set(places.map((p) => p.folder))]
+    await Promise.all(names.map(async (name) => {
+      const dir = 'data/places/' + name + '/'
+      const withLandscape = places.some((p) => p.folder === name && p.landscape !== null && p.mode >= 0)
+      const [tiles, map, ground, screen, landscape] = await Promise.all([
+        pictures.surface(dir + 'tiles.png'),
+        page.json(dir + 'map.json') as Promise<MapData>,
+        page.json(dir + 'ground.json') as Promise<GroundData>,
+        page.json(dir + 'screen.json') as Promise<ScreenData>,
+        withLandscape ? pictures.surface(dir + 'landscape.png') : Promise.resolve(null)
+      ])
+      out.set(name, { foreground: new Foreground({ tiles, map }), ground, screen, landscape })
+    }))
+    return out
+  }
+}
+
+/** A folder of a place's pictures and maps, loaded. */
+interface PlaceFolder {
+  foreground: Foreground
+  ground: GroundData
+  screen: ScreenData
+  landscape: IndexedSurface | null
 }

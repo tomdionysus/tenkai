@@ -184,6 +184,18 @@ export class Hero {
     }
   }
 
+  /** Put him somewhere new, standing. */
+  place (x: number, y: number): void {
+    this.x = x
+    this.y = y
+    this.falling = false
+    this.fallDirection = 0
+    this.jumpDirection = 0
+    this.swinging = null
+    this.nudge = 0
+    this.begin('stand')
+  }
+
   /** One step of dying; dead after its last frame. */
   die (): void {
     this.swinging = null
@@ -356,6 +368,7 @@ export class Hero {
   /** Whether a wall stops him going on to the next tile that way: at a tile's edge, the next tile along on the row
    * his body is in (the row above his feet when they are at a tile's top). */
   walled (direction: number): boolean {
+    if (this.ground.isLimit(this.x, this.y, direction > 0 ? 'right' : 'left')) return true
     const edge = direction > 0 ? 30 : 0
     if ((this.x & 31) !== edge) return false
     const row = (this.y >> 5) - ((this.y & 31) ? 0 : 1)
