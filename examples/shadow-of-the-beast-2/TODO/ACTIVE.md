@@ -43,7 +43,9 @@ Rules that hold for all of it:
   (`src/`); he keeps to the ground, falls, and is stopped by walls as the original's code does
   (`notes/program.md`); behind, the distant landscape at a quarter of the speed, the sky's colours and the
   foreground's two colour sets by row as the copper sets them, and the foreground in front of him on the rows
-  where the original puts it. Not yet: the panel, his other actions, the creatures.
+  where the original puts it; the panel (the flask emptying with his energy, the four item slots and the arrow)
+  and the text strip's messages fading in and out, each line of the glyphs in its own colour, as the copper sets
+  them (`notes/background.md`). Not yet: his other actions, the creatures, the other places.
 
 ## Open, in order
 

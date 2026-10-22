@@ -4,45 +4,66 @@ import { Colours } from './Colours.ts'
 import type { ScreenData } from './types.ts'
 
 /**
- * The colours the Amiga's copper gives the screen row by row: the sky's colour changing down the screen, and the
- * foreground's colours changing at a line of the world, so at a row that follows the camera. As palette regions for
- * the display, each from its row down.
+ * The colours the Amiga's copper gives the screen row by row: the place's colours by screen row (the sky's gradient,
+ * the sprites' colours), the foreground's colours changing at a line of the world (so at a row that follows the
+ * camera), and the text strip's colour changing every line of its glyphs. As palette regions for the display, each
+ * from its row down; each different set of colours is made into a palette once.
  */
 export class Copper {
   /** The playfields' rows; the text strip is below them */
   static readonly PLAY_ROWS = 192
+  /** The screen's rows */
+  static readonly ROWS = 208
+  /** The text strip's colour */
+  static readonly TEXT = 1
 
   declare data: ScreenData
-  /** The palette for each sky band, above the foreground's split and below it */
-  declare above: Palette[]
-  declare below: Palette[]
+  /** The screen rows the text strip's lines start at, and its lines' height */
+  declare textRows: number[]
+  declare textHeight: number
+  declare palettes: Map<string, Palette>
 
-  constructor (data: ScreenData) {
-    this.data = data
-    const band = (sky: number, set: number[]): Palette => {
-      const colours = data.colours.slice()
-      colours[data.sky.colour] = sky
-      colours.splice(1, set.length, ...set)
-      return Colours.palette(colours)
-    }
-    this.above = data.sky.rows.map(([, c]) => band(c, data.foreground.above))
-    this.below = data.sky.rows.map(([, c]) => band(c, data.foreground.below))
+  constructor ({ screen, textRows, textHeight }: { screen: ScreenData, textRows: number[], textHeight: number }) {
+    this.data = screen
+    this.textRows = textRows
+    this.textHeight = textHeight
+    this.palettes = new Map()
   }
 
-  /** The screen's palettes by row for the camera's y, from row 0 down. */
-  regions (cameraY: number): PaletteRegion[] {
-    const sky = this.data.sky.rows
-    const split = Math.max(0, Math.min(Copper.PLAY_ROWS, this.data.foreground.split - cameraY))
+  /** The screen's palettes by row for the camera's y, the text strip's lines in `text` (one colour a line of its
+   * glyphs). */
+  regions (cameraY: number, text: number[]): PaletteRegion[] {
+    const rows = this.data.rows
+    const fg = this.data.foreground
+    const split = Math.max(0, Math.min(Copper.PLAY_ROWS, fg.split - cameraY))
+    const starts = new Set<number>(rows.map(([r]) => r))
+    starts.add(split)
+    for (const top of this.textRows) {
+      for (let k = 0; k <= this.textHeight; k++) starts.add(top + k)
+    }
     const out: PaletteRegion[] = []
-    for (let i = 0; i < sky.length; i++) {
-      const from = sky[i][0]
-      const to = i + 1 < sky.length ? sky[i + 1][0] : Infinity
-      if (split > from && split < to) {
-        out.push({ from, palette: this.above[i] }, { from: split, palette: this.below[i] })
+    let band = 0
+    for (const from of [...starts].filter((r) => r < Copper.ROWS).sort((a, b) => a - b)) {
+      while (band + 1 < rows.length && rows[band + 1][0] <= from) band++
+      const colours = rows[band][1].slice()
+      if (from < Copper.PLAY_ROWS) {
+        colours.splice(1, fg.above.length, ...(from < split ? fg.above : fg.below))
       } else {
-        out.push({ from, palette: split <= from ? this.below[i] : this.above[i] })
+        const top = this.textRows.find((t) => from >= t && from < t + this.textHeight)
+        if (top !== undefined) colours[Copper.TEXT] = text[from - top]
       }
+      out.push({ from, palette: this.palette(colours) })
     }
     return out
+  }
+
+  palette (colours: number[]): Palette {
+    const key = colours.join()
+    let p = this.palettes.get(key)
+    if (!p) {
+      p = Colours.palette(colours)
+      this.palettes.set(key, p)
+    }
+    return p
   }
 }

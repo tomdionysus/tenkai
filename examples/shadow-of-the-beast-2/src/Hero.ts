@@ -33,6 +33,8 @@ export class Hero {
   static readonly FEET_X = 17
   /** Lines dropped on each step of a fall, the last held */
   static readonly FALL = [1, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8]
+  /** Energy when full */
+  static readonly ENERGY = 80
   /** Lines into the ground a fall can end at, stepping back up onto it */
   static readonly LANDING_DEPTH = 3
   /** Steps each turning frame is shown */
@@ -59,6 +61,8 @@ export class Hero {
   declare falling: boolean
   declare fallDirection: number
   declare fallSteps: number
+  /** His energy, full at 80 */
+  declare energy: number
 
   constructor ({ sheet, ground, x, y }: { sheet: IndexedSurface, ground: Ground, x: number, y: number }) {
     this.sheet = sheet
@@ -71,6 +75,7 @@ export class Hero {
     this.falling = false
     this.fallDirection = 0
     this.fallSteps = 0
+    this.energy = Hero.ENERGY
   }
 
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the

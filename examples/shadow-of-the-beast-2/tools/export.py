@@ -9,11 +9,17 @@ through the copper's palettes): the foreground's tiles 0 to 7 (playfield 1), the
     data/places/<place>/ground.json { first, heights }: for each ground tile from `first` on, the height of the
                                     ground in each of its 16 two-pixel columns, from the tile's top (32: none)
     data/places/<place>/landscape.png  playfield 2's distant landscape: 9 the sky, 0 the land
-    data/places/<place>/screen.json { colours, sky, foreground, heroBehind, landscape }: the place's 32 colours at the
-                                    screen's top; colour 9 (the sky) by screen row; the foreground's two colour sets
-                                    (1 to 7) and the world line they change at; the screen rows where the foreground
-                                    is in front of the hero; the landscape's speed and where it starts
+    data/places/<place>/screen.json { rows, foreground, heroBehind, landscape }: the 32 colours the copper sets from
+                                    each listed screen row down (the sky, the sprites', the text strip's); the
+                                    foreground's two colour sets (1 to 7) and the world line they change at; the
+                                    screen rows where the foreground is in front of the hero; the landscape's speed
+                                    and where it starts
     data/hero.png                   the hero's frames, 32 x 51, 8 to a row, in the order of the game's file
+    data/panel/flask.png            the flask of energy, full then empty, 32 x 41 each (sprite colours 1 to 3)
+    data/panel/items.png            the items' icons, 16 x 20, in a row (sprite colours 1 to 3)
+    data/panel/arrow.png            the arrow under the chosen item, 16 x 6 (sprite colours 1 to 3)
+    data/panel/panel.json           { flask, slots, arrow, text }: where each is on the screen, and the text's colours
+    data/font.json                  { first, height, glyphs }: the text strip's font, each glyph its rows of bits
 
 The screen's colours come from the game's memory in play in the place (`dump`, a chip memory dump written by the
 kit), since the tables the place copies into the copper are in files that unpack themselves when run.
@@ -33,7 +39,7 @@ sys.path.insert(0, os.path.join(GAME, '..', '..', 'tools', 'amiga', 'tools', 'gf
 import background  # noqa: E402
 import files  # noqa: E402
 import pic  # noqa: E402
-from planar import decode  # noqa: E402
+from planar import decode, decode_sprite, side_by_side  # noqa: E402
 
 DATA = os.path.join(GAME, 'data')
 
@@ -59,7 +65,13 @@ GROUND_X_ON_SCREEN = 144
 LANDSCAPE_OFFSET, LANDSCAPE_DELAY = 0x2ce, 0x2da
 LANDSCAPE_W, LANDSCAPE_H = 336, 192
 SKY = 9
-PLAY_ROWS = 192
+SCREEN_ROWS = 208
+# The panel: the flask (file 56: the full flask's two sprites, then the empty's), the icons (file 60), the item
+# slots' and the arrow's sprites (the tail of file 55, from $4D694 where it is loaded at $46FB4), the font (file 58)
+FLASK, ICONS, HERO_AT, SLOTS_AT, FONT = 56, 60, 0x46fb4, 0x4d694, 58
+FLASK_H, ICON_W, ICON_H, SLOT_BYTES = 41, 16, 20, 0x54
+# The text strip: its colours by line ($2DA4: seven at a time from an offset that slides along it to fade)
+TEXT_COLOURS, TEXT_COLOURS_N = 0x2da4, 14
 # The tiles that are ground (the game works out heights for these 56)
 GROUND_FIRST, GROUND_TILES = 0x90, 56
 HERO = {'file': 55, 'frames': 64, 'width': 32, 'height': 51, 'colours': [0x000, 0x840, 0x520, 0x300]}
@@ -122,16 +134,12 @@ def screen(place):
     mem = open(place['dump'], 'rb').read()
     word = lambda a: struct.unpack('>H', mem[a:a + 2])[0]
     rows = background.by_row(background.copper(mem, COPPER))
-    sky = []
-    for r in range(PLAY_ROWS):
-        c = rows[r][0][SKY]
-        if not sky or sky[-1][1] != c:
-            sky.append([r, c])
-    behind = [r for r in range(PLAY_ROWS) if rows[r][1] & 7 == 0]
+    by_row = []
+    for r in range(SCREEN_ROWS):
+        if not by_row or by_row[-1][1] != rows[r][0]:
+            by_row.append([r, list(rows[r][0])])
+    behind = [r for r in range(SCREEN_ROWS) if rows[r][1] & 7 == 0 and r < 192]
     sets = [word(FOREGROUND_SETS + i * 2) for i in range(14)]
-    colours = list(rows[0][0])
-    colours[1:8] = sets[:7]
-    colours[17:20] = HERO['colours'][1:]
     # The screen's left edge in the world, from the map pointer and the camera
     column = (struct.unpack('>I', mem[MAP_POINTER:MAP_POINTER + 4])[0] - place['map_at']) // MAP_ROWS
     fine = word(CAMERA_X) & 31
@@ -139,8 +147,7 @@ def screen(place):
     split = word(FOREGROUND_SPLIT) - CAMERA_Y_ROW8 + 8 * TILE
     shown = (8 * word(LANDSCAPE_OFFSET) + 16 - word(LANDSCAPE_DELAY)) % LANDSCAPE_W
     return {
-        'colours': colours,
-        'sky': {'colour': SKY, 'rows': sky},
+        'rows': by_row,
         'foreground': {'split': split, 'above': sets[:7], 'below': sets[7:]},
         'heroBehind': [behind[0], behind[-1] + 1] if behind else [0, 0],
         'landscape': {'width': LANDSCAPE_W, 'speed': 0.25, 'phase': (shown - left // 4) % LANDSCAPE_W}
@@ -151,6 +158,38 @@ def landscape(data):
     """Playfield 2's picture, one plane: the sky (colour 9) where a bit is set, the land (0) where not."""
     pixels = decode(data, LANDSCAPE_W, LANDSCAPE_H, 1, 'planes', row_bytes=LANDSCAPE_W // 8)
     return bytes(SKY if v else 0 for line in pixels for v in line)
+
+
+def panel(mem):
+    """The panel's pictures, places and the text's colours: (flask, icons, arrow rows, panel.json)."""
+    word = lambda a: struct.unpack('>H', mem[a:a + 2])[0]
+    flask_file = unpacked(FLASK)
+    halves = [decode_sprite(flask_file, FLASK_H, i * FLASK_H * 4, header=False) for i in range(4)]
+    flask = side_by_side([side_by_side(halves[0:2]), side_by_side(halves[2:4])])
+    icons_file = unpacked(ICONS)
+    icons = side_by_side([decode_sprite(icons_file, ICON_H, i * ICON_H * 4, header=False)
+                          for i in range(len(icons_file) // (ICON_H * 4))])
+    tail = unpacked(HERO['file'])[SLOTS_AT - HERO_AT:]
+    slots = [background.sprite_at(tail, i * SLOT_BYTES)[0] for i in range(4)]
+    arrow_place, arrow = background.sprite_at(tail, 4 * SLOT_BYTES)
+    layout = {
+        'flask': {'x': 5, 'y': 150},
+        'slots': [{'x': p['x'], 'y': p['row']} for p in sorted(slots, key=lambda p: p['x'])],
+        'arrow': {'x': arrow_place['x'], 'y': arrow_place['row']},
+        'text': {'rows': [193, 201], 'columns': 36, 'left': -8,
+                 'colours': [word(TEXT_COLOURS + i * 2) for i in range(TEXT_COLOURS_N)]}
+    }
+    return flask, icons, arrow, layout
+
+
+def font():
+    """The text strip's font: characters from $20 on, 8 x 7, each glyph its rows of bits."""
+    data = unpacked(FONT)
+    return {'first': 0x20, 'height': 7, 'glyphs': [list(data[g * 7:g * 7 + 7]) for g in range(len(data) // 7)]}
+
+
+def write_rows(path, rows, palette, transparent=0):
+    pic.png_indexed(path, len(rows[0]), len(rows), bytes(v for r in rows for v in r), palette, transparent=transparent)
 
 
 def hero_sheet(data, spec):
@@ -192,6 +231,16 @@ def main():
                         landscape(unpacked(place['landscape'])), [0] * SKY + [0xfff])
         json.dump(screen(place), open(os.path.join(folder, 'screen.json'), 'w'), separators=(',', ':'))
         print('%s: %d tiles, map %d x %d' % (name, count, columns, MAP_ROWS))
+    folder = os.path.join(DATA, 'panel')
+    os.makedirs(folder, exist_ok=True)
+    flask, icons, arrow, layout = panel(open(PLACES['karamoon']['dump'], 'rb').read())
+    sprite_colours = [0x000, 0xa99, 0x820, 0x500]
+    write_rows(os.path.join(folder, 'flask.png'), flask, sprite_colours)
+    write_rows(os.path.join(folder, 'items.png'), icons, sprite_colours)
+    write_rows(os.path.join(folder, 'arrow.png'), arrow, sprite_colours)
+    json.dump(layout, open(os.path.join(folder, 'panel.json'), 'w'), separators=(',', ':'))
+    json.dump(font(), open(os.path.join(DATA, 'font.json'), 'w'), separators=(',', ':'))
+    print('panel: %d icons; font: %d glyphs' % (len(icons[0]) // ICON_W, len(font()['glyphs'])))
     w, h, pixels = hero_sheet(unpacked(HERO['file']), HERO)
     palette = [0] * 16 + HERO['colours']
     pic.png_indexed(os.path.join(DATA, 'hero.png'), w, h, pixels, palette, transparent=0)
