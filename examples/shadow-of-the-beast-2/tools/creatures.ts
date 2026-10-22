@@ -1,0 +1,324 @@
+// Shadow of the Beast II's creatures: what each place spawns, the scripts they run and the pictures they show, read
+// from the game's memory in each place (the save states of the Amiga kit's emulator, build/states/; notes/creatures.md
+// has the rules).
+//
+// A place's table (its address and count patched into the spawner at $5B04) holds a chain of groups: two camera
+// triggers each (x, and y from lo up to hi), a count, the first creature slot, playfield 2's colours 10 to 15, then each creature's 60-byte definition. Creatures run
+// scripts of word commands (the interpreter at $5E82: a command's word is the distance from $5E82 to its handler) and
+// show frames: a header (width in bytes, height, foot) then three planes of playfield 2's colours and a mask, each
+// width x height bytes.
+//
+// Writes:
+//
+//   data/creatures/<place>.png   the place's creature frames packed in rows, playfield 2's colour numbers (8 to 15;
+//                                0 where the mask is clear)
+//   data/creatures.json          { commands, places }:
+//     commands   { <code>: [name, args] }: the script language; args "w" a signed word, "l" a long, "r" a word giving
+//                an address relative to the command, "b" a byte
+//     places     { <place>: { groups, scripts, frames } }:
+//       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }]
+//       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, talk, special,
+//                  remove: [{ x, y: [lo, hi] }, ...], removeAt }: x and y the original's camera values (on the screen at
+//                  x - camera x - $100, y - camera y); w in bytes, h in lines; scripts and frames addresses
+//       scripts  { <address>: [code, ...args] }: every command reachable from the groups' creatures, by address (args
+//                of kind "r" given as the address they point to)
+//       frames   { <address>: { x, y, w, h, foot } }: each frame's place in the place's picture; w in pixels
+//
+//   npx tsx tools/creatures.ts
+
+import fs from 'fs'
+import path from 'path'
+import zlib from 'zlib'
+import PNG from '../../../lib/PNG.ts'
+import { Memory } from './memory.ts'
+
+const GAME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const DATA = path.join(GAME, 'data')
+
+/** Each place and the save state that holds its memory. */
+const PLACES: Record<string, string> = {
+  karamoon: 'go600',
+  crags: 'place-caves',
+  hall: 'place-pm',
+  barloom: 'place-p4',
+  goblins: 'place-p2',
+  plains: 'place-p6',
+  'plains-east': 'place-p6e',
+  pit: 'place-pq',
+  lake: 'place-p7',
+  keep: 'place-p10'
+}
+
+/** The script language: each command's code, name and arguments. */
+export const COMMANDS: Record<number, [string, string]> = {
+  0x000: ['call', 'r'],
+  0x00c: ['flag0', ''],
+  0x012: ['flag1', ''],
+  0x01a: ['move', 'ww'],
+  0x02c: ['frame+', 'w'],
+  0x044: ['frame', 'l'],
+  0x058: ['size', 'l'],
+  0x05e: ['goto', 'r'],
+  0x066: ['countA', 'w'],
+  0x068: ['countB', 'w'],
+  0x10c: ['waitA', 'w'],
+  0x10e: ['waitB', 'w'],
+  0x132: ['loopA', 'r'],
+  0x134: ['loopB', 'r'],
+  0x14e: ['ground1', ''],
+  0x158: ['ground0', ''],
+  0x160: ['damage', 'w'],
+  0x16a: ['damage0', ''],
+  0x172: ['mode1', ''],
+  0x17c: ['mode0', ''],
+  0x184: ['touch', 'r'],
+  0x194: ['touch0', ''],
+  0x19c: ['touchOnce', ''],
+  0x1a6: ['mode-1', ''],
+  0x1b0: ['energy', 'w'],
+  0x1ba: ['talk', 'r'],
+  0x1ca: ['special', 'r'],
+  0x1da: ['score', 'w'],
+  0x1ea: ['chase', ''],
+  0x232: ['gosubA', 'r'],
+  0x234: ['gosubB', 'r'],
+  0x246: ['returnA', ''],
+  0x248: ['returnB', ''],
+  0x254: ['spawn', 'wr'],
+  0x2d2: ['object', 'r'],
+  0x332: ['messageNear', 'r'],
+  0x336: ['message', 'r'],
+  0x36e: ['sound', 'bb'],
+  0x396: ['kill', ''],
+  0x3a2: ['killed', ''],
+  0x3a8: ['yield', '']
+}
+
+/** Commands after which the script does not go on to the next. */
+const ENDS = new Set(['goto', 'returnA', 'returnB', 'kill'])
+
+/** At most this many different frames are followed at any one command (frame steps inside loops) */
+const FRAMES_AT_A_COMMAND = 32
+
+interface Trigger { x: number, y: [number, number] }
+
+interface Creature {
+  kill: number
+  x: number
+  y: number
+  w: number
+  h: number
+  damage: number
+  mode: number
+  energy: number
+  flag: number
+  script: number
+  frame: number
+  death: number
+  touch: number
+  field1a: number
+  message: number
+  field22: number
+  special: number
+  remove: Trigger[]
+  removeAt: number
+}
+
+interface Group {
+  triggers: Trigger[]
+  slot: number
+  colours: number[]
+  creatures: Creature[]
+}
+
+/** Where the place's set-up patches the spawner: its table's address, and its count less one */
+const SPAWNER_TABLE = 0x5b06
+const SPAWNER_COUNT = 0x5b0b
+const GROUP_HEADER = 0x1e
+const CREATURE_BYTES = 0x3c
+
+/** A creature's definition (60 bytes), as the spawner ($5B04) and the command "spawn" copy it into a slot. */
+function creature (m: Memory, a: number): Creature {
+  return {
+    kill: m.w(a),
+    x: m.w(a + 2),
+    y: m.w(a + 4),
+    w: m.w(a + 6),
+    h: m.w(a + 8),
+    damage: m.b(a + 10),
+    mode: m.sb(a + 11),
+    energy: m.b(a + 12),
+    flag: m.b(a + 13),
+    script: m.l(a + 14),
+    frame: m.l(a + 18),
+    death: m.l(a + 22),
+    touch: m.l(a + 26),
+    field1a: m.l(a + 30),
+    message: m.l(a + 34),
+    field22: m.l(a + 38),
+    special: m.l(a + 42),
+    remove: [{ x: m.w(a + 46), y: [m.w(a + 48), m.w(a + 50)] }, { x: m.w(a + 52), y: [m.w(a + 54), m.w(a + 56)] }],
+    removeAt: m.w(a + 58)
+  }
+}
+
+/** The place's groups: the table and its count are patched into the spawner by the place's set-up (the `lea` at
+ * $5B04, the `moveq` at $5B0A). */
+function groups (m: Memory): Group[] {
+  const out: Group[] = []
+  let a = m.l(SPAWNER_TABLE)
+  const count = m.sb(SPAWNER_COUNT) + 1
+  for (let g = 0; g < count; g++) {
+    const n = m.w(a + 0xc)
+    if (n > 12) break
+    out.push({
+      triggers: [{ x: m.w(a), y: [m.w(a + 2), m.w(a + 4)] }, { x: m.w(a + 6), y: [m.w(a + 8), m.w(a + 0xa)] }],
+      slot: m.l(a + 0xe),
+      colours: [0, 1, 2, 3, 4, 5].map((i) => m.w(a + 0x12 + i * 2)),
+      creatures: Array.from({ length: n }, (_, k) => creature(m, a + GROUP_HEADER + k * CREATURE_BYTES))
+    })
+    a += n * CREATURE_BYTES + GROUP_HEADER
+  }
+  return out
+}
+
+/** One command at an address: its code and arguments (relative ones as the address they point to), and its length. */
+function command (m: Memory, at: number): { code: number, name: string, args: number[], length: number } | null {
+  const code = m.w(at)
+  const c = COMMANDS[code]
+  if (!c) return null
+  const args: number[] = []
+  let q = at + 2
+  for (const kind of c[1]) {
+    if (kind === 'w') { args.push(m.sw(q)); q += 2 }
+    else if (kind === 'l') { args.push(m.l(q)); q += 4 }
+    else if (kind === 'r') { args.push(at + m.sw(q)); q += 2 }
+    else { args.push(m.b(q)); q += 1 }
+  }
+  return { code, name: c[0], args, length: q - at }
+}
+
+/** A frame's header, when it looks like one: width in bytes, height, foot. */
+function header (m: Memory, f: number): { w: number, h: number, foot: number } | null {
+  const w = m.w(f)
+  const h = m.w(f + 2)
+  return w > 0 && w <= 24 && h > 0 && h <= 200 && f >= 0x400 && f < 0x7fff0 ? { w, h, foot: m.sw(f + 4) } : null
+}
+
+/** Every command reachable from some scripts, and the frames they show. Each command is decoded once; the frames are
+ * carried along the commands, at most FRAMES_AT_A_COMMAND different ones at each. */
+function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number> } {
+  const scripts = new Map<number, number[]>()
+  const frames = new Set<number>()
+  const carried = new Map<number, Set<number>>()
+  const work: Array<[number, number]> = []
+  const visit = (at: number, frame: number): void => {
+    if (!at || at >= 0x80000) return
+    let set = carried.get(at)
+    if (!set) carried.set(at, set = new Set())
+    if (set.has(frame) || set.size >= FRAMES_AT_A_COMMAND) return
+    set.add(frame)
+    work.push([at, frame])
+  }
+  for (const s of starts) {
+    if (header(m, s.frame)) frames.add(s.frame)
+    visit(s.script, s.frame)
+  }
+  while (work.length) {
+    const [at, frame] = work.pop()!
+    const c = command(m, at)
+    if (!c) continue
+    scripts.set(at, [c.code, ...c.args])
+    let next = frame
+    if (c.name === 'frame') next = c.args[0]
+    else if (c.name === 'frame+') next = (frame + c.args[0]) >>> 0
+    if (next !== frame && header(m, next)) frames.add(next)
+    else if (next !== frame) next = frame
+    const targets: number[] = []
+    if (['goto', 'loopA', 'loopB', 'gosubA', 'gosubB', 'touch'].includes(c.name)) targets.push(c.args[0])
+    if (c.name === 'spawn') {
+      const d = creature(m, c.args[1] - 2)
+      if (header(m, d.frame)) frames.add(d.frame)
+      for (const s of [d.script, d.death, d.touch]) targets.push(s)
+    }
+    for (const t of targets) visit(t, next)
+    if (!ENDS.has(c.name)) visit(at + c.length, next)
+  }
+  return { scripts, frames }
+}
+
+/** A frame's pixels: playfield 2's colour numbers (8 to 15) where its mask is set, else 0. */
+function pixels (m: Memory, f: number): { w: number, h: number, data: Uint8Array } {
+  const { w, h } = header(m, f)!
+  const plane = w * h
+  const at = f + 6
+  const data = new Uint8Array(w * 8 * h)
+  for (let y = 0; y < h; y++) {
+    for (let bx = 0; bx < w; bx++) {
+      const o = y * w + bx
+      const p0 = m.b(at + o)
+      const p1 = m.b(at + plane + o)
+      const p2 = m.b(at + 2 * plane + o)
+      const mask = m.b(at + 3 * plane + o)
+      for (let bit = 0; bit < 8; bit++) {
+        const s = 7 - bit
+        if (!((mask >> s) & 1)) continue
+        data[y * w * 8 + bx * 8 + bit] = 8 + ((p0 >> s) & 1) + 2 * ((p1 >> s) & 1) + 4 * ((p2 >> s) & 1)
+      }
+    }
+  }
+  return { w: w * 8, h, data }
+}
+
+/** The frames packed in rows of a picture this wide: the picture and each frame's place in it. */
+function pack (m: Memory, frames: number[], width = 512): { png: Uint8Array, places: Record<string, { x: number, y: number, w: number, h: number, foot: number }> } {
+  const pictures = frames.map((f) => ({ f, ...pixels(m, f), foot: header(m, f)!.foot }))
+  const places: Record<string, { x: number, y: number, w: number, h: number, foot: number }> = {}
+  let x = 0
+  let y = 0
+  let row = 0
+  for (const p of pictures) {
+    if (x + p.w > width) { x = 0; y += row; row = 0 }
+    places['$' + p.f.toString(16)] = { x, y, w: p.w, h: p.h, foot: p.foot }
+    x += p.w
+    row = Math.max(row, p.h)
+  }
+  const height = Math.max(1, y + row)
+  const data = new Uint8Array(width * height)
+  for (const p of pictures) {
+    const at = places['$' + p.f.toString(16)]
+    for (let r = 0; r < p.h; r++) data.set(p.data.subarray(r * p.w, (r + 1) * p.w), (at.y + r) * width + at.x)
+  }
+  // A grey ramp for a look at the picture; the game shows it through the place's colours
+  const palette = new Array(16 * 3).fill(0).map((_, i) => Math.floor(i / 3) >= 8 ? (Math.floor(i / 3) - 7) * 30 : 0)
+  const png = PNG.encode({ width, height, data, palette, transparency: 0 }, (b: Uint8Array) => new Uint8Array(zlib.deflateSync(b)))
+  return { png, places }
+}
+
+function main (): void {
+  const out: { commands: Record<string, [string, string]>, places: Record<string, unknown> } = {
+    commands: Object.fromEntries(Object.entries(COMMANDS).map(([k, v]) => ['$' + Number(k).toString(16), v])),
+    places: {}
+  }
+  fs.mkdirSync(path.join(DATA, 'creatures'), { recursive: true })
+  for (const [place, state] of Object.entries(PLACES)) {
+    const file = path.join(GAME, 'build', 'states', state + '.state')
+    if (!fs.existsSync(file)) { console.log(place + ': no state ' + state); continue }
+    const m = Memory.fromState(file)
+    const gs = groups(m)
+    const starts = gs.flatMap((g) => g.creatures.flatMap((c) => [c.script, c.death, c.touch].map((script) => ({ script, frame: c.frame }))))
+    const { scripts, frames } = explore(m, starts)
+    const sorted = [...frames].sort((a, b) => a - b)
+    const { png, places } = pack(m, sorted)
+    fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
+    out.places[place] = {
+      groups: gs,
+      scripts: Object.fromEntries([...scripts].sort((a, b) => a[0] - b[0]).map(([a, c]) => ['$' + a.toString(16), c])),
+      frames: places
+    }
+    console.log(place + ': ' + gs.length + ' groups, ' + gs.reduce((n, g) => n + g.creatures.length, 0) + ' creatures, ' + scripts.size + ' commands, ' + sorted.length + ' frames')
+  }
+  fs.writeFileSync(path.join(DATA, 'creatures.json'), JSON.stringify(out))
+}
+
+main()
