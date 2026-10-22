@@ -51,10 +51,10 @@ export class Hero {
     const direction = input.axis('left', 'right')
     const action: HeroAction = direction ? 'run' : 'stand'
     if (direction) this.facing = direction < 0 ? 'left' : 'right'
-    if (action !== this.action) this.steps = 0
+    // A new action starts its animation from its first frame; the same action goes on with it
+    this.steps = action === this.action ? this.steps + 1 : 0
     this.action = action
     this.x += direction * Hero.RUN_SPEED
-    this.steps++
   }
 
   /** The sheet's frame showing now. */
