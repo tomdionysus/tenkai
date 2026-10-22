@@ -14,7 +14,11 @@ length; the packed data is read backwards from its end: the unpacked length (thr
 four escape bytes, then bytes written backwards from the end of the output until it is full. The escapes mean:
 the first, a run (a byte, then a count, written count + 1 times); the second, a byte written three times; the
 third, two zeros; the fourth, two $FF. Before unpacking, the game moves the last three bytes before the length to the
-front (the first long's low byte and the two bytes after it, which the header had overwritten).
+front (the first long's low byte and the two bytes after it, which the header had overwritten). It unpacks in
+place, over the packed data, and so does unpack(): near the start the output can overwrite packed bytes not yet
+read (file 47's first tile comes out partly blank, as in the game's memory).
+
+The files run once loaded (21, 45, 49, 50, 62) unpack themselves with their own code: `tools/runonce.py`.
 
     ../../tools/amiga/.venv/bin/python -I tools/files.py build/files      (writes NN.bin, and NN.unpacked.bin for packed ones)
 """
@@ -23,6 +27,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools', 'amiga', 'tools'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from packers import BadChecksum, decrunch  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +46,18 @@ def table():
         offset, size = struct.unpack('>II', disk1[o:o + 8])
         out.append((i, 0 if i < FIRST_ON_DISK2 else 1, offset & 0xffffff, size, offset >> 24 == 0xff))
     return out
+
+
+def unpacked(n):
+    """File n of the game as it is in memory once loaded: unpacked by whichever of the game's packers it is in, by
+    its own code when it is run once loaded (tools/runonce.py), or as it is on the disk when it is not packed."""
+    import runonce
+    disks = [open(p, 'rb').read() for p in DISKS]
+    number, disk, offset, size, run = table()[n]
+    data = disks[disk][offset:offset + size]
+    if run:
+        return runonce.unpack(data)
+    return unpack_any(data) or data
 
 
 def unpack_any(data):
@@ -93,18 +110,19 @@ def unpack(data):
         r -= 1
         if r < 0:
             return None
-        b = src[r]
+        b = out[r]
         if b == run:
-            value, count = src[r - 1], src[r - 2]
+            value, count = out[r - 1], out[r - 2]
             r -= 2
             for _ in range(count + 1):
                 w -= 1
                 out[w] = value
         elif b == three:
             r -= 1
+            value = out[r]
             for _ in range(3):
                 w -= 1
-                out[w] = src[r]
+                out[w] = value
         elif b == zeros:
             w -= 2
             out[w], out[w + 1] = 0, 0
@@ -123,11 +141,12 @@ def main(argv):
         return 1
     folder = argv[0]
     os.makedirs(folder, exist_ok=True)
+    import runonce
     disks = [open(p, 'rb').read() for p in DISKS]
     for n, disk, offset, size, run in table():
         data = disks[disk][offset:offset + size]
         open(os.path.join(folder, '%02d.bin' % n), 'wb').write(data)
-        unpacked = None if run else unpack_any(data)
+        unpacked = runonce.unpack(data) if run else unpack_any(data)
         if unpacked:
             open(os.path.join(folder, '%02d.unpacked.bin' % n), 'wb').write(unpacked)
         print('%2d disk %d $%06x $%05x%s%s' % (n, disk + 1, offset, size, ' run' if run else '',
