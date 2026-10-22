@@ -51,5 +51,5 @@ bootblock loads and answers the game's own loader from the disk images:
 - `tools/`: the game profile for the Amiga kit (`beast.py`), the files cut out and unpacked (`files.py`), the
   exporter (`export.py`).
 - `notes/`: findings about the original: the disks and the loaders (`disk.md`), the screen, the tiles and the map
-  (`screen.md`), the program (`program.md`).
+  (`screen.md`), the program (`program.md`), the first place's background, palette and panel (`background.md`).
 - `TODO/`: `ACTIVE.md`, the plan.
