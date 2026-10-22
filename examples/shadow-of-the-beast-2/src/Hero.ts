@@ -80,6 +80,8 @@ export class Hero {
     air: { left: 9, right: 6 },
     climb: { left: 11, right: 10 }
   }
+  /** The item that is the mace */
+  static readonly MACE = 1
   /** How much lower the mace is swung ducking and climbing */
   static readonly SWING_DROP: Record<Swing, number> = { stand: 0, duck: 13, air: 0, climb: 2 }
   /** Where in a ladder's tile he takes hold of it for each facing, and how far short of it he walks there */
@@ -110,13 +112,20 @@ export class Hero {
   declare deathSheet: IndexedSurface
   /** Steps since he began to die, or -1 while he lives; whether he has finished dying */
   declare dying: number
-  /** Frames left of being hurt */
+  /** Frames left of being hurt, and whether he shows white for it (hurt, not given energy) */
   declare hurting: number
+  declare white: boolean
   declare dead: boolean
   declare ground: Ground
   declare mace: Mace
   /** How he swings the mace now, or null when he does not */
   declare swinging: Swing | null
+  /** How he throws what he holds now, or null when he does not */
+  declare throwing: Swing | null
+  /** The item in his hand (the original's $356: 1 the mace, 0 nothing) */
+  declare item: number
+  /** Using an item other than the mace: whether he throws it (set by the game) */
+  declare use: ((item: number, pose: Swing) => boolean) | null
   /** Whether fire is still held from the last swing */
   declare fireHeld: boolean
   declare x: number
@@ -147,10 +156,14 @@ export class Hero {
     this.deathSheet = deathSheet
     this.dying = -1
     this.hurting = 0
+    this.white = false
     this.dead = false
     this.ground = ground
     this.mace = mace
     this.swinging = null
+    this.throwing = null
+    this.item = Hero.MACE
+    this.use = null
     this.fireHeld = false
     this.x = x
     this.y = y
@@ -181,14 +194,19 @@ export class Hero {
     const fire = input.down('fire')
     if (!up) this.upHeld = false
     if (!fire) this.fireHeld = false
-    if (this.swinging) {
+    if (this.swinging || this.throwing) {
       this.swingStep(fire)
     } else {
       this.move(input, held, up)
       if (fire && !this.fireHeld && this.action !== 'turn') {
         this.fireHeld = true
-        this.swinging = this.falling || this.action === 'jump' ? 'air' : this.action === 'duck' || this.action === 'rise' ? 'duck' : this.action === 'climb' ? 'climb' : 'stand'
-        this.mace.swing(this.facing)
+        const pose: Swing = this.falling || this.action === 'jump' ? 'air' : this.action === 'duck' || this.action === 'rise' ? 'duck' : this.action === 'climb' ? 'climb' : 'stand'
+        if (this.item === Hero.MACE) {
+          this.swinging = pose
+          this.mace.swing(this.facing)
+        } else if (this.item && this.use?.(this.item, pose)) {
+          this.throwing = pose
+        }
       }
     }
   }
@@ -201,6 +219,7 @@ export class Hero {
     this.fallDirection = 0
     this.jumpDirection = 0
     this.swinging = null
+    this.throwing = null
     this.nudge = 0
     this.begin('stand')
   }
@@ -208,6 +227,7 @@ export class Hero {
   /** One step of dying; dead after its last frame. */
   die (): void {
     this.swinging = null
+    this.throwing = null
     this.dying++
     if (this.dying >= Hero.DEATH_FRAMES * Hero.DEATH_FRAME_STEPS) this.dead = true
   }
@@ -215,7 +235,7 @@ export class Hero {
   /** His colours (17 to 19) now, when not his own: grey dying, white the first frames of being hurt. */
   get colours (): number[] | null {
     if (this.dying >= 0) return Hero.DEATH_COLOURS
-    return this.hurting >= Hero.HURT_WHITE ? Hero.HURT_COLOURS : null
+    return this.white && this.hurting >= Hero.HURT_WHITE ? Hero.HURT_COLOURS : null
   }
 
   /** Lose energy to a creature's touch: the hurt timer starts, and he is not hurt again while it runs (whether he was
@@ -224,7 +244,16 @@ export class Hero {
     if (this.hurting || this.dying >= 0) return false
     this.energy -= damage
     this.hurting = Hero.HURT_FRAMES
+    this.white = true
     return true
+  }
+
+  /** Energy given back ($6EE0): none above full, at most up to full; the hurt timer starts, without the white. */
+  heal (amount: number): void {
+    if (this.energy >= Hero.ENERGY) return
+    this.energy = Math.min(Hero.ENERGY, this.energy + amount)
+    this.hurting = Hero.HURT_FRAMES
+    this.white = false
   }
 
   /** His jump's rising steps left, as the original counts them (-1 when not rising) */
@@ -248,6 +277,7 @@ export class Hero {
       aloft: this.falling || this.action === 'jump' || this.action === 'climb',
       ball: swing && this.mace.steps > 0 ? Mace.START[this.mace.facing][0] + way * this.mace.out[0] : null,
       drop: swing ? Hero.SWING_DROP[swing] : 0,
+      heavy: false,
       hurt: (damage: number) => this.hurt(damage)
     }
   }
@@ -261,6 +291,14 @@ export class Hero {
       this.jump()
     } else if (this.action !== 'climb') {
       this.walk(0)
+    }
+    if (this.throwing) {
+      // Held in the throw while fire is held
+      if (fire) return
+      this.throwing = null
+      if (this.falling) this.fallFrame = Hero.FRAMES.jump[this.facing][1]
+      else if (this.action !== 'jump' && this.action !== 'duck' && this.action !== 'climb') this.begin('stand')
+      return
     }
     if (!this.mace.update(fire)) {
       this.swinging = null
@@ -488,7 +526,8 @@ export class Hero {
 
   /** The sheet's frame showing now. */
   get frame (): number {
-    if (this.swinging) return Hero.SWING_FRAMES[this.swinging][this.facing]
+    const pose = this.swinging ?? this.throwing
+    if (pose) return Hero.SWING_FRAMES[pose][this.facing]
     if (this.falling) return this.fallFrame
     const frames = Hero.FRAMES[this.action][this.facing]
     if (this.action === 'jump') return frames[this.steps <= Hero.JUMP_FIRST_STEPS ? 0 : 1]

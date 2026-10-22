@@ -5,6 +5,7 @@ import { Assembly, IndexedFont, IndexedScene, IndexedSheet, IndexedSurface, Soun
 import type { AssemblyParts } from '../../../lib/Assembly.ts'
 import type GameClient from '../../../lib/GameClient.ts'
 import type Page from '../../../lib/Page.ts'
+import { Arms } from './Arms.ts'
 import type { Beast } from './Beast.ts'
 import { Copper } from './Copper.ts'
 import { Creatures } from './Creatures.ts'
@@ -25,7 +26,7 @@ import { SpriteObject } from './SpriteObject.ts'
 import { Soundtrack } from './Soundtrack.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, CreaturesData, FontData, ObjectsData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
+import type { AtlasData, CreaturesData, FontData, MissilesData, ObjectsData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -61,11 +62,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const [world, soundsData, creaturesData, objectsData, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
+    const [world, soundsData, creaturesData, objectsData, missiles, missilePicture, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
       page.json('data/places.json') as Promise<PlacesData>,
       page.json('data/sound/sounds.json') as Promise<SoundsData>,
       page.json('data/creatures.json') as Promise<CreaturesData>,
       page.json('data/objects.json') as Promise<ObjectsData>,
+      page.json('data/missiles.json') as Promise<MissilesData>,
+      pictures.surface('data/missiles.png'),
       pictures.surface('data/hero.png'),
       pictures.surface('data/death.png'),
       page.json('data/panel/panel.json') as Promise<PanelData>,
@@ -126,7 +129,10 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           routines: Routines.of(data.name),
           world: {
             // A byte of the original's map (at $4D800, 32 to a column) is a tile of the place's map
-            setMap: (address: number, tile: number) => { map.tiles[address - ClientAssembly.MAP] = tile },
+            setMap: (address: number, tile: number) => {
+              map.tiles[address - ClientAssembly.MAP] = tile
+              ram.setB(address, tile)
+            },
             tune: (n: number) => soundtrack.request(data.name, n)
           }
         })
@@ -138,7 +144,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           commands: objectsData.commands,
           data: objects,
           sheet: IndexedSheet.atlas(objectPictures.get(data.name)!, Object.values(objects.frames)),
-          world: { picked: () => sounds.effect('item') },
+          world: { picked: () => sounds.effect('item'), hit: () => sounds.effect('hit') },
           routines: ObjectRoutines.of(data.name)
         })
         : null
@@ -156,7 +162,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
     const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
     if (start.data.facing) hero.facing = start.data.facing
-    const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, input: engine.input, heroOnScreen })
+    const arms = new Arms({
+      ram,
+      sheet: IndexedSheet.atlas(missilePicture, Object.values(missiles.frames)),
+      frames: Object.keys(missiles.frames),
+      world: { effect: (name) => sounds.effect(name), heal: (amount) => hero.heal(amount) }
+    })
+    const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, arms, input: engine.input, heroOnScreen })
     return { display, play, sounds }
   }
 

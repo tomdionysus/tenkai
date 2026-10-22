@@ -26,6 +26,8 @@ export interface HeroToCreatures {
   aloft: boolean
   ball: number | null
   drop: number
+  /** Whether the weapon in use is item 16 (its hits take 3 energy) */
+  heavy: boolean
   /** Lose energy, unless already hurt: whether it was */
   hurt (damage: number): boolean
 }
@@ -372,13 +374,28 @@ export class Creatures {
       if (!c.used || c.mode !== 0 || c.energy <= 0 || c.flash) continue
       const dy = c.y - camera.y - hero.drop
       const dx = hero.ball * 2 + camera.x - c.x
-      if (dy <= H.below && dy + c.h >= H.above && dx >= H.reach && dx - c.w * 8 <= H.edge) this.hit(c)
+      if (dy <= H.below && dy + c.h >= H.above && dx >= H.reach && dx - c.w * 8 <= H.edge) this.hit(c, hero.heavy)
     }
   }
 
-  /** A hit ($43DE0): one energy less; with some left it flashes, with none its death script runs. */
-  hit (c: Creature): void {
-    c.energy = c.energy - 1
+  /** A thrown weapon at (x, y) hitting a creature ($43D84), by the weapon's box (below, depth): whether it hit one. */
+  struck (x: number, y: number, below: number, depth: number, heavy: boolean): boolean {
+    for (const c of this.slots) {
+      if (!c.used || c.mode !== 0 || c.energy <= 0 || c.flash) continue
+      const dy = signed(y - c.y)
+      if (dy <= below || dy - c.h > depth) continue
+      const dx = signed(c.x - x)
+      if (dx >= 0x7e || dx + c.w * 8 < 0x78) continue
+      this.hit(c, heavy)
+      return true
+    }
+    return false
+  }
+
+  /** A hit ($43DE0): one energy less (three with item 16 in use); with some left it flashes, with none its death
+   * script runs. */
+  hit (c: Creature, heavy = false): void {
+    c.energy = c.energy - (heavy ? 3 : 1)
     if (c.energy > 0) {
       c.flash = Creatures.FLASH
       return
@@ -402,6 +419,9 @@ export class Creatures {
     }
   }
 }
+
+/** A word as a signed number. */
+const signed = (v: number): number => (v << 16) >> 16
 
 /** Every colour of a frame shown as the flash's */
 const SOLID_MAP = Array.from({ length: 16 }, (_, i) => (i ? Creatures.SOLID : 0))

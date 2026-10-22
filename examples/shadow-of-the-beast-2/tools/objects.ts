@@ -16,6 +16,8 @@
 //                                the screen (an item's 16 to 31, anything else's 29 to 31 for each half; 0 clear)
 //   data/objects/common.bin      the memory of the game's own tables, from common[0] to common[1] (file 62's tables,
 //                                the item definitions, the mace, files 61 and 57), the same in every place
+//   data/missiles.png, data/missiles.json   the thrown weapons' pictures (file 59's sprites, after the mace): one
+//                                sprite each, 16 wide, colour numbers 1 to 3; { frames: { <address>: { x, y, w, h } } }
 //   data/start.bin               the play's starting variables, put at $2A8 by a new game (file 53, as tools/files.py
 //                                unpacks it into build/files/): the hero's energy, the panel's slots, the camera
 //   data/objects.json            { commands, common, places }:
@@ -87,6 +89,15 @@ const GLOBAL_COUNT = 9
 const ENTRY = 0x40
 /** The memory of the game's own tables, written as common.bin */
 const COMMON: [number, number] = [0x42000, 0x46b00]
+/** The thrown weapons' sprites: the first frame's address, the step to the next, how many, their height (item 2's
+ * flying right, left and bursting; item 16's; item 14's, right and left) */
+const MISSILES: Array<[number, number, number, number]> = [
+  [0x42110, 0x48, 25, 16],
+  [0x42c38, 0xac, 7, 41],
+  [0x430ec, 0x2c, 4, 9],
+  [0x4319c, 0x2c, 4, 9]
+]
+
 /** At most this many different frames and heights are followed at any one command */
 const FRAMES_AT_A_COMMAND = 32
 
@@ -212,6 +223,25 @@ function pack (m: Memory, shown: Shown[], width = 256): { png: Uint8Array, place
   return { png: PNG.encode({ width, height, data, palette, transparency: 0 }, (b: Uint8Array) => new Uint8Array(zlib.deflateSync(b))), places }
 }
 
+/** The thrown weapons' pictures, one sprite each, packed in a row by address. */
+function missiles (m: Memory): void {
+  const frames: Record<string, { x: number, y: number, w: number, h: number }> = {}
+  const pictures: Array<{ at: number, lines: number[][] }> = []
+  for (const [first, step, count, h] of MISSILES) {
+    for (let k = 0; k < count; k++) pictures.push({ at: first + k * step, lines: spriteLines(m, first + k * step + 4, h) })
+  }
+  const width = pictures.length * 16
+  const height = Math.max(...pictures.map((p) => p.lines.length))
+  const data = new Uint8Array(width * height)
+  pictures.forEach((p, i) => {
+    frames['$' + p.at.toString(16)] = { x: i * 16, y: 0, w: 16, h: p.lines.length }
+    p.lines.forEach((line, y) => line.forEach((v, x) => { data[y * width + i * 16 + x] = v }))
+  })
+  const palette = [0, 0, 0, 0x55, 0x55, 0x55, 0xaa, 0xaa, 0xaa, 0xff, 0xff, 0xff]
+  fs.writeFileSync(path.join(DATA, 'missiles.png'), PNG.encode({ width, height, data, palette, transparency: 0 }, (b: Uint8Array) => new Uint8Array(zlib.deflateSync(b))))
+  fs.writeFileSync(path.join(DATA, 'missiles.json'), JSON.stringify({ frames }))
+}
+
 function main (): void {
   const out: { commands: Record<string, [string, string]>, common: [number, number], places: Record<string, unknown> } = {
     commands: Object.fromEntries(Object.entries(COMMANDS).map(([k, v]) => ['$' + Number(k).toString(16), v])),
@@ -233,6 +263,7 @@ function main (): void {
   }
   fs.writeFileSync(path.join(DATA, 'objects', 'common.bin'), common!)
   fs.copyFileSync(path.join(GAME, 'build', 'files', '53.unpacked.bin'), path.join(DATA, 'start.bin'))
+  missiles(Memory.fromState(path.join(GAME, 'build', 'states', PLACES.karamoon + '.state')))
   fs.writeFileSync(path.join(DATA, 'objects.json'), JSON.stringify(out))
 }
 

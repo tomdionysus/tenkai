@@ -11,10 +11,14 @@ export interface HeroToObject {
   hurt (damage: number): boolean
 }
 
-/** What happens outside the object when it is picked up: the item effect, and the colours the item shows in. */
+/** What happens outside the object: the effect of an item picked up, of a hit. */
 export interface ObjectWorld {
   picked (): void
+  hit (): void
 }
+
+/** A word as a signed number. */
+const signed = (v: number): number => (v << 16) >> 16
 
 /**
  * The sprite object (notes/objects.md): the one thing drawn as sprites 6 and 7, at $B1A in the original's memory. It
@@ -103,6 +107,7 @@ export class SpriteObject {
 
   /** One frame ($6A70): with no object, the tables' entries the camera meets; with one, its script. */
   update (hero: HeroToObject): void {
+    if (this.flash) this.ram.setB(SpriteObject.AT + 0x28, this.flash - 1)
     if (this.x === 0) this.spawn()
     else this.run(hero)
   }
@@ -277,6 +282,52 @@ export class SpriteObject {
     r.setW(SpriteObject.AT + 0x20, r.w(d + 4))
     for (let i = 0; i < 12; i += 4) r.setL(e + 0x34 + i, r.l(d + 6 + i))
     this.colours = [0, 1, 2, 3, 4, 5].map((i) => r.w(d + 6 + i * 2))
+  }
+
+  /** Frames left of its hit flash */
+  get flash (): number { return this.ram.b(SpriteObject.AT + 0x28) }
+
+  /** Whether a weapon may hit it: one it does not name as harmless to it (+7), with energy left (+$20), not
+   * flashing. */
+  hittable (weapon: number): boolean {
+    const guard = this.ram.sb(SpriteObject.AT + 7)
+    return this.x !== 0 && guard >= 0 && guard !== weapon && this.ram.sb(SpriteObject.AT + 0x20) > 0 && this.flash === 0
+  }
+
+  /** A thrown weapon at (x, y) hitting it ($43E1A), by the weapon's box: whether it did. */
+  struck (x: number, y: number, below: number, depth: number, weapon: number): boolean {
+    if (!this.hittable(weapon)) return false
+    const dy = signed(y - this.y)
+    if (dy < below || dy - this.height > depth) return false
+    const dx = signed(x - this.x)
+    if (dx <= -10 || dx > 0x19) return false
+    this.hit()
+    return true
+  }
+
+  /** The mace's ball (the original's units, and the swing's drop) hitting it ($43F12). */
+  maced (ball: number, drop: number, camera: Camera, weapon: number): void {
+    if (!this.hittable(weapon)) return
+    const dy = signed(this.y - camera.y - drop)
+    if (dy > 0x65 || dy + this.height < 0x5a) return
+    const dx = signed(ball * 2 + camera.x - this.x)
+    if (dx < -10 || dx > 0x1a) return
+    this.hit()
+  }
+
+  /** A hit ($43F58): one energy less; with some left the hit effect and a flash, with none harmless and its death
+   * script. */
+  hit (): void {
+    const r = this.ram
+    const left = r.sb(SpriteObject.AT + 0x20) - 1
+    r.setB(SpriteObject.AT + 0x20, left)
+    if (left > 0) {
+      this.world.hit()
+      r.setB(SpriteObject.AT + 0x28, 7)
+      return
+    }
+    r.setB(SpriteObject.AT + 6, 0)
+    this.pc = r.l(SpriteObject.AT + 0x1c)
   }
 
   /** Draw it (sprites, in front of the playfields), on the screen at its place less the camera's. */

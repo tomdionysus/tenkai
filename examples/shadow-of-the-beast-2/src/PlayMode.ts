@@ -2,8 +2,9 @@ import type { IndexedScene, IndexedSurface, Input } from '../../../index.ts'
 import type { Mode } from '../../../lib/GameEngine.ts'
 import { Colours } from './Colours.ts'
 import { Copper } from './Copper.ts'
-import type { Hero } from './Hero.ts'
+import { Hero } from './Hero.ts'
 import type { Panel } from './Panel.ts'
+import { Arms } from './Arms.ts'
 import type { Place } from './Place.ts'
 import type { Ram } from './Ram.ts'
 import type { Soundtrack } from './Soundtrack.ts'
@@ -20,6 +21,8 @@ export class PlayMode implements Mode {
   static readonly JUMP_LEFT = 0x34e
   static readonly CARRIED = 0x34c
   static readonly WALLS = 0x3b8
+  /** The map, a byte a tile, 32 to a column */
+  static readonly MAP = 0x4d800
 
   declare frame: IndexedSurface
   declare display: IndexedScene
@@ -31,13 +34,14 @@ export class PlayMode implements Mode {
   declare soundtrack: Soundtrack
   /** The original's low memory, which the creatures live in */
   declare ram: Ram
+  declare arms: Arms
   declare input: Input
   /** Where the hero stands on the screen, as the original keeps him: x from the left, his feet from the top */
   declare heroOnScreen: { x: number, y: number }
   declare cameraX: number
   declare cameraY: number
 
-  constructor ({ frame, display, places, place, hero, panel, text, soundtrack, ram, input, heroOnScreen }: {
+  constructor ({ frame, display, places, place, hero, panel, text, soundtrack, ram, arms, input, heroOnScreen }: {
     frame: IndexedSurface
     display: IndexedScene
     places: Map<string, Place>
@@ -47,6 +51,7 @@ export class PlayMode implements Mode {
     text: TextStrip
     soundtrack: Soundtrack
     ram: Ram
+    arms: Arms
     input: Input
     heroOnScreen: { x: number, y: number }
   }) {
@@ -59,6 +64,8 @@ export class PlayMode implements Mode {
     this.text = text
     this.soundtrack = soundtrack
     this.ram = ram
+    this.arms = arms
+    hero.use = (item, pose) => arms.use(item, pose)
     this.input = input
     this.heroOnScreen = heroOnScreen
     this.cameraX = 0
@@ -74,7 +81,17 @@ export class PlayMode implements Mode {
 
   update (dt: number): void {
     this.choose()
-    this.hero.update(this.input)
+    const r = this.ram
+    const hero = this.hero
+    hero.item = r.b(SpriteObject.IN_HAND)
+    r.setB(Arms.FACING, hero.facing === 'right' ? 1 : 0)
+    const swung = hero.swinging !== null
+    hero.update(this.input)
+    // A swing of the mace makes it the weapon in use, in its colours ($434AA)
+    if (hero.swinging && !swung) {
+      r.setB(Arms.THROWN, Hero.MACE)
+      this.arms.colours = Arms.MACE_COLOURS
+    }
     this.follow()
     const creatures = this.place.creatures
     if (creatures) {
@@ -82,10 +99,14 @@ export class PlayMode implements Mode {
       this.ram.setB(PlayMode.JUMP_LEFT, this.hero.jumpLeft)
       this.ram.setB(PlayMode.CARRIED, this.hero.carried)
       creatures.update(camera)
-      creatures.fight(camera, this.hero.toCreatures)
+      creatures.fight(camera, { ...this.hero.toCreatures, heavy: r.b(Arms.THROWN) === 16 })
       this.walls()
     }
-    this.place.object?.update(this.hero.toCreatures)
+    const object = this.place.object
+    object?.update(this.hero.toCreatures)
+    this.arms.update(creatures, object)
+    const reach = this.hero.toCreatures
+    if (object && reach.ball !== null) object.maced(reach.ball, reach.drop, this.place.camera(this.cameraX, this.cameraY), r.b(Arms.THROWN))
     // The ways out open only when no creature is alive
     const exit = this.place.creatures?.alive ? null : this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
     if (exit) this.leave(exit)
@@ -155,6 +176,9 @@ export class PlayMode implements Mode {
   /** Be in a place: its walls and creatures into the original's memory, its ground under the hero. */
   arrive (place: Place): void {
     this.place = place
+    // The place's number and its map, where the original keeps them
+    this.ram.setB(Arms.PLACE, place.data.number)
+    this.ram.load(PlayMode.MAP, Uint8Array.from(place.foreground.map.tiles))
     for (const [side, at] of [['left', PlayMode.WALLS], ['right', PlayMode.WALLS + 6]] as const) {
       const limit = place.data.limits?.[side]
       this.ram.setW(at, limit ? limit.x : 0)
@@ -180,6 +204,8 @@ export class PlayMode implements Mode {
     if (place.landscape) place.landscape.draw(f, this.cameraX)
     place.creatures?.draw(f, place.camera(this.cameraX, this.cameraY))
     place.object?.draw(f, place.camera(this.cameraX, this.cameraY))
+    // The missiles are on sprites 2 to 5
+    this.arms.draw(f, place.camera(this.cameraX, this.cameraY), Colours.SPRITE_PAIRS.slice(1, 3))
     // The mace is on the second and third pairs of sprites
     const mace = Colours.SPRITE_PAIRS.slice(1, 3)
     this.hero.draw(f, this.cameraX, this.cameraY, mace)
@@ -189,6 +215,6 @@ export class PlayMode implements Mode {
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items.map((n) => (n ? n - 1 : null)), this.chosen)
     this.text.draw(f, Copper.TEXT)
-    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.creatures?.colours ?? null, place.object?.colours ?? null)
+    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.creatures?.colours ?? null, place.object?.colours ?? null, this.arms.colours)
   }
 }

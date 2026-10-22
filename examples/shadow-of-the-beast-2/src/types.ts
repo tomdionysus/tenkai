@@ -199,3 +199,8 @@ export interface ObjectsData {
   common: [number, number]
   places: Record<string, PlaceObjectsData>
 }
+
+/** The thrown weapons' pictures (data/missiles.json beside data/missiles.png): each frame by its address. */
+export interface MissilesData {
+  frames: Record<string, { x: number, y: number, w: number, h: number }>
+}
