@@ -159,9 +159,9 @@ own 68000 code; they are listed in `data/creatures.json` by their addresses (des
 
 Each place's routines are 68000 code in its creatures' file, called by the command call with A6 the slot and A2 the
 script's next place: a routine sends the script on by setting A2 (in the remake, the creature's pc). A place whose
-creatures are written again as classes (`src/creatures/<place>/`, the lake) has its scripts and routines in those
-classes, one a kind, over `src/creatures/Kind.ts`; the others' routines are written again in `src/<Place>Routines.ts`
-(Karamoon, the plains, the crags, the goblins' caves, Barloom), keyed by address in `src/Routines.ts`; the sprite
+creatures are written again as classes (`src/creatures/<place>/`: the lake; the plains, their east and the pit) has its
+scripts and routines in those classes, one a kind, over `src/creatures/Kind.ts`; the others' routines are written again
+in `src/<Place>Routines.ts` (Karamoon, the crags, the goblins' caves, Barloom), keyed by address in `src/Routines.ts`; the sprite
 object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
 other slots by address, the next slot (A6 + $7A on), the hero's state, the camera's walls ($3B8 to $3C2), kill
 flags, the sprite object at $B1A, the tune ($BC0), the map at $4D800 and the ground's heights at $5125C.
@@ -183,15 +183,21 @@ boatman (group 0; `Boatman`) stands and talks. Checked walking right 500 frames 
 match all 500 with the hero in the air at frames 115-150 and on a ladder from 270, and the remake in the browser
 matches every frame it ran (422).
 
-### The plains, their east and the pit (18 + 5 routines)
+### The plains, their east and the pit (18 + 5 routines; `src/creatures/plains/`)
 
-The fist's foe and its watcher (group 2: $C16A strikes or walks by chance and by distance, $C11E undoes any hit not
-made with the fist, $356 = 1, and heals the foe with anything else), the felled guard of group 1 ($455), the jumpers
-(group 3: $C062, $C0B6, $BEAA), the swarm along four paths ($B862, $B906, $B94A, $B996; $45A to $462), the
-creature of the east ($C500, $C5A0) and its falling pieces ($C734, $C83A, $C8B0, $C8C8), the wall at $3994 ($BDAA).
-In the pit the beast (Zelek, group 6 read with $2C8 negative): $B36E bobs it and walks it (hit only with item $10 in
-hand), $B478 and $B4B4 breathe fire with no sprite object out, $B5C8 sets playfield 2's colours in the copper at its
-death, $B5F8 sets $458 (beaten). Checked: walking right from place-p6 (the creatures, the thrown objects the command object
+The thrower and its watcher (group 2; `Thrower`, `Watcher`: $C16A throws or walks by chance and by distance, $C11E
+undoes any hit not made with the fist, $356 = 1, and heals the thrower with anything else; its puffs of smoke
+`Puff`), the old man of group 1 (`OldMan`; felled, $455), the jumpers (group 3; `Jumper`: $C062, $C0B6, $BEAA), the
+swarm along four paths (`Swarmer`, `SwarmLeader`: $B862, $B906, $B94A, $B996; $45A to $462; the paths as data in
+`Swarmer`), the scenery by it (group 4; `Scenery`), the ogre of the east (`Ogre`: $C500, $C5A0; its blow `Blow`) and
+its flying pieces (`Piece`: $C734, $C83A, $C8B0, $C8C8). The wall routine at $BDAA is called by no script of the
+place. In the pit the beast (Zelek, group 6 read with $2C8 negative; `Zelek`, its keeper `Keeper`, its puffs
+`ZelekPuff`): $B36E bobs it and walks it (hit only with item $10 in hand), $B478 and $B4B4 breathe fire with no sprite
+object out, $B5C8 sets playfield 2's colours in the copper at its death, $B5F8 sets $458 (beaten). The smoke a
+creature goes up in ($461D4, raw frames 384 bytes apart), the jumpers' frames jumping right ($35ECA on, set by
+$C0B6), the thrower's frame thrown back ($3955A, the script at $C302) and the pieces' 23 frames ($3FAA4 on, stepped
+by $C83A) are not in the place's picture (`tools/creatures.ts` packs only the frames the scripts name): the classes
+show them by address until it does. Checked: walking right from place-p6 (the creatures, the thrown objects the command object
 starts and the hero's energy match every frame until he dies at frame 313),
 walking left through the plains' wrap to the creature of the east (13 of 900 frames differ, all the hero's
 touch or the water), walking right in the pit 1000 frames (every slot and the energy, the beast's fire hurting him too, match

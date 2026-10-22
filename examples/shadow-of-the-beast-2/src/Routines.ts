@@ -3,7 +3,6 @@ import { CragsRoutines } from './CragsRoutines.ts'
 import { BarloomRoutines } from './BarloomRoutines.ts'
 import { GoblinsRoutines } from './GoblinsRoutines.ts'
 import { KaramoonRoutines } from './KaramoonRoutines.ts'
-import { PlainsRoutines } from './PlainsRoutines.ts'
 
 /**
  * The 68000 routines each place's creature scripts call, written again (notes/creatures.md), by place and by the
@@ -12,9 +11,6 @@ import { PlainsRoutines } from './PlainsRoutines.ts'
 export class Routines {
   static readonly BY_PLACE: Record<string, Record<number, Routine>> = {
     karamoon: KaramoonRoutines.ROUTINES,
-    plains: PlainsRoutines.ROUTINES,
-    'plains-east': PlainsRoutines.ROUTINES,
-    pit: PlainsRoutines.ROUTINES,
     crags: CragsRoutines.ROUTINES,
     hall: CragsRoutines.ROUTINES,
     goblins: GoblinsRoutines.ROUTINES,

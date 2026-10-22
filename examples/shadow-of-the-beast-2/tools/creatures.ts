@@ -333,10 +333,10 @@ function sends (m: Memory, routine: number): Array<{ at: number, slot?: number }
 const ROUTINE_BYTES = 0x80
 
 /** A frame's pixels: playfield 2's colour numbers (8 to 15) where its mask is set, else 0. */
-function pixels (m: Memory, f: number): { w: number, h: number, data: Uint8Array } {
-  const { w, h } = header(m, f)!
+function pixels (m: Memory, f: number, raw?: [number, number]): { w: number, h: number, data: Uint8Array } {
+  const { w, h } = raw ? { w: raw[0] / 8, h: raw[1] } : header(m, f)!
   const plane = w * h
-  const at = f + 6
+  const at = raw ? f : f + 6
   const data = new Uint8Array(w * 8 * h)
   for (let y = 0; y < h; y++) {
     for (let bx = 0; bx < w; bx++) {
@@ -356,8 +356,8 @@ function pixels (m: Memory, f: number): { w: number, h: number, data: Uint8Array
 }
 
 /** The frames packed in rows of a picture this wide: the picture and each frame's place in it. */
-function pack (m: Memory, frames: number[], width = 512): { png: Uint8Array, places: Record<string, { x: number, y: number, w: number, h: number, foot: number }> } {
-  const pictures = frames.map((f) => ({ f, ...pixels(m, f), foot: header(m, f)!.foot }))
+function pack (m: Memory, frames: number[], raw: Record<number, [number, number]>, width = 512): { png: Uint8Array, places: Record<string, { x: number, y: number, w: number, h: number, foot: number }> } {
+  const pictures = frames.map((f) => ({ f, ...pixels(m, f, raw[f]), foot: raw[f] ? 0 : header(m, f)!.foot }))
   const places: Record<string, { x: number, y: number, w: number, h: number, foot: number }> = {}
   let x = 0
   let y = 0
@@ -463,8 +463,15 @@ function main (): void {
       })
     }
     const { scripts, frames, spawns, objects } = explore(m, starts, slots)
+    // The frames named that the scripts do not reach (the routines set them): those with a header, and the raw ones
+    // whose size the names give
+    const names = NAMES[place]
+    const raw = names?.raw ?? {}
+    for (const a of Object.keys(names?.frames ?? {}).map(Number)) {
+      if (!frames.has(a) && (raw[a] || header(m, a))) frames.add(a)
+    }
     const sorted = [...frames].sort((a, b) => a - b)
-    const { png, places } = pack(m, sorted)
+    const { png, places } = pack(m, sorted, raw)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.bin'), m.bytes.subarray(REGION[0], REGION[1]))
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.json'), JSON.stringify(named(place, gs, places, spawns, objects)))

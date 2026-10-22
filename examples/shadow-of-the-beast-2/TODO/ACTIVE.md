@@ -68,11 +68,13 @@ Each stage is a commit or a few; after each the game plays in full.
       death and its touch as generators (one yield a frame, the counters A and B kept as the scripts keep them),
       seeing the world through `src/creatures/World.ts` (the hero, the walls, the sprite object, the flags of
       `src/Variables.ts`, the map and the ground by column and row, the colours), which `src/RamWorld.ts` serves from
-      the original's memory until stage 9. The lake is done (`Flyer`, `Boatman`) and is the pattern; the brief for a
-      place's writer is `build/helpers/KINDS-BRIEF.md`. Left, in order: the plains, their east and the pit (19
-      scripts, 23 routines), Karamoon (20, 54), the crags and the hall (23, 47), the goblins' caves (23, 55),
-      Barloom's (34, 85), the keep (1). Each place checked against the original's traces (`build/rt/orig-*.json`)
-      in Node (`replay.ts`) and in the browser (`rrun.sh`).
+      the original's memory until stage 9. The lake (`Flyer`, `Boatman`) and the plains, their east and the pit
+      (fourteen kinds, `src/creatures/plains/`) are done; the brief for a place's writer is
+      `build/helpers/KINDS-BRIEF.md`. Left, in order: Karamoon (20 scripts, 54 routines), the crags and the hall
+      (23, 47), the goblins' caves (23, 55), Barloom's (34, 85), the keep (1). Each place checked against the
+      original's traces (`build/rt/orig-*.json`) in Node (`replay.ts`) and in the browser (`rrun.sh`). Where a
+      kind sends the sprite object's script on, it writes the address into `world.thing.script` until stage 3 gives
+      the object's scripts names (`Ogre.THING_FALLEN`).
 - [ ] **3. The sprite object and the arms**: the things lying about, the items, the thrown weapons, the missiles, as
       entities with their behaviours; the items' table as data.
 - [ ] **4. Talking**: the messages and the people's words and answers as data; `Talk` without the `Ram`.
@@ -106,6 +108,11 @@ Each stage is a commit or a few; after each the game plays in full.
 - [ ] The plains: the picture in the scenery at camera x $5080 to $5140; the ferry back from the lake (the plains'
       people, file 45, $C02 to $7510, picture 40).
 - [ ] The foe at $AF6 that the missiles hit first.
+- [ ] The plains: as the creature of the east falls, the thing lying by it runs $C926, whose routine $C92C levels
+      the ground's heights at $5127C and kills the thing; the routine is not in `ObjectRoutines`.
+- [ ] The plains: the wall at $3994 ($BDAA) is called by no script the listing reaches; no kind carries it.
+- [ ] The plains: the swarm leader's death sends every slot 0 to 9 dying, whatever is in it (the scenery of group
+      4 too when the swarm came second); `SwarmLeader` sends only swarmers.
 - [ ] The hall's entry by $BBF at $3072.
 - [ ] Help pausing the game (until Del).
 - [ ] The ending reached in play (the pit's beast sets $458) and seen.

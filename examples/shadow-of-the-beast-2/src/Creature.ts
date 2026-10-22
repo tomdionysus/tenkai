@@ -58,6 +58,11 @@ export class Creature {
   /** A message shown when the hero comes near */
   get message (): number { return this.ram.l(this.at + 0x1e) }
   set message (v: number) { this.ram.setL(this.at + 0x1e, v) }
+  /** Its talk, and the offers it takes (the commands talk and special) */
+  get talk (): number { return this.ram.l(this.at + 0x22) }
+  set talk (v: number) { this.ram.setL(this.at + 0x22, v) }
+  get offers (): number { return this.ram.l(this.at + 0x72) }
+  set offers (v: number) { this.ram.setL(this.at + 0x72, v) }
   get returnB (): number { return this.ram.l(this.at + 0x54) }
   set returnB (v: number) { this.ram.setL(this.at + 0x54, v) }
   get returnA (): number { return this.ram.l(this.at + 0x58) }
