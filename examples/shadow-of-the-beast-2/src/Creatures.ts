@@ -119,15 +119,16 @@ export class Creatures {
     return v
   }
 
-  /** One frame: each creature's script, then the groups the camera meets. */
+  /** One frame: the groups the camera meets (the original's spawner ends a frame, its scripts start the next), then
+   * each creature's script. */
   update (camera: Camera): void {
     this.ram.setW(Creatures.CAMERA_X, camera.x)
     this.ram.setW(Creatures.CAMERA_Y, camera.y)
+    this.spawn(camera)
     for (const c of this.slots) {
       if (c.used) this.run(c)
       if (c.flash > 0) c.flash--
     }
-    this.spawn(camera)
   }
 
   /** The groups whose trigger the camera is at ($5B04): their creatures into their slots, each where its slot is free
@@ -224,6 +225,11 @@ export class Creatures {
   /** A creature gone for good: its kill flag set, one fewer alive, its slot free. */
   remove (c: Creature): void {
     this.mark(c)
+    this.vanish(c)
+  }
+
+  /** A creature gone, to come again: one fewer alive, its slot free. */
+  vanish (c: Creature): void {
     this.ram.setB(Creatures.ALIVE, this.ram.b(Creatures.ALIVE) - 1)
     c.free()
   }
@@ -310,6 +316,7 @@ export class Creatures {
         case 'returnB': c.pc = c.returnB; break
         case 'spawn': this.spawned(c, Creatures.FIRST_SLOT + word, (at + r.sw(at + 4)) >>> 0); break
         case 'kill': this.remove(c); return
+        case 'vanish': this.vanish(c); return
         case 'killed': this.mark(c); break
         case 'yield': this.yielded(c); return
         default: break

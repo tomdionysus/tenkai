@@ -5,6 +5,7 @@ import { Copper } from './Copper.ts'
 import type { Hero } from './Hero.ts'
 import type { Panel } from './Panel.ts'
 import type { Place } from './Place.ts'
+import type { Ram } from './Ram.ts'
 import type { Soundtrack } from './Soundtrack.ts'
 import type { TextStrip } from './TextStrip.ts'
 import type { ExitData } from './types.ts'
@@ -14,6 +15,11 @@ import type { ExitData } from './types.ts'
  * followed into the next, and the frame composed for the display.
  */
 export class PlayMode implements Mode {
+  /** The hero's jump and carry, and the camera's walls (left, then right: x, y from, y to), in the original's memory */
+  static readonly JUMP_LEFT = 0x34e
+  static readonly CARRIED = 0x34c
+  static readonly WALLS = 0x3b8
+
   declare frame: IndexedSurface
   declare display: IndexedScene
   declare places: Map<string, Place>
@@ -22,6 +28,8 @@ export class PlayMode implements Mode {
   declare panel: Panel
   declare text: TextStrip
   declare soundtrack: Soundtrack
+  /** The original's low memory, which the creatures live in */
+  declare ram: Ram
   /** What each of the four slots holds (an icon number, or null), and the chosen slot */
   declare items: Array<number | null>
   declare chosen: number
@@ -31,7 +39,7 @@ export class PlayMode implements Mode {
   declare cameraX: number
   declare cameraY: number
 
-  constructor ({ frame, display, places, place, hero, panel, text, soundtrack, input, heroOnScreen }: {
+  constructor ({ frame, display, places, place, hero, panel, text, soundtrack, ram, input, heroOnScreen }: {
     frame: IndexedSurface
     display: IndexedScene
     places: Map<string, Place>
@@ -40,6 +48,7 @@ export class PlayMode implements Mode {
     panel: Panel
     text: TextStrip
     soundtrack: Soundtrack
+    ram: Ram
     input: Input
     heroOnScreen: { x: number, y: number }
   }) {
@@ -51,6 +60,7 @@ export class PlayMode implements Mode {
     this.panel = panel
     this.text = text
     this.soundtrack = soundtrack
+    this.ram = ram
     this.items = [null, null, null, null]
     this.chosen = 0
     this.input = input
@@ -60,9 +70,9 @@ export class PlayMode implements Mode {
     this.follow()
   }
 
-  /** Play begins: the place's creatures, its tune. */
+  /** Play begins: the place, its tune. */
   enter (): void {
-    this.place.creatures?.enter()
+    this.arrive(this.place)
     this.soundtrack.arrive(this.place)
   }
 
@@ -73,8 +83,11 @@ export class PlayMode implements Mode {
     const creatures = this.place.creatures
     if (creatures) {
       const camera = this.place.camera(this.cameraX, this.cameraY)
+      this.ram.setB(PlayMode.JUMP_LEFT, this.hero.jumpLeft)
+      this.ram.setB(PlayMode.CARRIED, this.hero.carried)
       creatures.update(camera)
       creatures.fight(camera, this.hero.toCreatures)
+      this.walls()
     }
     // The ways out open only when no creature is alive
     const exit = this.place.creatures?.alive ? null : this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
@@ -115,10 +128,34 @@ export class PlayMode implements Mode {
     if (arrive !== 'continuous') this.soundtrack.arrive(to)
   }
 
-  /** Be in a place: its ground under the hero. */
+  /** The camera's walls as the original keeps them (where the place's set-up and its creatures put them), into the
+   * ground, in the hero's places. */
+  walls (): void {
+    const r = this.ram
+    const p = this.place.data
+    const limits: Record<string, { x: number, y: [number, number] }> = {}
+    for (const [side, at] of [['left', PlayMode.WALLS], ['right', PlayMode.WALLS + 6]] as const) {
+      const x = r.w(at)
+      if (!x) continue
+      limits[side] = {
+        x: x - p.screenLeft + this.heroOnScreen.x,
+        y: [r.w(at + 2) - p.screenTop + this.heroOnScreen.y, r.w(at + 4) - p.screenTop + this.heroOnScreen.y]
+      }
+    }
+    this.place.ground.limits = limits
+  }
+
+  /** Be in a place: its walls and creatures into the original's memory, its ground under the hero. */
   arrive (place: Place): void {
     this.place = place
+    for (const [side, at] of [['left', PlayMode.WALLS], ['right', PlayMode.WALLS + 6]] as const) {
+      const limit = place.data.limits?.[side]
+      this.ram.setW(at, limit ? limit.x : 0)
+      this.ram.setW(at + 2, limit ? limit.y[0] : 0)
+      this.ram.setW(at + 4, limit ? limit.y[1] : 0)
+    }
     place.creatures?.enter()
+    this.walls()
     this.hero.ground = place.ground
     this.follow()
   }

@@ -227,6 +227,17 @@ export class Hero {
     return true
   }
 
+  /** His jump's rising steps left, as the original counts them (-1 when not rising) */
+  get jumpLeft (): number {
+    return this.action === 'jump' && this.steps <= Hero.JUMP_STEPS ? Hero.JUMP_STEPS - this.steps : -1
+  }
+
+  /** The way he is carried in a jump or a fall, as the original keeps it: 1 left, -1 right, 0 none */
+  get carried (): number {
+    const way = this.falling ? this.fallDirection : this.action === 'jump' ? this.jumpDirection : 0
+    return -way
+  }
+
   /** What the creatures see of him: ducking, in the air or on a ladder, his mace's ball (the original's units) and
    * how much lower he swings it. */
   get toCreatures (): HeroToCreatures {

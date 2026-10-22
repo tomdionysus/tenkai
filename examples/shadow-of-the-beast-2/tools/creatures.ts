@@ -18,9 +18,10 @@
 //   data/creatures.json          { commands, places }:
 //     commands   { <code>: [name, args] }: the script language; args "w" a signed word, "l" a long, "r" a word giving
 //                an address relative to the command, "b" a byte
-//     places     { <place>: { table, count, region, groups, frames } }:
+//     places     { <place>: { table, count, region, routines, groups, frames } }:
 //       table, count  the address of the place's group table and how many groups it has
 //       region   [first, end): the memory in <place>.bin
+//       routines the addresses of the 68000 routines its creatures' scripts call (src/<Place>Routines.ts)
 //       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }], as in the table (for
 //                reading; the game reads the table itself)
 //       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, field1a, message,
@@ -93,12 +94,13 @@ export const COMMANDS: Record<number, [string, string]> = {
   0x336: ['message', 'r'],
   0x36e: ['sound', 'bb'],
   0x396: ['kill', ''],
+  0x398: ['vanish', ''],
   0x3a2: ['killed', ''],
   0x3a8: ['yield', '']
 }
 
 /** Commands after which the script does not go on to the next. */
-const ENDS = new Set(['goto', 'returnA', 'returnB', 'kill'])
+const ENDS = new Set(['goto', 'returnA', 'returnB', 'kill', 'vanish'])
 
 /** At most this many different frames are followed at any one command (frame steps inside loops) */
 const FRAMES_AT_A_COMMAND = 32
@@ -233,6 +235,7 @@ function header (m: Memory, f: number): { w: number, h: number, foot: number } |
 function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number>, spawns: Map<number, Creature> } {
   const scripts = new Map<number, number[]>()
   const spawns = new Map<number, Creature>()
+  const unknown = new Set<string>()
   const frames = new Set<number>()
   const carried = new Map<number, Set<number>>()
   const work: Array<[number, number]> = []
@@ -251,7 +254,10 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number }>): 
   while (work.length) {
     const [at, frame] = work.pop()!
     const c = command(m, at)
-    if (!c) continue
+    if (!c) {
+      if (m.w(at) < 0x400 && m.w(at) % 2 === 0) unknown.add('$' + m.w(at).toString(16) + ' at $' + at.toString(16))
+      continue
+    }
     scripts.set(at, [c.code, ...c.args])
     let next = frame
     if (c.name === 'frame') next = c.args[0]
@@ -266,11 +272,31 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number }>): 
       if (header(m, d.frame)) frames.add(d.frame)
       for (const s of [d.script, d.death, d.touch]) targets.push(s)
     }
+    if (c.name === 'call') targets.push(...sends(m, c.args[0]))
     for (const t of targets) visit(t, next)
     if (!ENDS.has(c.name)) visit(at + c.length, next)
   }
+  if (unknown.size) console.log('  words that look like commands but are not known: ' + [...unknown].join(', '))
   return { scripts, frames, spawns }
 }
+
+/** Where a routine (68000 code) may send a creature's script, or another's: the addresses it puts into A2 (lea
+ * $xxxxxxxx or lea d16(PC)), into a script field of the creature's (+$0C, +$14, +$76) or of a slot (move.l #, $xxxx).
+ * Looked for in the routine's first ROUTINE_BYTES. */
+function sends (m: Memory, routine: number): number[] {
+  const out: number[] = []
+  for (let a = routine; a < routine + ROUTINE_BYTES; a += 2) {
+    const op = m.w(a)
+    if (op === 0x45f9) out.push(m.l(a + 2))
+    else if (op === 0x45fa) out.push(a + 2 + m.sw(a + 2))
+    else if (op === 0x2d7c && [0xc, 0x14, 0x76].includes(m.w(a + 6))) out.push(m.l(a + 2))
+    else if (op === 0x21fc && (m.w(a + 6) - 0x466) % 0x7a === 0xc) out.push(m.l(a + 2))
+  }
+  return out.filter((t) => t >= REGION[0] && t < REGION[1] && command(m, t) !== null)
+}
+
+/** How much of a routine is looked through for where it sends scripts */
+const ROUTINE_BYTES = 0x80
 
 /** A frame's pixels: playfield 2's colour numbers (8 to 15) where its mask is set, else 0. */
 function pixels (m: Memory, f: number): { w: number, h: number, data: Uint8Array } {
@@ -341,6 +367,7 @@ function main (): void {
       table: m.l(SPAWNER_TABLE),
       count: m.sb(SPAWNER_COUNT) + 1,
       region: REGION,
+      routines: [...new Set([...scripts.values()].filter((c) => c[0] === 0).map((c) => c[1]))].sort((a, b) => a - b),
       groups: gs,
       frames: places
     }
