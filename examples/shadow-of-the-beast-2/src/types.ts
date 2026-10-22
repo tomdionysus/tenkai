@@ -157,55 +157,80 @@ export interface TriggerData {
   y: [number, number]
 }
 
-/** A creature's definition (see notes/creatures.md): positions in the original's camera values. */
-export interface CreatureData {
+/** A creature of a group (data/creatures/<place>.json; notes/creatures.md): its kind (its class), its kill flag's
+ * number in the place's, where it starts (the original's world values: on the screen at x - camera x - 256, y -
+ * camera y), its size in pixels, the damage it does by touch, its mode (0 hittable, 1 not, -1 raw frames), its
+ * energy, its drawing flag, its first frame's name (null for one the place's picture does not hold), its box for
+ * talking (wide, high; 0, 0 none), where it is removed (camera points, and its own x), and, for a kind not yet
+ * written again as a class, the addresses its scripts run at. */
+export interface CreatureDefinition {
+  kind: string
   kill: number
+  x: number
+  y: number
+  width: number
+  height: number
+  damage: number
+  mode: number
+  energy: number
+  drawn: number
+  frame: string | null
+  box: [number, number]
+  remove: TriggerData[]
+  removeAt: number
+  legacy: CreatureLegacy
+}
+
+/** What a creature not yet written again runs on: its scripts (script, death, touch: 0 none, -1 harmful once with
+ * none), its frame, and its message, talk and offer lists, all addresses in the original. */
+export interface CreatureLegacy {
+  script: number
+  death: number
+  touch: number
+  frame: number
+  message: number
+  talk: number
+  offers: number
+}
+
+/** A group of creatures spawned together when the camera's x is a trigger's and its y in the trigger's range: the
+ * first slot they go into, playfield 2's colours 10 to 15 (9 to 15 in the pit and the keep) as [r, g, b] of 0 to
+ * 15, and the creatures. */
+export interface CreatureGroup {
+  triggers: TriggerData[]
+  slot: number
+  colours: number[][]
+  creatures: CreatureDefinition[]
+}
+
+/** A frame's place in the place's picture (data/creatures/<place>.png), its foot line, and its address in the
+ * original (for the scripts not yet written again). */
+export interface CreatureFrame {
   x: number
   y: number
   w: number
   h: number
-  damage: number
-  mode: number
-  energy: number
-  flag: number
-  script: number
-  frame: number
-  death: number
-  touch: number
-  field1a: number
-  message: number
-  field22: number
-  special: number
-  remove: TriggerData[]
-  removeAt: number
+  foot: number
+  address: number
 }
 
-/** A group of creatures spawned together when the camera meets one of its triggers: its colours 10 to 15 (9 to 15 in
- * a place whose mode is negative). */
-export interface GroupData {
-  triggers: TriggerData[]
-  slot: number
-  colours: number[]
-  creatures: CreatureData[]
+/** A place's creatures (data/creatures/<place>.json): its frames by name, and its groups. */
+export interface PlaceCreatures {
+  frames: Record<string, CreatureFrame>
+  groups: CreatureGroup[]
 }
 
-/** A place's creatures (in data/creatures.json): its group table's address and count, its kill flags' address, the
- * length of a group's header the spawner steps by, the memory they run in (data/creatures/<place>.bin, from region[0]
- * to region[1]), the 68000 routines its scripts call, the sprite object's definitions they start, its groups as the
- * table has them (for reading), and its frames by address with their place in data/creatures/<place>.png. */
+/** What a place's creatures not yet written again run on (in data/creatures.json): its kill flags' address, the
+ * memory (data/creatures/<place>.bin, from region[0] to region[1]), the 68000 routines its scripts call, and the
+ * sprite object's definitions they start. */
 export interface PlaceCreaturesData {
-  table: number
-  count: number
   killed: number
-  header: number
   region: [number, number]
   routines: number[]
   objects: number[]
-  groups: GroupData[]
-  frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>
 }
 
-/** data/creatures.json: the script language's commands by code ("$xxx": [name, args]), and each place's creatures. */
+/** data/creatures.json: the script language's commands by code ("$xxx": [name, args]), and each place's. */
 export interface CreaturesData {
   commands: Record<string, [string, string]>
   places: Record<string, PlaceCreaturesData>

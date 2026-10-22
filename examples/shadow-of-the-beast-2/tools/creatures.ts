@@ -15,25 +15,31 @@
 //
 //   data/creatures/<place>.png   the place's creature frames packed in rows, playfield 2's colour numbers (8 to 15;
 //                                0 where the mask is clear)
+//   data/creatures/<place>.json  the place's creatures as the game spawns them, in decimal, named (the names from
+//                                tools/creature-names.ts): { frames, groups }
+//     frames   { <name>: { x, y, w, h, foot, address } }: each frame's place in the place's picture (w in pixels) and
+//              its foot line; address is where the frame is in the original (for the scripts not yet written again)
+//     groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures }]: a group spawns when the camera's x is a
+//              trigger's and its y is from lo up to (not including) hi; its creatures go into the slots from slot on;
+//              colours are playfield 2's 10 to 15 (9 to 15 in the pit and the keep) as [r, g, b] of 0 to 15
+//     a creature  { kind, kill, x, y, width, height, damage, mode, energy, drawn, frame, box, remove, removeAt, legacy }:
+//              its kind (the class in src/creatures/), its kill flag's number in the place's, where it starts (the
+//              original's world values: on the screen at x - camera x - 256, y - camera y), its size, the damage it
+//              does by touch, its mode (0 hittable, 1 not, -1 raw frames), its energy, its drawing flag, its first
+//              frame's name, its box for talking [wide, high] ([0, 0] none), where it is removed (camera points and
+//              its own x); legacy: the addresses of its scripts (script, death, touch: -1 harmful once with none),
+//              its message, talk and offer lists and its frame, for a kind not yet written again as a class
 //   data/creatures/<place>.bin   the memory the place's creatures run in: from region[0] to region[1] (the files of its
 //                                people and creatures at their addresses: tables, scripts, data)
-//   data/creatures.json          { commands, places }:
+//   data/creatures.json          { commands, places }: what the scripts not yet written again run on
 //     commands   { <code>: [name, args] }: the script language; args "w" a signed word, "l" a long, "r" a word giving
 //                an address relative to the command, "b" a byte
-//     places     { <place>: { table, count, killed, header, region, routines, objects, groups, frames } }:
-//       table, count  the address of the place's group table and how many groups it has
+//     places     { <place>: { killed, region, routines, objects } }:
 //       killed   the address of the place's kill flags (a creature's flag n is the byte at killed + n)
-//       header   a group's length before its creatures, as the spawner steps from one group to the next
 //       region   [first, end): the memory in <place>.bin
 //       routines the addresses of the 68000 routines its creatures' scripts call (src/<Place>Routines.ts)
 //       objects  the addresses of the sprite object's definitions its creatures' command object starts ($6154: the
 //                entry's number, x and y relative to the creature, then a place table's definition from its +$12)
-//       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }], as in the table and
-//                read as the spawner reads it in the place (for reading; the game reads the table itself);
-//                colours 10 to 15, or 9 to 15 with $2C8 negative
-//       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, field1a, message,
-//                  field22, special, remove: [{ x, y: [lo, hi] }, ...], removeAt }
-//       frames   { <address>: { x, y, w, h, foot } }: each frame's place in the place's picture; w in pixels
 //
 //   npx tsx tools/creatures.ts
 
@@ -42,6 +48,7 @@ import path from 'path'
 import zlib from 'zlib'
 import PNG from '../../../lib/PNG.ts'
 import { Memory } from './memory.ts'
+import { NAMES } from './creature-names.ts'
 
 const GAME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const DATA = path.join(GAME, 'data')
@@ -370,6 +377,55 @@ function pack (m: Memory, frames: number[], width = 512): { png: Uint8Array, pla
   return { png, places }
 }
 
+/** A 12-bit colour as [r, g, b] of 0 to 15. */
+const rgb = (c: number): number[] => [(c >> 8) & 15, (c >> 4) & 15, c & 15]
+
+/** The place's groups and frames as the game reads them: named, in decimal, the scripts' addresses kept under
+ * `legacy` for the kinds not yet written again. */
+function named (place: string, gs: Group[], frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>): unknown {
+  const names = NAMES[place] ?? { kinds: {}, frames: {} }
+  const frameNames = new Map<number, string>()
+  const out: Record<string, unknown> = {}
+  Object.entries(frames).forEach(([key, f], i) => {
+    const address = parseInt(key.slice(1), 16)
+    const name = names.frames[address] ?? 'frame-' + i
+    frameNames.set(address, name)
+    out[name] = { ...f, address }
+  })
+  const kinds = new Map<number, string>()
+  const kind = (script: number): string => {
+    let k = kinds.get(script)
+    if (!k) {
+      k = names.kinds[script] ?? 'creature-' + kinds.size
+      kinds.set(script, k)
+    }
+    return k
+  }
+  const groups = gs.map((g) => ({
+    triggers: g.triggers,
+    slot: (g.slot - 0x466) / SLOT_BYTES,
+    colours: g.colours.map(rgb),
+    creatures: g.creatures.map((c) => ({
+      kind: kind(c.script),
+      kill: c.kill,
+      x: c.x,
+      y: c.y,
+      width: c.w * 8,
+      height: c.h,
+      damage: c.damage,
+      mode: c.mode,
+      energy: c.energy,
+      drawn: c.flag,
+      frame: frameNames.get(c.frame) ?? null,
+      box: [c.field1a >>> 16, c.field1a & 0xffff],
+      remove: c.remove,
+      removeAt: c.removeAt,
+      legacy: { script: c.script, death: c.death, touch: c.touch === 0xffffffff ? -1 : c.touch, frame: c.frame, message: c.message, talk: c.field22, offers: c.special }
+    }))
+  }))
+  return { frames: out, groups }
+}
+
 function main (): void {
   const out: { commands: Record<string, [string, string]>, places: Record<string, unknown> } = {
     commands: Object.fromEntries(Object.entries(COMMANDS).map(([k, v]) => ['$' + Number(k).toString(16), v])),
@@ -398,16 +454,12 @@ function main (): void {
     const { png, places } = pack(m, sorted)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.bin'), m.bytes.subarray(REGION[0], REGION[1]))
+    fs.writeFileSync(path.join(DATA, 'creatures', place + '.json'), JSON.stringify(named(place, gs, places)))
     out.places[place] = {
-      table: m.l(SPAWNER_TABLE),
-      count: m.sb(SPAWNER_COUNT) + 1,
       killed: m.w(SPAWNER_KILLED),
-      header: m.b(SPAWNER_HEADER),
       region: REGION,
       routines: [...new Set([...scripts.values()].filter((c) => c[0] === 0).map((c) => c[1]))].sort((a, b) => a - b),
-      objects: [...objects].sort((a, b) => a - b),
-      groups: gs,
-      frames: places
+      objects: [...objects].sort((a, b) => a - b)
     }
     console.log(place + ': ' + gs.length + ' groups, ' + gs.reduce((n, g) => n + g.creatures.length, 0) + ' creatures, ' + scripts.size + ' commands, ' + spawns.size + ' spawned, ' + sorted.length + ' frames')
   }

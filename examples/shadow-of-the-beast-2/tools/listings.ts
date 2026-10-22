@@ -146,6 +146,22 @@ class Scripts {
 
   inRegion (a: number): boolean { return a >= this.region[0] && a < this.region[1] }
 
+  /** Where a routine (68000 code) may send a script, its own or another slot's: the addresses its first 128 bytes
+   * put into A2 (lea $xxxxxxxx or lea d16(PC)) or into a script field (move.l #, +$0C/+$14/+$76; move.l #, a slot's
+   * +$0C) */
+  sends (routine: number): number[] {
+    const out: number[] = []
+    const m = this.m
+    for (let a = routine; a < routine + 0x80; a += 2) {
+      const op = m.w(a)
+      if (op === 0x45f9) out.push(m.l(a + 2))
+      else if (op === 0x45fa) out.push(a + 2 + m.sw(a + 2))
+      else if (op === 0x2d7c && [0xc, 0x14, 0x76].includes(m.w(a + 6))) out.push(m.l(a + 2))
+      else if (op === 0x21fc && (m.w(a + 6) - SLOTS) % SLOT_BYTES === 0xc) out.push(m.l(a + 2))
+    }
+    return out.filter((t) => this.inRegion(t) && command(m, this.commands, t) !== null)
+  }
+
   /** Every command from a start, following the jumps and the fall-throughs; the frame carried along */
   follow (start: number, frame: number, label: string): void {
     if (!this.inRegion(start)) return
@@ -167,6 +183,13 @@ class Scripts {
           this.spawns.set(t, at)
         } else if (this.inRegion(t)) {
           this.label(t, c.name + ' from ' + hex(at))
+          work.push([t, next])
+        }
+      }
+      // A routine may send the script on elsewhere: where its code puts an address into A2 or a script field
+      if (c.name === 'call') {
+        for (const t of this.sends(c.args[0])) {
+          this.label(t, 'routine ' + hex(c.args[0]) + ' sends here')
           work.push([t, next])
         }
       }

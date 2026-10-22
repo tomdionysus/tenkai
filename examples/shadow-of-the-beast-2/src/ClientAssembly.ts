@@ -9,6 +9,7 @@ import { Arms } from './Arms.ts'
 import type { Beast } from './Beast.ts'
 import { Copper } from './Copper.ts'
 import { Creatures } from './Creatures.ts'
+import { Kinds } from './creatures/Kinds.ts'
 import { Flow } from './Flow.ts'
 import type { Picture } from './Flow.ts'
 import { PictureMode } from './PictureMode.ts'
@@ -33,7 +34,7 @@ import { TextStrip } from './TextStrip.ts'
 import { Talk } from './Talk.ts'
 import { TalkRoutines } from './TalkRoutines.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, CreaturesData, FontData, MissilesData, ObjectsData, GroundData, MapData, PanelData, PicturesData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
+import type { AtlasData, CreaturesData, FontData, MissilesData, ObjectsData, GroundData, MapData, PanelData, PicturesData, PlaceCreatures, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -103,8 +104,9 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const [creaturePictures, regions, objectPictures, common, variables, fullPictures, titlePieces, program, introStage, introSecond] = await Promise.all([
+    const [creaturePictures, placeCreatures, regions, objectPictures, common, variables, fullPictures, titlePieces, program, introStage, introSecond] = await Promise.all([
       this.creaturePictures(pictures, creaturesData),
+      this.placeCreatures(creaturesData),
       this.regions(creaturesData),
       this.objectPictures(pictures, objectsData),
       page.bytes('data/objects/common.bin'),
@@ -165,11 +167,14 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
         ? new Creatures({
           ram,
           commands: creaturesData.commands,
-          data: own,
+          data: placeCreatures.get(data.name)!,
+          legacy: own,
           region: regions.get(data.name)!,
-          sheet: IndexedSheet.atlas(creaturePictures.get(data.name)!, Object.values(own.frames)),
+          sheet: IndexedSheet.atlas(creaturePictures.get(data.name)!, Object.values(placeCreatures.get(data.name)!.frames)),
           routines: Routines.of(data.name),
+          kinds: Kinds.of(data.name),
           world: {
+            hero: { get onLadder (): boolean { return ram.b(PlayMode.ON_LADDER) !== 0 } },
             setMap,
             tile: (address: number) => map.tiles[address - ClientAssembly.MAP] ?? 0,
             setHeight: (address: number, height: number) => ground.setHeight(address, height),
@@ -298,6 +303,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const names = Object.keys(data.places)
     const surfaces = await Promise.all(names.map((n) => pictures.surface('data/objects/' + n + '.png')))
     return new Map(names.map((n, i) => [n, surfaces[i]]))
+  }
+
+  /** Each place's creatures: their frames and groups. */
+  async placeCreatures (data: CreaturesData): Promise<Map<string, PlaceCreatures>> {
+    const names = Object.keys(data.places)
+    const places = await Promise.all(names.map((n) => this.site.json('data/creatures/' + n + '.json') as Promise<PlaceCreatures>))
+    return new Map(names.map((n, i) => [n, places[i]]))
   }
 
   /** Each place's creatures' memory. */

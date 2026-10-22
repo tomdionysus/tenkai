@@ -52,8 +52,10 @@ bootblock loads and answers the game's own loader from the disk images:
   - `Place.ts` a place (its `Foreground.ts` tiles, `Ground.ts` heights and ladders, `Landscape.ts`, `Copper.ts`
     colours by row) and its ways out; `PlaceTriggers.ts` each place's triggers.
   - `Hero.ts` Aarbron, his `Mace.ts`, his `Arms.ts` (thrown weapons, potions, items used).
-  - `Creatures.ts` and `Creature.ts` the creatures' scripts; `SpriteObject.ts` the object drawn as sprites;
-    `<Place>Routines.ts`, `Routines.ts` and `ObjectRoutines.ts` their routines.
+  - `Creatures.ts` and `Creature.ts` the creatures' slots and spawning; `creatures/` the kinds of creature written
+    again as classes, by place, over `creatures/Kind.ts`; `<Place>Routines.ts` and `Routines.ts` the routines of the
+    places whose creatures still run as the original's scripts; `SpriteObject.ts` the object drawn as sprites and
+    `ObjectRoutines.ts` its routines.
   - `Talk.ts` the text window and talking, `TalkRoutines.ts` the people's routines, `TextStrip.ts` the window drawn.
   - `Panel.ts` the flask and the slots; `Sounds.ts` and `Soundtrack.ts` the sound; `Pictures.ts`, `Colours.ts`;
     `types.ts` the data files' shapes.

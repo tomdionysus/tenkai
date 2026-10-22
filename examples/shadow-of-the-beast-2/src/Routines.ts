@@ -3,7 +3,6 @@ import { CragsRoutines } from './CragsRoutines.ts'
 import { BarloomRoutines } from './BarloomRoutines.ts'
 import { GoblinsRoutines } from './GoblinsRoutines.ts'
 import { KaramoonRoutines } from './KaramoonRoutines.ts'
-import { LakeRoutines } from './LakeRoutines.ts'
 import { PlainsRoutines } from './PlainsRoutines.ts'
 
 /**
@@ -13,7 +12,6 @@ import { PlainsRoutines } from './PlainsRoutines.ts'
 export class Routines {
   static readonly BY_PLACE: Record<string, Record<number, Routine>> = {
     karamoon: KaramoonRoutines.ROUTINES,
-    lake: LakeRoutines.ROUTINES,
     plains: PlainsRoutines.ROUTINES,
     'plains-east': PlainsRoutines.ROUTINES,
     pit: PlainsRoutines.ROUTINES,

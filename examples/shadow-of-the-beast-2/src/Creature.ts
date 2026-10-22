@@ -1,3 +1,4 @@
+import type { Kind, Turns } from './creatures/Kind.ts'
 import type { Ram } from './Ram.ts'
 
 /**
@@ -11,10 +12,18 @@ export class Creature {
   declare ram: Ram
   /** The slot's address */
   declare at: number
+  /** For a creature of a kind written again as a class: the kind, what it does now, and what touching the hero
+   * does (nothing of its own, or a behaviour); the script fields are then unused */
+  declare kind: Kind | null
+  declare behaviour: Turns | null
+  declare touchScript: (() => Turns) | null
 
   constructor (ram: Ram, at: number) {
     this.ram = ram
     this.at = at
+    this.kind = null
+    this.behaviour = null
+    this.touchScript = null
   }
 
   get used (): boolean { return this.x !== 0 }
@@ -77,5 +86,8 @@ export class Creature {
   /** Empty the slot. */
   free (): void {
     this.x = 0
+    this.kind = null
+    this.behaviour = null
+    this.touchScript = null
   }
 }

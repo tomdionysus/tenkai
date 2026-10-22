@@ -158,9 +158,11 @@ own 68000 code; they are listed in `data/creatures.json` by their addresses (des
 ## The routines
 
 Each place's routines are 68000 code in its creatures' file, called by the command call with A6 the slot and A2 the
-script's next place: a routine sends the script on by setting A2 (in the remake, the creature's pc). They are written
-again in `src/<Place>Routines.ts` (Karamoon, the lake, the plains, the crags, the goblins' caves, Barloom), keyed by
-address in `src/Routines.ts`; the sprite object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
+script's next place: a routine sends the script on by setting A2 (in the remake, the creature's pc). A place whose
+creatures are written again as classes (`src/creatures/<place>/`, the lake) has its scripts and routines in those
+classes, one a kind, over `src/creatures/Kind.ts`; the others' routines are written again in `src/<Place>Routines.ts`
+(Karamoon, the plains, the crags, the goblins' caves, Barloom), keyed by address in `src/Routines.ts`; the sprite
+object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
 other slots by address, the next slot (A6 + $7A on), the hero's state, the camera's walls ($3B8 to $3C2), kill
 flags, the sprite object at $B1A, the tune ($BC0), the map at $4D800 and the ground's heights at $5125C.
 
@@ -172,14 +174,14 @@ the original's frame runs $6A70 before $5B04; the hero's frames in the air or on
 slot SLOT, 1 by default, with item 16 from that frame on), putting back what differs with "sync" to look further. A dead hero stops the original's creatures ($26FA runs $4D4A instead of the frame), so
 a trace ends there.
 
-### The lake (3 routines)
+### The lake (3 routines; `src/creatures/lake/`)
 
-The flyers (group 1, eleven at the camera's $40E2): $D656 brings one in off the screen's left or right ($D8 or
-$226 on from the camera, $50 nearer with the hero on a ladder, $3C4) at a height from $D6BC, $D596 and $D5DE turn it
-about as it passes the hero and send it off after $12C frames (+$5A counts) or with the camera at $43F2. Checked
-walking right 500 frames from place-p7: the creatures alone match all 500 with the hero in the air at frames 115-150
-and on a ladder from 270; in the browser the remake matches up to frame 320, where a flyer comes in while the hero is
-on a ladder ($3C4, which the remake does not keep in its memory) and lands $50 apart.
+The flyers (group 1, eleven at the camera's $40E2; `Flyer`): $D656 brings one in off the screen's left or right ($D8
+or $226 on from the camera, $50 nearer with the hero on a ladder, $3C4) at a height from $D6BC, $D596 and $D5DE turn
+it about as it passes the hero and send it off after $12C frames (+$5A counts) or with the camera at $43F2. The
+boatman (group 0; `Boatman`) stands and talks. Checked walking right 500 frames from place-p7: the creatures alone
+match all 500 with the hero in the air at frames 115-150 and on a ladder from 270, and the remake in the browser
+matches every frame it ran (422).
 
 ### The plains, their east and the pit (18 + 5 routines)
 
