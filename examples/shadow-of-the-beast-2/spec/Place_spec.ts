@@ -3,6 +3,8 @@ import { IndexedSurface } from '../../../index.ts'
 import { Foreground } from '../src/Foreground.ts'
 import { Ground } from '../src/Ground.ts'
 import { Place } from '../src/Place.ts'
+import { PlaceTriggers } from '../src/PlaceTriggers.ts'
+import { Ram } from '../src/Ram.ts'
 import { Sounds } from '../src/Sounds.ts'
 import { Soundtrack } from '../src/Soundtrack.ts'
 import type { Copper } from '../src/Copper.ts'
@@ -62,7 +64,7 @@ describe('Ground limits', () => {
 describe('Soundtrack', () => {
   const silent = (): Sounds => new Sounds({ manager: null, data: { rate: 44100, music: {}, effects: {} } as SoundsData })
 
-  it('should start the tune of a place on arriving there, and change tune at the original camera cues', () => {
+  it('should start the tune of a place on arriving there', () => {
     const sounds = silent()
     const track = new Soundtrack(sounds)
     track.arrive(place(data()))
@@ -71,7 +73,40 @@ describe('Soundtrack', () => {
     expect(sounds.tune).toBe('karamoon')
     track.arrive(place(data({ name: 'lake' })))
     expect(sounds.tune).toBe('tune2')
-    track.step(place(data({ name: 'crags' })), { x: 0x3670, y: 0 })
-    expect(sounds.tune).toBe('karamoon')
+  })
+})
+
+describe('PlaceTriggers', () => {
+  const world = (): { ram: Ram, tunes: number[], tune: (n: number) => void } => {
+    const ram = new Ram()
+    const tunes: number[] = []
+    return { ram, tunes, tune: (n: number) => tunes.push(n) }
+  }
+
+  it('should bring Karamoon\u2019s first groups again with the camera at their points', () => {
+    const w = world()
+    w.ram.setB(0xb5f, 1)
+    w.ram.setW(0x2be, 0x4824)
+    PlaceTriggers.of('karamoon')!(w)
+    expect(w.ram.b(0xb5f)).toBe(0)
+  })
+
+  it('should ask for the crags\u2019 tune once, at its point', () => {
+    const w = world()
+    w.ram.setW(0x2be, 0x3670)
+    PlaceTriggers.of('crags')!(w)
+    PlaceTriggers.of('crags')!(w)
+    expect(w.tunes).toEqual([4])
+  })
+
+  it('should put the hero in front of the foreground at the plains\u2019 arch going one way, behind it the other', () => {
+    const w = world()
+    w.ram.setW(0x2be, 0x2dc4)
+    w.ram.setB(0x2d9, 1)
+    PlaceTriggers.of('plains')!(w)
+    expect([w.ram.w(0xdb8), w.ram.w(0xe6c)]).toEqual([0x24, 0x24])
+    w.ram.setB(0x2d9, 0)
+    PlaceTriggers.of('plains')!(w)
+    expect([w.ram.w(0xdb8), w.ram.w(0xe6c)]).toEqual([0x20, 0x21])
   })
 })

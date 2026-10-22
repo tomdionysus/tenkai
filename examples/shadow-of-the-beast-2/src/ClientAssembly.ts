@@ -39,6 +39,8 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
   /** Where the original keeps the map, and where a new game's variables go */
   static readonly MAP = 0x4d800
   static readonly START = 0x2a8
+  /** The tune playing, as the original notes it */
+  static readonly TUNE = 0xbc0
 
   declare engine: Beast
   /** The page the data is fetched from */
@@ -133,7 +135,11 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
               map.tiles[address - ClientAssembly.MAP] = tile
               ram.setB(address, tile)
             },
-            tune: (n: number) => soundtrack.request(data.name, n)
+            tune: (n: number) => {
+              // The tune noted where the original notes it, and asked for
+              ram.setB(ClientAssembly.TUNE, n)
+              soundtrack.request(data.name, n)
+            }
           }
         })
         : null

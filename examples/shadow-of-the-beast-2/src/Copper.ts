@@ -31,12 +31,16 @@ export class Copper {
   declare textRows: number[]
   declare textHeight: number
   declare palettes: Map<string, Palette>
+  /** How far the foreground's split has been moved from the place's (the plains wrapping round move it with the
+   * camera) */
+  declare shift: number
 
   constructor ({ screen, textRows, textHeight }: { screen: ScreenData, textRows: number[], textHeight: number }) {
     this.data = screen
     this.textRows = textRows
     this.textHeight = textHeight
     this.palettes = new Map()
+    this.shift = 0
   }
 
   /** The screen's palettes by row for the camera's y, the text strip's lines in `text` (one colour a line of its
@@ -45,7 +49,7 @@ export class Copper {
   regions (cameraY: number, text: number[], hero: number[] | null = null, creatures: number[] | null = null, object: number[] | null = null, weapon: number[] | null = null): PaletteRegion[] {
     const rows = this.data.rows
     const fg = this.data.foreground
-    const split = Math.max(0, Math.min(Copper.PLAY_ROWS, fg.split - cameraY))
+    const split = Math.max(0, Math.min(Copper.PLAY_ROWS, fg.split + this.shift - cameraY))
     const starts = new Set<number>(rows.map(([r]) => r))
     starts.add(split)
     for (const top of this.textRows) {

@@ -7,7 +7,8 @@ import type { Panel } from './Panel.ts'
 import { Arms } from './Arms.ts'
 import type { Place } from './Place.ts'
 import type { Ram } from './Ram.ts'
-import type { Soundtrack } from './Soundtrack.ts'
+import { PlaceTriggers } from './PlaceTriggers.ts'
+import { Soundtrack } from './Soundtrack.ts'
 import { SpriteObject } from './SpriteObject.ts'
 import type { TextStrip } from './TextStrip.ts'
 import type { Clip, ExitData } from './types.ts'
@@ -26,6 +27,11 @@ export class PlayMode implements Mode {
   static readonly PRIORITY_72 = 0xdb8
   static readonly PRIORITY_129 = 0xe6c
   static readonly PF2_IN_FRONT = 0x40
+  /** The hero jumping, and jumping not allowed */
+  static readonly JUMPING = 0x349
+  static readonly NO_JUMP = 0x3b0
+  /** The tune playing, as the original notes it */
+  static readonly TUNE = 0xbc0
   /** The map, a byte a tile, 32 to a column */
   static readonly MAP = 0x4d800
 
@@ -81,7 +87,14 @@ export class PlayMode implements Mode {
   /** Play begins: the place, its tune. */
   enter (): void {
     this.arrive(this.place)
-    this.soundtrack.arrive(this.place)
+    this.tune(this.place)
+  }
+
+  /** Going into a place by a way that is not walking on: its tune, noted where the original notes it. */
+  tune (place: Place): void {
+    this.soundtrack.arrive(place)
+    const tune = Soundtrack.ON_ARRIVAL[place.name]
+    if (tune) this.ram.setB(PlayMode.TUNE, Soundtrack.number(tune))
   }
 
   update (dt: number): void {
@@ -107,6 +120,11 @@ export class PlayMode implements Mode {
       creatures.fight(camera, { ...this.hero.toCreatures, heavy: r.b(Arms.THROWN) === 16 })
       this.walls()
     }
+    // The place's triggers; a jump they stop becomes a fall
+    r.setB(PlayMode.JUMPING, hero.action === 'jump' ? 1 : 0)
+    PlaceTriggers.of(this.place.name)?.({ ram: r, tune: (n) => this.soundtrack.request(this.place.name, n) })
+    hero.noJump = r.b(PlayMode.NO_JUMP) !== 0
+    if (hero.action === 'jump' && r.b(PlayMode.JUMPING) === 0) hero.startFall(hero.jumpDirection)
     const object = this.place.object
     object?.update(this.hero.toCreatures)
     this.arms.update(creatures, object)
@@ -157,8 +175,11 @@ export class PlayMode implements Mode {
     } else if (arrive && arrive !== 'continuous') {
       this.hero.place(this.hero.x + arrive.dx, this.hero.y + arrive.dy)
     }
+    // Jumping within a place (the plains wrapping round) moves the foreground's split with the camera ($85E2)
+    const shift = arrive && typeof arrive === 'object' && !Array.isArray(arrive) && to === this.place ? to.copper.shift + arrive.dy : 0
     this.arrive(to)
-    if (arrive !== 'continuous') this.soundtrack.arrive(to)
+    to.copper.shift = shift
+    if (arrive !== 'continuous') this.tune(to)
   }
 
   /** The bands of the playfields' rows and the BPLCON2 each has (the place's two in the original's memory, where

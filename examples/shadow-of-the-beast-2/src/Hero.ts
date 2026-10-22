@@ -129,6 +129,8 @@ export class Hero {
   declare throwing: Swing | null
   /** The item in his hand (the original's $356: 1 the mace, 0 nothing) */
   declare item: number
+  /** Whether jumping is not allowed here (set by the game, from the place's triggers) */
+  declare noJump: boolean
   /** Using an item other than the mace: whether he throws it (set by the game) */
   declare use: ((item: number, pose: Swing) => boolean) | null
   /** Whether fire is still held from the last swing */
@@ -171,6 +173,7 @@ export class Hero {
     this.throwing = null
     this.item = Hero.MACE
     this.use = null
+    this.noJump = false
     this.fireHeld = false
     this.x = x
     this.y = y
@@ -339,7 +342,7 @@ export class Hero {
       this.duck(input.down('down'))
       this.ladder()
       if (!this.climbing) this.walk(0)
-    } else if (up && !this.upHeld && this.action !== 'turn') {
+    } else if (up && !this.upHeld && !this.noJump && this.action !== 'turn') {
       this.upHeld = true
       this.jumpDirection = held
       if (held) this.facing = held < 0 ? 'left' : 'right'

@@ -13,8 +13,8 @@ export interface Cue {
 
 /**
  * Which tune plays, as the original changes it: on going into a place (Karamoon's own tune at the start and on every
- * return to its ground, the lake's and the keep's, the goblins' caves'), and at points of the camera within places
- * (notes/sound.md). A place entered by walking on keeps the tune that was playing.
+ * return to its ground, the lake's and the keep's, the goblins' caves'), and when the places' triggers and creatures
+ * ask for one by number (notes/sound.md). A place entered by walking on keeps the tune that was playing.
  */
 export class Soundtrack {
   /** The tune each place starts, when going into it starts one */
@@ -25,12 +25,9 @@ export class Soundtrack {
     goblins: 'disk1-tune1',
     tower: 'tune2'
   }
-  /** The tune changes at the camera, in the original's camera values */
+  /** The tune changes at the camera that are not the places' triggers' (the goblins' caves' own code), in the
+   * original's camera values */
   static readonly CUES: Cue[] = [
-    { place: 'crags', x: 0x3670, tune: 'karamoon' },
-    { place: 'barloom', x: 0x34e2, y: [0, 0x40e0], tune: 'karamoon' },
-    { place: 'barloom', x: 0x32ba, y: [0x3fa0, 0x4050], tune: 'tune2' },
-    { place: 'goblins', x: 0x454a, y: [0, 0x4150], tune: 'disk1-tune1' },
     { place: 'goblins', x: 0x4518, tune: 'disk1-tune2' }
   ]
 
@@ -56,6 +53,14 @@ export class Soundtrack {
   request (place: string, n: number): void {
     const tune = Soundtrack.BY_NUMBER[place === 'goblins' ? 'disk1' : 'disk2'][n]
     if (tune) this.sounds.play(tune)
+  }
+
+  /** A tune's number in its music, for the original's note of the tune playing. */
+  static number (tune: string): number {
+    for (const set of Object.values(Soundtrack.BY_NUMBER)) {
+      for (const [n, name] of Object.entries(set)) if (name === tune) return Number(n)
+    }
+    return 0
   }
 
   /** A step in a place, the camera where it is. */
