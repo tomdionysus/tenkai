@@ -86,6 +86,6 @@ export class PlayMode implements Mode {
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items, this.chosen)
     this.text.draw(f, Copper.TEXT)
-    this.display.regions = this.copper.regions(this.cameraY, this.text.lineColours(this.copper.textHeight))
+    this.display.regions = this.copper.regions(this.cameraY, this.text.lineColours(this.copper.textHeight), this.hero.colours)
   }
 }

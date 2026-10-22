@@ -49,13 +49,14 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const page = this.site
     const pictures = new Pictures(page)
     const place = 'data/places/karamoon/'
-    const [tiles, map, groundData, screen, landscapePicture, heroSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
+    const [tiles, map, groundData, screen, landscapePicture, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
       pictures.surface(place + 'tiles.png'),
       page.json(place + 'map.json') as Promise<MapData>,
       page.json(place + 'ground.json') as Promise<GroundData>,
       page.json(place + 'screen.json') as Promise<ScreenData>,
       pictures.surface(place + 'landscape.png'),
       pictures.surface('data/hero.png'),
+      pictures.surface('data/death.png'),
       page.json('data/panel/panel.json') as Promise<PanelData>,
       page.json('data/font.json') as Promise<FontData>,
       pictures.surface('data/panel/flask.png'),
@@ -79,7 +80,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const heroOnScreen = { x: 144, y: 128 }
     // Where the original has him at the start of play: in map column 171 and row 12, 26 pixels across and 30 down
     const mace = new Mace({ sheet: IndexedSheet.atlas(macePicture, maceAtlas.frames), pieces: { right: maceAtlas.right, left: maceAtlas.left } })
-    const hero = new Hero({ sheet: heroSheet, ground, mace, x: 171 * 32 + 26, y: 12 * 32 + 30 })
+    const hero = new Hero({ sheet: heroSheet, deathSheet, ground, mace, x: 171 * 32 + 26, y: 12 * 32 + 30 })
     const play = new PlayMode({ frame, display, copper, landscape, foreground, hero, panel, text, input: engine.input, heroOnScreen, heroBehind: screen.heroBehind })
     return { display, play }
   }

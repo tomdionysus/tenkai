@@ -19,13 +19,15 @@ export interface GroundData {
 /**
  * A place's screen (data/places/<place>/screen.json), as its copper list sets it: the 32 colours from each listed
  * screen row down (the sky's gradient, the sprites' colours, the text strip's); the foreground's colours 1 to 7 above
- * and below a line of the world; the screen rows (from, to) where the foreground is in front of the hero; and the
+ * and below a line of the world; the screen rows (from, to) where the foreground is in front of the hero, and those
+ * his colours (17 to 19) are his own in; and the
  * distant landscape's speed against the camera and its starting column.
  */
 export interface ScreenData {
   rows: Array<[number, number[]]>
   foreground: { split: number, above: number[], below: number[] }
   heroBehind: [number, number]
+  heroRows: [number, number]
   landscape: { width: number, speed: number, phase: number }
 }
 

@@ -12,9 +12,11 @@ through the copper's palettes): the foreground's tiles 0 to 7 (playfield 1), the
     data/places/<place>/screen.json { rows, foreground, heroBehind, landscape }: the 32 colours the copper sets from
                                     each listed screen row down (the sky, the sprites', the text strip's); the
                                     foreground's two colour sets (1 to 7) and the world line they change at; the
-                                    screen rows where the foreground is in front of the hero; the landscape's speed
-                                    and where it starts
+                                    screen rows where the foreground is in front of the hero; the rows his colours
+                                    (17 to 19) are his own in; the landscape's speed and where it starts
     data/hero.png                   the hero's frames, 32 x 51, 8 to a row, in the order of the game's file
+    data/death.png                  his dying frames ($4E00), each its own height, all ending on his feet's line,
+                                    drawn here at the bottom of 32 x 51 cells, side by side (facing right)
     data/panel/flask.png            the flask of energy, full then empty, 32 x 41 each (sprite colours 1 to 3)
     data/panel/items.png            the items' icons, 16 x 20, in a row (sprite colours 1 to 3)
     data/panel/arrow.png            the arrow under the chosen item, 16 x 6 (sprite colours 1 to 3)
@@ -82,6 +84,9 @@ TEXT_COLOURS, TEXT_COLOURS_N = 0x2da4, 14
 # The tiles that are ground (the game works out heights for these 56)
 GROUND_FIRST, GROUND_TILES = 0x90, 56
 HERO = {'file': 55, 'frames': 64, 'width': 32, 'height': 51, 'colours': [0x000, 0x840, 0x520, 0x300]}
+# His dying frames: ten entries of the table at $4E00 (in memory), each a word (the sprite's address less $40000) and
+# the two sprites' control words; the second sprite $D0 on
+DEATH, DEATH_N, SPRITE_BYTES = 0x4e00, 10, 0xd0
 
 TILE = 32
 TILE_BYTES = 0x180
@@ -146,6 +151,7 @@ def screen(place):
         if not by_row or by_row[-1][1] != rows[r][0]:
             by_row.append([r, list(rows[r][0])])
     behind = [r for r in range(SCREEN_ROWS) if rows[r][1] & 7 == 0 and r < 192]
+    own = [r for r in range(SCREEN_ROWS) if rows[r][0][17:20] == HERO['colours'][1:]]
     sets = [word(FOREGROUND_SETS + i * 2) for i in range(14)]
     # The screen's left edge in the world, from the map pointer and the camera
     column = (struct.unpack('>I', mem[MAP_POINTER:MAP_POINTER + 4])[0] - place['map_at']) // MAP_ROWS
@@ -157,6 +163,7 @@ def screen(place):
         'rows': by_row,
         'foreground': {'split': split, 'above': sets[:7], 'below': sets[7:]},
         'heroBehind': [behind[0], behind[-1] + 1] if behind else [0, 0],
+        'heroRows': [own[0], own[-1] + 1],
         'landscape': {'width': LANDSCAPE_W, 'speed': 0.25, 'phase': (shown - left // 4) % LANDSCAPE_W}
     }
 
@@ -206,6 +213,21 @@ def font():
     """The text strip's font: characters from $20 on, 8 x 7, each glyph its rows of bits."""
     data = unpacked(FONT)
     return {'first': 0x20, 'height': 7, 'glyphs': [list(data[g * 7:g * 7 + 7]) for g in range(len(data) // 7)]}
+
+
+def death(mem):
+    """His dying frames as the game shows them, each at the bottom of a 32 x 51 cell, side by side."""
+    heads = [struct.unpack('>HII', mem[DEATH + i * 10:DEATH + i * 10 + 10]) for i in range(DEATH_N)]
+    hero_file = unpacked(HERO['file'])
+    cells = []
+    for at, ctl0, ctl1 in heads:
+        start, stop = ctl0 >> 24, (ctl0 >> 8) & 0xff
+        h = stop - start
+        address = 0x40000 + at
+        halves = [decode_sprite(hero_file, h, address + k * SPRITE_BYTES - HERO_AT) for k in range(2)]
+        picture = side_by_side(halves)
+        cells.append([[0] * HERO['width'] for _ in range(HERO['height'] - h)] + [[16 + v if v else 0 for v in r] for r in picture])
+    return side_by_side(cells)
 
 
 def write_rows(path, rows, palette, transparent=0):
@@ -264,6 +286,8 @@ def main():
     write_rows(os.path.join(DATA, 'mace.png'), rows, [0x000, 0x221, 0x333, 0x555])
     json.dump(atlas, open(os.path.join(DATA, 'mace.json'), 'w'), separators=(',', ':'))
     print('panel: %d icons; font: %d glyphs' % (len(icons[0]) // ICON_W, len(font()['glyphs'])))
+    rows = death(open(PLACES['karamoon']['dump'], 'rb').read())
+    write_rows(os.path.join(DATA, 'death.png'), rows, [0] * 16 + HERO['colours'])
     w, h, pixels = hero_sheet(unpacked(HERO['file']), HERO)
     palette = [0] * 16 + HERO['colours']
     pic.png_indexed(os.path.join(DATA, 'hero.png'), w, h, pixels, palette, transparent=0)

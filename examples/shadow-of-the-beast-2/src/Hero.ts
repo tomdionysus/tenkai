@@ -31,6 +31,8 @@ export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise' | '
  * facing right, 24 facing left); a few pixels short of it he walks there by himself. On it, up and down climb (not
  * past its top, and off its foot into a fall); left or right with up jumps off, with down lets go.
  *
+ * With no energy left (and his feet on something) he dies: he turns grey, to bones, and sinks into the ground.
+ *
  * Up jumps (up must be let go before the next): he rises JUMP_RISE lines a step for JUMP_STEPS steps, then by the
  * JUMP_TOP table, then falls, going on the way he was going when he jumped. Down ducks: he crouches, stays down while
  * it is held, and gets up again, not moving meanwhile.
@@ -50,6 +52,10 @@ export class Hero {
   static readonly FALL = [1, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8]
   /** Energy when full */
   static readonly ENERGY = 80
+  /** Dying: its frames (cells of the death sheet), steps each is shown, and his colours meanwhile */
+  static readonly DEATH_FRAMES = 10
+  static readonly DEATH_FRAME_STEPS = 5
+  static readonly DEATH_COLOURS = [0x666, 0x444, 0x222]
   /** Lines into the ground a fall can end at, stepping back up onto it */
   static readonly LANDING_DEPTH = 3
   /** Steps each turning frame is shown */
@@ -95,6 +101,11 @@ export class Hero {
   }
 
   declare sheet: IndexedSurface
+  /** His dying frames, facing right */
+  declare deathSheet: IndexedSurface
+  /** Steps since he began to die, or -1 while he lives; whether he has finished dying */
+  declare dying: number
+  declare dead: boolean
   declare ground: Ground
   declare mace: Mace
   /** How he swings the mace now, or null when he does not */
@@ -124,8 +135,11 @@ export class Hero {
   /** The way he walks by himself to a ladder's place next step (0 none) */
   declare nudge: number
 
-  constructor ({ sheet, ground, mace, x, y }: { sheet: IndexedSurface, ground: Ground, mace: Mace, x: number, y: number }) {
+  constructor ({ sheet, deathSheet, ground, mace, x, y }: { sheet: IndexedSurface, deathSheet: IndexedSurface, ground: Ground, mace: Mace, x: number, y: number }) {
     this.sheet = sheet
+    this.deathSheet = deathSheet
+    this.dying = -1
+    this.dead = false
     this.ground = ground
     this.mace = mace
     this.swinging = null
@@ -149,6 +163,10 @@ export class Hero {
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
    * ground, or fall. */
   update (input: Input): void {
+    if (this.dying >= 0 || (this.energy <= 0 && !this.falling && this.action !== 'jump')) {
+      this.die()
+      return
+    }
     const held = input.axis('left', 'right')
     const up = input.down('up')
     const fire = input.down('fire')
@@ -164,6 +182,18 @@ export class Hero {
         this.mace.swing(this.facing)
       }
     }
+  }
+
+  /** One step of dying; dead after its last frame. */
+  die (): void {
+    this.swinging = null
+    this.dying++
+    if (this.dying >= Hero.DEATH_FRAMES * Hero.DEATH_FRAME_STEPS) this.dead = true
+  }
+
+  /** His colours (17 to 19) now, when not his own. */
+  get colours (): number[] | null {
+    return this.dying >= 0 ? Hero.DEATH_COLOURS : null
   }
 
   /** One step swinging the mace: a jump or a fall goes on, a duck stays down; at its end he stands. */
@@ -417,6 +447,11 @@ export class Hero {
     const f = this.frame
     const left = this.x - cameraX - Hero.FEET_X
     const top = this.y - cameraY - (Hero.HEIGHT - 1)
+    if (this.dying >= 0) {
+      const d = Math.min(Hero.DEATH_FRAMES - 1, Math.floor(this.dying / Hero.DEATH_FRAME_STEPS))
+      frame.blit(this.deathSheet, { sx: d * Hero.WIDTH, w: Hero.WIDTH, h: Hero.HEIGHT, dx: left, dy: top, key: 0, flip: this.facing === 'left', clip })
+      return
+    }
     if (this.swinging) this.mace.draw(frame, left, top + Hero.SWING_DROP[this.swinging], maceColours, clip)
     frame.blit(this.sheet, {
       sx: (f % Hero.SHEET_COLUMNS) * Hero.WIDTH,

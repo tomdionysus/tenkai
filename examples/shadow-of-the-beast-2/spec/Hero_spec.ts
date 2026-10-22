@@ -29,7 +29,7 @@ const place = (columns: number[][]): Ground => {
   return new Ground({ foreground, data: { first: 0x90, heights } })
 }
 const hero = (ground: Ground, x: number, y: number): Hero =>
-  new Hero({ sheet: new IndexedSurface({ width: 8, height: 8 }), ground, mace: new Mace({ sheet: new IndexedSheet(), pieces: { right: [0, 1, 2, 3], left: [4, 5, 6, 7] } }), x, y })
+  new Hero({ sheet: new IndexedSurface({ width: 8, height: 8 }), deathSheet: new IndexedSurface({ width: 8, height: 8 }), ground, mace: new Mace({ sheet: new IndexedSheet(), pieces: { right: [0, 1, 2, 3], left: [4, 5, 6, 7] } }), x, y })
 const steps = (h: Hero, held: string[], n: number): void => {
   const i = input(held)
   for (let s = 0; s < n; s++) h.update(i)
@@ -200,5 +200,17 @@ describe('Hero', () => {
     h.begin('climb')
     steps(h, ['ArrowLeft', 'ArrowDown'], 1)
     expect([h.falling, h.facing, h.letGo]).toEqual([true, 'left', true])
+  })
+
+  it('should die when his energy is gone and his feet are on something: grey, 10 frames of 5 steps, then dead', () => {
+    const h = hero(flat(), 100, 74)
+    h.energy = 0
+    steps(h, ['ArrowRight'], 1)
+    expect([h.x, h.colours]).toEqual([100, Hero.DEATH_COLOURS])
+    // 50 steps of frames, the last frame's 5th step the 50th; dead on the step after
+    steps(h, ['ArrowRight'], 49)
+    expect(h.dead).toBe(false)
+    steps(h, [], 1)
+    expect(h.dead).toBe(true)
   })
 })

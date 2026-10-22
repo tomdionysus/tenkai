@@ -74,6 +74,11 @@ frame shown, from a trace of the game (`build/frames.py`):
   under $1C; down ($3880) 2 a step while that tile is a ladder, else he lets go and falls. The frames step every 7
   ($2D8) through $3726 (2 1 0 1) or $372E (51 50 49 50). Left or right with up jumps off that way ($3114), with
   down lets go ($312C).
+- Dying ($26FA: energy gone, $419 set, and neither $349 nor $34F): $4D4A runs instead of the rest of the frame. It
+  mirrors frames 54 to 57 in place when he faces left ($4DE0), writes the ten entries of $4E00 (each an address
+  less $40000 and the two sprites' control words: heights 48 42 34 26 20 16 8 3 2 1, all ending on line $AD) into
+  those frames, turns his colours to $666 $444 $222 ($4DFA into the copper at $DAC and $1164), and shows the ten
+  for 5 frames each ($41C up by 10, $2D8). At $41C = 100, $4E64 goes on to what follows a death.
 - Fire ($433DC) uses the chosen item, by its type in $356 (1 the fist, about twenty others, each its own routine).
   The fist: frames 4 (right) and 7 (left) standing, 5 / 8 ducking, 6 / 9 jumping or falling, 10 / 11 on $3C4; four
   sprite pieces of the arm ($390 to $396, starting $95 $8D $8E $8F facing right, $83 $8B $8A $89 left) reach out 3

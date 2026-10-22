@@ -16,6 +16,8 @@ export class Copper {
   static readonly ROWS = 208
   /** The text strip's colour */
   static readonly TEXT = 1
+  /** The hero's first colour */
+  static readonly HERO = 17
 
   declare data: ScreenData
   /** The screen rows the text strip's lines start at, and its lines' height */
@@ -31,8 +33,8 @@ export class Copper {
   }
 
   /** The screen's palettes by row for the camera's y, the text strip's lines in `text` (one colour a line of its
-   * glyphs). */
-  regions (cameraY: number, text: number[]): PaletteRegion[] {
+   * glyphs), and the hero's colours (17 to 19) in his rows when not his own. */
+  regions (cameraY: number, text: number[], hero: number[] | null = null): PaletteRegion[] {
     const rows = this.data.rows
     const fg = this.data.foreground
     const split = Math.max(0, Math.min(Copper.PLAY_ROWS, fg.split - cameraY))
@@ -41,6 +43,11 @@ export class Copper {
     for (const top of this.textRows) {
       for (let k = 0; k <= this.textHeight; k++) starts.add(top + k)
     }
+    const [heroFrom, heroTo] = this.data.heroRows
+    if (hero) {
+      starts.add(heroFrom)
+      starts.add(heroTo)
+    }
     const out: PaletteRegion[] = []
     let band = 0
     for (const from of [...starts].filter((r) => r < Copper.ROWS).sort((a, b) => a - b)) {
@@ -48,6 +55,7 @@ export class Copper {
       const colours = rows[band][1].slice()
       if (from < Copper.PLAY_ROWS) {
         colours.splice(1, fg.above.length, ...(from < split ? fg.above : fg.below))
+        if (hero && from >= heroFrom && from < heroTo) colours.splice(Copper.HERO, hero.length, ...hero)
       } else {
         const top = this.textRows.find((t) => from >= t && from < t + this.textHeight)
         if (top !== undefined) colours[Copper.TEXT] = text[from - top]
