@@ -12,6 +12,7 @@ import { Creatures } from './Creatures.ts'
 import { Flow } from './Flow.ts'
 import type { Picture } from './Flow.ts'
 import { PictureMode } from './PictureMode.ts'
+import { IntroMode } from './IntroMode.ts'
 import { TitleMode } from './TitleMode.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
@@ -100,7 +101,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const [creaturePictures, regions, objectPictures, common, variables, fullPictures, titlePieces, program] = await Promise.all([
+    const [creaturePictures, regions, objectPictures, common, variables, fullPictures, titlePieces, program, introStage, introSecond] = await Promise.all([
       this.creaturePictures(pictures, creaturesData),
       this.regions(creaturesData),
       this.objectPictures(pictures, objectsData),
@@ -108,7 +109,9 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       page.bytes('data/start.bin'),
       this.fullPictures(pictures),
       page.bytes('data/pictures/title-pieces.bin'),
-      page.bytes('data/program.bin')
+      page.bytes('data/program.bin'),
+      page.bytes('data/intro/stage.bin'),
+      page.bytes('data/intro/part2.bin')
     ])
     // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
     const quiet = /[?&]nosound\b/.test(page.window.location.search)
@@ -263,7 +266,14 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       pieces: titlePieces,
       world: { start: () => f.start(), music: (on) => { soundtrack.on = on } }
     })
-    const flow = new Flow({ engine, ram, title, pictureMode, pictures: fullPictures, soundtrack, newGame })
+    const intro = (f: Flow): IntroMode => new IntroMode({
+      frame,
+      display,
+      stage: introStage,
+      second: introSecond,
+      world: { secondPart: () => f.introSound(), done: () => f.title() }
+    })
+    const flow = new Flow({ engine, ram, title, intro, pictureMode, pictures: fullPictures, soundtrack, newGame })
     // The keys pressed while playing, for the talk (a key held down is pressed once)
     page.window.addEventListener('keydown', (e) => {
       if (play && engine.mode === play && !e.repeat) play.talk.key(e.code)

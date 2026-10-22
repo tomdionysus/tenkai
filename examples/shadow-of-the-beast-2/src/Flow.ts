@@ -1,5 +1,6 @@
 import type { IndexedSurface } from '../../../index.ts'
 import type { Beast } from './Beast.ts'
+import type { IntroMode } from './IntroMode.ts'
 import type { PictureMode } from './PictureMode.ts'
 import type { PlayMode } from './PlayMode.ts'
 import type { Ram } from './Ram.ts'
@@ -32,20 +33,32 @@ export class Flow {
   declare engine: Beast
   declare ram: Ram
   declare titleMode: TitleMode
+  declare introMode: IntroMode
   declare pictureMode: PictureMode
   declare pictures: Map<string, Picture>
   declare soundtrack: Soundtrack
   /** A new game's play, its variables as the original sets them for one */
   declare newGame: () => PlayMode
 
-  constructor ({ engine, ram, title, pictureMode, pictures, soundtrack, newGame }: { engine: Beast, ram: Ram, title: (flow: Flow) => TitleMode, pictureMode: PictureMode, pictures: Map<string, Picture>, soundtrack: Soundtrack, newGame: () => PlayMode }) {
+  constructor ({ engine, ram, title, intro, pictureMode, pictures, soundtrack, newGame }: { engine: Beast, ram: Ram, title: (flow: Flow) => TitleMode, intro: (flow: Flow) => IntroMode, pictureMode: PictureMode, pictures: Map<string, Picture>, soundtrack: Soundtrack, newGame: () => PlayMode }) {
     this.engine = engine
     this.ram = ram
     this.titleMode = title(this)
+    this.introMode = intro(this)
     this.pictureMode = pictureMode
     this.pictures = pictures
     this.soundtrack = soundtrack
     this.newGame = newGame
+  }
+
+  /** The intro (disk 1's), then the title. */
+  intro (): void {
+    this.engine.setMode(this.introMode)
+  }
+
+  /** The intro's second part begins: its sound, the intro's rendering. */
+  introSound (): void {
+    this.soundtrack.play('intro')
   }
 
   /** The title, its tune with the music on. */
