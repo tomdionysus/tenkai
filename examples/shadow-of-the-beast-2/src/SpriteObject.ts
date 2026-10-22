@@ -2,7 +2,7 @@ import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
 import type { ObjectRoutine } from './ObjectRoutines.ts'
 import type { Camera } from './Place.ts'
 import type { Ram } from './Ram.ts'
-import type { ObjectsData, PlaceObjectsData } from './types.ts'
+import type { Clip, ObjectsData, PlaceObjectsData } from './types.ts'
 
 /** What the object needs of the hero: whether he ducks or is in the air, and to be hurt. */
 export interface HeroToObject {
@@ -331,11 +331,11 @@ export class SpriteObject {
   }
 
   /** Draw it (sprites, in front of the playfields), on the screen at its place less the camera's. */
-  draw (frame: IndexedSurface, camera: Camera): void {
+  draw (frame: IndexedSurface, camera: Camera, clip?: Clip): void {
     if (this.x === 0 || !this.height) return
     const key = '$' + this.frame.toString(16) + '/' + this.height + '/' + (this.pickup ? 'item' : 'pair')
     const n = this.frameNumbers.get(key)
     if (n === undefined) return
-    this.sheet.draw(frame, n, this.x - camera.x - SpriteObject.SCREEN_X, this.y - camera.y, { key: 0 })
+    this.sheet.draw(frame, n, this.x - camera.x - SpriteObject.SCREEN_X, this.y - camera.y, { key: 0, clip })
   }
 }

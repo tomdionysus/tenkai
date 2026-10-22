@@ -26,6 +26,8 @@
 //     places     { <place>: { table, count, routines, frames } }:
 //       table, count   the address of the place's object table and how many entries it has
 //       routines the addresses of the 68000 routines its objects' scripts call
+//       priorities  BPLCON2 for the screen's rows 72 to 128 and 129 to 191 as the place sets them (the sprites and the
+//                playfields in front of each other)
 //       frames   { "<address>/<height>/<kind>": { x, y, w, h } }: each frame's place in the place's picture, by the
 //                frame's address, the height it is shown at and its kind ("item" or "pair")
 //
@@ -87,6 +89,8 @@ const OBJECT_COUNT = 0x6a81
 const GLOBAL_TABLE = 0x44680
 const GLOBAL_COUNT = 9
 const ENTRY = 0x40
+/** The copper's two moves of BPLCON2 the places set (rows 72 to 128, 129 to 191), in the copper list at $C22 */
+const PRIORITIES = [0xdb8, 0xe6c]
 /** The memory of the game's own tables, written as common.bin */
 const COMMON: [number, number] = [0x42000, 0x46b00]
 /** The thrown weapons' sprites: the first frame's address, the step to the next, how many, their height (item 2's
@@ -258,7 +262,7 @@ function main (): void {
     const { shown, routines } = explore(m, [...entries(m, table, count), ...entries(m, GLOBAL_TABLE, GLOBAL_COUNT)])
     const { png, places } = pack(m, shown)
     fs.writeFileSync(path.join(DATA, 'objects', place + '.png'), png)
-    out.places[place] = { table, count, routines, frames: places }
+    out.places[place] = { table, count, routines, priorities: PRIORITIES.map((a) => m.w(a)), frames: places }
     console.log(place + ': table $' + table.toString(16) + ', ' + count + ' entries, ' + shown.length + ' frames, routines ' + routines.map((r) => '$' + r.toString(16)).join(' '))
   }
   fs.writeFileSync(path.join(DATA, 'objects', 'common.bin'), common!)

@@ -31,6 +31,14 @@ export interface ScreenData {
   landscape: { width: number, speed: number, phase: number }
 }
 
+/** A rectangle of the screen drawing is kept to. */
+export interface Clip {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /** A place on the screen. */
 export interface ScreenPoint {
   x: number
@@ -189,6 +197,8 @@ export interface CreaturesData {
 export interface PlaceObjectsData {
   table: number
   count: number
+  routines: number[]
+  priorities: [number, number]
   frames: Record<string, { x: number, y: number, w: number, h: number }>
 }
 

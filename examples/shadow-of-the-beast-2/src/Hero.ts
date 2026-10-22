@@ -1,6 +1,7 @@
 import type { IndexedSurface, Input } from '../../../index.ts'
 import { Ground } from './Ground.ts'
 import type { HeroToCreatures } from './Creatures.ts'
+import type { Clip } from './types.ts'
 import { Mace } from './Mace.ts'
 
 /** Which way the hero faces. */
@@ -582,16 +583,18 @@ export class Hero {
 
   /** Draw the hero into the frame, his place less the camera's, and his mace when he swings it (in `maceColours`),
    * only inside `clip` when given. */
-  draw (frame: IndexedSurface, cameraX: number, cameraY: number, maceColours: number[][], clip?: { x: number, y: number, width: number, height: number }): void {
+  draw (frame: IndexedSurface, cameraX: number, cameraY: number, maceColours: number[][], clip?: Clip, parts: 'mace' | 'body' | 'both' = 'both'): void {
     const f = this.frame
     const left = this.x - cameraX - Hero.FEET_X
     const top = this.y - cameraY - (Hero.HEIGHT - 1)
     if (this.dying >= 0) {
+      if (parts === 'mace') return
       const d = Math.min(Hero.DEATH_FRAMES - 1, Math.floor(this.dying / Hero.DEATH_FRAME_STEPS))
       frame.blit(this.deathSheet, { sx: d * Hero.WIDTH, w: Hero.WIDTH, h: Hero.HEIGHT, dx: left, dy: top, key: 0, flip: this.facing === 'left', clip })
       return
     }
-    if (this.swinging) this.mace.draw(frame, left, top + Hero.SWING_DROP[this.swinging], maceColours, clip)
+    if (this.swinging && parts !== 'body') this.mace.draw(frame, left, top + Hero.SWING_DROP[this.swinging], maceColours, clip)
+    if (parts === 'mace') return
     frame.blit(this.sheet, {
       sx: (f % Hero.SHEET_COLUMNS) * Hero.WIDTH,
       sy: Math.floor(f / Hero.SHEET_COLUMNS) * Hero.HEIGHT,

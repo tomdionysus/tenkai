@@ -10,7 +10,7 @@ import type { Ram } from './Ram.ts'
 import type { Soundtrack } from './Soundtrack.ts'
 import { SpriteObject } from './SpriteObject.ts'
 import type { TextStrip } from './TextStrip.ts'
-import type { ExitData } from './types.ts'
+import type { Clip, ExitData } from './types.ts'
 
 /**
  * Playing in the world: the hero moved each step, the camera kept on him, the ways out of the place he is in
@@ -21,6 +21,11 @@ export class PlayMode implements Mode {
   static readonly JUMP_LEFT = 0x34e
   static readonly CARRIED = 0x34c
   static readonly WALLS = 0x3b8
+  /** BPLCON2 for the screen's rows 72 to 128 and 129 to 191, in the copper lists; its bit setting playfield 2 in
+   * front of the foreground */
+  static readonly PRIORITY_72 = 0xdb8
+  static readonly PRIORITY_129 = 0xe6c
+  static readonly PF2_IN_FRONT = 0x40
   /** The map, a byte a tile, 32 to a column */
   static readonly MAP = 0x4d800
 
@@ -156,6 +161,33 @@ export class PlayMode implements Mode {
     if (arrive !== 'continuous') this.soundtrack.arrive(to)
   }
 
+  /** The bands of the playfields' rows and the BPLCON2 each has (the place's two in the original's memory, where
+   * its set-up and its triggers put them). */
+  bands (): Array<[number, number, number]> {
+    return [[0, 21, 0x22], [21, 72, 0x21], [72, 129, this.ram.w(PlayMode.PRIORITY_72)], [129, Copper.PLAY_ROWS, this.ram.w(PlayMode.PRIORITY_129)]]
+  }
+
+  /** Playfield 2 in a band: the distant landscape and the creatures. */
+  playfield2 (clip: Clip): void {
+    const place = this.place
+    if (place.landscape) place.landscape.draw(this.frame, this.cameraX, clip)
+    place.creatures?.draw(this.frame, place.camera(this.cameraX, this.cameraY), clip)
+  }
+
+  /** The sprites of the pairs asked for in a band, the lower pairs in front: the object (pair 3), the missiles and
+   * the mace (pairs 1 and 2), the hero (pair 0). */
+  sprites (clip: Clip, pairs: (pair: number) => boolean): void {
+    const f = this.frame
+    const camera = this.place.camera(this.cameraX, this.cameraY)
+    const second = Colours.SPRITE_PAIRS.slice(1, 3)
+    if (pairs(3)) this.place.object?.draw(f, camera, clip)
+    if (pairs(1)) {
+      this.arms.draw(f, camera, second, clip)
+      this.hero.draw(f, this.cameraX, this.cameraY, second, clip, 'mace')
+    }
+    if (pairs(0)) this.hero.draw(f, this.cameraX, this.cameraY, second, clip, 'body')
+  }
+
   /** The camera's walls as the original keeps them (where the place's set-up and its creatures put them), into the
    * ground, in the hero's places. */
   walls (): void {
@@ -187,6 +219,9 @@ export class PlayMode implements Mode {
     }
     place.creatures?.enter()
     place.object?.enter()
+    const priorities = place.object?.data.priorities ?? [0x20, 0x21]
+    this.ram.setW(PlayMode.PRIORITY_72, priorities[0])
+    this.ram.setW(PlayMode.PRIORITY_129, priorities[1])
     this.walls()
     this.hero.ground = place.ground
     this.follow()
@@ -199,19 +234,20 @@ export class PlayMode implements Mode {
   compose (): void {
     const f = this.frame
     const place = this.place
-    const [from, to] = place.heroBehind
     f.clear(0)
-    if (place.landscape) place.landscape.draw(f, this.cameraX)
-    place.creatures?.draw(f, place.camera(this.cameraX, this.cameraY))
-    place.object?.draw(f, place.camera(this.cameraX, this.cameraY))
-    // The missiles are on sprites 2 to 5
-    this.arms.draw(f, place.camera(this.cameraX, this.cameraY), Colours.SPRITE_PAIRS.slice(1, 3))
-    // The mace is on the second and third pairs of sprites
-    const mace = Colours.SPRITE_PAIRS.slice(1, 3)
-    this.hero.draw(f, this.cameraX, this.cameraY, mace)
-    place.foreground.draw(f, this.cameraX, this.cameraY)
-    this.hero.draw(f, this.cameraX, this.cameraY, mace, { x: 0, y: 0, width: f.width, height: from })
-    this.hero.draw(f, this.cameraX, this.cameraY, mace, { x: 0, y: to, width: f.width, height: f.height - to })
+    // Each band of rows in its own order, as BPLCON2 there has the playfields and the sprites in front of each other:
+    // its low bits the sprite pairs the foreground is in front of (those from that pair on), bit 6 playfield 2 in
+    // front of the foreground
+    for (const [from, to, priority] of this.bands()) {
+      const clip = { x: 0, y: from, width: f.width, height: to - from }
+      const front = priority & 7
+      const pf2First = (priority & PlayMode.PF2_IN_FRONT) === 0
+      if (pf2First) this.playfield2(clip)
+      this.sprites(clip, (pair) => pair >= front)
+      place.foreground.draw(f, this.cameraX, this.cameraY, clip)
+      if (!pf2First) this.playfield2(clip)
+      this.sprites(clip, (pair) => pair < front)
+    }
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items.map((n) => (n ? n - 1 : null)), this.chosen)
     this.text.draw(f, Copper.TEXT)

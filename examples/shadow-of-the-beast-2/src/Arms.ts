@@ -2,6 +2,7 @@ import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
 import type { Creatures } from './Creatures.ts'
 import type { Camera } from './Place.ts'
 import type { Ram } from './Ram.ts'
+import type { Clip } from './types.ts'
 import { SpriteObject } from './SpriteObject.ts'
 
 /** How the hero stands when he uses what he holds: standing, ducking, in the air, on a ladder. */
@@ -290,7 +291,7 @@ export class Arms {
   }
 
   /** Draw the missiles (sprites 2 to 5, behind the foreground, in front of the creatures). */
-  draw (frame: IndexedSurface, camera: Camera, maps: number[][]): void {
+  draw (frame: IndexedSurface, camera: Camera, maps: number[][], clip?: Clip): void {
     const r = this.ram
     this.missiles().forEach((m, i) => {
       if (r.w(m) === 0) return
@@ -298,7 +299,7 @@ export class Arms {
       if (n === undefined) return
       const x = r.w(m) - camera.x - Arms.SCREEN_X
       const y = r.w(m + 2) - camera.y - Arms.SCREEN_Y
-      this.sheet.draw(frame, n, x, y, { key: 0, map: maps[i < 2 ? 0 : 1] })
+      this.sheet.draw(frame, n, x, y, { key: 0, map: maps[i < 2 ? 0 : 1], clip })
     })
   }
 }

@@ -2,7 +2,7 @@ import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
 import { Creature } from './Creature.ts'
 import type { Camera } from './Place.ts'
 import type { Ram } from './Ram.ts'
-import type { CreaturesData, PlaceCreaturesData } from './types.ts'
+import type { Clip, CreaturesData, PlaceCreaturesData } from './types.ts'
 
 /** What a place's routines work with: the original's memory, its random numbers, and the parts of the game outside
  * the creatures that they reach (the map, the tune). */
@@ -408,14 +408,14 @@ export class Creatures {
   }
 
   /** Draw the creatures into the frame (playfield 2's colours), each on the screen at its place less the camera's. */
-  draw (frame: IndexedSurface, camera: Camera): void {
+  draw (frame: IndexedSurface, camera: Camera, clip?: Clip): void {
     for (const c of this.slots) {
       if (!c.used || !c.frame) continue
       const n = this.frameNumbers.get(c.frame)
       if (n === undefined) continue
       const dx = c.x - camera.x - Creatures.SCREEN_X
       const dy = c.y - camera.y
-      this.sheet.draw(frame, n, dx, dy, { key: 0, map: c.flash >= Creatures.FLASH_SOLID ? SOLID_MAP : undefined })
+      this.sheet.draw(frame, n, dx, dy, { key: 0, map: c.flash >= Creatures.FLASH_SOLID ? SOLID_MAP : undefined, clip })
     }
   }
 }

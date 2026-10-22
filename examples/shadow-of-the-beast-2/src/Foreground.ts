@@ -1,5 +1,5 @@
 import type { IndexedSurface } from '../../../index.ts'
-import type { MapData } from './types.ts'
+import type { Clip, MapData } from './types.ts'
 
 /** The place's tiled foreground (the Amiga's playfield 1): 32 x 32 tiles laid out by the map, drawn over what is behind. */
 export class Foreground {
@@ -26,7 +26,7 @@ export class Foreground {
   }
 
   /** Draw what of the foreground the camera sees into the frame; tile 0 and colour 0 leave what is behind. */
-  draw (frame: IndexedSurface, cameraX: number, cameraY: number): void {
+  draw (frame: IndexedSurface, cameraX: number, cameraY: number, clip?: Clip): void {
     const T = Foreground.TILE
     const first = Math.floor(cameraX / T)
     const last = Math.floor((cameraX + frame.width - 1) / T)
@@ -38,7 +38,7 @@ export class Foreground {
         if (!t) continue
         const sx = (t % Foreground.SHEET_COLUMNS) * T
         const sy = Math.floor(t / Foreground.SHEET_COLUMNS) * T
-        frame.blit(this.tiles, { sx, sy, w: T, h: T, dx: column * T - cameraX, dy: row * T - cameraY, key: 0 })
+        frame.blit(this.tiles, { sx, sy, w: T, h: T, dx: column * T - cameraX, dy: row * T - cameraY, key: 0, clip })
       }
     }
   }
