@@ -32,6 +32,12 @@ export class IntroMode implements Mode {
   static readonly ROW_BYTES = 40
   /** The palette's colours */
   static readonly COLOURS = 32
+  /** The ticks the interrupt counts, of each six frames: the sixth is let go by ($1DEA, as the boot leaves $1C9C) */
+  static readonly TICKS_OF_SIX = 5
+  /** Reading the second part from disk: a track's side (11 sectors of 512 bytes) a turn of the disk, five a second,
+   * the last picture of the first part shown meanwhile */
+  static readonly SIDE_BYTES = 11 * 512
+  static readonly FRAMES_A_TURN = 10
 
   declare frame: IndexedSurface
   declare display: IndexedScene
@@ -62,6 +68,8 @@ export class IntroMode implements Mode {
   declare flash: number
   /** Frames since the script began */
   declare clock: number
+  /** Frames to the one the interrupt lets go by */
+  declare sixth: number
   /** Frames between the animation's frames, and frames left to the next */
   declare speed: number
   declare countdown: number
@@ -108,6 +116,7 @@ export class IntroMode implements Mode {
     this.swapping = false
     this.handler = 'idle'
     this.speed = 3
+    this.sixth = this.mem.sw(0x1dea)
     this.mask = this.mem.l(0xbb4)
     this.level = 0
     this.kept = 0
@@ -130,6 +139,10 @@ export class IntroMode implements Mode {
   /** The frame's interrupt ($142A, $14D8): the screen taken, the waits counted. */
   tick (): void {
     this.swapping = false
+    if (--this.sixth < 0) {
+      this.sixth = IntroMode.TICKS_OF_SIX
+      return
+    }
     this.clock++
     if (this.wait) this.wait--
     if (this.waitAnim > 0) this.waitAnim--
@@ -140,6 +153,8 @@ export class IntroMode implements Mode {
   /** Both parts, one after the other. */
   * play (): Generator<void, void, void> {
     yield * this.run()
+    const reading = Math.ceil(this.second.length / IntroMode.SIDE_BYTES) * IntroMode.FRAMES_A_TURN
+    for (let i = 0; i < reading; i++) yield
     this.mem.load(IntroMode.BASE, this.second)
     this.world.secondPart()
     yield * this.run()
