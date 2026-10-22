@@ -51,9 +51,15 @@ a pair of sprites ($D0 bytes each: the two control words and 51 lines of two dat
 game keeps the frame's address (its low word) in $2D6 and the play loop puts it, and it plus $D0, into the copper's
 sprite pointers.
 
-The control code sets $2D6 by action: running right cycles 12 frames from $A6F4 to $BA74 (adding $1A0 a step),
-running left 12 from $8674 to $99F4; standing, turning, ducking, jumping and punching set other frames, fixed or
-from tables.
+The control code sets $2D6 by action, and $2D9 holds the facing (set: right). Frame n is at $6FB4 + $1A0 n. Each
+frame shown, from a trace of the game (`build/frames.py`):
+
+- Running right ($33F2, the camera's x up by 2 a frame) cycles frames 14 to 25 ($8674 to $99F4), running left
+  ($31E0) 34 to 45 ($A6F4 to $BA74), each shown 3 frames (the counter $2D8).
+- Standing: 13 facing right, 33 facing left, shown as soon as nothing is held.
+- Held the other way, he turns on the spot ($3148, $335C, then $4BE0 on the counter): to the left 29, 29, 30, 30,
+  then 33 for a frame; to the right 30, 30, 29, 29, then 13. He moves from the next frame, which is the run's first.
+- Jumping ($35F6): 52 facing right or 53 facing left, then 26 or 46.
 
 ## The ground, falling and walls
 

@@ -5,7 +5,7 @@ import { Ground } from './Ground.ts'
 export type Facing = 'left' | 'right'
 
 /** What the hero is doing. */
-export type HeroAction = 'stand' | 'run'
+export type HeroAction = 'stand' | 'run' | 'turn'
 
 /**
  * Aarbron, the beast-man: where he stands in the world, which way he faces and what he is doing, and his picture:
@@ -16,6 +16,9 @@ export type HeroAction = 'stand' | 'run'
  * ground's line in that column, however far it is up or down; at the top of a tile with no ground he steps up onto
  * the tile above, at its foot he goes down a line, and elsewhere he falls. Falling, he drops faster each step (FALL)
  * until the ground is within the step's reach, or he is up to 3 lines into it, and he goes on the way he was going.
+ *
+ * Held the other way, he turns on the spot (its frames shown through, whatever is held meanwhile), stands one step
+ * facing the new way, then runs.
  */
 export class Hero {
   static readonly WIDTH = 32
@@ -32,13 +35,16 @@ export class Hero {
   static readonly FALL = [1, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8]
   /** Lines into the ground a fall can end at, stepping back up onto it */
   static readonly LANDING_DEPTH = 3
-  /** The sheet's frames for each action and facing */
+  /** Steps each turning frame is shown */
+  static readonly TURN_FRAME_STEPS = 2
+  /** The sheet's frames for each action and facing (for a turn, the facing it turns to) */
   static readonly FRAMES: Record<HeroAction, Record<Facing, number[]>> = {
-    stand: { left: [30], right: [29] },
+    stand: { left: [33], right: [13] },
     run: {
-      left: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
-      right: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]
-    }
+      left: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45],
+      right: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
+    },
+    turn: { left: [29, 30], right: [30, 29] }
   }
 
   declare sheet: IndexedSurface
@@ -67,21 +73,42 @@ export class Hero {
     this.fallSteps = 0
   }
 
-  /** One step: run while left or right is held (on the way he was going while he falls), else stand; then keep to
-   * the ground, or fall. */
+  /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
+   * ground, or fall. */
   update (input: Input): void {
     const held = input.axis('left', 'right')
-    const direction = this.falling ? this.fallDirection : held
-    if (direction) this.facing = direction < 0 ? 'left' : 'right'
-    const moving = direction !== 0 && !this.walled(direction)
-    if (moving) this.x += direction * Hero.RUN_SPEED
-    // His legs move only on his own way: a new action starts its animation from its first frame, the same action
-    // goes on with it, and a fall holds it
-    const action: HeroAction = moving && !this.falling ? 'run' : 'stand'
-    if (!this.falling) this.steps = action === this.action ? this.steps + 1 : 0
+    if (this.falling) {
+      if (this.fallDirection && !this.walled(this.fallDirection)) this.x += this.fallDirection * Hero.RUN_SPEED
+      this.fall()
+      return
+    }
+    this.act(held)
+    this.walk(held)
+  }
+
+  /** Turn, run or stand: a new action starts its animation from its first frame, the same action goes on with it. */
+  act (held: number): void {
+    if (this.action === 'turn') {
+      this.steps++
+      if (this.steps === Hero.FRAMES.turn[this.facing].length * Hero.TURN_FRAME_STEPS) this.begin('stand')
+      return
+    }
+    const way: Facing = held < 0 ? 'left' : 'right'
+    if (held && way !== this.facing) {
+      this.facing = way
+      this.begin('turn')
+    } else if (held && !this.walled(held)) {
+      if (this.action === 'run') this.steps++
+      else this.begin('run')
+      this.x += held * Hero.RUN_SPEED
+    } else if (this.action !== 'stand') {
+      this.begin('stand')
+    }
+  }
+
+  begin (action: HeroAction): void {
     this.action = action
-    if (this.falling) this.fall()
-    else this.walk(held)
+    this.steps = 0
   }
 
   /** Whether a wall stops him going on to the next tile that way: at a tile's edge, the next tile along on the row
@@ -160,7 +187,8 @@ export class Hero {
   /** The sheet's frame showing now. */
   get frame (): number {
     const frames = Hero.FRAMES[this.action][this.facing]
-    return frames[Math.floor(this.steps / Hero.RUN_FRAME_STEPS) % frames.length]
+    const each = this.action === 'turn' ? Hero.TURN_FRAME_STEPS : Hero.RUN_FRAME_STEPS
+    return frames[Math.floor(this.steps / each) % frames.length]
   }
 
   /** Draw the hero into the frame, his place less the camera's, only inside `clip` when given. */

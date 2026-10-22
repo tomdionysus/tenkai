@@ -41,8 +41,21 @@ describe('Hero', () => {
     const h = hero(flat(), 100, 74)
     steps(h, ['ArrowRight'], 10)
     expect([h.x, h.y, h.facing, h.action]).toEqual([100 + 10 * Hero.RUN_SPEED, 74, 'right', 'run'])
-    steps(h, ['ArrowLeft'], 1)
+    steps(h, ['ArrowLeft'], 6)
     expect([h.x, h.facing]).toEqual([100 + 9 * Hero.RUN_SPEED, 'left'])
+  })
+
+  it('should turn on the spot, stand a step facing the new way, then run, as the original shows it', () => {
+    const h = hero(flat(), 100, 74)
+    const left = input(['ArrowLeft'])
+    const seen = []
+    for (let i = 0; i < 9; i++) {
+      h.update(left)
+      seen.push(h.frame + '@' + h.x)
+    }
+    expect(seen).toEqual(['29@100', '29@100', '30@100', '30@100', '33@100', '34@98', '34@96', '34@94', '35@92'])
+    steps(h, [], 1)
+    expect(h.frame).toBe(33)
   })
 
   it('should stand facing the way it last ran, and step through the running frames', () => {
@@ -89,7 +102,7 @@ describe('Hero', () => {
     const h = hero(place([[0, 0, FLAT, 0], [0, WALL, WALL, 0]]), 26, 74)
     steps(h, ['ArrowRight'], 5)
     expect(h.x).toBe(30)
-    steps(h, ['ArrowLeft'], 1)
+    steps(h, ['ArrowLeft'], 6)
     expect(h.x).toBe(28)
   })
 })
