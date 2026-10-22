@@ -155,6 +155,8 @@ const SPAWNER_KILLED = 0x5b7a
 const SPAWNER_HEADER = 0x5b0f
 const GROUP_HEADER = 0x1e
 const CREATURE_BYTES = 0x3c
+/** A slot's length: the slots are at $466 on */
+const SLOT_BYTES = 0x7a
 /** The place's mode ($2C8): negative, each group has a colour more and its creatures start two bytes on ($5B6C) */
 const MODE = 0x2c8
 
@@ -245,8 +247,9 @@ function header (m: Memory, f: number): { w: number, h: number, foot: number } |
 }
 
 /** Every command reachable from some scripts, and the frames they show. Each command is decoded once; the frames are
- * carried along the commands, at most FRAMES_AT_A_COMMAND different ones at each. */
-function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number>, spawns: Map<number, Creature>, objects: Set<number> } {
+ * carried along the commands, at most FRAMES_AT_A_COMMAND different ones at each. A routine that sends another slot's
+ * script on carries that slot's frames there (slots: the frames the creatures put in each slot start with). */
+function explore (m: Memory, starts: Array<{ script: number, frame: number }>, slots: Map<number, Set<number>>): { scripts: Map<number, number[]>, frames: Set<number>, spawns: Map<number, Creature>, objects: Set<number> } {
   const scripts = new Map<number, number[]>()
   const spawns = new Map<number, Creature>()
   const unknown = new Set<string>()
@@ -287,7 +290,12 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number }>): 
       if (header(m, d.frame)) frames.add(d.frame)
       for (const s of [d.script, d.death, d.touch]) targets.push(s)
     }
-    if (c.name === 'call') targets.push(...sends(m, c.args[0]))
+    if (c.name === 'call') {
+      for (const s of sends(m, c.args[0])) {
+        targets.push(s.at)
+        for (const f of slots.get(s.slot ?? -1) ?? []) visit(s.at, f)
+      }
+    }
     if (c.name === 'object') objects.add(c.args[0])
     for (const t of targets) visit(t, next)
     if (!ENDS.has(c.name)) visit(at + c.length, next)
@@ -297,18 +305,18 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number }>): 
 }
 
 /** Where a routine (68000 code) may send a creature's script, or another's: the addresses it puts into A2 (lea
- * $xxxxxxxx or lea d16(PC)), into a script field of the creature's (+$0C, +$14, +$76) or of a slot (move.l #, $xxxx).
- * Looked for in the routine's first ROUTINE_BYTES. */
-function sends (m: Memory, routine: number): number[] {
-  const out: number[] = []
+ * $xxxxxxxx or lea d16(PC)), into a script field of the creature's (+$0C, +$14, +$76) or of a slot (move.l #, $xxxx:
+ * with the slot's address). Looked for in the routine's first ROUTINE_BYTES. */
+function sends (m: Memory, routine: number): Array<{ at: number, slot?: number }> {
+  const out: Array<{ at: number, slot?: number }> = []
   for (let a = routine; a < routine + ROUTINE_BYTES; a += 2) {
     const op = m.w(a)
-    if (op === 0x45f9) out.push(m.l(a + 2))
-    else if (op === 0x45fa) out.push(a + 2 + m.sw(a + 2))
-    else if (op === 0x2d7c && [0xc, 0x14, 0x76].includes(m.w(a + 6))) out.push(m.l(a + 2))
-    else if (op === 0x21fc && (m.w(a + 6) - 0x466) % 0x7a === 0xc) out.push(m.l(a + 2))
+    if (op === 0x45f9) out.push({ at: m.l(a + 2) })
+    else if (op === 0x45fa) out.push({ at: a + 2 + m.sw(a + 2) })
+    else if (op === 0x2d7c && [0xc, 0x14, 0x76].includes(m.w(a + 6))) out.push({ at: m.l(a + 2) })
+    else if (op === 0x21fc && (m.w(a + 6) - 0x466) % 0x7a === 0xc) out.push({ at: m.l(a + 2), slot: m.w(a + 6) - 0xc })
   }
-  return out.filter((t) => t >= REGION[0] && t < REGION[1] && command(m, t) !== null)
+  return out.filter((t) => t.at >= REGION[0] && t.at < REGION[1] && command(m, t.at) !== null)
 }
 
 /** How much of a routine is looked through for where it sends scripts */
@@ -376,7 +384,16 @@ function main (): void {
     // Scripts are in the place's files; a definition giving one elsewhere is no creature (the pit reads the plains'
     // table with its creatures two bytes on, and only its last group is right so)
     const starts = gs.flatMap((g) => g.creatures.flatMap((c) => [c.script, c.death, c.touch].map((script) => ({ script, frame: c.frame })))).filter((s) => s.script >= REGION[0] && s.script < REGION[1])
-    const { scripts, frames, spawns, objects } = explore(m, starts)
+    // The frames each slot's creatures start with, for the routines that send another slot's script on
+    const slots = new Map<number, Set<number>>()
+    for (const g of gs) {
+      g.creatures.forEach((c, k) => {
+        const at = g.slot + k * SLOT_BYTES
+        if (!slots.has(at)) slots.set(at, new Set())
+        if (header(m, c.frame)) slots.get(at)!.add(c.frame)
+      })
+    }
+    const { scripts, frames, spawns, objects } = explore(m, starts, slots)
     const sorted = [...frames].sort((a, b) => a - b)
     const { png, places } = pack(m, sorted)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
