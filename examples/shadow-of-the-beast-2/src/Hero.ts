@@ -47,6 +47,10 @@ export class Hero {
   static readonly RUN_SPEED = 2
   /** Steps each running frame is shown */
   static readonly RUN_FRAME_STEPS = 3
+  /** A turn on a ladder: its frames and the steps it takes, the last turning him; each frame shows 2 steps, from the
+   * second */
+  static readonly LADDER_TURN: Record<Facing, number[]> = { right: [31, 3, 32, 50], left: [32, 3, 31, 1] }
+  static readonly LADDER_TURN_STEPS = 10
   /** The column of his picture the ground is felt under */
   static readonly FEET_X = 17
   /** Lines dropped on each step of a fall, the last held */
@@ -150,6 +154,8 @@ export class Hero {
   declare letGo: boolean
   /** The way he walks by himself to a ladder's place next step (0 none) */
   declare nudge: number
+  /** Steps into turning round on a ladder, or -1 */
+  declare ladderTurn: number
 
   constructor ({ sheet, deathSheet, ground, mace, x, y }: { sheet: IndexedSurface, deathSheet: IndexedSurface, ground: Ground, mace: Mace, x: number, y: number }) {
     this.sheet = sheet
@@ -179,6 +185,7 @@ export class Hero {
     this.fallFrame = Hero.FRAMES.stand.right[0]
     this.letGo = false
     this.nudge = 0
+    this.ladderTurn = -1
   }
 
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
@@ -309,20 +316,28 @@ export class Hero {
 
   /** Move by what is held: run, turn, jump, duck, stand, or go on falling. */
   move (input: Input, held: number, up: boolean): void {
+    if (this.ladderTurn >= 0) {
+      this.turnOnLadder()
+      return
+    }
     if (this.action === 'climb') {
       this.climb(held, up, input.down('down'))
       return
     }
     if (this.nudge && !held) held = this.nudge
     this.nudge = 0
+    // The original's order in a frame: moving (or being carried), a ladder taking him, a jump's rise, keeping to the
+    // ground, falling
     if (this.falling) {
       this.carry(this.fallDirection)
-      this.fall()
+      this.ladder()
+      if (!this.climbing) this.fall()
     } else if (this.action === 'jump') {
       this.jump()
     } else if (this.action === 'duck' || this.action === 'rise') {
       this.duck(input.down('down'))
-      this.walk(0)
+      this.ladder()
+      if (!this.climbing) this.walk(0)
     } else if (up && !this.upHeld && this.action !== 'turn') {
       this.upHeld = true
       this.jumpDirection = held
@@ -334,9 +349,25 @@ export class Hero {
       this.walk(0)
     } else {
       this.act(held)
-      this.walk(held)
+      if (this.action !== 'turn') this.ladder()
+      if (!this.climbing) this.walk(held)
     }
-    if (this.action !== 'turn') this.ladder()
+  }
+
+  /** Whether he is on a ladder (after a step that may have put him on one). */
+  get climbing (): boolean { return this.action === 'climb' }
+
+  /** One frame of turning round on a ladder ($4C52): carried his way 2 pixels a frame while the turn's frames show,
+   * a frame every 2, and then facing the other way. */
+  turnOnLadder (): void {
+    const k = ++this.ladderTurn
+    if (k === Hero.LADDER_TURN_STEPS) {
+      this.facing = this.facing === 'right' ? 'left' : 'right'
+      this.ladderTurn = -1
+      this.steps = Hero.CLIMB_FRAME_STEPS
+      return
+    }
+    this.x += (this.facing === 'right' ? 1 : -1) * Hero.RUN_SPEED
   }
 
   /** The tile just above his feet, in his column. */
@@ -366,8 +397,15 @@ export class Hero {
   /** One step on a ladder: up, down, off. */
   climb (held: number, up: boolean, down: boolean): void {
     const g = this.ground
-    if (held && (up || down)) {
-      this.facing = held < 0 ? 'left' : 'right'
+    const way: Facing | null = held < 0 ? 'left' : held > 0 ? 'right' : null
+    // His own way held: he turns round to the ladder's other side
+    if (way === this.facing) {
+      this.ladderTurn = 0
+      return
+    }
+    // The other way, with up he jumps off, with down he lets go
+    if (way && (up || down)) {
+      this.facing = way
       if (up) {
         this.upHeld = true
         this.jumpDirection = held
@@ -403,6 +441,8 @@ export class Hero {
   /** One step of a jump: up, then over its top, then into a fall. */
   jump (): void {
     this.carry(this.jumpDirection)
+    this.ladder()
+    if (this.climbing) return
     const s = this.steps++
     if (s < Hero.JUMP_STEPS) {
       this.y -= Hero.JUMP_RISE
@@ -410,7 +450,6 @@ export class Hero {
       this.y -= Hero.JUMP_TOP[s - Hero.JUMP_STEPS]
       if (s - Hero.JUMP_STEPS === Hero.JUMP_TOP.length - 1) {
         this.startFall(this.jumpDirection)
-        this.fall()
       }
     }
   }
@@ -477,11 +516,14 @@ export class Hero {
     }
   }
 
+  /** Begin to fall, taking the fall's first step at once (the original's falling routine runs after the walking and
+   * climbing ones in the same frame). */
   startFall (held: number): void {
     this.fallFrame = this.frame
     this.falling = true
     this.fallDirection = held
     this.fallSteps = 0
+    this.fall()
   }
 
   land (): void {
@@ -532,6 +574,7 @@ export class Hero {
     const frames = Hero.FRAMES[this.action][this.facing]
     if (this.action === 'jump') return frames[this.steps <= Hero.JUMP_FIRST_STEPS ? 0 : 1]
     if (this.action === 'duck') return frames[this.steps < Hero.DUCK_STEPS ? 0 : 1]
+    if (this.ladderTurn >= 2) return Hero.LADDER_TURN[this.facing][(this.ladderTurn >> 1) - 1]
     if (this.action === 'climb') return frames[Math.floor(this.steps / Hero.CLIMB_FRAME_STEPS) % frames.length]
     const each = this.action === 'turn' ? Hero.TURN_FRAME_STEPS : Hero.RUN_FRAME_STEPS
     return frames[Math.floor(this.steps / each) % frames.length]

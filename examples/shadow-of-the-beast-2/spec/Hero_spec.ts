@@ -95,7 +95,8 @@ describe('Hero', () => {
       steps(h, [], 1)
       ys.push(h.y)
     }
-    expect(ys.slice(0, 7)).toEqual([42, 43, 43, 44, 45, 47, 49])
+    // The fall's first step is taken in the step he walks off, as the original's trace shows (the camera 1, 0, 1, 1, 2)
+    expect(ys.slice(0, 7)).toEqual([43, 43, 44, 45, 47, 49, 52])
     expect([h.y, h.x > 32]).toEqual([64 + 10, true])
   })
 
