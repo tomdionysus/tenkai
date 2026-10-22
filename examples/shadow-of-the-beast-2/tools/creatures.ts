@@ -15,13 +15,15 @@
 //   data/creatures.json          { commands, places }:
 //     commands   { <code>: [name, args] }: the script language; args "w" a signed word, "l" a long, "r" a word giving
 //                an address relative to the command, "b" a byte
-//     places     { <place>: { groups, scripts, frames } }:
+//     places     { <place>: { groups, scripts, spawns, frames } }:
 //       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }]
 //       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, talk, special,
 //                  remove: [{ x, y: [lo, hi] }, ...], removeAt }: x and y the original's camera values (on the screen at
 //                  x - camera x - $100, y - camera y); w in bytes, h in lines; scripts and frames addresses
 //       scripts  { <address>: [code, ...args] }: every command reachable from the groups' creatures, by address (args
 //                of kind "r" given as the address they point to)
+//       spawns   { <address>: Creature }: the definitions the command spawn puts into a slot (x and y relative to
+//                the spawning creature)
 //       frames   { <address>: { x, y, w, h, foot } }: each frame's place in the place's picture; w in pixels
 //
 //   npx tsx tools/creatures.ts
@@ -164,6 +166,21 @@ function creature (m: Memory, a: number): Creature {
 
 /** The place's groups: the table and its count are patched into the spawner by the place's set-up (the `lea` at
  * $5B04, the `moveq` at $5B0A). */
+/** A spawn command's definition (44 bytes, $60D6): as a group creature's up to its touch script, then its removal
+ * points; the message and the scripts that follow in a group creature's are cleared. */
+function spawned (m: Memory, a: number): Creature {
+  const c = creature(m, a)
+  return {
+    ...c,
+    field1a: 0,
+    message: 0,
+    field22: 0,
+    special: 0,
+    remove: [{ x: m.w(a + 30), y: [m.w(a + 32), m.w(a + 34)] }, { x: m.w(a + 36), y: [m.w(a + 38), m.w(a + 40)] }],
+    removeAt: m.w(a + 42)
+  }
+}
+
 function groups (m: Memory): Group[] {
   const out: Group[] = []
   let a = m.l(SPAWNER_TABLE)
@@ -208,8 +225,9 @@ function header (m: Memory, f: number): { w: number, h: number, foot: number } |
 
 /** Every command reachable from some scripts, and the frames they show. Each command is decoded once; the frames are
  * carried along the commands, at most FRAMES_AT_A_COMMAND different ones at each. */
-function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number> } {
+function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number>, spawns: Map<number, Creature> } {
   const scripts = new Map<number, number[]>()
+  const spawns = new Map<number, Creature>()
   const frames = new Set<number>()
   const carried = new Map<number, Set<number>>()
   const work: Array<[number, number]> = []
@@ -238,14 +256,15 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number }>): 
     const targets: number[] = []
     if (['goto', 'loopA', 'loopB', 'gosubA', 'gosubB', 'touch'].includes(c.name)) targets.push(c.args[0])
     if (c.name === 'spawn') {
-      const d = creature(m, c.args[1] - 2)
+      const d = spawned(m, c.args[1])
+      spawns.set(c.args[1], d)
       if (header(m, d.frame)) frames.add(d.frame)
       for (const s of [d.script, d.death, d.touch]) targets.push(s)
     }
     for (const t of targets) visit(t, next)
     if (!ENDS.has(c.name)) visit(at + c.length, next)
   }
-  return { scripts, frames }
+  return { scripts, frames, spawns }
 }
 
 /** A frame's pixels: playfield 2's colour numbers (8 to 15) where its mask is set, else 0. */
@@ -308,13 +327,14 @@ function main (): void {
     const m = Memory.fromState(file)
     const gs = groups(m)
     const starts = gs.flatMap((g) => g.creatures.flatMap((c) => [c.script, c.death, c.touch].map((script) => ({ script, frame: c.frame }))))
-    const { scripts, frames } = explore(m, starts)
+    const { scripts, frames, spawns } = explore(m, starts)
     const sorted = [...frames].sort((a, b) => a - b)
     const { png, places } = pack(m, sorted)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
     out.places[place] = {
       groups: gs,
       scripts: Object.fromEntries([...scripts].sort((a, b) => a[0] - b[0]).map(([a, c]) => ['$' + a.toString(16), c])),
+      spawns: Object.fromEntries([...spawns].map(([a, d]) => ['$' + a.toString(16), d])),
       frames: places
     }
     console.log(place + ': ' + gs.length + ' groups, ' + gs.reduce((n, g) => n + g.creatures.length, 0) + ' creatures, ' + scripts.size + ' commands, ' + sorted.length + ' frames')

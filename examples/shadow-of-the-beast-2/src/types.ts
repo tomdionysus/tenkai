@@ -129,3 +129,56 @@ export interface SoundsData {
   music: Record<string, { file: string, samples: number, loop: LoopData | null }>
   effects: Record<string, { file: string, samples: number, number: number, channels: number[], loop: LoopData | null }>
 }
+
+/** A camera trigger: the camera's x, and its y from lo up to (not including) hi. */
+export interface TriggerData {
+  x: number
+  y: [number, number]
+}
+
+/** A creature's definition (see notes/creatures.md): positions in the original's camera values. */
+export interface CreatureData {
+  kill: number
+  x: number
+  y: number
+  w: number
+  h: number
+  damage: number
+  mode: number
+  energy: number
+  flag: number
+  script: number
+  frame: number
+  death: number
+  touch: number
+  field1a: number
+  message: number
+  field22: number
+  special: number
+  remove: TriggerData[]
+  removeAt: number
+}
+
+/** A group of creatures spawned together when the camera meets one of its triggers. */
+export interface GroupData {
+  triggers: TriggerData[]
+  slot: number
+  colours: number[]
+  creatures: CreatureData[]
+}
+
+/** A place's creatures (in data/creatures.json): its groups, its scripts' commands by address, the definitions its
+ * spawn commands use (x and y relative to the spawner), and its frames by address with their place in
+ * data/creatures/<place>.png. */
+export interface PlaceCreaturesData {
+  groups: GroupData[]
+  scripts: Record<string, number[]>
+  spawns: Record<string, CreatureData>
+  frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>
+}
+
+/** data/creatures.json: the script language's commands by code ("$xxx": [name, args]), and each place's creatures. */
+export interface CreaturesData {
+  commands: Record<string, [string, string]>
+  places: Record<string, PlaceCreaturesData>
+}

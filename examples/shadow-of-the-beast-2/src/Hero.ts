@@ -1,6 +1,7 @@
 import type { IndexedSurface, Input } from '../../../index.ts'
 import { Ground } from './Ground.ts'
-import type { Mace } from './Mace.ts'
+import type { HeroToCreatures } from './Creatures.ts'
+import { Mace } from './Mace.ts'
 
 /** Which way the hero faces. */
 export type Facing = 'left' | 'right'
@@ -56,6 +57,10 @@ export class Hero {
   static readonly DEATH_FRAMES = 10
   static readonly DEATH_FRAME_STEPS = 5
   static readonly DEATH_COLOURS = [0x666, 0x444, 0x222]
+  /** Hurt: the frames he is not hurt again, and his colours the first of them (from this many left) */
+  static readonly HURT_FRAMES = 4
+  static readonly HURT_WHITE = 3
+  static readonly HURT_COLOURS = [0xbbb, 0xbbb, 0xbbb]
   /** Lines into the ground a fall can end at, stepping back up onto it */
   static readonly LANDING_DEPTH = 3
   /** Steps each turning frame is shown */
@@ -105,6 +110,8 @@ export class Hero {
   declare deathSheet: IndexedSurface
   /** Steps since he began to die, or -1 while he lives; whether he has finished dying */
   declare dying: number
+  /** Frames left of being hurt */
+  declare hurting: number
   declare dead: boolean
   declare ground: Ground
   declare mace: Mace
@@ -139,6 +146,7 @@ export class Hero {
     this.sheet = sheet
     this.deathSheet = deathSheet
     this.dying = -1
+    this.hurting = 0
     this.dead = false
     this.ground = ground
     this.mace = mace
@@ -163,6 +171,7 @@ export class Hero {
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
    * ground, or fall. */
   update (input: Input): void {
+    if (this.hurting > 0) this.hurting--
     if (this.dying >= 0 || (this.energy <= 0 && !this.falling && this.action !== 'jump')) {
       this.die()
       return
@@ -203,9 +212,31 @@ export class Hero {
     if (this.dying >= Hero.DEATH_FRAMES * Hero.DEATH_FRAME_STEPS) this.dead = true
   }
 
-  /** His colours (17 to 19) now, when not his own. */
+  /** His colours (17 to 19) now, when not his own: grey dying, white the first frames of being hurt. */
   get colours (): number[] | null {
-    return this.dying >= 0 ? Hero.DEATH_COLOURS : null
+    if (this.dying >= 0) return Hero.DEATH_COLOURS
+    return this.hurting >= Hero.HURT_WHITE ? Hero.HURT_COLOURS : null
+  }
+
+  /** Lose energy to a creature's touch: the hurt timer starts, and he is not hurt again while it runs. */
+  hurt (damage: number): void {
+    if (this.hurting) return
+    this.energy -= damage
+    this.hurting = Hero.HURT_FRAMES
+  }
+
+  /** What the creatures see of him: ducking, in the air or on a ladder, his mace's ball (the original's units) and
+   * how much lower he swings it. */
+  get toCreatures (): HeroToCreatures {
+    const swing = this.swinging
+    const way = this.mace.facing === 'right' ? 1 : -1
+    return {
+      ducking: this.action === 'duck' || this.action === 'rise',
+      aloft: this.falling || this.action === 'jump' || this.action === 'climb',
+      ball: swing && this.mace.steps > 0 ? Mace.START[this.mace.facing][0] + way * this.mace.out[0] : null,
+      drop: swing ? Hero.SWING_DROP[swing] : 0,
+      hurt: (damage: number) => this.hurt(damage)
+    }
   }
 
   /** One step swinging the mace: a jump or a fall goes on, a duck stays down; at its end he stands. */

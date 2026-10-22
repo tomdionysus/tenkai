@@ -1,4 +1,5 @@
 import type { Copper } from './Copper.ts'
+import type { Creatures } from './Creatures.ts'
 import type { Foreground } from './Foreground.ts'
 import type { Ground } from './Ground.ts'
 import type { Landscape } from './Landscape.ts'
@@ -12,7 +13,7 @@ export interface Camera {
 
 /**
  * A place of the world: its foreground and ground (its tiles over the shared map), its colours by row, its distant
- * landscape (or none), the rows the foreground is in front of the hero, and its ways out. The original keeps its
+ * landscape (or none), the rows the foreground is in front of the hero, its creatures, and its ways out. The original keeps its
  * camera in its own values, which the place turns into world pixels; the exits are found by the camera.
  */
 export class Place {
@@ -22,14 +23,16 @@ export class Place {
   declare copper: Copper
   declare landscape: Landscape | null
   declare heroBehind: [number, number]
+  declare creatures: Creatures | null
 
-  constructor ({ data, foreground, ground, copper, landscape, heroBehind }: { data: PlaceData, foreground: Foreground, ground: Ground, copper: Copper, landscape: Landscape | null, heroBehind: [number, number] }) {
+  constructor ({ data, foreground, ground, copper, landscape, heroBehind, creatures = null }: { data: PlaceData, foreground: Foreground, ground: Ground, copper: Copper, landscape: Landscape | null, heroBehind: [number, number], creatures?: Creatures | null }) {
     this.data = data
     this.foreground = foreground
     this.ground = ground
     this.copper = copper
     this.landscape = landscape
     this.heroBehind = heroBehind
+    this.creatures = creatures
   }
 
   get name (): string { return this.data.name }

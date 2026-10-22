@@ -18,6 +18,8 @@ export class Copper {
   static readonly TEXT = 1
   /** The hero's first colour */
   static readonly HERO = 17
+  /** The first of the creatures' colours a group gives */
+  static readonly CREATURES = 10
 
   declare data: ScreenData
   /** The screen rows the text strip's lines start at, and its lines' height */
@@ -33,8 +35,9 @@ export class Copper {
   }
 
   /** The screen's palettes by row for the camera's y, the text strip's lines in `text` (one colour a line of its
-   * glyphs), and the hero's colours (17 to 19) in his rows when not his own. */
-  regions (cameraY: number, text: number[], hero: number[] | null = null): PaletteRegion[] {
+   * glyphs), the hero's colours (17 to 19) in his rows when not his own, and playfield 2's colours 10 to 15 for the
+   * creatures when a group has given them. */
+  regions (cameraY: number, text: number[], hero: number[] | null = null, creatures: number[] | null = null): PaletteRegion[] {
     const rows = this.data.rows
     const fg = this.data.foreground
     const split = Math.max(0, Math.min(Copper.PLAY_ROWS, fg.split - cameraY))
@@ -56,6 +59,7 @@ export class Copper {
       if (from < Copper.PLAY_ROWS) {
         colours.splice(1, fg.above.length, ...(from < split ? fg.above : fg.below))
         if (hero && from >= heroFrom && from < heroTo) colours.splice(Copper.HERO, hero.length, ...hero)
+        if (creatures) colours.splice(Copper.CREATURES, creatures.length, ...creatures)
       } else {
         const top = this.textRows.find((t) => from >= t && from < t + this.textHeight)
         if (top !== undefined) colours[Copper.TEXT] = text[from - top]

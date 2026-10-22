@@ -69,6 +69,12 @@ export class PlayMode implements Mode {
     this.choose()
     this.hero.update(this.input)
     this.follow()
+    const creatures = this.place.creatures
+    if (creatures) {
+      const camera = this.place.camera(this.cameraX, this.cameraY)
+      creatures.update(camera)
+      creatures.fight(camera, this.hero.toCreatures)
+    }
     const exit = this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
     if (exit) this.leave(exit)
     this.soundtrack.step(this.place, this.place.camera(this.cameraX, this.cameraY))
@@ -116,13 +122,15 @@ export class PlayMode implements Mode {
 
   /** The frame as the display shows it: the landscape, the hero, the foreground over him, and the hero again over
    * the foreground outside the rows where it is in front, all in the playfields' rows; the panel over them; below
-   * them the text strip; the place's colours by row for the camera and the text. */
+   * them the text strip; the place's colours by row for the camera and the text; the creatures in playfield 2,
+   * behind the hero and the foreground. */
   compose (): void {
     const f = this.frame
     const place = this.place
     const [from, to] = place.heroBehind
     f.clear(0)
     if (place.landscape) place.landscape.draw(f, this.cameraX)
+    place.creatures?.draw(f, place.camera(this.cameraX, this.cameraY))
     // The mace is on the second and third pairs of sprites
     const mace = Colours.SPRITE_PAIRS.slice(1, 3)
     this.hero.draw(f, this.cameraX, this.cameraY, mace)
@@ -132,6 +140,6 @@ export class PlayMode implements Mode {
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items, this.chosen)
     this.text.draw(f, Copper.TEXT)
-    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours)
+    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.creatures?.colours ?? null)
   }
 }

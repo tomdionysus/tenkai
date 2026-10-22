@@ -7,6 +7,7 @@ import type GameClient from '../../../lib/GameClient.ts'
 import type Page from '../../../lib/Page.ts'
 import type { Beast } from './Beast.ts'
 import { Copper } from './Copper.ts'
+import { Creatures } from './Creatures.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
 import { Ground } from './Ground.ts'
@@ -16,11 +17,12 @@ import { Landscape } from './Landscape.ts'
 import { Mace } from './Mace.ts'
 import { Panel } from './Panel.ts'
 import { Place } from './Place.ts'
+import { Routines } from './Routines.ts'
 import { Sounds } from './Sounds.ts'
 import { Soundtrack } from './Soundtrack.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, FontData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
+import type { AtlasData, CreaturesData, FontData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -52,9 +54,10 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const [world, soundsData, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
+    const [world, soundsData, creaturesData, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
       page.json('data/places.json') as Promise<PlacesData>,
       page.json('data/sound/sounds.json') as Promise<SoundsData>,
+      page.json('data/creatures.json') as Promise<CreaturesData>,
       pictures.surface('data/hero.png'),
       pictures.surface('data/death.png'),
       page.json('data/panel/panel.json') as Promise<PanelData>,
@@ -69,6 +72,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
+    const creaturePictures = await this.creaturePictures(pictures, creaturesData)
     const places = new Map<string, Place>()
     for (const data of world.places) {
       const folder = folders.get(data.folder)!
@@ -83,7 +87,17 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
         ? new Landscape({ picture: folder.landscape, speed: folder.screen.landscape.speed, phase: folder.screen.landscape.phase })
         : null
       const copper = new Copper({ screen: folder.screen, textRows: layout.text.rows, textHeight: fontData.height })
-      places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind }))
+      const own = creaturesData.places[data.name]
+      const creatures = own
+        ? new Creatures({
+          commands: creaturesData.commands,
+          data: own,
+          sheet: IndexedSheet.atlas(creaturePictures.get(data.name)!, Object.values(own.frames)),
+          routines: Routines.of(data.name),
+          spawns: new Map(Object.entries(own.spawns).map(([a, d]) => [parseInt(a.slice(1), 16), d]))
+        })
+        : null
+      places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures }))
     }
     const start = places.get(world.start)!
     // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
@@ -104,6 +118,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const soundtrack = new Soundtrack(sounds)
     const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, input: engine.input, heroOnScreen })
     return { display, play, sounds }
+  }
+
+  /** Each place's creature frames. */
+  async creaturePictures (pictures: Pictures, data: CreaturesData): Promise<Map<string, IndexedSurface>> {
+    const names = Object.keys(data.places)
+    const surfaces = await Promise.all(names.map((n) => pictures.surface('data/creatures/' + n + '.png')))
+    return new Map(names.map((n, i) => [n, surfaces[i]]))
   }
 
   /** Each folder of places' pictures and maps, loaded once. */
