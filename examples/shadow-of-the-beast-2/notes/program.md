@@ -66,6 +66,14 @@ frame shown, from a trace of the game (`build/frames.py`):
   fall shows the frame he was in; landing shows the standing frame.
 - Ducking ($397C, on down, $355 set): 27 or 47 for 3 steps ($2D8), then 28 or 48 while down is held; let go
   ($39C6), 27 or 47 for 3 steps, then standing. No running meanwhile.
+- Ladders and ropes (tiles $88 to $8D, $88 to $8A their tops; $3C4 set while on one). Each frame ($3A22, unless
+  on one already or $3C6, set by letting go and cleared on landing) the tile just above the feet's, in the hero's
+  column ($2C2 + $A3 facing right, + $83 left), is looked at: a ladder (a top only with $2C6 at 15 or more) takes
+  him with the camera's x & 31 at 8 facing right or 24 left (frame 1 or 50); 2 to 7 or 9 to 16 short ($3C5) he
+  walks there by himself (not while $34C carries him). Up ($34D6) climbs 2 lines a step, not past a top with $2C6
+  under $1C; down ($3880) 2 a step while that tile is a ladder, else he lets go and falls. The frames step every 7
+  ($2D8) through $3726 (2 1 0 1) or $372E (51 50 49 50). Left or right with up jumps off that way ($3114), with
+  down lets go ($312C).
 - Fire ($433DC) uses the chosen item, by its type in $356 (1 the fist, about twenty others, each its own routine).
   The fist: frames 4 (right) and 7 (left) standing, 5 / 8 ducking, 6 / 9 jumping or falling, 10 / 11 on $3C4; four
   sprite pieces of the arm ($390 to $396, starting $95 $8D $8E $8F facing right, $83 $8B $8A $89 left) reach out 3

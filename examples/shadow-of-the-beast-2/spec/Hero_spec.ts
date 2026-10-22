@@ -173,4 +173,32 @@ describe('Hero', () => {
     expect(links[11].map((u) => 2 * u - 145)).toEqual([189, 173, 157, 147])
     expect(links[18].map((u) => 2 * u - 145)).toEqual([147, 143, 145, 147])
   })
+
+  // A ladder (0x8b) two tiles high in column 1, rows 1 and 2, its top (0x88) in row 0; ground below it in row 3
+  const LADDER = 0x8b
+  const TOP = 0x88
+  const withLadder = (): Ground => place([[0, 0, FLAT, 0], [TOP, LADDER, LADDER, FLAT], [0, 0, FLAT, 0]])
+
+  it('should walk to a ladder a few pixels short of its place, take hold, and climb it up to its top', () => {
+    // On the ground in row 3 (line 10 of its tile), 4 pixels short of the ladder's place
+    const h = hero(withLadder(), 36, 96 + 10)
+    steps(h, [], 4)
+    expect([h.x & 31, h.action]).toEqual([Hero.LADDER_AT.right, 'climb'])
+    expect(h.frame).toBe(1)
+    const y = h.y
+    steps(h, ['ArrowUp'], 10)
+    expect([h.y, h.action]).toEqual([y - 10 * Hero.CLIMB_SPEED, 'climb'])
+    // Up to the top piece (row 0) just above his feet, no higher than its line CLIMB_TOP
+    steps(h, ['ArrowUp'], 100)
+    expect(h.y >> 5).toBe(1)
+    expect(h.y & 31).toBeLessThan(Hero.CLIMB_TOP)
+    expect(h.y & 31).toBeGreaterThanOrEqual(Hero.CLIMB_TOP - Hero.CLIMB_SPEED)
+  })
+
+  it('should let go of a ladder with left or right and down, and fall', () => {
+    const h = hero(withLadder(), 40, 64 + 10)
+    h.begin('climb')
+    steps(h, ['ArrowLeft', 'ArrowDown'], 1)
+    expect([h.falling, h.facing, h.letGo]).toEqual([true, 'left', true])
+  })
 })

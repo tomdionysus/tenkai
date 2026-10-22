@@ -5,8 +5,11 @@ import type { Mace } from './Mace.ts'
 /** Which way the hero faces. */
 export type Facing = 'left' | 'right'
 
+/** How the hero swings the mace: standing, ducking, in the air, on a ladder. */
+export type Swing = 'stand' | 'duck' | 'air' | 'climb'
+
 /** What the hero is doing. */
-export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise'
+export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise' | 'climb'
 
 /**
  * Aarbron, the beast-man: where he stands in the world, which way he faces and what he is doing, and his picture:
@@ -23,6 +26,10 @@ export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise'
  *
  * Fire (pressed again for each) swings the mace: he stops where he is (going on with a jump or a fall, staying down
  * in a duck) until the swing ends, shown in a frame for standing, ducking or being in the air.
+ *
+ * A ladder or rope in his column, just above his feet, takes him when he is at its place in the tile (8 pixels in
+ * facing right, 24 facing left); a few pixels short of it he walks there by himself. On it, up and down climb (not
+ * past its top, and off its foot into a fall); left or right with up jumps off, with down lets go.
  *
  * Up jumps (up must be let go before the next): he rises JUMP_RISE lines a step for JUMP_STEPS steps, then by the
  * JUMP_TOP table, then falls, going on the way he was going when he jumped. Down ducks: he crouches, stays down while
@@ -56,13 +63,23 @@ export class Hero {
   /** Steps of crouching and of getting up */
   static readonly DUCK_STEPS = 3
   /** The frame shown swinging the mace, standing, ducking or in the air */
-  static readonly SWING_FRAMES: Record<'stand' | 'duck' | 'air', Record<Facing, number>> = {
+  static readonly SWING_FRAMES: Record<Swing, Record<Facing, number>> = {
     stand: { left: 7, right: 4 },
     duck: { left: 8, right: 5 },
-    air: { left: 9, right: 6 }
+    air: { left: 9, right: 6 },
+    climb: { left: 11, right: 10 }
   }
-  /** How much lower the mace is swung ducking */
-  static readonly DUCK_DROP = 13
+  /** How much lower the mace is swung ducking and climbing */
+  static readonly SWING_DROP: Record<Swing, number> = { stand: 0, duck: 13, air: 0, climb: 2 }
+  /** Where in a ladder's tile he takes hold of it for each facing, and how far short of it he walks there */
+  static readonly LADDER_AT: Record<Facing, number> = { right: 8, left: 24 }
+  static readonly LADDER_REACH = 6
+  /** Lines climbed a step; steps each climbing frame is shown; the top piece's line he climbs no higher than */
+  static readonly CLIMB_SPEED = 2
+  static readonly CLIMB_FRAME_STEPS = 7
+  static readonly CLIMB_TOP = 0x1c
+  /** The top pieces take him only with his feet this far down their tile */
+  static readonly LADDER_TOP_FEET = 15
   /** The sheet's frames for each action and facing (for a turn, the facing it turns to) */
   static readonly FRAMES: Record<HeroAction, Record<Facing, number[]>> = {
     stand: { left: [33], right: [13] },
@@ -73,14 +90,15 @@ export class Hero {
     turn: { left: [29, 30], right: [30, 29] },
     jump: { left: [53, 46], right: [52, 26] },
     duck: { left: [47, 48], right: [27, 28] },
-    rise: { left: [47], right: [27] }
+    rise: { left: [47], right: [27] },
+    climb: { left: [51, 50, 49, 50], right: [2, 1, 0, 1] }
   }
 
   declare sheet: IndexedSurface
   declare ground: Ground
   declare mace: Mace
   /** How he swings the mace now, or null when he does not */
-  declare swinging: 'stand' | 'duck' | 'air' | null
+  declare swinging: Swing | null
   /** Whether fire is still held from the last swing */
   declare fireHeld: boolean
   declare x: number
@@ -101,6 +119,10 @@ export class Hero {
   declare upHeld: boolean
   /** The frame shown as he falls (the one he was in when the fall began) */
   declare fallFrame: number
+  /** Whether he let go of a ladder and has not landed since (no ladder takes him meanwhile) */
+  declare letGo: boolean
+  /** The way he walks by himself to a ladder's place next step (0 none) */
+  declare nudge: number
 
   constructor ({ sheet, ground, mace, x, y }: { sheet: IndexedSurface, ground: Ground, mace: Mace, x: number, y: number }) {
     this.sheet = sheet
@@ -120,6 +142,8 @@ export class Hero {
     this.jumpDirection = 0
     this.upHeld = false
     this.fallFrame = Hero.FRAMES.stand.right[0]
+    this.letGo = false
+    this.nudge = 0
   }
 
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
@@ -136,7 +160,7 @@ export class Hero {
       this.move(input, held, up)
       if (fire && !this.fireHeld && this.action !== 'turn') {
         this.fireHeld = true
-        this.swinging = this.falling || this.action === 'jump' ? 'air' : this.action === 'duck' || this.action === 'rise' ? 'duck' : 'stand'
+        this.swinging = this.falling || this.action === 'jump' ? 'air' : this.action === 'duck' || this.action === 'rise' ? 'duck' : this.action === 'climb' ? 'climb' : 'stand'
         this.mace.swing(this.facing)
       }
     }
@@ -149,18 +173,24 @@ export class Hero {
       this.fall()
     } else if (this.action === 'jump') {
       this.jump()
-    } else {
+    } else if (this.action !== 'climb') {
       this.walk(0)
     }
     if (!this.mace.update(fire)) {
       this.swinging = null
       if (this.falling) this.fallFrame = Hero.FRAMES.jump[this.facing][1]
-      else if (this.action !== 'jump' && this.action !== 'duck') this.begin('stand')
+      else if (this.action !== 'jump' && this.action !== 'duck' && this.action !== 'climb') this.begin('stand')
     }
   }
 
   /** Move by what is held: run, turn, jump, duck, stand, or go on falling. */
   move (input: Input, held: number, up: boolean): void {
+    if (this.action === 'climb') {
+      this.climb(held, up, input.down('down'))
+      return
+    }
+    if (this.nudge && !held) held = this.nudge
+    this.nudge = 0
     if (this.falling) {
       this.carry(this.fallDirection)
       this.fall()
@@ -181,6 +211,63 @@ export class Hero {
     } else {
       this.act(held)
       this.walk(held)
+    }
+    if (this.action !== 'turn') this.ladder()
+  }
+
+  /** The tile just above his feet, in his column. */
+  get body (): number {
+    return this.ground.tile(this.x, (this.y >> 5) - 1)
+  }
+
+  /** Take hold of a ladder at his place, or walk to it when a few pixels short. */
+  ladder (): void {
+    if (this.letGo) return
+    const tile = this.body
+    if (!this.ground.isLadder(tile)) return
+    if (this.ground.isLadderTop(tile) && (this.y & 31) < Hero.LADDER_TOP_FEET) return
+    const short = Hero.LADDER_AT[this.facing] - (this.x & 31)
+    if (short === 0) {
+      this.falling = false
+      this.fallDirection = 0
+      this.jumpDirection = 0
+      this.begin('climb')
+      // Taking hold shows the cycle's second frame
+      this.steps = Hero.CLIMB_FRAME_STEPS
+    } else if (Math.abs(short) <= Hero.LADDER_REACH && !this.fallDirection && !this.jumpDirection) {
+      this.nudge = Math.sign(short)
+    }
+  }
+
+  /** One step on a ladder: up, down, off. */
+  climb (held: number, up: boolean, down: boolean): void {
+    const g = this.ground
+    if (held && (up || down)) {
+      this.facing = held < 0 ? 'left' : 'right'
+      if (up) {
+        this.upHeld = true
+        this.jumpDirection = held
+        this.begin('jump')
+        this.jump()
+      } else {
+        this.letGo = true
+        this.startFall(0)
+      }
+      return
+    }
+    if (up) {
+      const tile = this.body
+      if (g.isLadderTop(tile) && (this.y & 31) < Hero.CLIMB_TOP) return
+      this.y -= Hero.CLIMB_SPEED
+      this.steps++
+    } else if (down) {
+      if (!g.isLadder(this.body)) {
+        this.letGo = true
+        this.startFall(0)
+        return
+      }
+      this.y += Hero.CLIMB_SPEED
+      this.steps++
     }
   }
 
@@ -275,6 +362,7 @@ export class Hero {
   land (): void {
     this.falling = false
     this.fallDirection = 0
+    this.letGo = false
     this.begin('stand')
   }
 
@@ -318,6 +406,7 @@ export class Hero {
     const frames = Hero.FRAMES[this.action][this.facing]
     if (this.action === 'jump') return frames[this.steps <= Hero.JUMP_FIRST_STEPS ? 0 : 1]
     if (this.action === 'duck') return frames[this.steps < Hero.DUCK_STEPS ? 0 : 1]
+    if (this.action === 'climb') return frames[Math.floor(this.steps / Hero.CLIMB_FRAME_STEPS) % frames.length]
     const each = this.action === 'turn' ? Hero.TURN_FRAME_STEPS : Hero.RUN_FRAME_STEPS
     return frames[Math.floor(this.steps / each) % frames.length]
   }
@@ -328,7 +417,7 @@ export class Hero {
     const f = this.frame
     const left = this.x - cameraX - Hero.FEET_X
     const top = this.y - cameraY - (Hero.HEIGHT - 1)
-    if (this.swinging) this.mace.draw(frame, left, top + (this.swinging === 'duck' ? Hero.DUCK_DROP : 0), maceColours, clip)
+    if (this.swinging) this.mace.draw(frame, left, top + Hero.SWING_DROP[this.swinging], maceColours, clip)
     frame.blit(this.sheet, {
       sx: (f % Hero.SHEET_COLUMNS) * Hero.WIDTH,
       sy: Math.floor(f / Hero.SHEET_COLUMNS) * Hero.HEIGHT,
