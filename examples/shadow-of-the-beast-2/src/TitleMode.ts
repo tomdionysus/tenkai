@@ -71,7 +71,7 @@ export class TitleMode implements Mode {
   /** The colour the name and the head flash in */
   static readonly FLASH = 11
   /** Where the 320 wide screen is on the remake's */
-  static readonly AT = { x: -16, y: 0 }
+  static readonly AT = { x: 0, y: 0 }
 
   declare frame: IndexedSurface
   declare display: IndexedScene

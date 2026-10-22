@@ -55,7 +55,9 @@ export class PlayMode implements Mode {
   /** The map, a byte a tile, 32 to a column */
   static readonly MAP = 0x4d800
 
+  /** Play's window, and the screen it is shown in */
   declare frame: IndexedSurface
+  declare screen: IndexedSurface
   declare display: IndexedScene
   declare places: Map<string, Place>
   declare place: Place
@@ -80,8 +82,9 @@ export class PlayMode implements Mode {
   /** The text window and talking to people */
   declare talk: Talk
 
-  constructor ({ frame, display, places, place, hero, panel, text, talk, soundtrack, ram, arms, input, heroOnScreen }: {
+  constructor ({ screen, frame, display, places, place, hero, panel, text, talk, soundtrack, ram, arms, input, heroOnScreen }: {
     talk: Talk
+    screen: IndexedSurface
     frame: IndexedSurface
     display: IndexedScene
     places: Map<string, Place>
@@ -96,6 +99,7 @@ export class PlayMode implements Mode {
     heroOnScreen: { x: number, y: number }
   }) {
     this.frame = frame
+    this.screen = screen
     this.display = display
     this.places = places
     this.place = place
@@ -376,6 +380,9 @@ export class PlayMode implements Mode {
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items.map((n) => (n ? n - 1 : null)), this.chosen)
     this.text.draw(f, Copper.TEXT)
+    // Play's window in the middle of the screen, the border either side
+    this.screen.clear(0)
+    this.screen.blit(f, { dx: (this.screen.width - f.width) >> 1 })
     this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.object?.colours ?? null, this.arms.colours)
   }
 }

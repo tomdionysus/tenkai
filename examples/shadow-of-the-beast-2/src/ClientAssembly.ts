@@ -48,6 +48,8 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
   static readonly START = 0x2a8
   /** The message a new game shows ("THE LAND OF KARAMOON") */
   static readonly FIRST_MESSAGE = 0x26d8
+  /** Play's window's width */
+  static readonly PLAY_WIDTH = 288
   /** Where the play program is */
   static readonly PROGRAM = 0x256
   /** What a new game clears ($1D48), and the items' definitions it copies into the game's object table */
@@ -185,7 +187,9 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     }
     const start = places.get(world.start)!
     // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
+    // The screen (320 wide, the intro's and the pictures'), and play's window in it (288 wide)
     const frame = new IndexedSurface({ width: engine.width, height: engine.height })
+    const window = new IndexedSurface({ width: ClientAssembly.PLAY_WIDTH, height: engine.height })
     const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: start.copper.palette(start.copper.data.rows[0][1]) }))
     const font = ClientAssembly.font(fontData)
     const panel = new Panel({ layout, flask, icons: IndexedSheet.grid(icons, Panel.ICON_W, Panel.ICON_H), arrow })
@@ -246,7 +250,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           hurt: (damage) => { hero.hurt(damage) }
         }
       })
-      const game = new PlayMode({ frame, display, places, place: start, hero, panel, text, talk, soundtrack, ram, arms, input: engine.input, heroOnScreen })
+      const game = new PlayMode({ screen: frame, frame: window, display, places, place: start, hero, panel, text, talk, soundtrack, ram, arms, input: engine.input, heroOnScreen })
       play = game
       return game
     }

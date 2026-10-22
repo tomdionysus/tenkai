@@ -28,7 +28,7 @@ export class IntroMode implements Mode {
   static readonly SCREENS = [0x6c780, 0x763c0]
   /** The screen's row the play's window starts at, and the left of the intro's window against it */
   static readonly PLAY_TOP = 0x2c
-  static readonly LEFT = -16
+  static readonly LEFT = 0
   static readonly ROW_BYTES = 40
   /** The palette's colours */
   static readonly COLOURS = 32

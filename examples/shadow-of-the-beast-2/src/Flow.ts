@@ -17,12 +17,12 @@ export interface Picture {
 /**
  * The game from the title to the end: the title, a new game, the pictures shown while a place loads, the game over
  * and back to the title, the ending. Where each picture is on the screen is where the original's display window and
- * fetch put it against the play's: the 320 wide ones 16 pixels left of it (so 16 pixels of each side are outside
- * the remake's screen), the 256 by 160 ones 16 pixels in from its left and its top.
+ * fetch put it: the 320 wide ones across the whole screen (play's window is its middle 288), the 256 by 160 ones 32
+ * pixels in from its left and 16 down.
  */
 export class Flow {
-  static readonly WIDE_AT = { x: -16, y: 0 }
-  static readonly LOADING_AT = { x: 16, y: 16 }
+  static readonly WIDE_AT = { x: 0, y: 0 }
+  static readonly LOADING_AT = { x: 32, y: 16 }
   /** How long a picture stays while a place loads (the original's time reading the disk) */
   static readonly LOADING_FRAMES = 100
   /** The tune of the ending */

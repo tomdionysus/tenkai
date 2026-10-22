@@ -15,18 +15,18 @@
       align-items: center;
       justify-content: center;
     }
-    /* The Amiga's 288x208 window, scaled up with hard pixel edges */
+    /* The Amiga's screen as the game uses it, 320x208 (play's window the middle 288), scaled up with hard pixel edges */
     canvas.gamescreen {
       display: block;
-      height: min(100vh, 72vw);
+      height: min(100vh, 65vw);
       width: auto;
-      aspect-ratio: 288 / 208;
+      aspect-ratio: 320 / 208;
       image-rendering: pixelated;
     }
   </style>
 </head>
 <body>
-  <div id="game" width="288" height="208"></div>
+  <div id="game" width="320" height="208"></div>
   <script src="dist/main.js"></script>
 </body>
 </html>
