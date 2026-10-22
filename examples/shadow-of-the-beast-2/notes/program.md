@@ -43,6 +43,18 @@ Keys set the same bytes ($BB9 to $BBD).
 - Objects drawn as sprites are records (at $B1A and on): x (0), y (2), height (4), sprite data (12), attached
   (33). Their screen position is the world position less the camera's, written into the sprite's control words.
 
+## The hero's picture
+
+Aarbron is hardware sprites 0 and 1 side by side: 32 pixels wide, 51 lines, three colours (colours 17 to 19, which
+the copper sets for his band of the screen). His frames are in file 55 (loaded to $46FB4 in the first place), each
+a pair of sprites ($D0 bytes each: the two control words and 51 lines of two data words), $1A0 bytes a frame. The
+game keeps the frame's address (its low word) in $2D6 and the play loop puts it, and it plus $D0, into the copper's
+sprite pointers.
+
+The control code sets $2D6 by action: running right cycles 12 frames from $A6F4 to $BA74 (adding $1A0 a step),
+running left 12 from $8674 to $99F4; standing, turning, ducking, jumping and punching set other frames, fixed or
+from tables.
+
 ## The map and what stops the hero
 
 The hero's control reads the map's tile numbers directly: tiles $B8 to $C0, for example, block him at the screen's
