@@ -22,6 +22,19 @@
 //                                sprite each, 16 wide, colour numbers 1 to 3; { frames: { <address>: { x, y, w, h } } }
 //   data/start.bin               the play's starting variables, put at $2A8 by a new game (file 53, as tools/files.py
 //                                unpacks it into build/files/): the hero's energy, the panel's slots, the camera
+//   data/objects/<place>.json    the place's things as the game spawns them, in decimal, named (tools/thing-names.ts):
+//                                { entries, game, started, priorities }
+//     entries  [{ name, kill, triggers, x, y, height, damage, guard, item, pickup, remove, removeAt, colours, legacy }]:
+//              the place's table; each spawns when the camera's x is a trigger's and its y within its range (both
+//              ends included), unless its kill flag (the place's) is set; guard is the weapon that cannot hit it (-1
+//              none); item is its item number (pickup true) or its energy; colours are 29, 30, 31, 20, 24, 28 as
+//              [r, g, b]; legacy the addresses of its script, its frame and its death script
+//     game     the same for the place's part of the game's own table (the items lying about, named by item), whose
+//              kill flags are the game's by entry number
+//     started  { <name>: { entry, ...a definition } }: the definitions the place's creatures start, by the names in
+//              data/creatures/<place>.json (entry is the game's entry number it counts as)
+//   data/items.json              { items: [{ number, name, frame, colours }] }: the items' definitions (what an item
+//                                put down looks like: its frame's address, its colours)
 //   data/objects.json            { commands, common, places }:
 //     commands   { <code>: [name, args] }: the object's script language, as data/creatures.json's
 //     common     [first, end): the memory in common.bin
@@ -47,6 +60,7 @@ import path from 'path'
 import zlib from 'zlib'
 import PNG from '../../../lib/PNG.ts'
 import { Memory } from './memory.ts'
+import { ITEM_NAMES, NAMES } from './thing-names.ts'
 
 const GAME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const DATA = path.join(GAME, 'data')
@@ -274,6 +288,64 @@ function missiles (m: Memory): void {
   fs.writeFileSync(path.join(DATA, 'missiles.json'), JSON.stringify({ frames }))
 }
 
+/** A 12-bit colour as [r, g, b] of 0 to 15. */
+const rgb = (c: number): number[] => [(c >> 8) & 15, (c >> 4) & 15, c & 15]
+/** A word as a signed number. */
+const signed = (v: number): number => (v << 16) >> 16
+
+/** The items' definitions ($44B80, $12 bytes each: the frame, the item word, the colours), by number. */
+const ITEMS = 0x44b80
+const ITEM_BYTES = 0x12
+const ITEM_COUNT = 20
+
+/** A thing's definition as a table entry holds it from its +$E, or a creature's command object from its +2: where
+ * it is, its height, the damage it does, the weapon that cannot hit it (-1 none), its item or its energy, whether
+ * it is picked up, where it is removed, its colours (29, 30, 31, 20, 24, 28), and the addresses its scripts run at. */
+function definition (m: Memory, d: number): unknown {
+  return {
+    x: signed(m.w(d)),
+    y: signed(m.w(d + 2)),
+    height: m.w(d + 4),
+    damage: m.b(d + 6),
+    guard: m.sb(d + 7),
+    item: m.b(d + 0x14),
+    pickup: m.b(d + 0x15) !== 0,
+    remove: [{ x: m.w(d + 0x18), y: [m.w(d + 0x1a), m.w(d + 0x1c)] }, { x: m.w(d + 0x1e), y: [m.w(d + 0x20), m.w(d + 0x22)] }],
+    removeAt: m.w(d + 0x24),
+    colours: [0, 1, 2, 3, 4, 5].map((i) => rgb(m.w(d + 0x26 + i * 2))),
+    legacy: { script: m.l(d + 8), frame: m.l(d + 0xc), death: m.l(d + 0x10) }
+  }
+}
+
+/** A table's entries, named: its kill flag's number, its camera triggers, and its definition. */
+function named (m: Memory, table: number, count: number, names: Record<number, string>, placeholder: (k: number, kill: number) => string): unknown[] {
+  return Array.from({ length: count }, (_, k) => {
+    const e = table + k * ENTRY
+    const kill = m.w(e)
+    return {
+      name: names[k] ?? placeholder(k, kill),
+      kill,
+      triggers: [{ x: m.w(e + 2), y: [signed(m.w(e + 4)), signed(m.w(e + 6))] }, { x: m.w(e + 8), y: [signed(m.w(e + 0xa)), signed(m.w(e + 0xc))] }],
+      ...(definition(m, e + 0xe) as object)
+    }
+  })
+}
+
+/** The definitions the place's creatures start, by their names in data/creatures/<place>.json. */
+function startedNamed (m: Memory, things: Record<string, number>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [name, d] of Object.entries(things)) out[name] = { entry: m.w(d), ...(definition(m, d + 2) as object) }
+  return out
+}
+
+/** The items by number: their names, frames (addresses) and colours. */
+function items (m: Memory): unknown[] {
+  return Array.from({ length: ITEM_COUNT }, (_, i) => {
+    const a = ITEMS + i * ITEM_BYTES
+    return { number: i + 1, name: ITEM_NAMES[i + 1] ?? 'item-' + (i + 1), frame: m.l(a), colours: [0, 1, 2, 3, 4, 5].map((k) => rgb(m.w(a + 6 + k * 2))) }
+  })
+}
+
 function main (): void {
   const out: { commands: Record<string, [string, string]>, common: [number, number], places: Record<string, unknown> } = {
     commands: Object.fromEntries(Object.entries(COMMANDS).map(([k, v]) => ['$' + Number(k).toString(16), v])),
@@ -293,6 +365,15 @@ function main (): void {
     const { png, places } = pack(m, shown)
     fs.writeFileSync(path.join(DATA, 'objects', place + '.png'), png)
     out.places[place] = { table, count, flags: m.w(OBJECT_FLAGS), game, routines, priorities: PRIORITIES.map((a) => m.w(a)), frames: places, heights }
+    const things = (JSON.parse(fs.readFileSync(path.join(DATA, 'creatures', place + '.json'), 'utf8')) as { things: Record<string, number> }).things
+    const first = (game[0] - 0x44680) / ENTRY + 1
+    fs.writeFileSync(path.join(DATA, 'objects', place + '.json'), JSON.stringify({
+      entries: named(m, table, count, NAMES[place]?.entries ?? {}, (k) => 'thing-' + k),
+      game: named(m, game[0], game[1], {}, (k) => ITEM_NAMES[first + k] ?? 'item-' + (first + k)),
+      started: startedNamed(m, things),
+      priorities: PRIORITIES.map((a) => m.w(a))
+    }))
+    if (place === 'karamoon') fs.writeFileSync(path.join(DATA, 'items.json'), JSON.stringify({ items: items(m) }))
     console.log(place + ': table $' + table.toString(16) + ', ' + count + ' entries, ' + shown.length + ' frames, routines ' + routines.map((r) => '$' + r.toString(16)).join(' '))
   }
   fs.writeFileSync(path.join(DATA, 'objects', 'common.bin'), common!)
