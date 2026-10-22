@@ -1,7 +1,7 @@
 // The one composition root: given the engine and the page, it loads the data, builds every part and says who is
 // given what. Nothing here decides anything.
 
-import { Assembly, IndexedFont, IndexedScene, IndexedSheet, IndexedSurface } from '../../../index.ts'
+import { Assembly, IndexedFont, IndexedScene, IndexedSheet, IndexedSurface, SoundManager } from '../../../index.ts'
 import type { AssemblyParts } from '../../../lib/Assembly.ts'
 import type GameClient from '../../../lib/GameClient.ts'
 import type Page from '../../../lib/Page.ts'
@@ -16,14 +16,17 @@ import { Landscape } from './Landscape.ts'
 import { Mace } from './Mace.ts'
 import { Panel } from './Panel.ts'
 import { Place } from './Place.ts'
+import { Sounds } from './Sounds.ts'
+import { Soundtrack } from './Soundtrack.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, FontData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData } from './types.ts'
+import type { AtlasData, FontData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
   display: IndexedScene
   play: PlayMode
+  sounds: Sounds
 }
 
 export class ClientAssembly extends Assembly<GameClient, BeastParts> {
@@ -49,8 +52,9 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const [world, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
+    const [world, soundsData, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
       page.json('data/places.json') as Promise<PlacesData>,
+      page.json('data/sound/sounds.json') as Promise<SoundsData>,
       pictures.surface('data/hero.png'),
       pictures.surface('data/death.png'),
       page.json('data/panel/panel.json') as Promise<PanelData>,
@@ -93,8 +97,11 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
     const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
     if (start.data.facing) hero.facing = start.data.facing
-    const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, input: engine.input, heroOnScreen })
-    return { display, play }
+    // The sound, through the audio the start screen unlocked
+    const sounds = new Sounds({ manager: new SoundManager({ base: 'data/sound/', context: engine.audioContext ?? undefined }), data: soundsData })
+    const soundtrack = new Soundtrack(sounds)
+    const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, input: engine.input, heroOnScreen })
+    return { display, play, sounds }
   }
 
   /** Each folder of places' pictures and maps, loaded once. */

@@ -112,3 +112,20 @@ export interface PlacesData {
   places: PlaceData[]
   start: string
 }
+
+/** A stretch of a sound to loop, in sample frames: [start, end). */
+export interface LoopData {
+  start: number
+  end: number
+}
+
+/**
+ * The game's sound (data/sound/sounds.json), rendered from the original's players: the sample rate; each tune's file
+ * (under data/sound/), length and loop (null: played once); each effect's file, length, the Paula channels it is
+ * played on and its loop.
+ */
+export interface SoundsData {
+  rate: number
+  music: Record<string, { file: string, samples: number, loop: LoopData | null }>
+  effects: Record<string, { file: string, samples: number, number: number, channels: number[], loop: LoopData | null }>
+}

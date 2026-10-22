@@ -5,6 +5,7 @@ import { Copper } from './Copper.ts'
 import type { Hero } from './Hero.ts'
 import type { Panel } from './Panel.ts'
 import type { Place } from './Place.ts'
+import type { Soundtrack } from './Soundtrack.ts'
 import type { TextStrip } from './TextStrip.ts'
 import type { ExitData } from './types.ts'
 
@@ -20,6 +21,7 @@ export class PlayMode implements Mode {
   declare hero: Hero
   declare panel: Panel
   declare text: TextStrip
+  declare soundtrack: Soundtrack
   /** What each of the four slots holds (an icon number, or null), and the chosen slot */
   declare items: Array<number | null>
   declare chosen: number
@@ -29,7 +31,7 @@ export class PlayMode implements Mode {
   declare cameraX: number
   declare cameraY: number
 
-  constructor ({ frame, display, places, place, hero, panel, text, input, heroOnScreen }: {
+  constructor ({ frame, display, places, place, hero, panel, text, soundtrack, input, heroOnScreen }: {
     frame: IndexedSurface
     display: IndexedScene
     places: Map<string, Place>
@@ -37,6 +39,7 @@ export class PlayMode implements Mode {
     hero: Hero
     panel: Panel
     text: TextStrip
+    soundtrack: Soundtrack
     input: Input
     heroOnScreen: { x: number, y: number }
   }) {
@@ -47,6 +50,7 @@ export class PlayMode implements Mode {
     this.hero = hero
     this.panel = panel
     this.text = text
+    this.soundtrack = soundtrack
     this.items = [null, null, null, null]
     this.chosen = 0
     this.input = input
@@ -56,11 +60,17 @@ export class PlayMode implements Mode {
     this.follow()
   }
 
+  /** Play begins: the place's tune. */
+  enter (): void {
+    this.soundtrack.arrive(this.place)
+  }
+
   update (dt: number): void {
     this.hero.update(this.input)
     this.follow()
     const exit = this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
     if (exit) this.leave(exit)
+    this.soundtrack.step(this.place, this.place.camera(this.cameraX, this.cameraY))
     this.text.update()
     this.compose()
   }
@@ -86,6 +96,7 @@ export class PlayMode implements Mode {
       this.hero.place(this.hero.x + arrive.dx, this.hero.y + arrive.dy)
     }
     this.arrive(to)
+    if (arrive !== 'continuous') this.soundtrack.arrive(to)
   }
 
   /** Be in a place: its ground under the hero. */
