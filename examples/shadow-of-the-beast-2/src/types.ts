@@ -53,3 +53,11 @@ export interface FontData {
   height: number
   glyphs: number[][]
 }
+
+/** Pictures cut from one sheet (data/<name>.json beside data/<name>.png): each frame's rectangle, and the frames
+ * facing each way. */
+export interface AtlasData {
+  frames: Array<{ x: number, y: number, w: number, h: number }>
+  right: number[]
+  left: number[]
+}

@@ -20,6 +20,8 @@ through the copper's palettes): the foreground's tiles 0 to 7 (playfield 1), the
     data/panel/arrow.png            the arrow under the chosen item, 16 x 6 (sprite colours 1 to 3)
     data/panel/panel.json           { flask, slots, arrow, text }: where each is on the screen, and the text's colours
     data/font.json                  { first, height, glyphs }: the text strip's font, each glyph its rows of bits
+    data/mace.png, data/mace.json   the hero's mace (file 59): the spiked ball and three links of its chain facing
+                                    right, then left, 16 wide, side by side; { frames: [{ x, y, w, h }], right, left }
 
 The screen's colours come from the game's memory in play in the place (`dump`, a chip memory dump written by the
 kit), since the tables the place copies into the copper are in files that unpack themselves when run.
@@ -70,6 +72,11 @@ SCREEN_ROWS = 208
 # slots' and the arrow's sprites (the tail of file 55, from $4D694 where it is loaded at $46FB4), the font (file 58)
 FLASK, ICONS, HERO_AT, SLOTS_AT, FONT = 56, 60, 0x46fb4, 0x4d694, 58
 FLASK_H, ICON_W, ICON_H, SLOT_BYTES = 41, 16, 20, 0x54
+# The mace (file 59, loaded at $42000): the ball (18 lines) and three links (4 lines), sprite blocks with their
+# control words, facing right from $42000 and left from $42088
+MACE, MACE_AT = 59, 0x42000
+MACE_PIECES = {'right': [(0x42000, 18), (0x4204c, 4), (0x42060, 4), (0x42074, 4)],
+              'left': [(0x42088, 18), (0x420d4, 4), (0x420e8, 4), (0x420fc, 4)]}
 # The text strip: its colours by line ($2DA4: seven at a time from an offset that slides along it to fade)
 TEXT_COLOURS, TEXT_COLOURS_N = 0x2da4, 14
 # The tiles that are ground (the game works out heights for these 56)
@@ -182,6 +189,19 @@ def panel(mem):
     return flask, icons, arrow, layout
 
 
+def mace():
+    """The mace's pieces side by side, and their atlas: (rows, { frames, right, left })."""
+    data = unpacked(MACE)
+    pieces, frames, ways = [], [], {}
+    for way, blocks in MACE_PIECES.items():
+        ways[way] = []
+        for at, h in blocks:
+            ways[way].append(len(frames))
+            frames.append({'x': len(frames) * 16, 'y': 0, 'w': 16, 'h': h})
+            pieces.append(decode_sprite(data, h, at - MACE_AT))
+    return side_by_side(pieces), dict(frames=frames, **ways)
+
+
 def font():
     """The text strip's font: characters from $20 on, 8 x 7, each glyph its rows of bits."""
     data = unpacked(FONT)
@@ -240,6 +260,9 @@ def main():
     write_rows(os.path.join(folder, 'arrow.png'), arrow, sprite_colours)
     json.dump(layout, open(os.path.join(folder, 'panel.json'), 'w'), separators=(',', ':'))
     json.dump(font(), open(os.path.join(DATA, 'font.json'), 'w'), separators=(',', ':'))
+    rows, atlas = mace()
+    write_rows(os.path.join(DATA, 'mace.png'), rows, [0x000, 0x221, 0x333, 0x555])
+    json.dump(atlas, open(os.path.join(DATA, 'mace.json'), 'w'), separators=(',', ':'))
     print('panel: %d icons; font: %d glyphs' % (len(icons[0]) // ICON_W, len(font()['glyphs'])))
     w, h, pixels = hero_sheet(unpacked(HERO['file']), HERO)
     palette = [0] * 16 + HERO['colours']

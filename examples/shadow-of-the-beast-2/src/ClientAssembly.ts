@@ -13,10 +13,11 @@ import { Foreground } from './Foreground.ts'
 import { Ground } from './Ground.ts'
 import { Hero } from './Hero.ts'
 import { Landscape } from './Landscape.ts'
+import { Mace } from './Mace.ts'
 import { Panel } from './Panel.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { FontData, GroundData, MapData, PanelData, ScreenData } from './types.ts'
+import type { AtlasData, FontData, GroundData, MapData, PanelData, ScreenData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -48,7 +49,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const page = this.site
     const pictures = new Pictures(page)
     const place = 'data/places/karamoon/'
-    const [tiles, map, groundData, screen, landscapePicture, heroSheet, layout, fontData, flask, icons, arrow] = await Promise.all([
+    const [tiles, map, groundData, screen, landscapePicture, heroSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
       pictures.surface(place + 'tiles.png'),
       page.json(place + 'map.json') as Promise<MapData>,
       page.json(place + 'ground.json') as Promise<GroundData>,
@@ -59,7 +60,9 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       page.json('data/font.json') as Promise<FontData>,
       pictures.surface('data/panel/flask.png'),
       pictures.surface('data/panel/items.png'),
-      pictures.surface('data/panel/arrow.png')
+      pictures.surface('data/panel/arrow.png'),
+      pictures.surface('data/mace.png'),
+      page.json('data/mace.json') as Promise<AtlasData>
     ])
     // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
     const frame = new IndexedSurface({ width: engine.width, height: engine.height })
@@ -75,7 +78,8 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: 144, y: 128 }
     // Where the original has him at the start of play: in map column 171 and row 12, 26 pixels across and 30 down
-    const hero = new Hero({ sheet: heroSheet, ground, x: 171 * 32 + 26, y: 12 * 32 + 30 })
+    const mace = new Mace({ sheet: IndexedSheet.atlas(macePicture, maceAtlas.frames), pieces: { right: maceAtlas.right, left: maceAtlas.left } })
+    const hero = new Hero({ sheet: heroSheet, ground, mace, x: 171 * 32 + 26, y: 12 * 32 + 30 })
     const play = new PlayMode({ frame, display, copper, landscape, foreground, hero, panel, text, input: engine.input, heroOnScreen, heroBehind: screen.heroBehind })
     return { display, play }
   }

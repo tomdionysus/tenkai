@@ -1,5 +1,6 @@
 import type { IndexedScene, IndexedSurface, Input } from '../../../index.ts'
 import type { Mode } from '../../../lib/GameEngine.ts'
+import { Colours } from './Colours.ts'
 import { Copper } from './Copper.ts'
 import type { Foreground } from './Foreground.ts'
 import type { Hero } from './Hero.ts'
@@ -76,10 +77,12 @@ export class PlayMode implements Mode {
     const [from, to] = this.heroBehind
     f.clear(0)
     this.landscape.draw(f, this.cameraX)
-    this.hero.draw(f, this.cameraX, this.cameraY)
+    // The mace is on the second and third pairs of sprites
+    const mace = Colours.SPRITE_PAIRS.slice(1, 3)
+    this.hero.draw(f, this.cameraX, this.cameraY, mace)
     this.foreground.draw(f, this.cameraX, this.cameraY)
-    this.hero.draw(f, this.cameraX, this.cameraY, { x: 0, y: 0, width: f.width, height: from })
-    this.hero.draw(f, this.cameraX, this.cameraY, { x: 0, y: to, width: f.width, height: f.height - to })
+    this.hero.draw(f, this.cameraX, this.cameraY, mace, { x: 0, y: 0, width: f.width, height: from })
+    this.hero.draw(f, this.cameraX, this.cameraY, mace, { x: 0, y: to, width: f.width, height: f.height - to })
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items, this.chosen)
     this.text.draw(f, Copper.TEXT)

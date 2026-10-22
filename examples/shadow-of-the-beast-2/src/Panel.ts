@@ -1,4 +1,5 @@
 import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
+import { Colours } from './Colours.ts'
 import type { PanelData } from './types.ts'
 
 /**
@@ -15,9 +16,6 @@ export class Panel {
   /** An item's icon */
   static readonly ICON_W = 16
   static readonly ICON_H = 20
-  /** The colours each sprite pair shows colours 1 to 3 in: the first pair carries the flask, the arrow and the
-   * first two slots, the second pair the last two */
-  static readonly PAIR_COLOURS = [[0, 17, 18, 19], [0, 21, 22, 23]]
 
   declare layout: PanelData
   declare flask: IndexedSurface
@@ -39,7 +37,8 @@ export class Panel {
   /** Draw the panel for the hero's energy, the items in the slots (icon numbers, null for none) and the chosen
    * slot. */
   draw (frame: IndexedSurface, energy: number, items: Array<number | null>, chosen: number): void {
-    const [first, second] = Panel.PAIR_COLOURS
+    // The first pair of sprites carries the flask, the arrow and the first two slots, the second the last two
+    const [first, second] = Colours.SPRITE_PAIRS
     const { flask, slots, arrow } = this.layout
     const emptied = Math.min(Panel.FLASK_H, Panel.emptied(energy))
     frame.blit(this.flask, { sx: Panel.FLASK_W, w: Panel.FLASK_W, h: emptied, dx: flask.x, dy: flask.y, key: 0, map: first })

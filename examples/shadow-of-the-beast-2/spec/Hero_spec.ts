@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { IndexedSurface, Input } from '../../../index.ts'
+import { IndexedSheet, IndexedSurface, Input } from '../../../index.ts'
 import { Foreground } from '../src/Foreground.ts'
 import { Ground } from '../src/Ground.ts'
 import { Hero } from '../src/Hero.ts'
+import { Mace } from '../src/Mace.ts'
 
 const input = (held: string[]): Input => {
-  const i = new Input({ target: null, bindings: { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'] } })
+  const i = new Input({ target: null, bindings: { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], fire: ['Space'] } })
   for (const code of held) i.keyDown({ code })
   i.beginStep()
   return i
@@ -28,7 +29,7 @@ const place = (columns: number[][]): Ground => {
   return new Ground({ foreground, data: { first: 0x90, heights } })
 }
 const hero = (ground: Ground, x: number, y: number): Hero =>
-  new Hero({ sheet: new IndexedSurface({ width: 8, height: 8 }), ground, x, y })
+  new Hero({ sheet: new IndexedSurface({ width: 8, height: 8 }), ground, mace: new Mace({ sheet: new IndexedSheet(), pieces: { right: [0, 1, 2, 3], left: [4, 5, 6, 7] } }), x, y })
 const steps = (h: Hero, held: string[], n: number): void => {
   const i = input(held)
   for (let s = 0; s < n; s++) h.update(i)
@@ -140,5 +141,36 @@ describe('Hero', () => {
     expect(frames.slice(0, 5)).toEqual([47, 47, 47, 48, 48])
     expect(frames.slice(28, 33)).toEqual([48, 47, 47, 47, 33])
     expect(h.x).toBe(100)
+  })
+
+  it('should swing the mace as the original does: out while fire is held, to its length, back, not moving meanwhile', () => {
+    const h = hero(flat(), 100, 74)
+    const balls = []
+    const frames = []
+    for (let i = 0; i < 22; i++) {
+      h.update(input(['Space', 'ArrowRight']))
+      balls.push(h.swinging ? Mace.START.right[0] + h.mace.out[0] : 0)
+      frames.push(h.frame)
+    }
+    // The ball's places (in the original's 2-pixel steps), from the trace of the original: out 3 a step to $B0, back
+    expect(balls.slice(0, 21)).toEqual([0x95, 0x98, 0x9b, 0x9e, 0xa1, 0xa4, 0xa7, 0xaa, 0xad, 0xb0, 0xad, 0xaa, 0xa7, 0xa4, 0xa1, 0x9e, 0x9b, 0x98, 0x95, 0x92, 0])
+    expect(frames.slice(0, 20)).toEqual(new Array(20).fill(4))
+    // He moved only in the step fire was pressed, stood the step the swing ended, and ran on after it
+    expect([frames[20], h.x]).toEqual([13, 100 + 2 + 2])
+  })
+
+  it('should follow the ball with the links as the original does', () => {
+    const mace = new Mace({ sheet: new IndexedSheet(), pieces: { right: [0, 1, 2, 3], left: [4, 5, 6, 7] } })
+    mace.swing('right')
+    const links = []
+    for (let i = 0; i < 19; i++) {
+      mace.update(true)
+      links.push(mace.out.map((o, k) => Mace.START.right[k] + o))
+    }
+    // Screen x in the original's trace is 2 * step - 145: links at 143 139 141 first, 191 175 159 at full length
+    expect(links[0].map((u) => 2 * u - 145)).toEqual([159, 143, 139, 141])
+    expect(links[8].map((u) => 2 * u - 145)).toEqual([207, 191, 175, 159])
+    expect(links[11].map((u) => 2 * u - 145)).toEqual([189, 173, 157, 147])
+    expect(links[18].map((u) => 2 * u - 145)).toEqual([147, 143, 145, 147])
   })
 })
