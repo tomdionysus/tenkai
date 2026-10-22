@@ -27,7 +27,7 @@ Twelve slots of $7A bytes from $466. A slot is free when its x is 0.
 | +$22, +$72 | further scripts set by the commands talk and special |
 | +$54, +$58 | the return addresses of gosubB and gosubA |
 | +$5C, +$5E | the counters B and A (count, wait, loop) |
-| +$60 | its kill flag's number: the flag at $B5C + n is set when it is killed, and a creature whose flag is set is not spawned again |
+| +$60 | its kill flag's number: the place's flag n is set when it is killed, and a creature whose flag is set is not spawned again |
 | +$62, +$6A | a camera x and y range ($6A lo, $6C hi) where it is removed; +$64, +$6E a second |
 | +$66 | removed when its x is this |
 | +$68 | set: it follows the ground (as the hero does, from its frame's foot) |
@@ -35,9 +35,22 @@ Twelve slots of $7A bytes from $466. A slot is free when its x is 0.
 
 ## Groups: spawning by the camera ($5B04, at the end of each frame)
 
-Each place's set-up patches the spawner with its table's address (the `lea` at $5B04: $AC00 Karamoon, $AA00 the
-crags, $A300 Barloom's, $A800 the goblins' caves, $AC00 the plains, $D0D2 the lake, $E036 the keep) and its count
-less one (the `moveq` at $5B0A). The table is a chain of groups:
+Each place's set-up ($251A, from the table at $4626) patches the spawner with its table's address (the `lea` at $5B04),
+its count less one (the `moveq` at $5B0A), the length of a group's header it steps by (the `moveq` at $5B0E) and
+its kill flags' address (the `lea`s at $5B78, $60E6 and $620C: the spawner, the command spawn, the commands kill
+and killed); `data/creatures.json` has them as `table`, `count`, `header` and `killed`:
+
+| Place | Table | Groups | Header | Kill flags |
+|---|---|---|---|---|
+| Karamoon | $AC00 | 8 | $1E | $B5C |
+| the goblins' caves | $A800 | 7 | $1E | $B6A |
+| the crags, the hall | $AA00 | 11 | $1E | $B74 |
+| Barloom's | $A300 | 13 | $1E | $B7C |
+| the plains, their east, the pit | $AC00 | 7 | $1E | $B86 |
+| the lake | $D0D2 | 2 | $1E | $B8B |
+| the keep | $E036 | 1 | $20 | $B8C |
+
+The table is a chain of groups:
 
 | Offset | What |
 |---|---|
@@ -48,11 +61,12 @@ less one (the `moveq` at $5B0A). The table is a chain of groups:
 | +$12 | playfield 2's colours 10 to 15, copied into the copper when the group spawns ($5BE8; with $2C8 negative one more word first, for colour 9) |
 | +$1E | n creatures of $3C bytes |
 
-The next group follows at +$1E + n x $3C. The search ends at the first group with a trigger at the camera's x: with
+The next group follows at the header's length + n x $3C. The search ends at the first group with a trigger at the camera's x: with
 the camera's y in that trigger's range the group spawns, otherwise none does ($5B18 to $5B42). With $2C8 negative (the
 pit, the keep) each group has a seventh colour (colour 9 first) and its creatures' definitions start at +$20 ($5B6C);
-the pit's beast (group 6 of the plains' table) is only read right this way. A creature goes into its slot only when the slot is free and its kill
-flag is clear. A creature's 60 bytes:
+the pit's beast (group 6 of the plains' table) is only read right this way. A creature goes into its slot only when
+the slot is free and its kill flag is clear. When any went in, the group's colours go into both copper lists (colours
+10 to 15 at $C78 and $1030, a word every 4 bytes; colour 9 at $D14 and $10CC). A creature's 60 bytes:
 
 | Offset | Goes to the slot's | What |
 |---|---|---|
@@ -153,9 +167,9 @@ flags, the sprite object at $B1A, the tune ($BC0), the map at $4D800 and the gro
 Checking: `build/helpers/ctrace.py` traces the original from a place's state, `build/helpers/rtrace.ts` makes the
 same walk's input and a frames-tool script putting the remake there with the state's slots, walls, kill flags and
 random numbers, `build/helpers/rrun.sh` runs it and compares (`compare.ts`), and `build/helpers/replay.ts` runs the
-remake's creatures and sprite object alone in Node on the camera the original's trace recorded (with the original's
-spawner and the command object, and the hero's frames in the air or on a ladder given), putting back what differs
-with "sync" to look further. A dead hero stops the original's creatures ($26FA runs $4D4A instead of the frame), so
+remake's creatures and sprite object alone in Node on the camera the original's trace recorded (the object first, as
+the original's frame runs $6A70 before $5B04; the hero's frames in the air or on a ladder given; KILL=<frame> strikes
+slot SLOT, 1 by default, with item 16 from that frame on), putting back what differs with "sync" to look further. A dead hero stops the original's creatures ($26FA runs $4D4A instead of the frame), so
 a trace ends there.
 
 ### The lake (3 routines)
@@ -175,11 +189,11 @@ made with the fist, $356 = 1, and heals the foe with anything else), the felled 
 creature of the east ($C500, $C5A0) and its falling pieces ($C734, $C83A, $C8B0, $C8C8), the wall at $3994 ($BDAA).
 In the pit the beast (Zelek, group 6 read with $2C8 negative): $B36E bobs it and walks it (hit only with item $10 in
 hand), $B478 and $B4B4 breathe fire with no sprite object out, $B5C8 sets playfield 2's colours in the copper at its
-death, $B5F8 sets $458 (beaten). Checked: walking right from place-p6 (the slots matched; the thrown objects come
-from the command object, not yet run by `Creatures.ts`; in the replay with it the foe's choices follow the object's
-life), walking left through the plains' wrap to the creature of the east (13 of 900 frames differ, all the hero's
-touch or the water), walking right in the pit 1000 frames (every slot matched every frame; the energy differs by a frame's hurt
-timing), and walking right 1300 frames from place-p6e through the jumpers and the swarm: the creatures alone match
+death, $B5F8 sets $458 (beaten). Checked: walking right from place-p6 (the creatures, the thrown objects the command object
+starts and the hero's energy match every frame until he dies at frame 313),
+walking left through the plains' wrap to the creature of the east (13 of 900 frames differ, all the hero's
+touch or the water), walking right in the pit 1000 frames (every slot and the energy, the beast's fire hurting him too, match
+every frame until he dies at 862; struck to death in the replay, the beast reaches $B5C8 and $B5F8), and walking right 1300 frames from place-p6e through the jumpers and the swarm: the creatures alone match
 every frame, energy too, and the remake in the browser matches every frame it ran (1088).
 
 ### The crags and the hall (47 routines, and the object's $D34E)

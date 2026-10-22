@@ -29,10 +29,11 @@ const OBJECT_DOWN = 0x443
 const OBJECT_X = 0xb1a
 const OBJECT_Y = 0xb1c
 const OBJECT_SCRIPT = 0xb22
-/** Kill flags 27 and 28; the sprite object's place-table flag 8 */
+/** Kill flags 27 and 28 (counted from $B5C; the crags' own are from $B74); flag 1 of the crags' object entries
+ * (theirs from $B94) */
 const KILLED_27 = 0xb77
 const KILLED_28 = 0xb78
-const OBJECT_FLAG_8 = 0xb95
+const OBJECT_FLAG_1 = 0xb95
 /** The tune playing (the music player is asked for it at $F3C6) */
 const TUNE = 0xbc0
 /** The hero's second colour in the two copper lists */
@@ -307,7 +308,7 @@ export class CragsRoutines {
       }
       clearLadder(world.setMap)
       ram.setL(OBJECT_SCRIPT, 0xd37a)
-      ram.setB(OBJECT_FLAG_8, 1)
+      ram.setB(OBJECT_FLAG_1, 1)
       c.pc = 0xc8a8
       if (!ram.b(ON_LADDER)) return
       ram.setB(FALLING, 1)

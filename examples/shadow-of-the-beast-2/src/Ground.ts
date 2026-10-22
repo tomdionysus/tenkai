@@ -19,6 +19,9 @@ export class Ground {
   /** The ladders' and ropes' tiles, first to last; the first three are their tops */
   static readonly LADDER = [0x88, 0x8d]
   static readonly LADDER_TOP = 0x8a
+  /** Where the original keeps the ground's heights: 16 bytes a ground tile, from the tile HEIGHTS_FIRST on */
+  static readonly HEIGHTS = 0x5125c
+  static readonly HEIGHTS_FIRST = 0x90
 
   declare foreground: Foreground
   declare data: GroundData
@@ -51,6 +54,14 @@ export class Ground {
   /** The height of the ground at world pixel x in a ground tile: lines from the tile's top, NONE for none. */
   height (tile: number, x: number): number {
     return this.data.heights[tile - this.data.first][(x & 31) >> 1]
+  }
+
+  /** Change a height of the ground, by its address in the original's table of heights (the creatures' routines lay
+   * and open bridges and floors so). */
+  setHeight (address: number, height: number): void {
+    const at = address - Ground.HEIGHTS
+    const heights = this.data.heights[(at >> 4) + Ground.HEIGHTS_FIRST - this.data.first]
+    if (at >= 0 && heights) heights[at & 15] = height & 0xff
   }
 
   /** Whether a tile is part of a ladder or a rope, or its top. */

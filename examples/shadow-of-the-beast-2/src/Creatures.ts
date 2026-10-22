@@ -1,18 +1,28 @@
 import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
+import { Copper } from './Copper.ts'
 import { Creature } from './Creature.ts'
 import type { Camera } from './Place.ts'
 import type { Ram } from './Ram.ts'
+import { Talk } from './Talk.ts'
 import type { Clip, CreaturesData, PlaceCreaturesData } from './types.ts'
 
-/** What a place's routines work with: the original's memory, its random numbers, and the parts of the game outside
- * the creatures that they reach (the map, the tune). */
+/** What a place's creatures and their routines work with: the original's memory, its random numbers, and the parts
+ * of the game outside the creatures that they reach (the map, the ground, the tune, the sprite object, the camera). */
 export interface CreatureWorld {
   ram: Ram
   random (): number
   /** Change a byte of the map (a tile), by its address in the original */
   setMap (address: number, tile: number): void
+  /** A byte of the map (a tile), by its address in the original */
+  tile (address: number): number
+  /** Change a height of the ground, by its address in the original's table of heights ($5125C on, 16 a ground tile) */
+  setHeight (address: number, height: number): void
   /** Ask for a tune by its number in the music */
   tune (n: number): void
+  /** Start the sprite object from a definition (the command object, $6154), at a place relative to x and y */
+  object (definition: number, x: number, y: number): void
+  /** Raise the camera by some lines, the hero with it (the original's $3736, through $BF2) */
+  raise (lines: number): void
 }
 
 /** One of a place's 68000 routines that its creatures' scripts call, written again: it may move the script on by
@@ -45,10 +55,10 @@ export class Creatures {
   /** The camera's x and y in the original's memory */
   static readonly CAMERA_X = 0x2be
   static readonly CAMERA_Y = 0x2c0
+  /** The place's mode: negative, each group has colour 9 too and its creatures two bytes on ($5B6C) */
+  static readonly MODE = 0x2c8
   /** How many creatures are alive (a place's ways out are open only when none are) */
   static readonly ALIVE = 0x413
-  /** The kill flags: one byte each, from this address by the creature's number */
-  static readonly KILLED = 0xb5c
   /** The random numbers' state, and what it is at the start of play */
   static readonly SEED = 0xbe2
   static readonly FIRST_SEED = 0xa2f8f586
@@ -76,8 +86,6 @@ export class Creatures {
   declare sheet: IndexedSheet
   declare routines: Map<number, Routine>
   declare slots: Creature[]
-  /** Playfield 2's colours 10 to 15 of the group spawned last, or null before any */
-  declare colours: number[] | null
   /** Each frame's number in the sheet, by its address */
   declare frameNumbers: Map<number, number>
   declare world: CreatureWorld
@@ -90,7 +98,6 @@ export class Creatures {
     this.sheet = sheet
     this.routines = routines
     this.slots = Array.from({ length: Creatures.SLOTS }, (_, i) => new Creature(ram, Creatures.FIRST_SLOT + i * Creature.BYTES))
-    this.colours = null
     this.frameNumbers = new Map(Object.keys(data.frames).map((a, n) => [parseInt(a.slice(1), 16), n]))
     this.world = { ...world, ram, random: () => this.random() }
   }
@@ -107,7 +114,6 @@ export class Creatures {
     this.ram.load(this.data.region[0], this.region)
     for (const c of this.slots) c.free()
     this.ram.setB(Creatures.ALIVE, 0)
-    this.colours = null
   }
 
   /** How many creatures are alive. */
@@ -133,27 +139,44 @@ export class Creatures {
     }
   }
 
-  /** The groups whose trigger the camera is at ($5B04): their creatures into their slots, each where its slot is free
-   * and its kill flag clear; their colours for playfield 2. */
+  /** The group the camera is at ($5B04): the search ends at the first group with a trigger at the camera's x (the
+   * first trigger looked at first), and with the camera's y in that trigger's range the group spawns. */
   spawn (camera: Camera): void {
     const r = this.ram
+    const x = camera.x & 0xffff
+    const y = signed(camera.y)
     let g = this.data.table
     for (let n = 0; n < this.data.count; n++) {
-      const count = r.w(g + 0xc)
-      const met = [0, 6].some((t) => r.w(g + t) === camera.x && camera.y >= r.w(g + t + 2) && camera.y < r.w(g + t + 4))
-      if (met) {
-        let any = false
-        let slot = r.l(g + 0xe)
-        for (let k = 0; k < count; k++, slot += Creature.BYTES) {
-          const d = g + Creatures.GROUP_HEADER + k * Creatures.DEFINITION
-          if (r.w(slot) !== 0 || this.killed(r.w(d))) continue
-          this.place(slot, d)
-          any = true
-        }
-        if (any) this.colours = [0, 1, 2, 3, 4, 5].map((i) => r.w(g + 0x12 + i * 2))
+      const t = [0, 6].find((t) => r.w(g + t) === x)
+      if (t !== undefined) {
+        if (y >= r.sw(g + t + 2) && y < r.sw(g + t + 4)) this.group(g)
+        return
       }
-      g += Creatures.GROUP_HEADER + count * Creatures.DEFINITION
+      g += this.data.header + r.w(g + 0xc) * Creatures.DEFINITION
     }
+  }
+
+  /** A group's creatures into their slots, each where its slot is free and its kill flag clear; when any went in, its
+   * colours into the copper (colour 9 first in a place whose mode is negative, its definitions then two bytes on). */
+  group (g: number): void {
+    const r = this.ram
+    const nine = r.sb(Creatures.MODE) < 0
+    const first = g + Creatures.GROUP_HEADER + (nine ? 2 : 0)
+    let any = false
+    let slot = r.l(g + 0xe)
+    for (let k = 0; k < r.w(g + 0xc); k++, slot += Creature.BYTES) {
+      const d = first + k * Creatures.DEFINITION
+      if (r.w(slot) !== 0 || this.killed(r.w(d))) continue
+      this.place(slot, d)
+      any = true
+    }
+    if (!any) return
+    let c = g + 0x12
+    if (nine) {
+      Copper.set(r, Copper.NINE_WORD, r.w(c))
+      c += 2
+    }
+    for (let i = 0; i < 6; i++) Copper.set(r, Copper.CREATURE_WORDS + i * 4, r.w(c + i * 2))
   }
 
   /** Copy a group's 60-byte definition into a slot, as the spawner does. */
@@ -215,13 +238,14 @@ export class Creatures {
     r.setW(slot + 0x68, 0)
   }
 
+  /** Whether a kill flag is set: the place's own, from its address in the place's data. */
   killed (kill: number): boolean {
-    return this.ram.b(Creatures.KILLED + kill) !== 0
+    return this.ram.b(this.data.killed + kill) !== 0
   }
 
   /** Set a creature's kill flag (when it has one). */
   mark (c: Creature): void {
-    if (c.kill) this.ram.setB(Creatures.KILLED + c.kill, 1)
+    if (c.kill) this.ram.setB(this.data.killed + c.kill, 1)
   }
 
   /** A creature gone for good: its kill flag set, one fewer alive, its slot free. */
@@ -317,6 +341,7 @@ export class Creatures {
         case 'returnA': c.pc = c.returnA; break
         case 'returnB': c.pc = c.returnB; break
         case 'spawn': this.spawned(c, Creatures.FIRST_SLOT + word, (at + r.sw(at + 4)) >>> 0); break
+        case 'object': this.world.object(rel, c.x, c.y); break
         case 'kill': this.remove(c); return
         case 'vanish': this.vanish(c); return
         case 'killed': this.mark(c); break
@@ -326,8 +351,10 @@ export class Creatures {
     }
   }
 
-  /** At a yield ($622A): removed at its x, or with the camera at one of its removal points. */
+  /** At a yield ($622A): its message shown once the hero is near; removed at its x, or with the camera at one of its
+   * removal points. */
   yielded (c: Creature): void {
+    Talk.near(this.ram, c.at)
     const cx = this.ram.w(Creatures.CAMERA_X)
     const cy = this.ram.w(Creatures.CAMERA_Y)
     if (c.x === c.removeAt || c.remove.some((p) => p.x === cx && cy >= p.y[0] && cy <= p.y[1])) this.remove(c)

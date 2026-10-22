@@ -180,7 +180,8 @@ export interface CreatureData {
   removeAt: number
 }
 
-/** A group of creatures spawned together when the camera meets one of its triggers. */
+/** A group of creatures spawned together when the camera meets one of its triggers: its colours 10 to 15 (9 to 15 in
+ * a place whose mode is negative). */
 export interface GroupData {
   triggers: TriggerData[]
   slot: number
@@ -188,13 +189,18 @@ export interface GroupData {
   creatures: CreatureData[]
 }
 
-/** A place's creatures (in data/creatures.json): its group table's address and count, the memory they run in
- * (data/creatures/<place>.bin, from region[0] to region[1]), its groups as the table has them (for reading), and its
- * frames by address with their place in data/creatures/<place>.png. */
+/** A place's creatures (in data/creatures.json): its group table's address and count, its kill flags' address, the
+ * length of a group's header the spawner steps by, the memory they run in (data/creatures/<place>.bin, from region[0]
+ * to region[1]), the 68000 routines its scripts call, the sprite object's definitions they start, its groups as the
+ * table has them (for reading), and its frames by address with their place in data/creatures/<place>.png. */
 export interface PlaceCreaturesData {
   table: number
   count: number
+  killed: number
+  header: number
   region: [number, number]
+  routines: number[]
+  objects: number[]
   groups: GroupData[]
   frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>
 }
@@ -205,14 +211,19 @@ export interface CreaturesData {
   places: Record<string, PlaceCreaturesData>
 }
 
-/** A place's sprite objects (in data/objects.json): its table's address and count, and the frames its objects and the
- * game's show, by "<address>/<height>/<item or pair>", with their place in data/objects/<place>.png. */
+/** A place's sprite objects (in data/objects.json): its table's address and count, its entries' kill flags' address,
+ * its part of the game's own table (its first entry's address and count), the frames its objects and the game's
+ * show, by "<address>/<height>/<item or pair>", with their place in data/objects/<place>.png, and the height each
+ * frame the scripts step to gives (by address: the frames' memory is not kept). */
 export interface PlaceObjectsData {
   table: number
   count: number
+  flags: number
+  game: [number, number]
   routines: number[]
   priorities: [number, number]
   frames: Record<string, { x: number, y: number, w: number, h: number }>
+  heights: Record<string, number>
 }
 
 /** data/objects.json: the object's script language, the memory of the game's own tables (data/objects/common.bin,

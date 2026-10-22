@@ -66,6 +66,18 @@ const wall = (ram: Ram, at: number, x: number): void => {
   ram.setW(at + 2, 0)
   ram.setW(at + 4, 0x7fff)
 }
+/** Barloom's: where the falling item comes to lie, the game's table's entry for it, the object's damage byte */
+const BARLOOM_FLOOR = 0x412c
+const BARLOOM_ITEM_ENTRY = 0x44700
+const OBJECT_DAMAGE = 0xb20
+/** The pit's beast (slot 1): its place, and the frame it shows with its mouth up */
+const PIT_BEAST = 0x4e0
+const PIT_MOUTH_UP = 0x30ab0
+/** Something at the pit's beast's mouth: $7C left of it, so far below (2 more with its mouth down). */
+const PIT_MOUTH = (o: SpriteObject, ram: Ram, below: number): void => {
+  o.x = ram.w(PIT_BEAST) - 0x7c
+  o.y = ram.w(PIT_BEAST + 2) + (ram.l(PIT_BEAST + 0x10) === PIT_MOUTH_UP ? 0 : 2) + below
+}
 /** The crags: the gate's object has come down, kill flag 27, slot 0's kill number */
 const CRAGS_OBJECT_DOWN = 0x443
 const KILLED_27 = 0xb77
@@ -83,7 +95,9 @@ export class ObjectRoutines {
     // Lying to be picked up once kill flag 11 ($B67), or the flag at $43F, or the one at $442, is set
     0x44cf4: (o, ram) => { if (ram.b(0xb67)) o.pc = LYING },
     0x44d06: (o, ram) => { if (ram.b(0x43f)) o.pc = LYING },
-    0x44d18: (o, ram) => { if (ram.b(0x442)) o.pc = LYING }
+    0x44d18: (o, ram) => { if (ram.b(0x442)) o.pc = LYING },
+    // Or the flag at $456 (a gift given)
+    0x44d2a: (o, ram) => { if (ram.b(0x456)) o.pc = LYING }
   }
 
   /** The crags' (and the hall's) */
@@ -154,6 +168,29 @@ export class ObjectRoutines {
       ram.setB(JUMPING, 0)
       ram.setB(FALLING, 0)
       o.pc = 0xe0f0
+    },
+    // The item a creature lets fall comes down to $412C: there it lies (on at $44CE8), able to touch, and the game's
+    // table's entry for it ($44700, which $C0E holds) has it at its x
+    0xd81c: (o, ram) => {
+      if (signed(o.y) < BARLOOM_FLOOR) return
+      o.y = BARLOOM_FLOOR
+      ram.setW(BARLOOM_ITEM_ENTRY + 0xe, o.x)
+      ram.setB(OBJECT_DAMAGE, 1)
+      o.pc = LYING
+    }
+  }
+
+  /** The plains' (their east's and the pit's): the things the creatures throw, and the pit's beast's fire */
+  static readonly PLAINS: Record<number, ObjectRoutine> = {
+    // Within $63 of the camera's x it goes (on at $C300)
+    0xc2ee: (o, ram) => { if (signed(o.x - ram.w(CAMERA_X)) <= 0x63) o.pc = 0xc300 },
+    // The beast's fire at its mouth (slot 1), lower when it is not showing frame $30AB0: $56 below, or 3 above
+    0xb55c: (o, ram) => PIT_MOUTH(o, ram, 0x56),
+    0xb820: (o, ram) => PIT_MOUTH(o, ram, -3),
+    // The fire going on down and left
+    0xb842: (o) => {
+      o.x = o.x - 4
+      o.y = o.y + 3
     }
   }
 
@@ -260,7 +297,10 @@ export class ObjectRoutines {
     crags: ObjectRoutines.CRAGS,
     hall: ObjectRoutines.CRAGS,
     goblins: ObjectRoutines.GOBLINS,
-    barloom: ObjectRoutines.BARLOOM
+    barloom: ObjectRoutines.BARLOOM,
+    plains: ObjectRoutines.PLAINS,
+    'plains-east': ObjectRoutines.PLAINS,
+    pit: ObjectRoutines.PLAINS
   }
 
   /** The routines a place's objects may call: the game's and the place's own. */

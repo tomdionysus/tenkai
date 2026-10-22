@@ -1,4 +1,7 @@
 import type { IndexedSurface, Input } from '../../../index.ts'
+
+/** What the hero reads of the controls. */
+export type Controls = Pick<Input, 'down' | 'axis'>
 import { Ground } from './Ground.ts'
 import type { HeroToCreatures } from './Creatures.ts'
 import type { Clip } from './types.ts'
@@ -131,6 +134,8 @@ export class Hero {
   declare item: number
   /** Whether jumping is not allowed here (set by the game, from the place's triggers) */
   declare noJump: boolean
+  /** Not losing energy when hurt (TEN PINTS) */
+  declare invincible: boolean
   /** Using an item other than the mace: whether he throws it (set by the game) */
   declare use: ((item: number, pose: Swing) => boolean) | null
   /** Whether fire is still held from the last swing */
@@ -141,10 +146,12 @@ export class Hero {
   declare action: HeroAction
   /** Steps since the action's animation began */
   declare steps: number
-  /** Whether he is falling, the way he goes as he falls (-1 left, 1 right, 0 straight down), and its steps so far */
+  /** Whether he is falling, the way he goes as he falls (-1 left, 1 right, 0 straight down), and its steps so far:
+   * as its drops are counted (the last one again once reached), and all of them */
   declare falling: boolean
   declare fallDirection: number
   declare fallSteps: number
+  declare fallCount: number
   /** His energy, full at 80 */
   declare energy: number
   /** The way he goes while he jumps (-1 left, 1 right, 0 straight up) */
@@ -174,6 +181,7 @@ export class Hero {
     this.item = Hero.MACE
     this.use = null
     this.noJump = false
+    this.invincible = false
     this.fireHeld = false
     this.x = x
     this.y = y
@@ -183,6 +191,7 @@ export class Hero {
     this.falling = false
     this.fallDirection = 0
     this.fallSteps = 0
+    this.fallCount = 0
     this.energy = Hero.ENERGY
     this.jumpDirection = 0
     this.upHeld = false
@@ -194,7 +203,7 @@ export class Hero {
 
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
    * ground, or fall. */
-  update (input: Input): void {
+  update (input: Controls): void {
     if (this.hurting > 0) this.hurting--
     if (this.dying >= 0 || (this.energy <= 0 && !this.falling && this.action !== 'jump')) {
       this.die()
@@ -253,7 +262,8 @@ export class Hero {
    * hurt). */
   hurt (damage: number): boolean {
     if (this.hurting || this.dying >= 0) return false
-    this.energy -= damage
+    // With the cheat on, hurt without losing energy ($6E78)
+    if (!this.invincible) this.energy -= damage
     this.hurting = Hero.HURT_FRAMES
     this.white = true
     return true
@@ -319,7 +329,7 @@ export class Hero {
   }
 
   /** Move by what is held: run, turn, jump, duck, stand, or go on falling. */
-  move (input: Input, held: number, up: boolean): void {
+  move (input: Controls, held: number, up: boolean): void {
     if (this.ladderTurn >= 0) {
       this.turnOnLadder()
       return
@@ -527,8 +537,28 @@ export class Hero {
     this.falling = true
     this.fallDirection = held
     this.fallSteps = 0
+    this.fallCount = 0
     this.fall()
   }
+
+  /** Made to fall by the world (a creature's routine, as the original's set $34F): from the next step, off a ladder
+   * letting go of it, a jump going on its way. */
+  drop (): void {
+    if (this.falling) return
+    this.fallFrame = this.frame
+    this.fallDirection = this.action === 'jump' ? this.jumpDirection : 0
+    if (this.climbing) {
+      this.letGo = true
+      this.ladderTurn = -1
+      this.begin('stand')
+    }
+    this.falling = true
+    this.fallSteps = 0
+    this.fallCount = 0
+  }
+
+  /** Whether he is turning round, on the ground or on a ladder */
+  get turning (): boolean { return this.action === 'turn' || this.ladderTurn >= 0 }
 
   land (): void {
     this.falling = false
@@ -568,6 +598,7 @@ export class Hero {
     }
     this.y += drop
     this.fallSteps = Math.min(this.fallSteps + 1, Hero.FALL.length - 1)
+    this.fallCount++
   }
 
   /** The sheet's frame showing now. */

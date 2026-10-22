@@ -55,13 +55,6 @@ const PC = 0xc
 const DEATH = 0x14
 const GROUND = 0x68
 
-/** What the caves' routines need beyond the creatures' world: the ground's heights and the map's tiles, by their
- * addresses in the original (not yet given by the remake's world: without them nothing changes and the map reads 0) */
-interface CavesWorld extends CreatureWorld {
-  setHeight?: (address: number, height: number) => void
-  tile?: (address: number) => number
-}
-
 /** A word as a signed number. */
 const signed = (v: number): number => (v << 16) >> 16
 /** A long as a signed number. */
@@ -81,8 +74,6 @@ const wall = (ram: Ram, at: number, x: number): void => {
   ram.setW(at + 2, 0)
   ram.setW(at + 4, 0x7fff)
 }
-/** A byte of the map. */
-const tileAt = (world: CreatureWorld, address: number): number => (world as CavesWorld).tile?.(address) ?? 0
 
 /**
  * The goblins' caves' creature routines (notes/creatures.md), written again: each keyed by its address in the
@@ -145,7 +136,7 @@ export class GoblinsRoutines {
         ram.setW(slot(1) + X, 0x4480)
         h = 0x20
       }
-      for (let i = 0; i < 48; i++) (world as CavesWorld).setHeight?.(BRIDGE_HEIGHTS + i, h)
+      for (let i = 0; i < 48; i++) world.setHeight(BRIDGE_HEIGHTS + i, h)
     },
     // Before the bridge is down: above $4182 with the camera at $43B4 facing left, the camera's wall going left at
     // $4340; else (below, or facing right) none
@@ -174,7 +165,7 @@ export class GoblinsRoutines {
       const t = ~ram.b(c.at + 0x5c) & 0xff
       ram.setB(c.at + 0x5c, t)
       if (t === 0) return
-      ;(world as CavesWorld).setHeight?.(at, 0x20)
+      world.setHeight(at, 0x20)
       ram.setL(c.at + 0x54, at - 1)
     },
     // With fewer than two alive, back to $C04C
@@ -214,7 +205,7 @@ export class GoblinsRoutines {
     },
     // With the door open (its map byte set), or the sprite object's script past $E2E6, on at $C386
     0xc3ae: (c, world) => {
-      if (tileAt(world, DOOR_TILE) !== 0 || signedLong(world.ram.l(OBJECT_SCRIPT)) > 0xe2e6) c.pc = 0xc386
+      if (world.tile(DOOR_TILE) !== 0 || signedLong(world.ram.l(OBJECT_SCRIPT)) > 0xe2e6) c.pc = 0xc386
     },
     // Struck: on at $C3E2
     0xc3d4: (c) => { if (c.flash) c.pc = 0xc3e2 },
@@ -361,7 +352,7 @@ export class GoblinsRoutines {
     0xce12: (c, world) => {
       const { ram } = world
       if (ram.sb(OBJECT_ITEM) > 0) return
-      if (tileAt(world, DOOR_TILE) !== 0) {
+      if (world.tile(DOOR_TILE) !== 0) {
         c.pc = 0xce36
         ram.setL(c.at + DEATH, 0xd18e)
       } else {

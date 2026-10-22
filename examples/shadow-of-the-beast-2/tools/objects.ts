@@ -4,8 +4,10 @@
 // build/states/; notes/objects.md has the rules).
 //
 // The object's spawner ($6A70) looks through the place's table (its address patched into the `lea` at $6A78, its count
-// less one into the `moveq` at $6A80; kill flags from $B8D) and then the game's own (at $44680, nine; kill flags from
-// $B9C): entries of $40 bytes, each two camera triggers and the object's definition. Its scripts are word commands of
+// less one into the `moveq` at $6A80, its kill flags' address into the `lea`s at $6AD6 and $6C9C) and then the place's
+// part of the game's own (the table of items at $44680, entry n at $44680 + (n - 1) x $40: its first entry patched into
+// the `lea` at $6ABE, its count less one into the `moveq` at $6AC6; kill flags from $B9C): entries of $40 bytes,
+// each two camera triggers and the object's definition. Its scripts are word commands of
 // its own interpreter ($6B42: a command's word is the distance from $6B42 to its handler). A frame is sprite data: an
 // item's two attached sprites (16 colours, one 16 pixels wide), anything else's two sprites side by side after a word
 // (3 colours each, 32 pixels wide), as many lines as the object's height.
@@ -23,13 +25,20 @@
 //   data/objects.json            { commands, common, places }:
 //     commands   { <code>: [name, args] }: the object's script language, as data/creatures.json's
 //     common     [first, end): the memory in common.bin
-//     places     { <place>: { table, count, routines, frames } }:
+//     places     { <place>: { table, count, flags, game, routines, priorities, frames } }:
 //       table, count   the address of the place's object table and how many entries it has
+//       flags    the address of the place's objects' kill flags (an entry's flag n is the byte at flags + n)
+//       game     [first, count]: the place's part of the game's own table, its first entry's address and how many
 //       routines the addresses of the 68000 routines its objects' scripts call
 //       priorities  BPLCON2 for the screen's rows 72 to 128 and 129 to 191 as the place sets them (the sprites and the
 //                playfields in front of each other)
 //       frames   { "<address>/<height>/<kind>": { x, y, w, h } }: each frame's place in the place's picture, by the
 //                frame's address, the height it is shown at and its kind ("item" or "pair")
+//       heights  { "<address>": height }: the height each frame the commands frame and frame+ step to gives the
+//                object (its first word; the frames are in memory the remake does not keep)
+//
+// The objects the creatures start (their command object, $6154) are read from data/creatures.json's lists of their
+// definitions (tools/creatures.ts writes it), so that tool runs first.
 //
 //   npx tsx tools/objects.ts
 
@@ -65,8 +74,11 @@ export const COMMANDS: Record<number, [string, string]> = {
   0x038: ['height', 'w'],
   0x03e: ['goto', 'r'],
   0x046: ['count', 'w'],
+  0x048: ['count2', 'w'],
   0x052: ['wait', 'w'],
+  0x054: ['wait2', 'w'],
   0x078: ['loop', 'r'],
+  0x07a: ['loop2', 'r'],
   0x094: ['harmless', ''],
   0x09e: ['harmful', ''],
   0x0a6: ['damage', 'w'],
@@ -77,17 +89,19 @@ export const COMMANDS: Record<number, [string, string]> = {
   0x11a: ['message', 'r'],
   0x144: ['sound', 'bb'],
   0x15a: ['kill', ''],
+  0x16a: ['vanish', ''],
   0x17a: ['yield', '']
 }
 
-const ENDS = new Set(['goto', 'return', 'kill'])
+const ENDS = new Set(['goto', 'return', 'kill', 'vanish'])
 
 /** The object's spawner's patches: the place's table and count less one */
 const OBJECT_TABLE = 0x6a7a
 const OBJECT_COUNT = 0x6a81
-/** The game's own table and its count */
-const GLOBAL_TABLE = 0x44680
-const GLOBAL_COUNT = 9
+const OBJECT_FLAGS = 0x6ad8
+/** Where the place's part of the game's own table is patched in: its first entry, and its count less one */
+const GAME_TABLE = 0x6ac0
+const GAME_COUNT = 0x6ac7
 const ENTRY = 0x40
 /** The copper's two moves of BPLCON2 the places set (rows 72 to 128, 129 to 191), in the copper list at $C22 */
 const PRIORITIES = [0xdb8, 0xe6c]
@@ -104,6 +118,8 @@ const MISSILES: Array<[number, number, number, number]> = [
 
 /** At most this many different frames and heights are followed at any one command */
 const FRAMES_AT_A_COMMAND = 32
+/** The most lines an object is shown on */
+const MOST_HEIGHT = 160
 
 interface Shown { frame: number, height: number, item: boolean }
 
@@ -123,8 +139,9 @@ function command (m: Memory, at: number): { name: string, args: number[], length
 }
 
 /** Every frame an object's script shows: each command decoded once, the frame and height carried along. */
-function explore (m: Memory, starts: Array<{ script: number, frame: number, height: number, item: boolean }>): { shown: Shown[], routines: number[] } {
+function explore (m: Memory, starts: Array<{ script: number, frame: number, height: number, item: boolean }>): { shown: Shown[], routines: number[], heights: Record<string, number> } {
   const shown = new Map<string, Shown>()
+  const heights: Record<string, number> = {}
   const routines = new Set<number>()
   const carried = new Map<number, Set<string>>()
   const work: Array<[number, number, number, boolean]> = []
@@ -138,7 +155,7 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number, heig
     work.push([at, frame, height, item])
   }
   const show = (frame: number, height: number, item: boolean): void => {
-    if (frame >= 0x400 && frame < 0x7fff0 && height > 0 && height <= 160) shown.set(frame + '/' + height + '/' + item, { frame, height, item })
+    if (frame >= 0x400 && frame < 0x7fff0 && height > 0 && height <= MOST_HEIGHT) shown.set(frame + '/' + height + '/' + item, { frame, height, item })
   }
   for (const s of starts) {
     show(s.frame, s.height, s.item)
@@ -148,15 +165,20 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number, heig
     let [at, frame, height, item] = work.pop()!
     const c = command(m, at)
     if (!c) continue
-    if (c.name === 'frame') { frame = c.args[0]; height = m.w(frame) }
-    else if (c.name === 'frame+') { frame = (frame + c.args[0]) >>> 0; height = m.w(frame) }
-    else if (c.name === 'height') height = c.args[0]
-    if (c.name === 'yield' || c.name === 'wait') show(frame, height, item)
+    if (c.name === 'frame' || c.name === 'frame+') {
+      frame = c.name === 'frame' ? c.args[0] : (frame + c.args[0]) >>> 0
+      height = m.w(frame)
+      // A frame gives the object its height: one that gives none or more than a screen is past the frames the
+      // script steps through (it counts, the decoding does not)
+      if (height <= 0 || height > MOST_HEIGHT) continue
+      heights['$' + frame.toString(16)] = height
+    } else if (c.name === 'height') height = c.args[0]
+    if (c.name === 'yield' || c.name === 'wait' || c.name === 'wait2') show(frame, height, item)
     if (c.name === 'call') routines.add(c.args[0])
-    if (['goto', 'loop', 'gosub'].includes(c.name)) visit(c.args[0], frame, height, item)
+    if (['goto', 'loop', 'loop2', 'gosub'].includes(c.name)) visit(c.args[0], frame, height, item)
     if (!ENDS.has(c.name)) visit(at + c.length, frame, height, item)
   }
-  return { shown: [...shown.values()], routines: [...routines].sort((a, b) => a - b) }
+  return { shown: [...shown.values()], routines: [...routines].sort((a, b) => a - b), heights }
 }
 
 /** A table's entries as script starts: each entry's definition from +$E (x, y, height, damage, flag, script, frame,
@@ -168,6 +190,12 @@ function entries (m: Memory, table: number, count: number): Array<{ script: numb
     out.push({ script: m.l(e + 0x16), frame: m.l(e + 0x1a), height: m.w(e + 0x12), item: m.b(e + 0x23) !== 0 })
   }
   return out
+}
+
+/** The definitions the creatures' command object starts as script starts: each the entry's number, x and y, then a
+ * definition laid out as a table entry's from +$12 (height, damage, flag, script, frame, ..., its item word at +$14). */
+function started (m: Memory, definitions: number[]): Array<{ script: number, frame: number, height: number, item: boolean }> {
+  return definitions.map((d) => ({ script: m.l(d + 0xa), frame: m.l(d + 0xe), height: m.w(d + 6), item: m.b(d + 0x17) !== 0 }))
 }
 
 /** A hardware sprite's lines of colour numbers 0 to 3 from its two data words a line. */
@@ -254,15 +282,17 @@ function main (): void {
   }
   fs.mkdirSync(path.join(DATA, 'objects'), { recursive: true })
   let common: Uint8Array | null = null
+  const creatures = JSON.parse(fs.readFileSync(path.join(DATA, 'creatures.json'), 'utf8')) as { places: Record<string, { objects?: number[] }> }
   for (const [place, state] of Object.entries(PLACES)) {
     const m = Memory.fromState(path.join(GAME, 'build', 'states', state + '.state'))
     if (!common) common = m.bytes.slice(COMMON[0], COMMON[1])
     const table = m.l(OBJECT_TABLE)
     const count = m.sb(OBJECT_COUNT) + 1
-    const { shown, routines } = explore(m, [...entries(m, table, count), ...entries(m, GLOBAL_TABLE, GLOBAL_COUNT)])
+    const game = [m.l(GAME_TABLE), m.sb(GAME_COUNT) + 1]
+    const { shown, routines, heights } = explore(m, [...entries(m, table, count), ...entries(m, game[0], game[1]), ...started(m, creatures.places[place]?.objects ?? [])])
     const { png, places } = pack(m, shown)
     fs.writeFileSync(path.join(DATA, 'objects', place + '.png'), png)
-    out.places[place] = { table, count, routines, priorities: PRIORITIES.map((a) => m.w(a)), frames: places }
+    out.places[place] = { table, count, flags: m.w(OBJECT_FLAGS), game, routines, priorities: PRIORITIES.map((a) => m.w(a)), frames: places, heights }
     console.log(place + ': table $' + table.toString(16) + ', ' + count + ' entries, ' + shown.length + ' frames, routines ' + routines.map((r) => '$' + r.toString(16)).join(' '))
   }
   fs.writeFileSync(path.join(DATA, 'objects', 'common.bin'), common!)

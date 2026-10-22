@@ -67,9 +67,10 @@ const KILLED_34 = 0xb7e
 const JOY_X = 0xbb2
 /** The tune playing (the music player is asked for it at $F3C6) */
 const TUNE = 0xbc0
-/** The hero's sprite colours in the two copper lists */
-const HERO_COLOUR_A = 0xdb8
-const HERO_COLOUR_B = 0x1170
+/** BPLCON2 for the screen's rows 72 to 128 in the two copper lists (the playfields and the sprites in front of each
+ * other) */
+const PRIORITY_A = 0xdb8
+const PRIORITY_B = 0x1170
 /** The map's bytes (at $4D800, 32 to a column): the steps the first switch lays ($4DC2D on), the floor ($4EC95 to
  * $4EC9A), the one the cage's way reads ($4DC8D) */
 const STEPS_TILES = 0x4dc2d
@@ -86,15 +87,6 @@ const Y = 2
 const ENERGY = 0xa
 const PC = 0xc
 const FRAME = 0x10
-
-/** What Barloom's routines need beyond the creatures' world: the ground's heights and the map's tiles by their
- * addresses in the original, and the camera raised with the hero on the lift (the original's $3736 through $BF2); not
- * yet given by the remake's world: without them nothing changes and the map reads 0 */
-interface BarloomWorld extends CreatureWorld {
-  setHeight?: (address: number, height: number) => void
-  tile?: (address: number) => number
-  raise?: (lines: number) => void
-}
 
 /** A word as a signed number. */
 const signed = (v: number): number => (v << 16) >> 16
@@ -118,7 +110,7 @@ const wall = (ram: Ram, at: number, x: number, from: number, to: number): void =
 }
 /** Sixteen ground heights from a table ($5672 through $C12). */
 const heights = (world: CreatureWorld, from: number, to: number): void => {
-  for (let i = 0; i < 16; i++) (world as BarloomWorld).setHeight?.(to + i, world.ram.b(from + i))
+  for (let i = 0; i < 16; i++) world.setHeight(to + i, world.ram.b(from + i))
 }
 /** The hero falls from where he is ($34F set, its steps cleared). */
 const fall = (ram: Ram): void => {
@@ -356,8 +348,8 @@ export class BarloomRoutines {
       fall(ram)
       ram.setB(ON_LADDER, 0)
       ram.setB(HERO_346, 0)
-      ram.setW(HERO_COLOUR_A, 0x20)
-      ram.setW(HERO_COLOUR_B, 0x20)
+      ram.setW(PRIORITY_A, 0x20)
+      ram.setW(PRIORITY_B, 0x20)
     },
     // With the camera at $336E, on at $C21A
     0xc20c: (c, { ram }) => { if (ram.w(CAMERA_X) === 0x336e) c.pc = 0xc21a },
@@ -547,7 +539,7 @@ export class BarloomRoutines {
         const x = signed(c.x)
         if (x < 0x313e) return
         if (x >= 0x3180) {
-          if (tileAt(world, CAGE_TILE) === 0 || x < 0x31fe || x > 0x3240) return
+          if (world.tile(CAGE_TILE) === 0 || x < 0x31fe || x > 0x3240) return
         }
         c.pc = ram.w(slot(7)) !== 0 && ram.w(slot(7) + 0x60) !== 3 ? 0xcefc : 0xcec8
       }
@@ -577,7 +569,7 @@ export class BarloomRoutines {
     0xcfce: (_c, world) => {
       const { ram } = world
       ram.setW(LIFT_RISE, ram.w(LIFT_RISE) - 2)
-      if (ram.b(ON_LIFT)) (world as BarloomWorld).raise?.(2)
+      if (ram.b(ON_LIFT)) world.raise(2)
     },
     // On the lift, the hero carried left
     0xcfea: (_c, { ram }) => {
@@ -928,5 +920,3 @@ export class BarloomRoutines {
   }
 }
 
-/** A byte of the map. */
-const tileAt = (world: CreatureWorld, address: number): number => (world as BarloomWorld).tile?.(address) ?? 0

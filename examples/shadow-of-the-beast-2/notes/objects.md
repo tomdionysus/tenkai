@@ -14,7 +14,7 @@ $4324C. `tools/objects.ts` writes `data/objects/`, `data/objects.json`, `data/mi
 | +$07 | the weapon that cannot hit it (-1: none can) |
 | +$08 | the script's place |
 | +$0C | the frame (sprite data) |
-| +$12 | its counter (count, wait, loop) |
+| +$12, +$14 | its counters (count, wait, loop; count2, wait2, loop2) |
 | +$18 | gosub's return |
 | +$1C | its death script |
 | +$20, +$21 | an item: its number, and set when it is picked up rather than harmful; anything else: +$20 its energy |
@@ -24,12 +24,29 @@ $4324C. `tools/objects.ts` writes `data/objects/`, `data/objects.json`, `data/mi
 | +$28 | frames left of its hit flash (7 on a hit) |
 
 **Spawning** ($6A70, each frame while it is free): the place's table (its address patched into the `lea` at $6A78,
-its count less one into the `moveq` at $6A80; kill flags from $B8D) and then the game's (at $44680, nine; kill flags
-from $B9C). Entries of $40 bytes: +0 the kill flag's number; +2, +4, +6 and +8, +$A, +$C two triggers (the camera's x,
+its count less one into the `moveq` at $6A80, its kill flags' address into the `lea`s at $6AD6 and $6C9C, by the
+set-up from the table at $469A) and then the place's part of the game's table (entry n at $44680 + (n - 1) x $40: its
+first entry patched into the `lea` at $6ABE, its count less one into the `moveq` at $6AC6, from the table at $46EA;
+kill flags from $B9C):
+
+| Place | Table | Entries | Kill flags | The game's part |
+|---|---|---|---|---|
+| Karamoon | $E68C | 2 | $B8D | $44680, 9 |
+| the goblins' caves | $DD34 | 10 | $B8F | $448C0, 4 |
+| the crags, the hall | $D248 | 3 | $B94 | $44680, 9 |
+| Barloom's | $DC40 | 8 | $B96 | $44680, 9 |
+| the plains, their east, the pit | $C8E0 | 1 | $B98 | $44A40, 3 |
+| the lake | $D6D2 | 1 | $B9A | $44B00, 2 |
+| the keep | $E098 | 1 | $B9B | $449C0, 2 |
+ Entries of $40 bytes: +0 the kill flag's number; +2, +4, +6 and +8, +$A, +$C two triggers (the camera's x,
 and its y from the first up to the second, both included); +$E the definition, copied as $6AE2 does (the first 16
 bytes to +0, then +$1C, +$20, +$28, +$22, +$30, +$24, +$34, +$26, +$2A, +$2E), its last 12 bytes also the colours
-29, 30, 31, 20, 24, 28. The first entry met is taken; when its kill flag is set nothing is spawned. $416 keeps the
-entry's number.
+29, 30, 31, 20, 24, 28 (into the copper lists at $CC4 and $107C, a word every 4 bytes). The search ends at the first
+entry with a trigger at the camera's x (the first trigger looked at first): with the camera's y outside that
+trigger's range, or the entry's kill flag set, nothing is spawned. $416 keeps the entry's number.
+
+A creature's command object ($6154) starts it too, from a definition: the entry's number (to $416), x and y added to
+the creature's, then the rest as a table entry's definition from its +4, the colours into the copper the same.
 
 **Its scripts** ($6B42; a command's word is the distance from $6B42 to its handler):
 
@@ -40,17 +57,19 @@ entry's number.
 | $018, $02A | frame+, frame | w, l | the frame, and its height from the frame's first word |
 | $038 | height | w | |
 | $03E | goto | r | |
-| $046, $052, $078 | count, wait, loop | w, w, r | on its counter, as the creatures' |
+| $046, $052, $078 | count, wait, loop | w, w, r | on its counter +$12, as the creatures' |
+| $048, $054, $07A | count2, wait2, loop2 | w, w, r | the same on +$14 (the handlers take the counter from the code) |
 | $094, $09E | harmless, harmful | | +$07 = -1 or 0 |
 | $0A6, $0B0 | damage, damage0 | w | |
 | $0B8 | chase | | a pixel towards the camera + $110, + $62 from its middle |
 | $0F8, $10C | gosub, return | r | |
 | $11A | message | r | |
 | $144 | sound | b b | |
-| $15A | kill | | its kill flag ($B8D + $416) set; gone |
+| $15A | kill | | its kill flag (the place's flags + $416) set; gone |
+| $16A | vanish | | gone ($6CAC: x 0, frame $515DC, height 0) |
 | $17A | yield | | |
 
-At a yield ($6CBC): removed at its places; else the hero's box against it: its x less the camera's from $FA
+At a yield ($6CBC): gone at its places (as vanish, its kill flag left clear); else the hero's box against it: its x less the camera's from $FA
 (an item $10A) to $127, its y less the camera's at most $7F ($79 in the air or on a ladder), its bottom at least $52
 ($5F ducking), and its damage nonzero. Harmful: the hero is hurt by its damage. An item: picked up once a touch ($345).
 

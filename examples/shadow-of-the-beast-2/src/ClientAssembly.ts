@@ -29,6 +29,8 @@ import { Sounds } from './Sounds.ts'
 import { SpriteObject } from './SpriteObject.ts'
 import { Soundtrack } from './Soundtrack.ts'
 import { TextStrip } from './TextStrip.ts'
+import { Talk } from './Talk.ts'
+import { TalkRoutines } from './TalkRoutines.ts'
 import { PlayMode } from './PlayMode.ts'
 import type { AtlasData, CreaturesData, FontData, MissilesData, ObjectsData, GroundData, MapData, PanelData, PicturesData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
@@ -43,6 +45,10 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
   /** Where the original keeps the map, and where a new game's variables go */
   static readonly MAP = 0x4d800
   static readonly START = 0x2a8
+  /** The message a new game shows ("THE LAND OF KARAMOON") */
+  static readonly FIRST_MESSAGE = 0x26d8
+  /** Where the play program is */
+  static readonly PROGRAM = 0x256
   /** What a new game clears ($1D48), and the items' definitions it copies into the game's object table */
   static readonly CLEARED = [0x43c, 0xbb2]
   static readonly ITEMS = 0x44b80
@@ -94,14 +100,15 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const [creaturePictures, regions, objectPictures, common, variables, fullPictures, titlePieces] = await Promise.all([
+    const [creaturePictures, regions, objectPictures, common, variables, fullPictures, titlePieces, program] = await Promise.all([
       this.creaturePictures(pictures, creaturesData),
       this.regions(creaturesData),
       this.objectPictures(pictures, objectsData),
       page.bytes('data/objects/common.bin'),
       page.bytes('data/start.bin'),
       this.fullPictures(pictures),
-      page.bytes('data/pictures/title-pieces.bin')
+      page.bytes('data/pictures/title-pieces.bin'),
+      page.bytes('data/program.bin')
     ])
     // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
     const quiet = /[?&]nosound\b/.test(page.window.location.search)
@@ -110,9 +117,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const soundtrack = new Soundtrack(sounds)
     // The original's low memory, which the creatures of every place live in
     const ram = new Ram()
+    // The play program, where it keeps its messages and tables
+    ram.load(ClientAssembly.PROGRAM, program)
     ram.setL(Creatures.SEED, Creatures.FIRST_SEED)
     ram.load(objectsData.common[0], common)
     const places = new Map<string, Place>()
+    // The play the creatures raise the camera in
+    let play: PlayMode | null = null
     for (const data of world.places) {
       const folder = folders.get(data.folder)!
       // The invisible walls, from the camera's values to the hero's place
@@ -125,9 +136,26 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       const landscape = folder.landscape && data.mode >= 0
         ? new Landscape({ picture: folder.landscape, speed: folder.screen.landscape.speed, phase: folder.screen.landscape.phase })
         : null
-      const copper = new Copper({ screen: folder.screen, textRows: layout.text.rows, textHeight: fontData.height })
-      const own = creaturesData.places[data.name]
+      const copper = new Copper({ screen: folder.screen, textRows: layout.text.rows, textHeight: fontData.height, ram })
       const map = folder.foreground.map
+      // A byte of the original's map (at $4D800, 32 to a column) is a tile of the place's map
+      const setMap = (address: number, tile: number): void => {
+        map.tiles[address - ClientAssembly.MAP] = tile
+        ram.setB(address, tile)
+      }
+      const objects = objectsData.places[data.name]
+      const object = objects
+        ? new SpriteObject({
+          ram,
+          commands: objectsData.commands,
+          data: objects,
+          sheet: IndexedSheet.atlas(objectPictures.get(data.name)!, Object.values(objects.frames)),
+          world: { picked: () => sounds.effect('item'), hit: () => sounds.effect('hit') },
+          routines: ObjectRoutines.of(data.name),
+          map: { setMap }
+        })
+        : null
+      const own = creaturesData.places[data.name]
       const creatures = own
         ? new Creatures({
           ram,
@@ -137,28 +165,17 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           sheet: IndexedSheet.atlas(creaturePictures.get(data.name)!, Object.values(own.frames)),
           routines: Routines.of(data.name),
           world: {
-            // A byte of the original's map (at $4D800, 32 to a column) is a tile of the place's map
-            setMap: (address: number, tile: number) => {
-              map.tiles[address - ClientAssembly.MAP] = tile
-              ram.setB(address, tile)
-            },
+            setMap,
+            tile: (address: number) => map.tiles[address - ClientAssembly.MAP] ?? 0,
+            setHeight: (address: number, height: number) => ground.setHeight(address, height),
             tune: (n: number) => {
               // The tune noted where the original notes it, and asked for
               ram.setB(ClientAssembly.TUNE, n)
               soundtrack.request(data.name, n)
-            }
+            },
+            object: (definition: number, x: number, y: number) => object?.start(definition, x, y),
+            raise: (lines: number) => play?.raise(lines)
           }
-        })
-        : null
-      const objects = objectsData.places[data.name]
-      const object = objects
-        ? new SpriteObject({
-          ram,
-          commands: objectsData.commands,
-          data: objects,
-          sheet: IndexedSheet.atlas(objectPictures.get(data.name)!, Object.values(objects.frames)),
-          world: { picked: () => sounds.effect('item'), hit: () => sounds.effect('hit') },
-          routines: ObjectRoutines.of(data.name)
         })
         : null
       places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures, object }))
@@ -171,8 +188,9 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const panel = new Panel({ layout, flask, icons: IndexedSheet.grid(icons, Panel.ICON_W, Panel.ICON_H), arrow })
     const mace = new Mace({ sheet: IndexedSheet.atlas(macePicture, maceAtlas.frames), pieces: { right: maceAtlas.right, left: maceAtlas.left } })
     const missileSheet = IndexedSheet.atlas(missilePicture, Object.values(missiles.frames))
-    // The places' maps as loaded, which the creatures change as they play
+    // The places' maps and ground heights as loaded, which the creatures change as they play
     const maps = new Map([...places.values()].map((p) => [p.foreground.map, p.foreground.map.tiles.slice()]))
+    const heights = new Map([...places.values()].map((p) => [p.ground.data, p.ground.data.heights.map((h) => h.slice())]))
     const newGame = (): PlayMode => {
       // The original's variables as a new game sets them ($1D48): cleared, file 53 loaded (the hero's energy, the
       // panel's slots, the place), the items' definitions copied into the game's object table; the chosen slot's
@@ -188,7 +206,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
         for (let k = 0; k < 3; k++) ram.setL(e + 0x34 + k * 4, ram.l(a + 6 + k * 4))
       }
       ram.setB(SpriteObject.IN_HAND, ram.b(SpriteObject.SLOTS + ram.b(SpriteObject.CHOSEN)))
+      // The place's name in the window ($257E)
+      ram.setL(Talk.MESSAGE, ClientAssembly.FIRST_MESSAGE)
+      ram.setB(Talk.REQUEST, 3)
       for (const [map, tiles] of maps) map.tiles = tiles.slice()
+      for (const [ground, h] of heights) ground.heights = h.map((column) => column.slice())
+      // The hero's colours into the copper lists ($1D7E)
+      Copper.HERO_OWN.forEach((v, i) => Copper.set(ram, Copper.HERO_WORDS + i * 4, v))
       for (const p of places.values()) p.copper.shift = 0
       // Where a new game starts: the start place's camera
       const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
@@ -201,7 +225,27 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
         world: { effect: (name) => sounds.effect(name), heal: (amount) => hero.heal(amount) }
       })
       const text = new TextStrip({ font, colours: layout.text.colours, rows: layout.text.rows, left: layout.text.left })
-      return new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, arms, input: engine.input, heroOnScreen })
+      const talk = new Talk({
+        ram,
+        world: {
+          // The people's routines of the place the hero is in
+          routine: (address, _person, next) => {
+            const place = game.place
+            const routine = TalkRoutines.of(place.name).get(address)
+            if (!routine) return next
+            return routine({
+              ram,
+              random: () => place.creatures?.random() ?? 0,
+              useOffered: () => arms.usedUp(ram.b(Talk.OFFERED)),
+              give: (entry) => place.object?.give(entry)
+            }, next)
+          },
+          hurt: (damage) => { hero.hurt(damage) }
+        }
+      })
+      const game = new PlayMode({ frame, display, places, place: start, hero, panel, text, talk, soundtrack, ram, arms, input: engine.input, heroOnScreen })
+      play = game
+      return game
     }
     const pictureMode = new PictureMode({ frame, display, input: engine.input })
     // The title's menu as the original starts it: the arrow on its last line, the game over sequence and music on
@@ -220,6 +264,10 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
       world: { start: () => f.start(), music: (on) => { soundtrack.on = on } }
     })
     const flow = new Flow({ engine, ram, title, pictureMode, pictures: fullPictures, soundtrack, newGame })
+    // The keys pressed while playing, for the talk (a key held down is pressed once)
+    page.window.addEventListener('keydown', (e) => {
+      if (play && engine.mode === play && !e.repeat) play.talk.key(e.code)
+    })
     return { display, flow, sounds }
   }
 

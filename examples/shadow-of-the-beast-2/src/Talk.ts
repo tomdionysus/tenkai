@@ -156,6 +156,19 @@ export class Talk {
     this.ram.setB(Talk.WINDOW, 0xff)
   }
 
+  /** A creature's message, once the hero is within its box ($622E): asked for, the window taken away first. */
+  static near (r: Ram, slot: number): void {
+    const message = r.l(slot + 0x1e)
+    if (!message || !Talk.reach(r, slot).near) return
+    r.setL(Talk.PERSON, slot)
+    r.setL(Talk.MESSAGE, message)
+    r.setL(slot + 0x1e, 0)
+    r.setW(Talk.SHOWN, 0)
+    r.setB(Talk.TYPING, 0)
+    r.setB(Talk.WINDOW, 0xff)
+    r.setB(Talk.REQUEST, 3)
+  }
+
   /** A message asked for, the window closed first if it shows one ($2952, $3064). */
   say (message: number, request: number): void {
     const r = this.ram
@@ -436,7 +449,11 @@ export class Talk {
 
   /** Whether a slot's person is within their box of the camera ($2AC6), and how far off they are. */
   reach (slot: number): { near: boolean, dx: number, dy: number } {
-    const r = this.ram
+    return Talk.reach(this.ram, slot)
+  }
+
+  /** Whether a slot's person is within their box of the camera ($2AC6), and how far off they are. */
+  static reach (r: Ram, slot: number): { near: boolean, dx: number, dy: number } {
     if (!r.w(slot) || !r.w(slot + 0x1a)) return { near: false, dx: 0, dy: 0 }
     let dx = (r.sw(slot) + r.sw(slot + 4) * 4 - r.sw(Talk.CAMERA_X)) << 16 >> 16
     if (dx < 0x190) dx = 0x320 - dx

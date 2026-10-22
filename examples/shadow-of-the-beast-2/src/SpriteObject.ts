@@ -1,5 +1,5 @@
 import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
-import type { ObjectRoutine } from './ObjectRoutines.ts'
+import type { ObjectMap, ObjectRoutine } from './ObjectRoutines.ts'
 import type { Camera } from './Place.ts'
 import type { Ram } from './Ram.ts'
 import type { Clip, ObjectsData, PlaceObjectsData } from './types.ts'
@@ -20,19 +20,21 @@ export interface ObjectWorld {
 /** A word as a signed number. */
 const signed = (v: number): number => (v << 16) >> 16
 
+/** The counter a counting command uses. */
+const counter = (name: string): number => (name.endsWith('2') ? SpriteObject.COUNT2 : SpriteObject.COUNT)
+
 /**
  * The sprite object (notes/objects.md): the one thing drawn as sprites 6 and 7, at $B1A in the original's memory. It
  * is put in the world by the place's table or the game's when the camera meets one of an entry's triggers (and the
- * entry's kill flag is clear), runs its script each frame, hurts the hero who touches it or, an item, is picked up
- * into the panel's slots, putting back what was in the slot it takes.
+ * entry's kill flag is clear), or by a creature's command object, runs its script each frame, hurts the hero who
+ * touches it or, an item, is picked up into the panel's slots, putting back what was in the slot it takes.
  */
 export class SpriteObject {
   /** Its record in the original's memory */
   static readonly AT = 0xb1a
-  /** The game's own table and its count; the kill flags of a place's entries and the game's */
+  /** The game's own table (entry n at GLOBAL_TABLE + (n - 1) x ENTRY; each place looks through its own part of it,
+   * where its data says), and its entries' kill flags (a place's own entries' are where its data says) */
   static readonly GLOBAL_TABLE = 0x44680
-  static readonly GLOBAL_COUNT = 9
-  static readonly PLACE_FLAGS = 0xb8d
   static readonly GLOBAL_FLAGS = 0xb9c
   static readonly ENTRY = 0x40
   /** The entry being shown (its kill flag's number) */
@@ -46,6 +48,15 @@ export class SpriteObject {
   static readonly TOUCHING = 0x345
   /** The items' definitions (frame, item word, colours: $12 bytes each) */
   static readonly ITEMS = 0x44b80
+  /** Where an object gone puts its frame ($6CAE) */
+  static readonly NO_FRAME = 0x515dc
+  /** The counters the commands count, wait and loop use, and those count2, wait2 and loop2 use */
+  static readonly COUNT = 0x12
+  static readonly COUNT2 = 0x14
+  /** The copper words of the first list its colours go into (29, 30, 31, 20, 24, 28: a word every 4 bytes), the
+   * second list's this far on */
+  static readonly COLOUR_WORDS = 0xcc4
+  static readonly SECOND_LIST = 0x3b8
   /** The camera, as the creatures keep it */
   static readonly CAMERA_X = 0x2be
   static readonly CAMERA_Y = 0x2c0
@@ -62,10 +73,12 @@ export class SpriteObject {
   declare frameNumbers: Map<string, number>
   declare world: ObjectWorld
   declare routines: Map<number, ObjectRoutine>
+  /** The map, which some of its routines change */
+  declare map: ObjectMap | undefined
   /** The colours the object shows in (29, 30, 31, 20, 24, 28), or null before any */
   declare colours: number[] | null
 
-  constructor ({ ram, commands, data, sheet, world, routines }: { ram: Ram, commands: ObjectsData['commands'], data: PlaceObjectsData, sheet: IndexedSheet, world: ObjectWorld, routines: Map<number, ObjectRoutine> }) {
+  constructor ({ ram, commands, data, sheet, world, routines, map }: { ram: Ram, commands: ObjectsData['commands'], data: PlaceObjectsData, sheet: IndexedSheet, world: ObjectWorld, routines: Map<number, ObjectRoutine>, map?: ObjectMap }) {
     this.ram = ram
     this.commands = new Map(Object.entries(commands).map(([code, [name, args]]) => [parseInt(code.slice(1), 16), [name, SpriteObject.length(args)]]))
     this.data = data
@@ -73,6 +86,7 @@ export class SpriteObject {
     this.frameNumbers = new Map(Object.keys(data.frames).map((k, n) => [k, n]))
     this.world = world
     this.routines = routines
+    this.map = map
     this.colours = null
   }
 
@@ -93,8 +107,8 @@ export class SpriteObject {
   set pc (v: number) { this.ram.setL(SpriteObject.AT + 8, v) }
   get frame (): number { return this.ram.l(SpriteObject.AT + 0xc) }
   set frame (v: number) { this.ram.setL(SpriteObject.AT + 0xc, v) }
-  get count (): number { return this.ram.sw(SpriteObject.AT + 0x12) }
-  set count (v: number) { this.ram.setW(SpriteObject.AT + 0x12, v) }
+  get count (): number { return this.ram.sw(SpriteObject.AT + SpriteObject.COUNT) }
+  set count (v: number) { this.ram.setW(SpriteObject.AT + SpriteObject.COUNT, v) }
   /** Its item's number (0 none), and whether it is an item to pick up */
   get item (): number { return this.ram.b(SpriteObject.AT + 0x20) }
   get pickup (): boolean { return this.ram.b(SpriteObject.AT + 0x21) !== 0 }
@@ -112,16 +126,19 @@ export class SpriteObject {
     else this.run(hero)
   }
 
-  /** The first entry the camera meets: when its kill flag is clear, the object from it. */
+  /** The first entry with a trigger at the camera's x (the place's table, then its part of the game's; the first
+   * trigger looked at first) ends the search: with the camera's y in that trigger's range and the entry's kill flag
+   * clear, the object from it. */
   spawn (): void {
     const r = this.ram
     const cx = r.w(SpriteObject.CAMERA_X)
-    const cy = r.w(SpriteObject.CAMERA_Y)
-    for (const [table, count, flags] of [[this.data.table, this.data.count, SpriteObject.PLACE_FLAGS], [SpriteObject.GLOBAL_TABLE, SpriteObject.GLOBAL_COUNT, SpriteObject.GLOBAL_FLAGS]]) {
+    const cy = r.sw(SpriteObject.CAMERA_Y)
+    for (const [table, count, flags] of [[this.data.table, this.data.count, this.data.flags], [...this.data.game, SpriteObject.GLOBAL_FLAGS]]) {
       for (let k = 0; k < count; k++) {
         const e = table + k * SpriteObject.ENTRY
-        const met = [2, 8].some((t) => r.w(e + t) === cx && cy >= r.w(e + t + 2) && cy <= r.w(e + t + 4))
-        if (!met) continue
+        const t = [2, 8].find((t) => r.w(e + t) === cx)
+        if (t === undefined) continue
+        if (cy < r.sw(e + t + 2) || cy > r.sw(e + t + 4)) return
         const n = r.w(e)
         if (r.b(flags + n)) return
         r.setW(SpriteObject.WHICH, n)
@@ -129,6 +146,25 @@ export class SpriteObject {
         return
       }
     }
+  }
+
+  /** Started by a creature (its command object, $6154), from the definition at d: the entry's number, then the
+   * object's place relative to (x, y) and the rest of it as a table entry's definition has it. */
+  start (d: number, x: number, y: number): void {
+    const r = this.ram
+    r.setW(SpriteObject.WHICH, r.w(d))
+    this.place(d + 2)
+    this.x = x + r.w(d + 2)
+    this.y = y + r.w(d + 4)
+  }
+
+  /** Given by a person ($6AD0): the object of an entry of the game's table, unless its kill flag is set. */
+  give (entry: number): void {
+    const r = this.ram
+    const n = r.w(entry)
+    if (r.b(SpriteObject.GLOBAL_FLAGS + n)) return
+    r.setW(SpriteObject.WHICH, n)
+    this.place(entry + 0xe)
   }
 
   /** The object from an entry's definition, as $6AE2 copies it. */
@@ -146,7 +182,16 @@ export class SpriteObject {
     r.setW(o + 0x26, r.w(d + 0x24))
     r.setL(o + 0x2a, r.l(d + 0x26))
     r.setW(o + 0x2e, r.w(d + 0x2a))
-    this.colours = [0, 1, 2, 3, 4, 5].map((i) => r.w(d + 0x26 + i * 2))
+    this.paint([0, 1, 2, 3, 4, 5].map((i) => r.w(d + 0x26 + i * 2)))
+  }
+
+  /** Its colours, into the copper lists as the original puts them. */
+  paint (colours: number[]): void {
+    this.colours = colours
+    colours.forEach((v, i) => {
+      this.ram.setW(SpriteObject.COLOUR_WORDS + i * 4, v)
+      this.ram.setW(SpriteObject.COLOUR_WORDS + SpriteObject.SECOND_LIST + i * 4, v)
+    })
   }
 
   /** Run its script up to a yield. */
@@ -161,31 +206,38 @@ export class SpriteObject {
       const rel = (at + word) >>> 0
       this.pc = at + length
       switch (name) {
-        case 'call': this.routines.get(rel)?.(this, r); break
+        case 'call': this.routines.get(rel)?.(this, r, this.map); break
         case 'move': this.x += word; this.y += r.sw(at + 4); break
-        case 'frame+': this.frame = (this.frame + word) >>> 0; this.height = r.w(this.frame); break
-        case 'frame': this.frame = r.l(at + 2); this.height = r.w(this.frame); break
+        case 'frame+': this.frame = (this.frame + word) >>> 0; this.height = this.header(); break
+        case 'frame': this.frame = r.l(at + 2); this.height = this.header(); break
         case 'height': this.height = word; break
         case 'goto': this.pc = rel; break
-        case 'count': this.count = word; break
+        case 'count':
+        case 'count2': r.setW(SpriteObject.AT + counter(name), word); break
         case 'wait':
-          if (this.count === 0) {
-            this.count = word
+        case 'wait2': {
+          const k = SpriteObject.AT + counter(name)
+          if (r.w(k) === 0) {
+            r.setW(k, word)
             this.pc = at
             this.yielded(hero)
             return
           }
-          this.count = this.count - 1
-          if (this.count > 0) {
+          r.setW(k, r.w(k) - 1)
+          if (r.sw(k) > 0) {
             this.pc = at
             this.yielded(hero)
             return
           }
           break
+        }
         case 'loop':
-          this.count = this.count - 1
-          if (this.count !== 0) this.pc = rel
+        case 'loop2': {
+          const k = SpriteObject.AT + counter(name)
+          r.setW(k, r.w(k) - 1)
+          if (r.w(k) !== 0) this.pc = rel
           break
+        }
         case 'harmless': r.setB(SpriteObject.AT + 7, 0xff); break
         case 'harmful': r.setB(SpriteObject.AT + 7, 0); break
         case 'damage': r.setB(SpriteObject.AT + 6, word); break
@@ -194,17 +246,29 @@ export class SpriteObject {
         case 'gosub': r.setL(SpriteObject.AT + 0x18, this.pc); this.pc = rel; break
         case 'return': this.pc = r.l(SpriteObject.AT + 0x18); break
         case 'kill': this.kill(); return
+        case 'vanish': this.vanish(); return
         case 'yield': this.yielded(hero); return
         default: break
       }
     }
   }
 
-  /** Gone: its kill flag set, no object. */
+  /** The height its frame gives (the frame's first word: from the place's data, the frames' memory not being kept). */
+  header (): number {
+    return this.data.heights['$' + this.frame.toString(16)] ?? this.ram.w(this.frame)
+  }
+
+  /** Gone: its kill flag set (the place's flags, $6C9C), no object. */
   kill (): void {
     const n = this.ram.w(SpriteObject.WHICH)
-    if (n) this.ram.setB(SpriteObject.PLACE_FLAGS + n, 1)
+    if (n) this.ram.setB(this.data.flags + n, 1)
+    this.vanish()
+  }
+
+  /** Gone without its kill flag ($6CAC): no object, its frame none. */
+  vanish (): void {
     this.x = 0
+    this.frame = SpriteObject.NO_FRAME
     this.height = 0
   }
 
@@ -220,7 +284,8 @@ export class SpriteObject {
     else if (y < ty) this.y++
   }
 
-  /** At a yield ($6CBC): removed at the camera's points or its own x; else touching the hero. */
+  /** At a yield ($6CBC): gone (its kill flag left clear, $6CAC) at the camera's points or its own x; else touching the
+   * hero. */
   yielded (hero: HeroToObject): void {
     const r = this.ram
     const o = SpriteObject.AT
@@ -229,7 +294,7 @@ export class SpriteObject {
     if ((r.w(o + 0x22) === cx && cy >= r.w(o + 0x30) && cy <= r.w(o + 0x32)) ||
       (r.w(o + 0x24) === cx && cy >= r.w(o + 0x34) && cy <= r.w(o + 0x36)) ||
       r.w(o + 0x26) === this.x) {
-      this.kill()
+      this.vanish()
       return
     }
     this.touch(hero, cx, cy)

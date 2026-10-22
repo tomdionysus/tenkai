@@ -2,12 +2,14 @@
 // show, read from the game's memory in each place (the save states of the Amiga kit's emulator, build/states/;
 // notes/creatures.md has the rules).
 //
-// A place's table (its address and count patched into the spawner at $5B04) holds a chain of groups: two camera
-// triggers each (x, and y from lo up to hi), a count, the first creature slot, playfield 2's colours 10 to 15, then
-// each creature's 60-byte definition. Creatures run scripts of word commands (the interpreter at $5E82: a command's
-// word is the distance from $5E82 to its handler) and show frames: a header (width in bytes, height, foot) then three
-// planes of playfield 2's colours and a mask, each width x height bytes. Every command reachable from the place's
-// creatures is decoded once, to find the frames they show (at most 32 different ones carried to any command).
+// A place's table (its address, count, kill flags and group header patched into the spawner at $5B04 by the
+// place's set-up, from the table at $4626) holds a chain of groups: two camera triggers each (x, and y from lo up to
+// hi), a count, the first creature slot, playfield 2's colours 10 to 15 (with $2C8 negative, the pit and the keep,
+// colour 9 first), then each creature's 60-byte definition (with $2C8 negative two bytes on). Creatures run scripts
+// of word commands (the interpreter at $5E82: a command's word is the distance from $5E82 to its handler) and show
+// frames: a header (width in bytes, height, foot) then three planes of playfield 2's colours and a mask, each width
+// x height bytes. Every command reachable from the place's creatures is decoded once, to find the frames they show (at
+// most 32 different ones carried to any command).
 //
 // Writes:
 //
@@ -18,12 +20,17 @@
 //   data/creatures.json          { commands, places }:
 //     commands   { <code>: [name, args] }: the script language; args "w" a signed word, "l" a long, "r" a word giving
 //                an address relative to the command, "b" a byte
-//     places     { <place>: { table, count, region, routines, groups, frames } }:
+//     places     { <place>: { table, count, killed, header, region, routines, objects, groups, frames } }:
 //       table, count  the address of the place's group table and how many groups it has
+//       killed   the address of the place's kill flags (a creature's flag n is the byte at killed + n)
+//       header   a group's length before its creatures, as the spawner steps from one group to the next
 //       region   [first, end): the memory in <place>.bin
 //       routines the addresses of the 68000 routines its creatures' scripts call (src/<Place>Routines.ts)
-//       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }], as in the table (for
-//                reading; the game reads the table itself)
+//       objects  the addresses of the sprite object's definitions its creatures' command object starts ($6154: the
+//                entry's number, x and y relative to the creature, then a place table's definition from its +$12)
+//       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }], as in the table and
+//                read as the spawner reads it in the place (for reading; the game reads the table itself);
+//                colours 10 to 15, or 9 to 15 with $2C8 negative
 //       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, field1a, message,
 //                  field22, special, remove: [{ x, y: [lo, hi] }, ...], removeAt }
 //       frames   { <address>: { x, y, w, h, foot } }: each frame's place in the place's picture; w in pixels
@@ -140,11 +147,16 @@ interface Group {
  * people and creatures (their tables, scripts and data) at their addresses */
 const REGION: [number, number] = [0xa000, 0xeb7e]
 
-/** Where the place's set-up patches the spawner: its table's address, and its count less one */
+/** Where the place's set-up patches the spawner: its table's address, its count less one, its kill flags' address
+ * and the group header's length it steps by (the moveq at $5B0E) */
 const SPAWNER_TABLE = 0x5b06
 const SPAWNER_COUNT = 0x5b0b
+const SPAWNER_KILLED = 0x5b7a
+const SPAWNER_HEADER = 0x5b0f
 const GROUP_HEADER = 0x1e
 const CREATURE_BYTES = 0x3c
+/** The place's mode ($2C8): negative, each group has a colour more and its creatures start two bytes on ($5B6C) */
+const MODE = 0x2c8
 
 /** A creature's definition (60 bytes), as the spawner ($5B04) and the command "spawn" copy it into a slot. */
 function creature (m: Memory, a: number): Creature {
@@ -171,8 +183,6 @@ function creature (m: Memory, a: number): Creature {
   }
 }
 
-/** The place's groups: the table and its count are patched into the spawner by the place's set-up (the `lea` at
- * $5B04, the `moveq` at $5B0A). */
 /** A spawn command's definition (44 bytes, $60D6): as a group creature's up to its touch script, then its removal
  * points; the message and the scripts that follow in a group creature's are cleared. */
 function spawned (m: Memory, a: number): Creature {
@@ -188,20 +198,24 @@ function spawned (m: Memory, a: number): Creature {
   }
 }
 
+/** The place's groups, read as the spawner reads them: the table, its count and the group header's length are
+ * patched into the spawner by the place's set-up (the `lea` at $5B04, the `moveq`s at $5B0A and $5B0E). */
 function groups (m: Memory): Group[] {
   const out: Group[] = []
   let a = m.l(SPAWNER_TABLE)
   const count = m.sb(SPAWNER_COUNT) + 1
+  const nine = m.sb(MODE) < 0
+  const first = GROUP_HEADER + (nine ? 2 : 0)
   for (let g = 0; g < count; g++) {
     const n = m.w(a + 0xc)
     if (n > 12) break
     out.push({
       triggers: [{ x: m.w(a), y: [m.w(a + 2), m.w(a + 4)] }, { x: m.w(a + 6), y: [m.w(a + 8), m.w(a + 0xa)] }],
       slot: m.l(a + 0xe),
-      colours: [0, 1, 2, 3, 4, 5].map((i) => m.w(a + 0x12 + i * 2)),
-      creatures: Array.from({ length: n }, (_, k) => creature(m, a + GROUP_HEADER + k * CREATURE_BYTES))
+      colours: Array.from({ length: nine ? 7 : 6 }, (_, i) => m.w(a + 0x12 + i * 2)),
+      creatures: Array.from({ length: n }, (_, k) => creature(m, a + first + k * CREATURE_BYTES))
     })
-    a += n * CREATURE_BYTES + GROUP_HEADER
+    a += n * CREATURE_BYTES + m.b(SPAWNER_HEADER)
   }
   return out
 }
@@ -232,11 +246,12 @@ function header (m: Memory, f: number): { w: number, h: number, foot: number } |
 
 /** Every command reachable from some scripts, and the frames they show. Each command is decoded once; the frames are
  * carried along the commands, at most FRAMES_AT_A_COMMAND different ones at each. */
-function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number>, spawns: Map<number, Creature> } {
+function explore (m: Memory, starts: Array<{ script: number, frame: number }>): { scripts: Map<number, number[]>, frames: Set<number>, spawns: Map<number, Creature>, objects: Set<number> } {
   const scripts = new Map<number, number[]>()
   const spawns = new Map<number, Creature>()
   const unknown = new Set<string>()
   const frames = new Set<number>()
+  const objects = new Set<number>()
   const carried = new Map<number, Set<number>>()
   const work: Array<[number, number]> = []
   const visit = (at: number, frame: number): void => {
@@ -273,11 +288,12 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number }>): 
       for (const s of [d.script, d.death, d.touch]) targets.push(s)
     }
     if (c.name === 'call') targets.push(...sends(m, c.args[0]))
+    if (c.name === 'object') objects.add(c.args[0])
     for (const t of targets) visit(t, next)
     if (!ENDS.has(c.name)) visit(at + c.length, next)
   }
   if (unknown.size) console.log('  words that look like commands but are not known: ' + [...unknown].join(', '))
-  return { scripts, frames, spawns }
+  return { scripts, frames, spawns, objects }
 }
 
 /** Where a routine (68000 code) may send a creature's script, or another's: the addresses it puts into A2 (lea
@@ -357,8 +373,10 @@ function main (): void {
     if (!fs.existsSync(file)) { console.log(place + ': no state ' + state); continue }
     const m = Memory.fromState(file)
     const gs = groups(m)
-    const starts = gs.flatMap((g) => g.creatures.flatMap((c) => [c.script, c.death, c.touch].map((script) => ({ script, frame: c.frame }))))
-    const { scripts, frames, spawns } = explore(m, starts)
+    // Scripts are in the place's files; a definition giving one elsewhere is no creature (the pit reads the plains'
+    // table with its creatures two bytes on, and only its last group is right so)
+    const starts = gs.flatMap((g) => g.creatures.flatMap((c) => [c.script, c.death, c.touch].map((script) => ({ script, frame: c.frame })))).filter((s) => s.script >= REGION[0] && s.script < REGION[1])
+    const { scripts, frames, spawns, objects } = explore(m, starts)
     const sorted = [...frames].sort((a, b) => a - b)
     const { png, places } = pack(m, sorted)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
@@ -366,8 +384,11 @@ function main (): void {
     out.places[place] = {
       table: m.l(SPAWNER_TABLE),
       count: m.sb(SPAWNER_COUNT) + 1,
+      killed: m.w(SPAWNER_KILLED),
+      header: m.b(SPAWNER_HEADER),
       region: REGION,
       routines: [...new Set([...scripts.values()].filter((c) => c[0] === 0).map((c) => c[1]))].sort((a, b) => a - b),
+      objects: [...objects].sort((a, b) => a - b),
       groups: gs,
       frames: places
     }

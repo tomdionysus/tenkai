@@ -1,8 +1,10 @@
 import type { IndexedScene, IndexedSurface, Input } from '../../../index.ts'
 import type { Mode } from '../../../lib/GameEngine.ts'
 import type { Flow } from './Flow.ts'
+import type { Talk } from './Talk.ts'
 import { Colours } from './Colours.ts'
 import { Copper } from './Copper.ts'
+import { Creatures } from './Creatures.ts'
 import { Hero } from './Hero.ts'
 import type { Panel } from './Panel.ts'
 import { Arms } from './Arms.ts'
@@ -24,6 +26,19 @@ export class PlayMode implements Mode {
   static readonly CARRIED = 0x34c
   /** The hero on a ladder */
   static readonly ON_LADDER = 0x3c4
+  /** The hero turning round (1 on a ladder, 2 on the ground), falling, his fall's steps (as its drops are counted, and
+   * all of them), ducking, and his mace drawn back from its full reach or by fire let go ($43646) */
+  static readonly TURNING = 0x346
+  static readonly FALLING = 0x34f
+  static readonly FALL_STEPS = 0x350
+  static readonly FALL_COUNT = 0x352
+  static readonly DUCKING = 0x355
+  static readonly DRAWN_BACK = 0x38f
+  /** The joystick as the original reads it ($98A4): its way across (1 left, -1 right) and up or down (1 up, -1 down) */
+  static readonly JOY_X = 0xbb2
+  static readonly JOY_Y = 0xbb3
+  /** The place's mode */
+  static readonly MODE = 0x2c8
   static readonly WALLS = 0x3b8
   /** BPLCON2 for the screen's rows 72 to 128 and 129 to 191, in the copper lists; its bit setting playfield 2 in
    * front of the foreground */
@@ -31,6 +46,8 @@ export class PlayMode implements Mode {
   static readonly PRIORITY_129 = 0xe6c
   static readonly PF2_IN_FRONT = 0x40
   /** The hero jumping, and jumping not allowed */
+  /** TEN PINTS said: the hero is not hurt */
+  static readonly CHEAT = 0x1816
   static readonly JUMPING = 0x349
   static readonly NO_JUMP = 0x3b0
   /** The tune playing, as the original notes it */
@@ -60,8 +77,11 @@ export class PlayMode implements Mode {
   declare begun: boolean
   /** Whether play is over (the hero dead, or the ending) */
   declare over: boolean
+  /** The text window and talking to people */
+  declare talk: Talk
 
-  constructor ({ frame, display, places, place, hero, panel, text, soundtrack, ram, arms, input, heroOnScreen }: {
+  constructor ({ frame, display, places, place, hero, panel, text, talk, soundtrack, ram, arms, input, heroOnScreen }: {
+    talk: Talk
     frame: IndexedSurface
     display: IndexedScene
     places: Map<string, Place>
@@ -90,6 +110,7 @@ export class PlayMode implements Mode {
     this.heroOnScreen = heroOnScreen
     this.cameraX = 0
     this.cameraY = 0
+    this.talk = talk
     this.flow = null
     this.begun = false
     this.over = false
@@ -124,7 +145,10 @@ export class PlayMode implements Mode {
     hero.item = r.b(SpriteObject.IN_HAND)
     r.setB(Arms.FACING, hero.facing === 'right' ? 1 : 0)
     const swung = hero.swinging !== null
-    hero.update(this.input)
+    hero.invincible = r.b(PlayMode.CHEAT) !== 0
+    // Typing a question, the keys are its letters, not fire
+    const input = this.input
+    hero.update(this.talk.typing ? { down: (a: string) => a !== 'fire' && input.down(a), axis: (n: string, p: string) => input.axis(n, p) } : input)
     // Dead: the tune faded ($4E64), then the game over
     if (hero.dead) {
       if (this.soundtrack.fade()) this.end(() => this.flow?.gameOver())
@@ -136,24 +160,25 @@ export class PlayMode implements Mode {
       this.arms.colours = Arms.MACE_COLOURS
     }
     this.follow()
+    this.toRam()
+    // The original's order: the sprite object ($6A70), then the spawner and the creatures ($5B04)
+    const object = this.place.object
+    object?.update(this.hero.toCreatures)
     const creatures = this.place.creatures
     if (creatures) {
-      const camera = this.place.camera(this.cameraX, this.cameraY)
-      this.ram.setB(PlayMode.JUMP_LEFT, this.hero.jumpLeft)
-      this.ram.setB(PlayMode.CARRIED, this.hero.carried)
-      this.ram.setB(PlayMode.ON_LADDER, this.hero.climbing ? 1 : 0)
-      creatures.update(camera)
-      creatures.fight(camera, { ...this.hero.toCreatures, heavy: r.b(Arms.THROWN) === 16 })
+      creatures.update(this.place.camera(this.cameraX, this.cameraY))
+      creatures.fight(this.place.camera(this.cameraX, this.cameraY), { ...this.hero.toCreatures, heavy: r.b(Arms.THROWN) === 16 })
       this.walls()
     }
-    // The place's triggers; a jump they stop becomes a fall
-    r.setB(PlayMode.JUMPING, hero.action === 'jump' ? 1 : 0)
+    // The keys, the place's messages and the text window ($27A6, $302C, $2B28, $2B58)
+    this.talk.frame()
+    // The place's triggers
     PlaceTriggers.of(this.place.name)?.({ ram: r, tune: (n) => this.soundtrack.request(this.place.name, n), ending: () => this.end(() => this.flow?.ending(this.place.name)) })
     if (this.over) return
     hero.noJump = r.b(PlayMode.NO_JUMP) !== 0
+    // A jump the object, the creatures or the triggers stop becomes a fall; a fall they start, one
     if (hero.action === 'jump' && r.b(PlayMode.JUMPING) === 0) hero.startFall(hero.jumpDirection)
-    const object = this.place.object
-    object?.update(this.hero.toCreatures)
+    else if (!hero.falling && r.b(PlayMode.FALLING)) hero.drop()
     this.arms.update(creatures, object)
     const reach = this.hero.toCreatures
     if (object && reach.ball !== null) object.maced(reach.ball, reach.drop, this.place.camera(this.cameraX, this.cameraY), r.b(Arms.THROWN))
@@ -161,8 +186,45 @@ export class PlayMode implements Mode {
     const exit = this.place.creatures?.alive ? null : this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
     if (exit && this.leave(exit)) return
     this.soundtrack.step(this.place, this.place.camera(this.cameraX, this.cameraY))
-    this.text.update()
+    this.text.lines = this.talk.text
+    this.text.offset = this.talk.fade
     this.compose()
+  }
+
+  /** The hero and the joystick as the original keeps them, for the creatures, the object and the place's triggers to
+   * read: the camera, his way, jump, carry, fall, duck, turn, ladder and mace; the joystick's ways. His colours his
+   * own again at the end of a hurt ($412C). */
+  toRam (): void {
+    const r = this.ram
+    const hero = this.hero
+    const input = this.input
+    const camera = this.place.camera(this.cameraX, this.cameraY)
+    r.setW(Creatures.CAMERA_X, camera.x)
+    r.setW(Creatures.CAMERA_Y, camera.y)
+    r.setB(Arms.FACING, hero.facing === 'right' ? 1 : 0)
+    r.setB(PlayMode.JUMPING, hero.action === 'jump' ? 1 : 0)
+    r.setB(PlayMode.JUMP_LEFT, hero.jumpLeft)
+    r.setB(PlayMode.CARRIED, hero.carried)
+    r.setB(PlayMode.FALLING, hero.falling ? 1 : 0)
+    r.setW(PlayMode.FALL_STEPS, hero.fallSteps)
+    r.setW(PlayMode.FALL_COUNT, hero.fallCount)
+    r.setB(PlayMode.DUCKING, hero.toCreatures.ducking ? 1 : 0)
+    r.setB(PlayMode.TURNING, hero.ladderTurn >= 0 ? 1 : hero.action === 'turn' ? 2 : 0)
+    r.setB(PlayMode.ON_LADDER, hero.climbing ? 1 : 0)
+    r.setB(PlayMode.DRAWN_BACK, hero.mace.drawingBack ? 1 : 0)
+    r.setB(PlayMode.JOY_X, -input.axis('left', 'right'))
+    r.setB(PlayMode.JOY_Y, input.down('up') ? 1 : input.down('down') ? -1 : 0)
+    if (hero.white && hero.hurting > 0 && hero.hurting < Hero.HURT_WHITE) {
+      Copper.HERO_OWN.forEach((v, i) => Copper.set(r, Copper.HERO_WORDS + i * 4, v))
+    }
+  }
+
+  /** The camera raised by some lines, the hero with it (the original's $3736: the screen scrolled, the hero kept where
+   * he is on it), as the creatures see it at once. */
+  raise (lines: number): void {
+    this.hero.y -= lines
+    this.follow()
+    this.ram.setW(Creatures.CAMERA_Y, this.place.camera(this.cameraX, this.cameraY).y)
   }
 
   /** What each of the panel's four slots holds (an item's number, 0 for none), as the original keeps them. */
@@ -269,8 +331,10 @@ export class PlayMode implements Mode {
   /** Be in a place: its walls and creatures into the original's memory, its ground under the hero. */
   arrive (place: Place): void {
     this.place = place
-    // The place's number and its map, where the original keeps them
+    // The place's number, its mode and its map, where the original keeps them; its colours into the copper
     this.ram.setB(Arms.PLACE, place.data.number)
+    this.ram.setB(PlayMode.MODE, place.data.mode)
+    place.copper.enter()
     this.ram.load(PlayMode.MAP, Uint8Array.from(place.foreground.map.tiles))
     for (const [side, at] of [['left', PlayMode.WALLS], ['right', PlayMode.WALLS + 6]] as const) {
       const limit = place.data.limits?.[side]
@@ -312,6 +376,6 @@ export class PlayMode implements Mode {
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.panel.draw(f, this.hero.energy, this.items.map((n) => (n ? n - 1 : null)), this.chosen)
     this.text.draw(f, Copper.TEXT)
-    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.creatures?.colours ?? null, place.object?.colours ?? null, this.arms.colours)
+    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.object?.colours ?? null, this.arms.colours)
   }
 }
