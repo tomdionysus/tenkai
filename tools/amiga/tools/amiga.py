@@ -341,6 +341,11 @@ class Amiga:
             if use & 4: bpt += bmod * (-1 if desc else 1)
             if use & 2: cpt += cmod * (-1 if desc else 1)
             if use & 1: dpt += dmod * (-1 if desc else 1)
+        # The pointers are left where the blit ended, as the hardware leaves them: a run of blits can set the
+        # destination once and go on from it
+        for i, p in enumerate((cpt, bpt, apt, dpt)):
+            reg = (0x48 + i * 4) >> 1
+            c[reg], c[reg + 1] = (p >> 16) & 0x7, p & 0xffff
         self.intreq |= 0x40
         self._update_irq()
 
