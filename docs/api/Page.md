@@ -26,6 +26,7 @@ const original = /[?&]original\b/.test(page.search)
 | `reload()` | the page reloaded |
 | `hostname`, `search` | the page's host name and query string |
 | `json(path)` | a JSON file by path, parsed; rejects with the path and status when it cannot be read |
+| `bytes(path)` | a file by path as a `Uint8Array` (a picture for `PNG.decode`, a game's own binary data); rejects as `json` does |
 | `image(path)` | an image by path, loaded |
 | `stored(key, fallback)` | a value kept in the browser's storage under a key (as JSON), or the fallback (default null) when there is none or storage is refused: a setting, a high score, a map being edited |
 | `store(key, value)` | keeps a value there, or removes it with `undefined`; whether it was kept |

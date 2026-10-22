@@ -96,6 +96,14 @@ class Page {
     })
   }
 
+  /** A file by path, as its bytes; rejects with the path and status when it cannot be read. */
+  bytes (path: string): Promise<Uint8Array> {
+    return this.window.fetch(path).then((r) => {
+      if (!r.ok) throw new Error(path + ': ' + r.status)
+      return r.arrayBuffer()
+    }).then((b) => new Uint8Array(b))
+  }
+
   /** An image by path, loaded. */
   image (path: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {

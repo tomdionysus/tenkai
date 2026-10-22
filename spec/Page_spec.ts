@@ -9,7 +9,7 @@ interface FakeWindow {
   document: { title: string, createElement?: (tag: string) => MadeElement }
   performance: { now: () => number }
   location: { hostname: string, search: string, reload: Mock }
-  fetch: (path: string) => Promise<{ ok: boolean, json?: () => Promise<unknown>, status?: number }>
+  fetch: (path: string) => Promise<{ ok: boolean, json?: () => Promise<unknown>, arrayBuffer?: () => Promise<ArrayBuffer>, status?: number }>
   Image?: new () => object
   made?: MadeElement[]
   Blob?: new (parts: string[], options: unknown) => object
@@ -69,6 +69,14 @@ describe('Page', () => {
       const f = page.fraction()
       expect(f >= 0 && f < 1).toBe(true)
     }
+  })
+
+  it('should load a file as bytes by path, rejecting what cannot be read', async () => {
+    const w = window()
+    w.fetch = (path: string) => Promise.resolve(path === 'good.bin' ? { ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array([1, 2, 3]).buffer) } : { ok: false, status: 404 })
+    const page = new Page({ window: stub<PageWindow>(w) })
+    expect(Array.from(await page.bytes('good.bin'))).toEqual([1, 2, 3])
+    await expect(page.bytes('bad.bin')).rejects.toThrow('bad.bin: 404')
   })
 
   it('should load JSON and images by path, rejecting what cannot be read', async () => {
