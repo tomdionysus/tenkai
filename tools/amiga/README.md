@@ -75,7 +75,7 @@ from planar import decode, to_rgb
 | `tools/gfx/font.py` | `font.py <file> <offset> <count> <w> <h> <out.png> [--row-bytes=] [--stride=] [--map=<offset>:<first char>:<count>]` | One-bit fonts to a sheet plus JSON (size, character map). |
 | `tools/gfx/ilbm.py` | `ilbm.py <file.iff> <out.png> [--transparent]` | IFF ILBM pictures (ByteRun1) to PNG. |
 | `tools/gfx/crop.py` | `crop.py <in.png> <out.png> <x> <y> <w> <h> [--zoom=n]` | Crops and enlarges screenshots. |
-| `tools/pic.py` | `pic.py <planar file> <out.png> --palette=<file>:<offset> [--offset=] [--width=320] [--height=200] [--planes=4]` | Word-interleaved pictures to PNG; library: `png` (write), `read_png` (any 8-bit non-interlaced PNG), `interleaved_to_rgb`. |
+| `tools/pic.py` | `pic.py <planar file> <out.png> --palette=<file>:<offset> [--offset=] [--width=320] [--height=200] [--planes=4]` | Word-interleaved pictures to PNG; library: `png` (write), `png_indexed` (a palette picture, one byte a pixel), `read_png` (any 8-bit non-interlaced PNG), `interleaved_to_rgb`. |
 
 ### Emulator
 

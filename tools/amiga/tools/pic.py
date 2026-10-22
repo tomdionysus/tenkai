@@ -1,6 +1,8 @@
 # PNG in and out, without libraries, and the commonest Amiga picture layout to RGB.
 #
 #   png(path, w, h, pixels, rgba=False)        write 8-bit RGB (or RGBA) pixels, row by row
+#   png_indexed(path, w, h, indices, palette, transparent=None)
+#                                              write a palette picture: one byte a pixel, its colour number
 #   read_png(path) -> (w, h, channels, pixels) read an 8-bit RGB, RGBA, grey or palette PNG (not interlaced)
 #   interleaved_to_rgb(data, pal, w, h, planes) planes' words interleaved per 16 pixels, 12-bit palette
 #
@@ -19,6 +21,23 @@ def png(path, w, h, pixels, rgba=False):
     raw = b''.join(b'\x00' + bytes(pixels[y * w * n:(y + 1) * w * n]) for y in range(h))
     ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
     open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6 if rgba else 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b''))
+
+
+def png_indexed(path, w, h, indices, palette, transparent=None):
+    """Write a palette PNG: indices one byte a pixel (row by row), palette a list of (r, g, b) or 12-bit Amiga
+    colours ($RGB), transparent the one colour number shown as clear (or None). Readers that keep palette numbers
+    (Tenkai's PNG) get the indices back exactly."""
+    rgb = []
+    for c in palette:
+        if isinstance(c, int):
+            c = (((c >> 8) & 15) * 17, ((c >> 4) & 15) * 17, (c & 15) * 17)
+        rgb.extend(c)
+    raw = b''.join(b'\x00' + bytes(indices[y * w:(y + 1) * w]) for y in range(h))
+    ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    chunks = ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 3, 0, 0, 0)) + ch(b'PLTE', bytes(rgb))
+    if transparent is not None:
+        chunks += ch(b'tRNS', bytes(255 if i != transparent else 0 for i in range(len(palette))))
+    open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + chunks + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b''))
 
 
 def _paeth(a, b, c):
