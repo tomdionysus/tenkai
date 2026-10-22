@@ -48,7 +48,10 @@ less one (the `moveq` at $5B0A). The table is a chain of groups:
 | +$12 | playfield 2's colours 10 to 15, copied into the copper when the group spawns ($5BE8; with $2C8 negative one more word first, for colour 9) |
 | +$1E | n creatures of $3C bytes |
 
-The next group follows at +$1E + n x $3C. A creature goes into its slot only when the slot is free and its kill
+The next group follows at +$1E + n x $3C. The search ends at the first group with a trigger at the camera's x: with
+the camera's y in that trigger's range the group spawns, otherwise none does ($5B18 to $5B42). With $2C8 negative (the
+pit, the keep) each group has a seventh colour (colour 9 first) and its creatures' definitions start at +$20 ($5B6C);
+the pit's beast (group 6 of the plains' table) is only read right this way. A creature goes into its slot only when the slot is free and its kill
 flag is clear. A creature's 60 bytes:
 
 | Offset | Goes to the slot's | What |
@@ -136,12 +139,82 @@ its frame's lines interleaved (two planes then the mask a line).
 place-caves, place-pm, place-p4, place-p2, place-p6, place-p6e, place-pq, place-p7, place-p10), follows the place's
 table, decodes every command reachable from its creatures' scripts (each command once; the frames carried along,
 at most 32 at any command) and packs every frame they show. The routines the scripts call (`call`) are each place's
-own 68000 code; they are listed in `data/creatures.json` by their addresses and are not yet described.
+own 68000 code; they are listed in `data/creatures.json` by their addresses (described below).
+
+## The routines
+
+Each place's routines are 68000 code in its creatures' file, called by the command call with A6 the slot and A2 the
+script's next place: a routine sends the script on by setting A2 (in the remake, the creature's pc). They are written
+again in `src/<Place>Routines.ts` (Karamoon, the lake, the plains, the crags, the goblins' caves, Barloom), keyed by
+address in `src/Routines.ts`; the sprite object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
+other slots by address, the next slot (A6 + $7A on), the hero's state, the camera's walls ($3B8 to $3C2), kill
+flags, the sprite object at $B1A, the tune ($BC0), the map at $4D800 and the ground's heights at $5125C.
+
+Checking: `build/helpers/ctrace.py` traces the original from a place's state, `build/helpers/rtrace.ts` makes the
+same walk's input and a frames-tool script putting the remake there with the state's slots, walls, kill flags and
+random numbers, `build/helpers/rrun.sh` runs it and compares (`compare.ts`), and `build/helpers/replay.ts` runs the
+remake's creatures and sprite object alone in Node on the camera the original's trace recorded (with the original's
+spawner and the command object, and the hero's frames in the air or on a ladder given), putting back what differs
+with "sync" to look further. A dead hero stops the original's creatures ($26FA runs $4D4A instead of the frame), so
+a trace ends there.
+
+### The lake (3 routines)
+
+The flyers (group 1, eleven at the camera's $40E2): $D656 brings one in off the screen's left or right ($D8 or
+$226 on from the camera, $50 nearer with the hero on a ladder, $3C4) at a height from $D6BC, $D596 and $D5DE turn it
+about as it passes the hero and send it off after $12C frames (+$5A counts) or with the camera at $43F2. Checked
+walking right 500 frames from place-p7: the creatures alone match all 500 with the hero in the air at frames 115-150
+and on a ladder from 270; in the browser the remake matches up to frame 320, where a flyer comes in while the hero is
+on a ladder ($3C4, which the remake does not keep in its memory) and lands $50 apart.
+
+### The plains, their east and the pit (18 + 5 routines)
+
+The fist's foe and its watcher (group 2: $C16A strikes or walks by chance and by distance, $C11E undoes any hit not
+made with the fist, $356 = 1, and heals the foe with anything else), the felled guard of group 1 ($455), the jumpers
+(group 3: $C062, $C0B6, $BEAA), the swarm along four paths ($B862, $B906, $B94A, $B996; $45A to $462), the
+creature of the east ($C500, $C5A0) and its falling pieces ($C734, $C83A, $C8B0, $C8C8), the wall at $3994 ($BDAA).
+In the pit the beast (Zelek, group 6 read with $2C8 negative): $B36E bobs it and walks it (hit only with item $10 in
+hand), $B478 and $B4B4 breathe fire with no sprite object out, $B5C8 sets playfield 2's colours in the copper at its
+death, $B5F8 sets $458 (beaten). Checked: walking right from place-p6 (the slots matched; the thrown objects come
+from the command object, not yet run by `Creatures.ts`; in the replay with it the foe's choices follow the object's
+life), walking left through the plains' wrap to the creature of the east (13 of 900 frames differ, all the hero's
+touch or the water), walking right in the pit 1000 frames (every slot matched every frame; the energy differs by a frame's hurt
+timing), and walking right 1300 frames from place-p6e through the jumpers and the swarm: the creatures alone match
+every frame, energy too, and the remake in the browser matches every frame it ran (1088).
+
+### The crags and the hall (47 routines, and the object's $D34E)
+
+The climbers at the hall's door (group 8: $B300, $B32A, $B45A, $B484, the right wall $38BE), the hall's people
+(group 9: $B226 the wall at $39F4, $B282 holding the question's time while the hero types, $3C7, $3CC), the giant
+and its keeper (groups 6 and 7: $B594, $B5A8 restoring its energy unless struck at the punch's full reach, $38F;
+$B5F6 its walk and blows, $B694 and $B6F0 patching its blow's frames, $B82A and $B8B4 its fall), the pair on the
+bridge keeping the camera between them ($BA3C), the gate and its guards ($BE14, $BE5A, $BEBA, $BFF2, $C072, $C096;
+$440), the walkers ($C4CC, $C5BE, $C62E, $C66C), the ladder's fall ($C81A, $C828: the map's $4E2D0 cleared, the hero
+on it falls), the rising object ($C94A, $C99A, $C9BE, $C9DE), the flyers ($CC54, $CC6E as Karamoon's), and others.
+Checked walking left 1400 frames from place-caves: the remake in the browser matched the original in every frame
+until the hero died (677 frames, the climbers and the hall's people). The hall's state has no creatures near it.
+
+### The goblins' caves (55 routines, and 9 of the object's)
+
+The bats (group 0: $BB22 one of eight places and scripts from $BA7E), the chief and his guards ($BC2E woken by a hit,
+the camera at $4518 or the hero asking, $BB7 $BF or $CF; $BE08), the bridge laid or opened ($BF50, $C010, $C01E: the
+ground's heights at $5130C), the levers ($C278, $C342 with the panel's slide, $3A2 to $3AB), the goblins walking and
+jumping ($C6EE, $C886, ...), the throwers ($D4BC, $D556, $D6A6, $D716), the falling stone ($D900, and the object's
+$E1E2), the door ($C3AE, $CE12: the map's $4EA52). Checked walking left 900 frames from place-p2: the slots matched
+in every frame (the bats); the hero dies in them, so the other groups were not reached.
+
+### Barloom's (85 routines less one, and 6 of the object's)
+
+Barloom and his choices ($B332), the switches that cannot be killed (their energy $78 again: $C07E, $C134, $C492,
+$C56C, $C680, $C74E, $C806 and their rests), the cage and what hangs from it ($434, $438, $C89C, $CA72, $CDCC, the
+object's $DFC8), the lift ($CFCE raising the camera through $BF2, $CFEA, $CFFE, $D022; $3B0 to $3B6), the gate's lift
+($D34A, $D3F0, $D448), the guards, the flying pieces ($C2C8, $C3A6, $CB7E, $CC66, $D946, $DB0A) and the beams
+($C44A laying map bytes). $D378 in the list is a definition, not code. Not checked against the original: its state
+(place-p4) crashes a few frames on and walking from the crags is stopped at the camera's $3880.
 
 ## Open
 
-- What each place's routines do (Karamoon 29, the crags 34, Barloom's 49, the goblins' caves 26, the plains 13, the
-  lake 2).
-- The keep's one creature decodes to nothing (its scripts are not commands of this interpreter).
-- The sprite object ($B1A, its interpreter at $6B42, its spawner $6A70 from $E68C and $44680).
+- Barloom's routines against a trace of the original; the goblins' groups after the bats; the plains' creature of
+  the east moving.
+- The keep's one creature: its group's triggers are at x 0, so it never spawns by the camera.
 - +$1A, +$22, +$72.
