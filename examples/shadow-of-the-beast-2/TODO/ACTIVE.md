@@ -29,7 +29,10 @@ Rules that hold for all of it:
 - The disks are in `original/` and boot in the kit's emulator through `tools/beast.py`: the first stage, the
   game's own loader answered from the images, the Reflections credit and the intro's first scenes. `notes/disk.md`
   records the boot, the loader and the loads seen so far.
-- The kit runs on Linux (the native machine as a shared object, its Python environment rebuilt).
+- The game runs on to its title and into play (disk 2 asked for and read; `notes/disk.md`). The kit runs on Linux
+  and now draws dual playfield and the hardware sprites, as this game needs.
+- The foreground's tiles and the map are read (`notes/screen.md`): 32 x 32 tiles, three planes, a map of one byte a
+  tile stored by columns 32 tiles high. A stretch of the first place has been drawn from them.
 
 ## Open, in order
 
