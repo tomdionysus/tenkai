@@ -97,8 +97,10 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
     const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
     if (start.data.facing) hero.facing = start.data.facing
-    // The sound, through the audio the start screen unlocked
-    const sounds = new Sounds({ manager: new SoundManager({ base: 'data/sound/', context: engine.audioContext ?? undefined }), data: soundsData })
+    // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
+    const quiet = /[?&]nosound\b/.test(page.window.location.search)
+    const manager = quiet ? null : new SoundManager({ base: 'data/sound/', context: engine.audioContext ?? undefined })
+    const sounds = new Sounds({ manager, data: soundsData })
     const soundtrack = new Soundtrack(sounds)
     const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, input: engine.input, heroOnScreen })
     return { display, play, sounds }

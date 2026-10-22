@@ -5,20 +5,20 @@ import type { SoundsData } from './types.ts'
 /**
  * The game's music and sound effects, as the original plays them: one tune at a time, looped where it loops; each
  * effect on the Paula channel the original plays it on, heard from that channel's side (0 and 3 left, 1 and 2
- * right), a new effect on a channel cutting off the one before.
+ * right), a new effect on a channel cutting off the one before. Without a manager it is silent and loads nothing.
  */
 export class Sounds {
   /** Where each Paula channel is heard from */
   static readonly PAN = [-1, 1, 1, -1]
 
-  declare manager: SoundManager
+  declare manager: SoundManager | null
   declare data: SoundsData
   declare tune: string | null
   declare music: SoundHandle | null
   /** The effect playing on each Paula channel */
   declare channels: Array<SoundHandle | null>
 
-  constructor ({ manager, data }: { manager: SoundManager, data: SoundsData }) {
+  constructor ({ manager, data }: { manager: SoundManager | null, data: SoundsData }) {
     this.manager = manager
     this.data = data
     this.tune = null
@@ -33,7 +33,7 @@ export class Sounds {
     this.music = null
     this.tune = tune
     const t = tune === null ? undefined : this.data.music[tune]
-    if (!t) return
+    if (!t || !this.manager) return
     const rate = this.data.rate
     this.music = this.manager.play(t.file, t.loop
       ? { channel: 'music', loop: true, loopStart: t.loop.start / rate, loopEnd: t.loop.end / rate }
@@ -43,7 +43,7 @@ export class Sounds {
   /** Play an effect on its channel. */
   effect (name: string): void {
     const e = this.data.effects[name]
-    if (!e) return
+    if (!e || !this.manager) return
     const channel = e.channels[0] ?? 1
     this.channels[channel]?.stop()
     const rate = this.data.rate
