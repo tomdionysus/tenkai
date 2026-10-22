@@ -20,10 +20,11 @@ import { Place } from './Place.ts'
 import { Ram } from './Ram.ts'
 import { Routines } from './Routines.ts'
 import { Sounds } from './Sounds.ts'
+import { SpriteObject } from './SpriteObject.ts'
 import { Soundtrack } from './Soundtrack.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, CreaturesData, FontData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
+import type { AtlasData, CreaturesData, FontData, ObjectsData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -33,8 +34,9 @@ export interface BeastParts extends AssemblyParts {
 }
 
 export class ClientAssembly extends Assembly<GameClient, BeastParts> {
-  /** Where the original keeps the map */
+  /** Where the original keeps the map, and where a new game's variables go */
   static readonly MAP = 0x4d800
+  static readonly START = 0x2a8
 
   declare engine: Beast
   /** The page the data is fetched from */
@@ -58,10 +60,11 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const [world, soundsData, creaturesData, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
+    const [world, soundsData, creaturesData, objectsData, heroSheet, deathSheet, layout, fontData, flask, icons, arrow, macePicture, maceAtlas] = await Promise.all([
       page.json('data/places.json') as Promise<PlacesData>,
       page.json('data/sound/sounds.json') as Promise<SoundsData>,
       page.json('data/creatures.json') as Promise<CreaturesData>,
+      page.json('data/objects.json') as Promise<ObjectsData>,
       pictures.surface('data/hero.png'),
       pictures.surface('data/death.png'),
       page.json('data/panel/panel.json') as Promise<PanelData>,
@@ -76,7 +79,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const [creaturePictures, regions] = await Promise.all([this.creaturePictures(pictures, creaturesData), this.regions(creaturesData)])
+    const [creaturePictures, regions, objectPictures, common, variables] = await Promise.all([
+      this.creaturePictures(pictures, creaturesData),
+      this.regions(creaturesData),
+      this.objectPictures(pictures, objectsData),
+      page.bytes('data/objects/common.bin'),
+      page.bytes('data/start.bin')
+    ])
     // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
     const quiet = /[?&]nosound\b/.test(page.window.location.search)
     const manager = quiet ? null : new SoundManager({ base: 'data/sound/', context: engine.audioContext ?? undefined })
@@ -85,6 +94,11 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // The original's low memory, which the creatures of every place live in
     const ram = new Ram()
     ram.setL(Creatures.SEED, Creatures.FIRST_SEED)
+    ram.load(objectsData.common[0], common)
+    // A new game's variables (the hero's energy, the panel's slots), as the original loads them; the chosen slot's
+    // item in hand
+    ram.load(ClientAssembly.START, variables)
+    ram.setB(SpriteObject.IN_HAND, ram.b(SpriteObject.SLOTS + ram.b(SpriteObject.CHOSEN)))
     const places = new Map<string, Place>()
     for (const data of world.places) {
       const folder = folders.get(data.folder)!
@@ -116,7 +130,17 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           }
         })
         : null
-      places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures }))
+      const objects = objectsData.places[data.name]
+      const object = objects
+        ? new SpriteObject({
+          ram,
+          commands: objectsData.commands,
+          data: objects,
+          sheet: IndexedSheet.atlas(objectPictures.get(data.name)!, Object.values(objects.frames)),
+          world: { picked: () => sounds.effect('item') }
+        })
+        : null
+      places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures, object }))
     }
     const start = places.get(world.start)!
     // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
@@ -132,6 +156,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     if (start.data.facing) hero.facing = start.data.facing
     const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, input: engine.input, heroOnScreen })
     return { display, play, sounds }
+  }
+
+  /** Each place's object frames. */
+  async objectPictures (pictures: Pictures, data: ObjectsData): Promise<Map<string, IndexedSurface>> {
+    const names = Object.keys(data.places)
+    const surfaces = await Promise.all(names.map((n) => pictures.surface('data/objects/' + n + '.png')))
+    return new Map(names.map((n, i) => [n, surfaces[i]]))
   }
 
   /** Each place's creatures' memory. */

@@ -7,6 +7,7 @@ import type { Panel } from './Panel.ts'
 import type { Place } from './Place.ts'
 import type { Ram } from './Ram.ts'
 import type { Soundtrack } from './Soundtrack.ts'
+import { SpriteObject } from './SpriteObject.ts'
 import type { TextStrip } from './TextStrip.ts'
 import type { ExitData } from './types.ts'
 
@@ -30,9 +31,6 @@ export class PlayMode implements Mode {
   declare soundtrack: Soundtrack
   /** The original's low memory, which the creatures live in */
   declare ram: Ram
-  /** What each of the four slots holds (an icon number, or null), and the chosen slot */
-  declare items: Array<number | null>
-  declare chosen: number
   declare input: Input
   /** Where the hero stands on the screen, as the original keeps him: x from the left, his feet from the top */
   declare heroOnScreen: { x: number, y: number }
@@ -61,8 +59,6 @@ export class PlayMode implements Mode {
     this.text = text
     this.soundtrack = soundtrack
     this.ram = ram
-    this.items = [null, null, null, null]
-    this.chosen = 0
     this.input = input
     this.heroOnScreen = heroOnScreen
     this.cameraX = 0
@@ -89,6 +85,7 @@ export class PlayMode implements Mode {
       creatures.fight(camera, this.hero.toCreatures)
       this.walls()
     }
+    this.place.object?.update(this.hero.toCreatures)
     // The ways out open only when no creature is alive
     const exit = this.place.creatures?.alive ? null : this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
     if (exit) this.leave(exit)
@@ -97,10 +94,20 @@ export class PlayMode implements Mode {
     this.compose()
   }
 
-  /** Choose a slot of the panel by its key. */
+  /** What each of the panel's four slots holds (an item's number, 0 for none), as the original keeps them. */
+  get items (): number[] {
+    return [0, 1, 2, 3].map((i) => this.ram.b(SpriteObject.SLOTS + i))
+  }
+
+  /** The chosen slot. */
+  get chosen (): number { return this.ram.b(SpriteObject.CHOSEN) }
+
+  /** Choose a slot of the panel by its key ($27A6): its item into the hand. */
   choose (): void {
-    for (let i = 0; i < this.items.length; i++) {
-      if (this.input.pressed('slot' + (i + 1))) this.chosen = i
+    for (let i = 0; i < 4; i++) {
+      if (!this.input.pressed('slot' + (i + 1))) continue
+      this.ram.setB(SpriteObject.CHOSEN, i)
+      this.ram.setB(SpriteObject.IN_HAND, this.ram.b(SpriteObject.SLOTS + i))
     }
   }
 
@@ -155,6 +162,7 @@ export class PlayMode implements Mode {
       this.ram.setW(at + 4, limit ? limit.y[1] : 0)
     }
     place.creatures?.enter()
+    place.object?.enter()
     this.walls()
     this.hero.ground = place.ground
     this.follow()
@@ -171,6 +179,7 @@ export class PlayMode implements Mode {
     f.clear(0)
     if (place.landscape) place.landscape.draw(f, this.cameraX)
     place.creatures?.draw(f, place.camera(this.cameraX, this.cameraY))
+    place.object?.draw(f, place.camera(this.cameraX, this.cameraY))
     // The mace is on the second and third pairs of sprites
     const mace = Colours.SPRITE_PAIRS.slice(1, 3)
     this.hero.draw(f, this.cameraX, this.cameraY, mace)
@@ -178,8 +187,8 @@ export class PlayMode implements Mode {
     this.hero.draw(f, this.cameraX, this.cameraY, mace, { x: 0, y: 0, width: f.width, height: from })
     this.hero.draw(f, this.cameraX, this.cameraY, mace, { x: 0, y: to, width: f.width, height: f.height - to })
     f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
-    this.panel.draw(f, this.hero.energy, this.items, this.chosen)
+    this.panel.draw(f, this.hero.energy, this.items.map((n) => (n ? n - 1 : null)), this.chosen)
     this.text.draw(f, Copper.TEXT)
-    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.creatures?.colours ?? null)
+    this.display.regions = place.copper.regions(this.cameraY, this.text.lineColours(place.copper.textHeight), this.hero.colours, place.creatures?.colours ?? null, place.object?.colours ?? null)
   }
 }

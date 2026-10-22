@@ -183,3 +183,19 @@ export interface CreaturesData {
   commands: Record<string, [string, string]>
   places: Record<string, PlaceCreaturesData>
 }
+
+/** A place's sprite objects (in data/objects.json): its table's address and count, and the frames its objects and the
+ * game's show, by "<address>/<height>/<item or pair>", with their place in data/objects/<place>.png. */
+export interface PlaceObjectsData {
+  table: number
+  count: number
+  frames: Record<string, { x: number, y: number, w: number, h: number }>
+}
+
+/** data/objects.json: the object's script language, the memory of the game's own tables (data/objects/common.bin,
+ * from common[0] to common[1]), and each place's objects. */
+export interface ObjectsData {
+  commands: Record<string, [string, string]>
+  common: [number, number]
+  places: Record<string, PlaceObjectsData>
+}

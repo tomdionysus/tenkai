@@ -1,5 +1,6 @@
 import type { Copper } from './Copper.ts'
 import type { Creatures } from './Creatures.ts'
+import type { SpriteObject } from './SpriteObject.ts'
 import type { Foreground } from './Foreground.ts'
 import type { Ground } from './Ground.ts'
 import type { Landscape } from './Landscape.ts'
@@ -24,8 +25,9 @@ export class Place {
   declare landscape: Landscape | null
   declare heroBehind: [number, number]
   declare creatures: Creatures | null
+  declare object: SpriteObject | null
 
-  constructor ({ data, foreground, ground, copper, landscape, heroBehind, creatures = null }: { data: PlaceData, foreground: Foreground, ground: Ground, copper: Copper, landscape: Landscape | null, heroBehind: [number, number], creatures?: Creatures | null }) {
+  constructor ({ data, foreground, ground, copper, landscape, heroBehind, creatures = null, object = null }: { data: PlaceData, foreground: Foreground, ground: Ground, copper: Copper, landscape: Landscape | null, heroBehind: [number, number], creatures?: Creatures | null, object?: SpriteObject | null }) {
     this.data = data
     this.foreground = foreground
     this.ground = ground
@@ -33,6 +35,7 @@ export class Place {
     this.landscape = landscape
     this.heroBehind = heroBehind
     this.creatures = creatures
+    this.object = object
   }
 
   get name (): string { return this.data.name }
