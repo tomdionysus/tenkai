@@ -19,13 +19,13 @@ npm test           # the specs
 npm run export     # data/ from the original's files (needs original/ and the Amiga kit)
 ```
 
-Arrow keys move Aarbron; space or X is fire.
+Left and right run (held the other way, he turns first), up jumps, down ducks, space or X swings the mace, F1 to F4
+(or 1 to 4) choose a slot of the panel. `?nosound` in the address plays the game silently.
 
 ## The original
 
 The original's two disk images are not in the repository. Put them in `original/` (git-ignored) as `disk1.adf` and
-`disk2.adf`. Everything taken from them goes to `build/` (git-ignored); the remake's converted assets will be in
-`data/`.
+`disk2.adf`. Everything taken from them goes to `build/` (git-ignored); the remake's converted assets are in `data/`.
 
 ## Taking the original apart
 
@@ -42,14 +42,22 @@ bootblock loads and answers the game's own loader from the disk images:
 
 - `index.html`: the page; it loads `dist/main.js`.
 - `src/`: the remake on Tenkai: `main.ts` the entry, `Beast.ts` the engine, `ClientAssembly.ts` the parts built and
-  wired, `PlayMode.ts` play, `Foreground.ts` the tiled foreground, `Hero.ts` Aarbron, `Pictures.ts` and `Colours.ts`
-  the pictures and palettes, `types.ts` the data files' shapes.
-- `data/`: the converted assets, written by `tools/export.py` (tracked, so a clone runs without the disks): each
-  place's tiles and map (`places/<place>/`), the hero's frames (`hero.png`).
+  wired, `PlayMode.ts` play; `Place.ts` a place of the world (its `Foreground.ts` tiles, `Ground.ts` heights, walls,
+  ladders and invisible walls, `Landscape.ts` distant landscape, `Copper.ts` colours by row) and its ways out;
+  `Hero.ts` Aarbron and his `Mace.ts`; `Panel.ts` the flask and the item slots, `TextStrip.ts` the messages;
+  `Sounds.ts` the music and effects, `Soundtrack.ts` which tune plays where; `Pictures.ts` and `Colours.ts` the
+  pictures and palettes; `types.ts` the data files' shapes.
+- `data/`: the converted assets (tracked, so a clone runs without the disks): every place (`places/<place>/`: tiles,
+  map, ground, landscape, colours by row; `places.json`, how they connect) from `tools/places.py` and, for the first
+  place, `tools/export.py`; the hero's frames, his dying, the mace, the panel and the font from `tools/export.py`;
+  the music and effects (`sound/`) from `tools/sound.py`.
 - `assets/`: the cover art.
 - `original/`, `build/`: git-ignored: the disk images, and what is extracted, captured or traced from them.
-- `tools/`: the game profile for the Amiga kit (`beast.py`), the files cut out and unpacked (`files.py`), the
-  exporter (`export.py`).
-- `notes/`: findings about the original: the disks and the loaders (`disk.md`), the screen, the tiles and the map
-  (`screen.md`), the program (`program.md`), the first place's background, palette and panel (`background.md`).
+- `tools/`: the game profile for the Amiga kit (`beast.py`), the files cut out and unpacked (`files.py`, and
+  `runonce.py` for the files that unpack themselves), the exporters (`export.py`, `places.py`, `sound.py`,
+  `background.py`).
+- `notes/`: findings about the original: the disks, the loaders and every file (`disk.md`), the screen, the tiles
+  and the map (`screen.md`), the program and the hero (`program.md`), the first place's background, palette and
+  panel (`background.md`), the places and their ways out (`places.md`), the game's flow (`flow.md`), the sound
+  (`sound.md`).
 - `TODO/`: `ACTIVE.md`, the plan.

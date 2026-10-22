@@ -26,26 +26,19 @@ Rules that hold for all of it:
 
 ## Where it stands
 
-- The disks are in `original/` and boot in the kit's emulator through `tools/beast.py`: the first stage, the
-  game's own loader answered from the images, the Reflections credit and the intro's first scenes. `notes/disk.md`
-  records the boot, the loader and the loads seen so far.
-- The game runs on to its title and into play (disk 2 asked for and read; `notes/disk.md`). The kit runs on Linux
-  and now draws dual playfield and the hardware sprites, as this game needs.
-- The foreground's tiles and the map are read (`notes/screen.md`): 32 x 32 tiles, three planes, a map of one byte a
-  tile stored by columns 32 tiles high. A stretch of the first place has been drawn from them.
-- The files: the game's file table read, every file cut out and unpacked (`tools/files.py`).
-- The hero's picture: two sprites, his 64 frames in file 55 (`notes/program.md`).
-- The first place's background (`notes/background.md`, `tools/background.py`): playfield 2 is one picture (file
-  22) under a copper gradient, scrolling at a quarter of the foreground's speed; no sprite layers; the palette by
-  rows; the panel's flask, item icons, arrow and font.
-- The remake runs: the first place's foreground from its tiles and map, Aarbron running left and right over it at
-  the original's speed, composed into one picture of the Amiga's colour numbers shown through a palette
-  (`src/`); he keeps to the ground, falls, and is stopped by walls as the original's code does
-  (`notes/program.md`); behind, the distant landscape at a quarter of the speed, the sky's colours and the
-  foreground's two colour sets by row as the copper sets them, and the foreground in front of him on the rows
-  where the original puts it; the panel (the flask emptying with his energy, the four item slots and the arrow)
-  and the text strip's messages fading in and out, each line of the glyphs in its own colour, as the copper sets
-  them (`notes/background.md`). Not yet: his other actions, the creatures, the other places.
+- The original boots and plays in the Amiga kit's emulator (`tools/beast.py`), which draws its screen as the
+  hardware does; every file is cut out and unpacked, the self-unpacking ones too (`notes/disk.md`).
+- Taken apart and exported: the eleven places of the world, their tiles, maps, ground, landscapes, colours by row,
+  invisible walls and ways out (`notes/places.md`); the game's flow from boot to the ending (`notes/flow.md`); the
+  hero's moves, his mace and his dying (`notes/program.md`); the panel and the text strip (`notes/background.md`);
+  all the music and effects, rendered from the original's own players (`notes/sound.md`).
+- The remake plays: the hero runs, turns, jumps, ducks, falls, climbs ladders and ropes, swings his mace and dies
+  frame for frame as traces of the original show; he goes from place to place by their ways out, each place in its
+  own tiles, ground, colours and landscape; the panel and the messages; the music by place. Screens of the remake
+  and the original at the same camera match.
+- Being taken apart: the creatures, people and objects (`tools/creatures.py`, `notes/creatures.md`).
+- Not yet: the creatures in play, hurting and being hurt; items, the inventory, the weapons and talking to people;
+  the intro, the title, the pictures between places, the game over and the ending.
 
 ## Open, in order
 
