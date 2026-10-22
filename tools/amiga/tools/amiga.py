@@ -1,5 +1,5 @@
 # A small Amiga for watching a game's own code run: a 68000 (Musashi, built by native/build.sh into
-# native/libmachine.dylib), 512 KB of chip memory, the custom chips and CIAs as registers, interrupts, a copper
+# native/libmachine.dylib or .so), 512 KB of chip memory, the custom chips and CIAs as registers, interrupts, a copper
 # and bitplane display run line by line with the CPU, a blitter (area mode), and the disk: a game's sector
 # loader can be trapped and served straight from the disk image. Also save states, coverage and profiling.
 #
@@ -13,7 +13,7 @@
 #
 # Not emulated: sprites, blitter line mode, audio output (Paula registers are kept), the disk hardware itself
 # (games' loaders are trapped instead), extra memory beyond 512 KB of chip.
-import os, struct, zlib, ctypes
+import os, struct, sys, zlib, ctypes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, '..')
@@ -26,7 +26,7 @@ LINES = 313
 REGS = ['d%d' % i for i in range(8)] + ['a%d' % i for i in range(8)]
 REG_IDS = dict((r, i) for i, r in enumerate(REGS + ['pc', 'sr', 'sp', 'usp', 'isp']))
 
-_lib = ctypes.CDLL(os.path.join(KIT, 'native', 'libmachine.dylib'))
+_lib = ctypes.CDLL(os.path.join(KIT, 'native', 'libmachine.dylib' if sys.platform == 'darwin' else 'libmachine.so'))
 IO_READ = ctypes.CFUNCTYPE(ctypes.c_uint, ctypes.c_uint, ctypes.c_int)
 IO_WRITE = ctypes.CFUNCTYPE(None, ctypes.c_uint, ctypes.c_uint, ctypes.c_int)
 TRAP = ctypes.CFUNCTYPE(None, ctypes.c_uint)

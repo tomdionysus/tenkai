@@ -15,6 +15,8 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.dirname(HERE)
+# The repository's tsx, which runs the kit's TypeScript tools
+TSX = os.path.join(KIT, '..', '..', 'node_modules', '.bin', 'tsx')
 TOOLS = os.path.join(KIT, 'tools')
 sys.path.insert(0, TOOLS)
 sys.path.insert(0, HERE)
@@ -27,8 +29,8 @@ GAME = os.path.join(KIT, 'examples', 'tiny_game.py')
 
 def run(*args, ok=(0,)):
     """Run a kit tool (path relative to tools/, or a node script); returns its output."""
-    if args[0].endswith('.mjs'):
-        cmd = ['node', os.path.join(KIT, args[0])] + list(args[1:])
+    if args[0].endswith('.ts'):
+        cmd = [TSX, os.path.join(KIT, args[0])] + list(args[1:])
     else:
         cmd = [PY, '-I', os.path.join(TOOLS, args[0])] + list(args[1:])
     p = subprocess.run(cmd, capture_output=True, text=True, cwd=T)
@@ -343,20 +345,20 @@ def t_js():
     git('init', '-q')
     git('-c', 'user.name=t', '-c', 'user.email=t@t', 'add', '.')
     git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'first')
-    out = run('js/AddressLint.mjs', src, ok=(1,))
+    out = run('js/AddressLint.ts', src, ok=(1,))
     check('2 lines name addresses' in out, 'AddressLint finds addresses: ' + out)
-    p = subprocess.run(['node', os.path.join(KIT, 'js', 'SourceTrail.mjs'), 'HEAD', 'src', 'notes'],
+    p = subprocess.run([TSX, os.path.join(KIT, 'js', 'SourceTrail.ts'), 'HEAD', 'src', 'notes'],
                        capture_output=True, text=True, cwd=os.path.join(T, 'repo'))
     check('2 lines' in p.stdout and 'F_1D72' in open(os.path.join(T, 'repo', 'notes', 'Mover.md')).read(),
           'SourceTrail writes the trail: ' + p.stdout + p.stderr)
     open(os.path.join(src, 'Mover.js'), 'w').write('// moves the officer one step\nexport const step = (x) => x + 1\n')
-    out = run('js/AddressLint.mjs', src)
+    out = run('js/AddressLint.ts', src)
     check('no addresses' in out, 'AddressLint passes clean code')
-    p = subprocess.run(['node', os.path.join(KIT, 'js', 'CommentOnlyCheck.mjs'), 'src'], capture_output=True, text=True,
+    p = subprocess.run([TSX, os.path.join(KIT, 'js', 'CommentOnlyCheck.ts'), 'src'], capture_output=True, text=True,
                        cwd=os.path.join(T, 'repo'))
     check(p.returncode == 0 and '0 with code changes' in p.stdout, 'CommentOnlyCheck: comments only: ' + p.stdout + p.stderr)
     open(os.path.join(src, 'Mover.js'), 'w').write('export const step = (x) => x + 2\n')
-    p = subprocess.run(['node', os.path.join(KIT, 'js', 'CommentOnlyCheck.mjs'), 'src'], capture_output=True, text=True,
+    p = subprocess.run([TSX, os.path.join(KIT, 'js', 'CommentOnlyCheck.ts'), 'src'], capture_output=True, text=True,
                        cwd=os.path.join(T, 'repo'))
     check(p.returncode == 1 and 'code changed: src/Mover.js' in p.stdout, 'CommentOnlyCheck: code changed: ' + p.stdout + p.stderr)
 

@@ -12,12 +12,12 @@ The games are copyrighted: their disk images and what is taken from them are git
 
 ```
 python3 -m venv .venv && .venv/bin/pip install capstone==5.0.6
-native/build.sh            # builds native/libmachine.dylib: Musashi plus the machine's memory, traps, coverage
+native/build.sh            # builds native/libmachine.dylib (.so off macOS): Musashi plus the machine's memory, traps, coverage
 .venv/bin/python -I tests/selftest.py      # every tool on synthetic inputs and the example game
 ```
 
-Run tools with `.venv/bin/python -I tools/<folder>/<tool>.py` (no arguments prints a tool's usage). The JavaScript
-tools need Node (and esbuild for `CommentOnlyCheck`). In your own scripts:
+Run tools with `.venv/bin/python -I tools/<folder>/<tool>.py` (no arguments prints a tool's usage). The TypeScript
+tools run through tsx (and use esbuild for `CommentOnlyCheck`). In your own scripts:
 
 ```python
 import sys; sys.path.insert(0, '<kit>/tools')
@@ -100,13 +100,13 @@ from planar import decode, to_rgb
 | `tools/paula.py` | `paula.py pcm <raw> <out.wav> (--rate=N \| --period=N [--clock=pal\|ntsc]) [--offset= --length=]`; `paula.py mix <log.json> <out.wav> [--rate=44100] [--mono] [--channels=0123]` | `Capture(m)` logs AUD0-3 and DMACON writes (to the scanline) and the sample memory each frame; `mix()` plays the log through a model of Paula's DMA to a 16-bit WAV. Also 8-bit PCM to WAV, period to rate, statistics. |
 | `tools/sound/replayer.py` | `replayer.py <file> <base> --play=<addr> --call=<addr> [--d0=n ...] [--frames=3000] <out.wav> [--skip= --length=] [--until-zero=<addr>] [--log=]` | Runs a sound driver block alone (a VBL handler calling its play entry, one call of init or start-effect) and renders what it plays. |
 
-### Remake hygiene (JavaScript, one class per file)
+### Remake hygiene (TypeScript, one class per file)
 
 | Tool | Usage | What it does |
 |---|---|---|
-| `js/AddressLint.mjs` | `node js/AddressLint.mjs <src folder> [regex]` | Fails while any source line names an original routine or address (F_1D72, L_2D04, $18F6A). |
-| `js/SourceTrail.mjs` | `node js/SourceTrail.mjs <commit> <src folder> <notes folder> [regex]` | Writes every address-naming line at a commit into per-file Markdown tables, keeping the trail to the listing. |
-| `js/CommentOnlyCheck.mjs` | `node js/CommentOnlyCheck.mjs <src folder> [commit]` | Proves edits changed comments only (minified files equal). |
+| `js/AddressLint.ts` | `npx tsx js/AddressLint.ts <src folder> [regex]` | Fails while any source line names an original routine or address (F_1D72, L_2D04, $18F6A). |
+| `js/SourceTrail.ts` | `npx tsx js/SourceTrail.ts <commit> <src folder> <notes folder> [regex]` | Writes every address-naming line at a commit into per-file Markdown tables, keeping the trail to the listing. |
+| `js/CommentOnlyCheck.ts` | `npx tsx js/CommentOnlyCheck.ts <src folder> [commit]` | Proves edits changed comments only (minified files equal). |
 
 ### Examples and tests
 
@@ -155,7 +155,7 @@ Wreckers tools themselves are unchanged and keep working with the kit (they impo
 |---|---|---|
 | generic | `play.py` (scripted input, joydat) | `emu/inputscript.py`, `emu/play.py` |
 | generic | `cover.py`, `profile.py`, `snapshot.py`, `finder.py`, `crop.py` | `emu/cover.py`, `emu/hotspots.py`, `emu/snapshot.py`, `emu/finder.py`, `gfx/crop.py` (+ `pic.read_png`) |
-| generic | `noaddresses.mjs`, `sources.mjs`, `samecode.mjs` | `js/AddressLint.mjs`, `js/SourceTrail.mjs`, `js/CommentOnlyCheck.mjs` |
+| generic | `noaddresses.mjs`, `sources.mjs`, `samecode.mjs` | `js/AddressLint.ts`, `js/SourceTrail.ts`, `js/CommentOnlyCheck.ts` |
 | partly | `wreckers.py` (how the game boots) | the game profile interface, `emu/game.py`; `examples/tiny_game.py` |
 | partly | `files.py` (the file table at $6F6) | `disk/filetable.py` |
 | partly | `movetrace.py`, `stationtrace.py`, `movecheck.mjs`, `stationcheck.mjs` | `emu/tracer.py` (reproduces movetrace exactly), `emu/tracediff.py` |
@@ -178,11 +178,11 @@ before; inject scripted input through the game's own input routine.
 
 ## Remake classes (js/)
 
-JavaScript classes a remake uses at run time on the original's art, moved out of Tenkai (a game engine) on
-2026-10-12. Each is an ES module with one default-exported class; specs in `spec/` (Vitest: `npm test` from the Tenkai repository root runs them with the rest, or
+TypeScript classes a remake uses at run time on the original's art, moved out of Tenkai (a game engine) on
+2026-10-12. Each is a module with one default-exported class; specs in `spec/` (Vitest: `npm test` from the Tenkai repository root runs them with the rest, or
 `node_modules/.bin/vitest run --project amiga`).
 
 | Class | |
 |---|---|
-| `js/PixelRegions.js` | regions of a captured picture's pixels: `flood(start, through, { diagonal })` (what a flood fill reaches), `islands(solid, { diagonal })` (joined pixels), `hollows(solid, r)` (holes inside solid parts), `edge(i)`; on pixel indexes and the caller's tests, for RGBA data or any mask. Wreckers cuts its HUD panel and clears its screens' outsides with it |
-| `js/FontCleaner.js` | an old font drawn in broken strokes mended: `rows(rows, width)` and `glyphs(list, width)` for rows of bits, `image(image, cell)` for a sheet; a gap is filled where a vertical stroke runs through it. Wreckers cleans its large font with it |
+| `js/PixelRegions.ts` | regions of a captured picture's pixels: `flood(start, through, { diagonal })` (what a flood fill reaches), `islands(solid, { diagonal })` (joined pixels), `hollows(solid, r)` (holes inside solid parts), `edge(i)`; on pixel indexes and the caller's tests, for RGBA data or any mask. Wreckers cuts its HUD panel and clears its screens' outsides with it |
+| `js/FontCleaner.ts` | an old font drawn in broken strokes mended: `rows(rows, width)` and `glyphs(list, width)` for rows of bits, `image(image, cell)` for a sheet; a gap is filled where a vertical stroke runs through it. Wreckers cleans its large font with it |
