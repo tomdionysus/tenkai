@@ -16,6 +16,7 @@ import { Hero } from './Hero.ts'
 import { Landscape } from './Landscape.ts'
 import { Mace } from './Mace.ts'
 import { Panel } from './Panel.ts'
+import { ObjectRoutines } from './ObjectRoutines.ts'
 import { Place } from './Place.ts'
 import { Ram } from './Ram.ts'
 import { Routines } from './Routines.ts'
@@ -137,7 +138,8 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
           commands: objectsData.commands,
           data: objects,
           sheet: IndexedSheet.atlas(objectPictures.get(data.name)!, Object.values(objects.frames)),
-          world: { picked: () => sounds.effect('item') }
+          world: { picked: () => sounds.effect('item') },
+          routines: ObjectRoutines.of(data.name)
         })
         : null
       places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures, object }))

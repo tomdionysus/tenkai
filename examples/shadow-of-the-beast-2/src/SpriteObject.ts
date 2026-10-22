@@ -1,4 +1,5 @@
 import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
+import type { ObjectRoutine } from './ObjectRoutines.ts'
 import type { Camera } from './Place.ts'
 import type { Ram } from './Ram.ts'
 import type { ObjectsData, PlaceObjectsData } from './types.ts'
@@ -56,16 +57,18 @@ export class SpriteObject {
   declare sheet: IndexedSheet
   declare frameNumbers: Map<string, number>
   declare world: ObjectWorld
+  declare routines: Map<number, ObjectRoutine>
   /** The colours the object shows in (29, 30, 31, 20, 24, 28), or null before any */
   declare colours: number[] | null
 
-  constructor ({ ram, commands, data, sheet, world }: { ram: Ram, commands: ObjectsData['commands'], data: PlaceObjectsData, sheet: IndexedSheet, world: ObjectWorld }) {
+  constructor ({ ram, commands, data, sheet, world, routines }: { ram: Ram, commands: ObjectsData['commands'], data: PlaceObjectsData, sheet: IndexedSheet, world: ObjectWorld, routines: Map<number, ObjectRoutine> }) {
     this.ram = ram
     this.commands = new Map(Object.entries(commands).map(([code, [name, args]]) => [parseInt(code.slice(1), 16), [name, SpriteObject.length(args)]]))
     this.data = data
     this.sheet = sheet
     this.frameNumbers = new Map(Object.keys(data.frames).map((k, n) => [k, n]))
     this.world = world
+    this.routines = routines
     this.colours = null
   }
 
@@ -153,6 +156,7 @@ export class SpriteObject {
       const rel = (at + word) >>> 0
       this.pc = at + length
       switch (name) {
+        case 'call': this.routines.get(rel)?.(this, r); break
         case 'move': this.x += word; this.y += r.sw(at + 4); break
         case 'frame+': this.frame = (this.frame + word) >>> 0; this.height = r.w(this.frame); break
         case 'frame': this.frame = r.l(at + 2); this.height = r.w(this.frame); break

@@ -21,8 +21,9 @@
 //   data/objects.json            { commands, common, places }:
 //     commands   { <code>: [name, args] }: the object's script language, as data/creatures.json's
 //     common     [first, end): the memory in common.bin
-//     places     { <place>: { table, count, frames } }:
+//     places     { <place>: { table, count, routines, frames } }:
 //       table, count   the address of the place's object table and how many entries it has
+//       routines the addresses of the 68000 routines its objects' scripts call
 //       frames   { "<address>/<height>/<kind>": { x, y, w, h } }: each frame's place in the place's picture, by the
 //                frame's address, the height it is shown at and its kind ("item" or "pair")
 //
@@ -107,8 +108,9 @@ function command (m: Memory, at: number): { name: string, args: number[], length
 }
 
 /** Every frame an object's script shows: each command decoded once, the frame and height carried along. */
-function explore (m: Memory, starts: Array<{ script: number, frame: number, height: number, item: boolean }>): Shown[] {
+function explore (m: Memory, starts: Array<{ script: number, frame: number, height: number, item: boolean }>): { shown: Shown[], routines: number[] } {
   const shown = new Map<string, Shown>()
+  const routines = new Set<number>()
   const carried = new Map<number, Set<string>>()
   const work: Array<[number, number, number, boolean]> = []
   const visit = (at: number, frame: number, height: number, item: boolean): void => {
@@ -135,10 +137,11 @@ function explore (m: Memory, starts: Array<{ script: number, frame: number, heig
     else if (c.name === 'frame+') { frame = (frame + c.args[0]) >>> 0; height = m.w(frame) }
     else if (c.name === 'height') height = c.args[0]
     if (c.name === 'yield' || c.name === 'wait') show(frame, height, item)
+    if (c.name === 'call') routines.add(c.args[0])
     if (['goto', 'loop', 'gosub'].includes(c.name)) visit(c.args[0], frame, height, item)
     if (!ENDS.has(c.name)) visit(at + c.length, frame, height, item)
   }
-  return [...shown.values()]
+  return { shown: [...shown.values()], routines: [...routines].sort((a, b) => a - b) }
 }
 
 /** A table's entries as script starts: each entry's definition from +$E (x, y, height, damage, flag, script, frame,
@@ -222,11 +225,11 @@ function main (): void {
     if (!common) common = m.bytes.slice(COMMON[0], COMMON[1])
     const table = m.l(OBJECT_TABLE)
     const count = m.sb(OBJECT_COUNT) + 1
-    const shown = explore(m, [...entries(m, table, count), ...entries(m, GLOBAL_TABLE, GLOBAL_COUNT)])
+    const { shown, routines } = explore(m, [...entries(m, table, count), ...entries(m, GLOBAL_TABLE, GLOBAL_COUNT)])
     const { png, places } = pack(m, shown)
     fs.writeFileSync(path.join(DATA, 'objects', place + '.png'), png)
-    out.places[place] = { table, count, frames: places }
-    console.log(place + ': table $' + table.toString(16) + ', ' + count + ' entries, ' + shown.length + ' frames')
+    out.places[place] = { table, count, routines, frames: places }
+    console.log(place + ': table $' + table.toString(16) + ', ' + count + ' entries, ' + shown.length + ' frames, routines ' + routines.map((r) => '$' + r.toString(16)).join(' '))
   }
   fs.writeFileSync(path.join(DATA, 'objects', 'common.bin'), common!)
   fs.copyFileSync(path.join(GAME, 'build', 'files', '53.unpacked.bin'), path.join(DATA, 'start.bin'))
