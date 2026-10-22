@@ -4,3 +4,4 @@ native/*.dylib
 native/*.so
 __pycache__/
 native/a500/a500
+native/dasm

@@ -12,3 +12,5 @@ LIB=libmachine.so
 cc -O2 -shared -fPIC -DMUSASHI_CNF='"conf.h"' -I. -I$M -Igen -o $LIB \
   machine.c $M/m68kcpu.c gen/m68kops.c $M/m68kdasm.c $M/softfloat/softfloat.c
 echo built $LIB
+cc -O2 -DMUSASHI_CNF='"conf.h"' -I. -I$M -Igen -o dasm dasm.c $M/m68kdasm.c
+echo built dasm
