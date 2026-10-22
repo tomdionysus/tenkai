@@ -66,6 +66,7 @@ export class PlayMode implements Mode {
   }
 
   update (dt: number): void {
+    this.choose()
     this.hero.update(this.input)
     this.follow()
     const exit = this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
@@ -73,6 +74,13 @@ export class PlayMode implements Mode {
     this.soundtrack.step(this.place, this.place.camera(this.cameraX, this.cameraY))
     this.text.update()
     this.compose()
+  }
+
+  /** Choose a slot of the panel by its key. */
+  choose (): void {
+    for (let i = 0; i < this.items.length; i++) {
+      if (this.input.pressed('slot' + (i + 1))) this.chosen = i
+    }
   }
 
   /** Keep the camera on the hero, and him within the map. */

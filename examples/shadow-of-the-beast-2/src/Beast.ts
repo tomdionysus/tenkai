@@ -27,7 +27,12 @@ export class Beast extends GameEngine {
         right: ['ArrowRight'],
         up: ['ArrowUp'],
         down: ['ArrowDown'],
-        fire: ['Space', 'KeyX']
+        fire: ['Space', 'KeyX'],
+        // The original chooses the panel's slots with F1 to F4; the number keys too, as browsers keep F1
+        slot1: ['F1', 'Digit1'],
+        slot2: ['F2', 'Digit2'],
+        slot3: ['F3', 'Digit3'],
+        slot4: ['F4', 'Digit4']
       }
     }, options))
     this.page = options.page
