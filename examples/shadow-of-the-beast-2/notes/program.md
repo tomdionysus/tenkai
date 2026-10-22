@@ -59,7 +59,17 @@ frame shown, from a trace of the game (`build/frames.py`):
 - Standing: 13 facing right, 33 facing left, shown as soon as nothing is held.
 - Held the other way, he turns on the spot ($3148, $335C, then $4BE0 on the counter): to the left 29, 29, 30, 30,
   then 33 for a frame; to the right 30, 30, 29, 29, then 13. He moves from the next frame, which is the run's first.
-- Jumping ($35F6): 52 facing right or 53 facing left, then 26 or 46.
+- Jumping ($35F6, on up while $354 is clear: up must be let go between jumps): 52 facing right or 53 facing left,
+  then 26 or 46 from the 5th step ($34E reaching 9). He rises 4 lines a step for 14 steps ($34E, $3630), then by the
+  table at $371C (3 3 2 2 1 1 0 1 0, $3642, its index $34A), and on its last entry falls ($34F set, the fall's first
+  step taken in the same frame). $34C keeps the direction held at the start, and the camera goes on that way. The
+  fall shows the frame he was in; landing shows the standing frame.
+- Ducking ($397C, on down, $355 set): 27 or 47 for 3 steps ($2D8), then 28 or 48 while down is held; let go
+  ($39C6), 27 or 47 for 3 steps, then standing. No running meanwhile.
+- Fire ($433DC) uses the chosen item, by its type in $356 (1 the fist, about twenty others, each its own routine).
+  The fist: frames 4 (right) and 7 (left) standing, 5 / 8 ducking, 6 / 9 jumping or falling, 10 / 11 on $3C4; four
+  sprite pieces of the arm ($390 to $396, starting $95 $8D $8E $8F facing right, $83 $8B $8A $89 left) reach out 3
+  pixels a frame while fire is held, to $B0, then draw back ($38F set) to below $92, and the punch ends ($435D8).
 
 ## The ground, falling and walls
 

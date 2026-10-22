@@ -5,7 +5,7 @@ import { Ground } from './Ground.ts'
 export type Facing = 'left' | 'right'
 
 /** What the hero is doing. */
-export type HeroAction = 'stand' | 'run' | 'turn'
+export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise'
 
 /**
  * Aarbron, the beast-man: where he stands in the world, which way he faces and what he is doing, and his picture:
@@ -19,6 +19,10 @@ export type HeroAction = 'stand' | 'run' | 'turn'
  *
  * Held the other way, he turns on the spot (its frames shown through, whatever is held meanwhile), stands one step
  * facing the new way, then runs.
+ *
+ * Up jumps (up must be let go before the next): he rises JUMP_RISE lines a step for JUMP_STEPS steps, then by the
+ * JUMP_TOP table, then falls, going on the way he was going when he jumped. Down ducks: he crouches, stays down while
+ * it is held, and gets up again, not moving meanwhile.
  */
 export class Hero {
   static readonly WIDTH = 32
@@ -39,6 +43,14 @@ export class Hero {
   static readonly LANDING_DEPTH = 3
   /** Steps each turning frame is shown */
   static readonly TURN_FRAME_STEPS = 2
+  /** A jump: lines risen a step and its steps, then the lines risen at its top, a step each */
+  static readonly JUMP_RISE = 4
+  static readonly JUMP_STEPS = 14
+  static readonly JUMP_TOP = [3, 3, 2, 2, 1, 1, 0, 1, 0]
+  /** Steps of a jump shown in its first frame */
+  static readonly JUMP_FIRST_STEPS = 4
+  /** Steps of crouching and of getting up */
+  static readonly DUCK_STEPS = 3
   /** The sheet's frames for each action and facing (for a turn, the facing it turns to) */
   static readonly FRAMES: Record<HeroAction, Record<Facing, number[]>> = {
     stand: { left: [33], right: [13] },
@@ -46,7 +58,10 @@ export class Hero {
       left: [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45],
       right: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]
     },
-    turn: { left: [29, 30], right: [30, 29] }
+    turn: { left: [29, 30], right: [30, 29] },
+    jump: { left: [53, 46], right: [52, 26] },
+    duck: { left: [47, 48], right: [27, 28] },
+    rise: { left: [47], right: [27] }
   }
 
   declare sheet: IndexedSurface
@@ -63,6 +78,12 @@ export class Hero {
   declare fallSteps: number
   /** His energy, full at 80 */
   declare energy: number
+  /** The way he goes while he jumps (-1 left, 1 right, 0 straight up) */
+  declare jumpDirection: number
+  /** Whether up is still held from the last jump */
+  declare upHeld: boolean
+  /** The frame shown as he falls (the one he was in when the fall began) */
+  declare fallFrame: number
 
   constructor ({ sheet, ground, x, y }: { sheet: IndexedSurface, ground: Ground, x: number, y: number }) {
     this.sheet = sheet
@@ -76,19 +97,65 @@ export class Hero {
     this.fallDirection = 0
     this.fallSteps = 0
     this.energy = Hero.ENERGY
+    this.jumpDirection = 0
+    this.upHeld = false
+    this.fallFrame = Hero.FRAMES.stand.right[0]
   }
 
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
    * ground, or fall. */
   update (input: Input): void {
     const held = input.axis('left', 'right')
+    const up = input.down('up')
+    if (!up) this.upHeld = false
     if (this.falling) {
-      if (this.fallDirection && !this.walled(this.fallDirection)) this.x += this.fallDirection * Hero.RUN_SPEED
+      this.carry(this.fallDirection)
       this.fall()
-      return
+    } else if (this.action === 'jump') {
+      this.jump()
+    } else if (this.action === 'duck' || this.action === 'rise') {
+      this.duck(input.down('down'))
+      this.walk(0)
+    } else if (up && !this.upHeld && this.action !== 'turn') {
+      this.upHeld = true
+      this.jumpDirection = held
+      if (held) this.facing = held < 0 ? 'left' : 'right'
+      this.begin('jump')
+      this.jump()
+    } else if (input.down('down') && this.action !== 'turn') {
+      this.begin('duck')
+      this.walk(0)
+    } else {
+      this.act(held)
+      this.walk(held)
     }
-    this.act(held)
-    this.walk(held)
+  }
+
+  /** Go on the way he is going, unless a wall stops him. */
+  carry (direction: number): void {
+    if (direction && !this.walled(direction)) this.x += direction * Hero.RUN_SPEED
+  }
+
+  /** One step of a jump: up, then over its top, then into a fall. */
+  jump (): void {
+    this.carry(this.jumpDirection)
+    const s = this.steps++
+    if (s < Hero.JUMP_STEPS) {
+      this.y -= Hero.JUMP_RISE
+    } else {
+      this.y -= Hero.JUMP_TOP[s - Hero.JUMP_STEPS]
+      if (s - Hero.JUMP_STEPS === Hero.JUMP_TOP.length - 1) {
+        this.startFall(this.jumpDirection)
+        this.fall()
+      }
+    }
+  }
+
+  /** One step of ducking: crouch, stay down while down is held, get up. */
+  duck (down: boolean): void {
+    this.steps++
+    if (this.action === 'duck' && !down && this.steps > Hero.DUCK_STEPS) this.begin('rise')
+    else if (this.action === 'rise' && this.steps >= Hero.DUCK_STEPS) this.begin('stand')
   }
 
   /** Turn, run or stand: a new action starts its animation from its first frame, the same action goes on with it. */
@@ -146,6 +213,7 @@ export class Hero {
   }
 
   startFall (held: number): void {
+    this.fallFrame = this.frame
     this.falling = true
     this.fallDirection = held
     this.fallSteps = 0
@@ -154,6 +222,7 @@ export class Hero {
   land (): void {
     this.falling = false
     this.fallDirection = 0
+    this.begin('stand')
   }
 
   /** One step of a fall: down by the step's distance, or onto the ground when it is that close. */
@@ -191,7 +260,10 @@ export class Hero {
 
   /** The sheet's frame showing now. */
   get frame (): number {
+    if (this.falling) return this.fallFrame
     const frames = Hero.FRAMES[this.action][this.facing]
+    if (this.action === 'jump') return frames[this.steps <= Hero.JUMP_FIRST_STEPS ? 0 : 1]
+    if (this.action === 'duck') return frames[this.steps < Hero.DUCK_STEPS ? 0 : 1]
     const each = this.action === 'turn' ? Hero.TURN_FRAME_STEPS : Hero.RUN_FRAME_STEPS
     return frames[Math.floor(this.steps / each) % frames.length]
   }

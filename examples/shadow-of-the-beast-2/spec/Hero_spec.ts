@@ -5,7 +5,7 @@ import { Ground } from '../src/Ground.ts'
 import { Hero } from '../src/Hero.ts'
 
 const input = (held: string[]): Input => {
-  const i = new Input({ target: null, bindings: { left: ['ArrowLeft'], right: ['ArrowRight'] } })
+  const i = new Input({ target: null, bindings: { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'] } })
   for (const code of held) i.keyDown({ code })
   i.beginStep()
   return i
@@ -104,5 +104,41 @@ describe('Hero', () => {
     expect(h.x).toBe(30)
     steps(h, ['ArrowLeft'], 6)
     expect(h.x).toBe(28)
+  })
+
+  it('should jump as the original does: up 4 a step for 14 steps, over the top, then fall back and stand', () => {
+    const h = hero(flat(), 100, 74)
+    h.facing = 'left'
+    const ys = []
+    const frames = []
+    const up = input(['ArrowUp'])
+    for (let i = 0; i < 45; i++) {
+      h.update(i < 30 ? up : input([]))
+      ys.push(h.y - 74)
+      frames.push(h.frame)
+    }
+    expect(ys.slice(0, 24)).toEqual([-4, -8, -12, -16, -20, -24, -28, -32, -36, -40, -44, -48, -52, -56, -59, -62, -64, -66, -67, -68, -68, -69, -68, -68])
+    expect(frames.slice(3, 6)).toEqual([53, 46, 46])
+    expect(ys[39]).toBe(-2)
+    expect([ys[40], frames[40]]).toEqual([0, 33])
+  })
+
+  it('should jump only once for each press of up', () => {
+    const h = hero(flat(), 100, 74)
+    steps(h, ['ArrowUp'], 60)
+    expect([h.action, h.y]).toEqual(['stand', 74])
+  })
+
+  it('should duck while down is held, not moving, and get up when it is let go', () => {
+    const h = hero(flat(), 100, 74)
+    h.facing = 'left'
+    const frames = []
+    for (let i = 0; i < 34; i++) {
+      h.update(input(i < 29 ? ['ArrowDown', 'ArrowLeft'] : []))
+      frames.push(h.frame)
+    }
+    expect(frames.slice(0, 5)).toEqual([47, 47, 47, 48, 48])
+    expect(frames.slice(28, 33)).toEqual([48, 47, 47, 47, 33])
+    expect(h.x).toBe(100)
   })
 })
