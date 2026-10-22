@@ -130,7 +130,10 @@ from planar import decode, to_rgb
   bitplane pointers, interrupt requests), WAITs compare the beam's low 8 bits under their mask in sequence (so
   the usual `WAIT $FFDF` idiom works), SKIP, COPJMP1 and COPJMP2.
 - **Display**: bitplanes fetched from the BPLxPT registers and advanced with the modulos, fetch width from
-  DDFSTRT and DDFSTOP, first pixel at DDFSTRT*2+17, the display window, lores and hires, BPLCON1 scrolling.
+  DDFSTRT and DDFSTOP, first pixel at DDFSTRT*2+17, the display window, lores and hires, BPLCON1 scrolling,
+  dual playfield (the odd and even planes as two playfields, in the order BPLCON2 gives).
+- **Sprites**: the eight sprites' DMA (position and control words, data lines, reused down the screen, followed
+  as the copper moves their pointers), attached pairs, and their priorities against the playfields (BPLCON2).
   `m.screenshot(path)` saves the last frame; `m.line_palettes` holds each line's palette.
 - **Blitter**, area mode with shifts, masks, minterms, descending mode and fill.
 - **Traps**: `m.trap(addr, fn)` calls `fn(m)` before the instruction at `addr` (return True to return from the
@@ -140,7 +143,7 @@ from planar import decode, to_rgb
   (`coverage()`, every instruction address run) and **profiling** (`counts()`, executions per instruction), the
   last three kept in C so they cost almost nothing.
 
-Not emulated: sprites, blitter line mode, sound output (Paula's registers are kept for reading; `paula.py`
+Not emulated: sprites written by the CPU straight to their data registers, blitter line mode, sound output (Paula's registers are kept for reading; `paula.py`
 renders them), the disk hardware itself, memory beyond 512 KB of chip.
 
 Reference: the Amiga Hardware Reference Manual (an HTML copy is on discmaster.textfiles.com, from the Amiga

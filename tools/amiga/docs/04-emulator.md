@@ -10,7 +10,8 @@ the kit's README ("The machine", "Lessons"), `local/wreckers/notes/BRIEF.md` ("T
 A 68000 with 512 KB of chip memory, run a scanline at a time (454 CPU cycles, 313 lines a PAL frame), with the
 custom chips as registers (interrupts with real levels, the beam position, joystick and buttons), the CIAs
 decoded as the hardware does, a copper run in step with the CPU, a bitplane display (`m.screenshot(path)`, and
-`m.line_palettes` for each line's palette), and a blitter (area mode). Not emulated: sprites, blitter line mode,
+`m.line_palettes` for each line's palette) with dual playfield and DMA sprites, and a blitter (area mode). Not
+emulated: sprites set by the CPU straight into their data registers, blitter line mode,
 audio output (Paula's registers are kept; `paula.py` renders them), the disk hardware (the game's loader is
 trapped instead) and memory beyond 512 KB.
 

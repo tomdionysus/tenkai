@@ -51,6 +51,18 @@ _lib.m68k_context_size.restype = ctypes.c_uint
 _lib.m68k_get_context.argtypes = [ctypes.c_void_p]
 _lib.m68k_set_context.argtypes = [ctypes.c_void_p]
 
+
+class Sprite:
+    """One hardware sprite's DMA state through a frame: fetching its position ('pos'), waiting for its first line
+    ('wait'), showing ('on', its two data words for this line in data), or done for the frame ('off')."""
+
+    def __init__(self):
+        self.state = 'pos'
+        self.vstart = self.vstop = self.h = 0
+        self.attached = False
+        self.data = None
+
+
 class Amiga:
     def __init__(self, disk=None, log=None):
         """disk: path to an ADF image (or its bytes), for sector loads."""
@@ -68,6 +80,7 @@ class Amiga:
         self.cia = {}
         self.frame = 0
         self.rows = []
+        self.sprites = [Sprite() for _ in range(8)]
         self.line_palettes = []
         self.cop_pc, self.cop_wait, self.cop_done = 0, None, True
         self.line = 0
@@ -388,6 +401,7 @@ class Amiga:
         for _ in range(n):
             self.rows = []
             self.line_palettes = []
+            self.sprites = [Sprite() for _ in range(8)]
             self._copper_restart(self.custom[0x80 >> 1], self.custom[0x82 >> 1])
             for self.line in range(LINES):
                 if self.line == 0:
@@ -482,11 +496,78 @@ class Amiga:
 
     # ---- display ----
 
-    def _draw_line(self):
-        """Draw the current beam line into self.rows (lines $2c to $12b, the visible PAL area), fetching
-        bitplanes from the BPLxPT registers and advancing them, as the hardware does."""
+    def _sprite_dma(self):
+        """The sprites' DMA for this line, as the hardware does it: from the end of vertical blank each sprite fetches
+        its position and control words from its SPRxPT, waits for its first line, fetches two data words a line
+        until its last line, and there fetches the next position and control words (two zero words end it for the
+        frame). The pointers advance in the custom registers, so a copper that moves them is followed."""
         c = self.custom
         line = self.line
+        mem = self.mem
+        for i, sp in enumerate(self.sprites):
+            sp.data = None
+            if sp.state == 'off' or line < 0x19:
+                continue
+            reg = (0x120 + i * 4) >> 1
+            ptr = ((c[reg] << 16) | c[reg + 1]) & 0x7fffe
+            if sp.state == 'on' and line == sp.vstop:
+                sp.state = 'pos'
+            if sp.state == 'pos':
+                pos = (mem[ptr] << 8) | mem[ptr + 1]
+                ctl = (mem[ptr + 2] << 8) | mem[ptr + 3]
+                ptr += 4
+                if pos == 0 and ctl == 0:
+                    sp.state = 'off'
+                else:
+                    sp.vstart = ((ctl & 4) << 6) | (pos >> 8)
+                    sp.vstop = ((ctl & 2) << 7) | (ctl >> 8)
+                    sp.h = ((pos & 0xff) << 1) | (ctl & 1)
+                    sp.attached = bool(ctl & 0x80)
+                    sp.state = 'wait'
+            elif sp.state == 'wait' and line >= sp.vstart and line < sp.vstop:
+                sp.state = 'on'
+            if sp.state == 'on':
+                sp.data = ((mem[ptr] << 8) | mem[ptr + 1], (mem[ptr + 2] << 8) | mem[ptr + 3])
+                ptr += 4
+            ptr &= 0x7fffe
+            c[reg], c[reg + 1] = ptr >> 16, ptr & 0xffff
+
+    def _sprite_pixel(self, h):
+        """The sprite showing at beam position h (lores) on this line: (colour index, pair), or None. The lowest
+        numbered sprite is in front; an odd sprite attached to its even partner makes one 15-colour sprite."""
+        sps = self.sprites
+        for pair in range(4):
+            even, odd = sps[pair * 2], sps[pair * 2 + 1]
+            ve = vo = 0
+            for sp, which in ((even, 0), (odd, 1)):
+                if sp.data is None or not 0 <= h - sp.h < 16:
+                    continue
+                bit = 15 - (h - sp.h)
+                v = ((sp.data[0] >> bit) & 1) | (((sp.data[1] >> bit) & 1) << 1)
+                if which:
+                    vo = v
+                else:
+                    ve = v
+            if odd.attached and (ve or vo):
+                return 16 + (ve | (vo << 2)), pair
+            if ve:
+                return 16 + pair * 4 + ve, pair
+            if vo:
+                return 16 + pair * 4 + vo, pair
+        return None
+
+    def _draw_line(self):
+        """Draw the current beam line into self.rows (lines $2c to $12b, the visible PAL area), fetching
+        bitplanes from the BPLxPT registers and advancing them, as the hardware does: one playfield, or two (dual
+        playfield: the odd planes one, the even planes the other, in front of it or behind as BPLCON2 says), and
+        the sprites over or under them by BPLCON2's priorities."""
+        c = self.custom
+        line = self.line
+        if self.dmacon & 0x220 == 0x220:
+            self._sprite_dma()
+        else:
+            for sp in self.sprites:
+                sp.data = None
         con0 = c[0x100 >> 1]
         planes = (con0 >> 12) & 7
         hires = con0 & 0x8000
@@ -498,6 +579,9 @@ class Amiga:
         if visible:
             self.line_palettes.append(tuple(self.palette))
         row = bytearray(320 * 3) if visible else None
+        sprites_on = visible and any(sp.data is not None for sp in self.sprites)
+        fetched = None
+        words = 0
         if vstart <= line < vstop and planes and self.dmacon & 0x300 == 0x300:
             ddfstrt = c[0x92 >> 1] & 0xfc
             ddfstop = c[0x94 >> 1] & 0xfc
@@ -513,24 +597,50 @@ class Amiga:
                     mod -= 0x10000
                 ptr = (ptr + words * 2 + mod) & 0x7fffe
                 c[(0xe0 + p * 4) >> 1], c[(0xe2 + p * 4) >> 1] = ptr >> 16, ptr & 0xffff
-            if visible:
-                pal = self.palette
-                scroll = c[0x102 >> 1]
-                first = ddfstrt * 2 + 17           # beam position of the first fetched pixel (lores)
-                hstart, hstop = diwstrt & 0xff, (diwstop & 0xff) | 0x100
-                nbits = words * 16
-                for x in range(320):
-                    h = 0x81 + x
-                    if h < hstart or h >= hstop:
-                        continue
-                    ci = 0
-                    for p in range(planes):
+        if visible and (fetched is not None or sprites_on):
+            pal = self.palette
+            scroll = c[0x102 >> 1]
+            con2 = c[0x104 >> 1]
+            dual = bool(con0 & 0x400) and fetched is not None
+            pf1p, pf2p, pf2pri = con2 & 7, (con2 >> 3) & 7, bool(con2 & 0x40)
+            ddfstrt = c[0x92 >> 1] & 0xfc
+            first = ddfstrt * 2 + 17               # beam position of the first fetched pixel (lores)
+            hstart, hstop = diwstrt & 0xff, (diwstop & 0xff) | 0x100
+            nbits = words * 16
+            nplanes = len(fetched) if fetched is not None else 0
+            for x in range(320):
+                h = 0x81 + x
+                inside = hstart <= h < hstop
+                ci = 0
+                if inside:
+                    for p in range(nplanes):
                         sh = (scroll >> 4) & 15 if p & 1 else scroll & 15
                         bit = (h - first - sh) * (2 if hires else 1)
                         if 0 <= bit < nbits and (fetched[p][bit >> 3] >> (7 - (bit & 7))) & 1:
                             ci |= 1 << p
-                    col = pal[ci & 31]
-                    row[x * 3:x * 3 + 3] = bytes((((col >> 8) & 15) * 17, ((col >> 4) & 15) * 17, (col & 15) * 17))
+                # The playfields at this pixel, front first: (colour index, priority code) where shown
+                if dual:
+                    i1 = (ci & 1) | ((ci >> 1) & 2) | ((ci >> 2) & 4)          # planes 1, 3, 5
+                    i2 = ((ci >> 1) & 1) | ((ci >> 2) & 2) | ((ci >> 3) & 4)   # planes 2, 4, 6
+                    layers = [(i2 + 8, pf2p) if i2 else None, (i1, pf1p) if i1 else None]
+                    if not pf2pri:
+                        layers.reverse()
+                    layers = [l for l in layers if l]
+                else:
+                    layers = [(ci & 31, pf2p)] if ci else []
+                spr = self._sprite_pixel(h) if sprites_on and inside else None
+                index = 0
+                if spr:
+                    sc, pair = spr
+                    index = sc
+                    for li, code in layers:
+                        if pair >= code:               # this playfield is in front of the sprite's pair
+                            index = li
+                            break
+                elif layers:
+                    index = layers[0][0]
+                col = pal[index & 31]
+                row[x * 3:x * 3 + 3] = bytes((((col >> 8) & 15) * 17, ((col >> 4) & 15) * 17, (col & 15) * 17))
         if visible:
             self.rows.append(bytes(row))
 
