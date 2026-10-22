@@ -329,7 +329,13 @@ export class Creatures {
 
   /** Set a creature's kill flag (when it has one). */
   mark (c: Creature): void {
-    if (c.kill) this.ram.setB(this.legacy.killed + c.kill, 1)
+    if (c.kill) this.setKilled(c.kill, true)
+  }
+
+  /** Set or clear a kill flag by its number in the place's (a kind that opens a way for creatures to come again,
+   * or shuts it). */
+  setKilled (kill: number, set: boolean): void {
+    this.ram.setB(this.legacy.killed + kill, set ? 1 : 0)
   }
 
   /** A creature gone for good: its kill flag set, one fewer alive, its slot free. */

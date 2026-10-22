@@ -11,10 +11,12 @@ export const FLAGS = {
   bridgeDown: [0x43d, 1],
   caves43e: [0x43e, 1],
   caves43f: [0x43f, 1],
-  /** The crags: the gate's guards are out; the gate's flag; the gate's object has come down */
+  /** The crags: the gate's guards are out; the gate's flag; the gate's object has come down; the ladder by the gate
+   * has fallen (the sprite object's kill flag for the place's ladder entries, 1 of the crags' from $B94) */
   guardsOut: [0x440, 1],
   gateFlag: [0x442, 1],
   objectDown: [0x443, 1],
+  ladderGone: [0xb95, 1],
   /** Barloom's: the lift's rise (counted down by 2 a frame); the cage's place and what hangs from it; three counts;
    * two ways; caught; the cage's state; the gate raised; two of its own; the beams' way and whether struck; the
    * floor broken; Barloom met; his door opened */

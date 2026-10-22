@@ -81,6 +81,14 @@ export class Creature {
       { x: r.w(this.at + 0x64), y: [r.w(this.at + 0x6e), r.w(this.at + 0x70)] }
     ]
   }
+  /** One of the two removals changed (0 or 1): its camera x and y range. */
+  removal (n: number, x: number, from: number, to: number): void {
+    const r = this.ram
+    r.setW(this.at + (n ? 0x64 : 0x62), x)
+    r.setW(this.at + (n ? 0x6e : 0x6a), from)
+    r.setW(this.at + (n ? 0x70 : 0x6c), to)
+  }
+
   get removeAt (): number { return this.ram.w(this.at + 0x66) }
   get ground (): boolean { return this.ram.b(this.at + 0x68) !== 0 }
   set ground (v: boolean) { this.ram.setB(this.at + 0x68, v ? 1 : 0) }

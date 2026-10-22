@@ -1,5 +1,4 @@
 import type { Routine } from './Creatures.ts'
-import { CragsRoutines } from './CragsRoutines.ts'
 import { BarloomRoutines } from './BarloomRoutines.ts'
 import { GoblinsRoutines } from './GoblinsRoutines.ts'
 
@@ -9,8 +8,6 @@ import { GoblinsRoutines } from './GoblinsRoutines.ts'
  */
 export class Routines {
   static readonly BY_PLACE: Record<string, Record<number, Routine>> = {
-    crags: CragsRoutines.ROUTINES,
-    hall: CragsRoutines.ROUTINES,
     goblins: GoblinsRoutines.ROUTINES,
     barloom: BarloomRoutines.ROUTINES
   }

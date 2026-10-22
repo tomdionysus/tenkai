@@ -1,4 +1,29 @@
 import type { KindClass } from './Kind.ts'
+import { Ball } from './crags/Ball.ts'
+import { BridgeWalls } from './crags/BridgeWalls.ts'
+import { ClimberLeft, ClimberRight } from './crags/Climber.ts'
+import { Flame } from './crags/Flame.ts'
+import { Flapper, LeftFlapper, WalkingFlapper } from './crags/Flapper.ts'
+import { Flyer as CragsFlyer } from './crags/Flyer.ts'
+import { Gate } from './crags/Gate.ts'
+import { GateSmoke } from './crags/GateSmoke.ts'
+import { Giant } from './crags/Giant.ts'
+import { Guard } from './crags/Guard.ts'
+import { Dragon, HallChain, HallDragon, HallPost } from './crags/Hall.ts'
+import { Keeper as GiantKeeper } from './crags/Keeper.ts'
+import { Lift } from './crags/Lift.ts'
+import { Missile } from './crags/Missile.ts'
+import { Pillar } from './crags/Pillar.ts'
+import { PillarSmoke } from './crags/PillarSmoke.ts'
+import { Plank } from './crags/Plank.ts'
+import { Pod } from './crags/Pod.ts'
+import { Points as CragsPoints } from './crags/Points.ts'
+import { Priest } from './crags/Priest.ts'
+import { Prisoner } from './crags/Prisoner.ts'
+import { ShotLeft, ShotLeftDown, ShotLeftUp, ShotRight, ShotRightDown, ShotRightUp } from './crags/Shot.ts'
+import { LateSwooper, MirroredSwooper, Swooper } from './crags/Swooper.ts'
+import { Warder } from './crags/Warder.ts'
+import { Wave } from './crags/Wave.ts'
 import { Bat } from './karamoon/Bat.ts'
 import { Behemoth } from './karamoon/Behemoth.ts'
 import { BehemothPuff } from './karamoon/BehemothPuff.ts'
@@ -83,8 +108,53 @@ export class Kinds {
     scenery: Scenery, swarmer: Swarmer, leader: SwarmLeader, keeper: Keeper, zelek: Zelek, 'zelek-puff': ZelekPuff
   }
 
+  /** The crags' and the hall's (one creature table) */
+  static readonly CRAGS: Record<string, KindClass> = {
+    dragon: Dragon,
+    'hall-post': HallPost,
+    'hall-chain': HallChain,
+    'hall-dragon': HallDragon,
+    'climber-left': ClimberLeft,
+    'climber-right': ClimberRight,
+    'shot-right-up': ShotRightUp,
+    'shot-right': ShotRight,
+    'shot-right-down': ShotRightDown,
+    'shot-left-up': ShotLeftUp,
+    'shot-left': ShotLeft,
+    'shot-left-down': ShotLeftDown,
+    keeper: GiantKeeper,
+    giant: Giant,
+    ball: Ball,
+    wave: Wave,
+    'bridge-walls': BridgeWalls,
+    pillar: Pillar,
+    plank: Plank,
+    'pillar-smoke': PillarSmoke,
+    gate: Gate,
+    guard: Guard,
+    flame: Flame,
+    'gate-smoke': GateSmoke,
+    'flapper-walking': WalkingFlapper,
+    flapper: Flapper,
+    'flapper-left': LeftFlapper,
+    'points-16': CragsPoints,
+    'points-80': CragsPoints,
+    priest: Priest,
+    missile: Missile,
+    lift: Lift,
+    warder: Warder,
+    pod: Pod,
+    flyer: CragsFlyer,
+    prisoner: Prisoner,
+    swooper: Swooper,
+    'swooper-late': LateSwooper,
+    'swooper-mirrored': MirroredSwooper
+  }
+
   static readonly BY_PLACE: Record<string, Record<string, KindClass>> = {
     karamoon: Kinds.KARAMOON,
+    crags: Kinds.CRAGS,
+    hall: Kinds.CRAGS,
     lake: { flyer: Flyer, boatman: Boatman },
     plains: Kinds.PLAINS,
     'plains-east': Kinds.PLAINS,

@@ -70,14 +70,16 @@ Each stage is a commit or a few; after each the game plays in full.
       `src/Variables.ts`, the map and the ground by column and row, the colours), which `src/RamWorld.ts` serves from
       the original's memory until stage 9. Done: the lake (`Flyer`, `Boatman`), the plains, their east and the pit
       (fourteen kinds, `src/creatures/plains/`), Karamoon (27 kinds, `src/creatures/karamoon/`; only its group 4,
-      the lurkers and the spores, is reached by a trace, the rest is from the listing and the routines); the brief
-      for a place's writer is `build/helpers/KINDS-BRIEF.md`. Left, in order: the crags and the hall (23 scripts,
-      47 routines), the goblins' caves (23, 55), Barloom's (34, 85), the keep (1). Each place checked against the
+      the lurkers and the spores, is reached by a trace, the rest is from the listing and the routines), the crags
+      and the hall (39 kinds, `src/creatures/crags/`; the climbers and the hall's people reached by a trace); the
+      brief for a place's writer is `build/helpers/KINDS-BRIEF.md`. Left, in order: the goblins' caves (23
+      scripts, 55 routines), Barloom's (34, 85), the keep (1). Each place checked against the
       original's traces (`build/rt/orig-*.json`) in Node (`replay.ts`) and in the browser (`rrun.sh`); a trace from
       a state whose slots are mid-script can no longer be replayed by classes, so such traces are joined to the
       walk from `go600` that reaches them (`orig-kl-man.json`). Where a kind sends the sprite object's script on, it
       writes the address into `world.thing.script` until stage 3 gives the object's scripts names
-      (`Ogre.THING_FALLEN`).
+      (`Ogre.THING_FALLEN`, `Priest`); where one gives a creature a talk or offer list (the crags' freed prisoner),
+      it writes the list's address into `c.talk` / `c.offers` until stage 4 names them.
 - [ ] **3. The sprite object and the arms**: the things lying about, the items, the thrown weapons, the missiles, as
       entities with their behaviours; the items' table as data.
 - [ ] **4. Talking**: the messages and the people's words and answers as data; `Talk` without the `Ram`.

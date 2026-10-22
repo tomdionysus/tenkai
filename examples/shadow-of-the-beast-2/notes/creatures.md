@@ -159,10 +159,10 @@ own 68000 code; they are listed in `data/creatures.json` by their addresses (des
 
 Each place's routines are 68000 code in its creatures' file, called by the command call with A6 the slot and A2 the
 script's next place: a routine sends the script on by setting A2 (in the remake, the creature's pc). A place whose
-creatures are written again as classes (`src/creatures/<place>/`: Karamoon; the lake; the plains, their east and the pit) has its
-scripts and routines in those classes, one a kind, over `src/creatures/Kind.ts`; the others' routines are written again
-in `src/<Place>Routines.ts` (the crags, the goblins' caves, Barloom), keyed by address in `src/Routines.ts`; the sprite
-object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
+creatures are written again as classes (`src/creatures/<place>/`: Karamoon; the lake; the plains, their east and the pit;
+the crags and the hall) has its scripts and routines in those classes, one a kind, over `src/creatures/Kind.ts`; the
+others' routines are written again in `src/<Place>Routines.ts` (the goblins' caves, Barloom), keyed by address in
+`src/Routines.ts`; the sprite object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
 other slots by address, the next slot (A6 + $7A on), the hero's state, the camera's walls ($3B8 to $3C2), kill
 flags, the sprite object at $B1A, the tune ($BC0), the map at $4D800 and the ground's heights at $5125C.
 
@@ -222,17 +222,28 @@ touch or the water), walking right in the pit 1000 frames (every slot and the en
 every frame until he dies at 862; struck to death in the replay, the beast reaches $B5C8 and $B5F8), and walking right 1300 frames from place-p6e through the jumpers and the swarm: the creatures alone match
 every frame, energy too, and the remake in the browser matches every frame it ran (1088).
 
-### The crags and the hall (47 routines, and the object's $D34E)
+### The crags and the hall (47 routines, and the object's $D34E; `src/creatures/crags/`)
 
-The climbers at the hall's door (group 8: $B300, $B32A, $B45A, $B484, the right wall $38BE), the hall's people
-(group 9: $B226 the wall at $39F4, $B282 holding the question's time while the hero types, $3C7, $3CC), the giant
-and its keeper (groups 6 and 7: $B594, $B5A8 restoring its energy unless struck at the punch's full reach, $38F;
-$B5F6 its walk and blows, $B694 and $B6F0 patching its blow's frames, $B82A and $B8B4 its fall), the pair on the
-bridge keeping the camera between them ($BA3C), the gate and its guards ($BE14, $BE5A, $BEBA, $BFF2, $C072, $C096;
-$440), the walkers ($C4CC, $C5BE, $C62E, $C66C), the ladder's fall ($C81A, $C828: the map's $4E2D0 cleared, the hero
-on it falls), the rising object ($C94A, $C99A, $C9BE, $C9DE), the flyers ($CC54, $CC6E as Karamoon's), and others.
-Checked walking left 1400 frames from place-caves: the remake in the browser matched the original in every frame
-until the hero died (677 frames, the climbers and the hall's people). The hall's state has no creatures near it.
+The climbers either side of the hall's door (group 8; `Climber`: $B300, $B32A, $B45A, $B484, the right wall $38BE;
+their shots `Shot`), the hall's post, chain and dragon's head and Barloom himself (groups 9 and 10; `HallPost` the
+wall at $39F4, `HallChain` holding the question's time while the hero types, $B282, $3C7, $3CC; `HallDragon`,
+`Dragon`), the giants of the bridges and their keepers (groups 6 and 7; `Keeper`: $B594, $B5A8 restoring its energy
+unless struck at the punch's full reach, $38F; `Giant`: $B5F6 its walk and swings, $B694 and $B6F0 setting its
+blow's heights in the spawn definitions, $B82A and $B8B4 its stagger and fall; its `Ball` and the `Wave` along the
+ground), the bridge's pair of pillars with their planks and walls (group 5; `Pillar`: $BAF4 its drop, $BB98 its
+rise, $BBF0 its home; `Plank`: $BC02, $BC78; `BridgeWalls`: $BA3C keeping the camera between them; `PillarSmoke`),
+the gate and its guards (group 2; `Gate`: $BE14, $BE5A, $BEBA, $BEF4, its death the bonus; `Guard` the guard and the
+bar, told apart by their slots: $BFF2, $C072, $C096; its `Flame`s and `GateSmoke`; the flag $440 and the bridge's
+pair's kill flag), the flappers rising from the ground (group 3; `Flapper`: $C4CC, $C5BE, $C62E, $C66C, $C688; their
+`Points`), the priest at the ladder (group 4; `Priest`: $C81A, $C828 the ladder's fall: the map's $4E2D0 cleared, the
+sprite object sent falling, a hero on it falling; $C88A, $C94A; his `Missile`), the lift with the warder and the
+prisoner (group 1; `Lift`: $C99A, $C9BE, $C9DE; `Warder`: $CA88, $CA92, $CCBC; `Prisoner`: $CD98, $CE0A; the warder's
+`Pod` bursting into `Flyer`s along the paths at $CBF6: $CB02, $CC54, $CC6E), and the swoopers at the hall's door
+(group 0; `Swooper`: $CFA6, $CFEA, $D188). The frames the spawned scripts step to (the wave's, the flames', the
+missile's) and the big smoke ($3E0DA, raw frames 846 bytes apart) are named in `tools/creature-names.ts` so the
+picture holds them. Checked walking left 1400 frames from place-caves: the remake in the browser matches the original
+in every frame until the hero dies (the climbers and the hall's people), and the creatures alone replayed in Node
+match until his energy differs at frame 630. The hall's state has no creatures near it.
 
 ### The goblins' caves (55 routines, and 9 of the object's)
 
