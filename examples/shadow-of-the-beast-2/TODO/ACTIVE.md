@@ -7,14 +7,15 @@ effects), single player, in the browser alone.
 
 Rules that hold for all of it:
 
-- **Reimplemented, not ported.** The rules and numbers come from the original's own 68000 code and data
-  (disassembled with `tools/amiga/native/dasm`, run in the Amiga kit's emulator) and are written again in
-  TypeScript. The creatures', objects' and people's routines are written again one by one, by address, over a `Ram`
-  that keeps the original's memory layout, so the original's data (scripts, tables, messages) runs as it is.
+- **A Tenkai game.** The game is scenes, entities, sheets, palettes, screens and modes, in the standard shape
+  (`docs/shape.md`): `src/main.ts`, `src/ClientAssembly.ts` the composition root, `src/Beast.ts` the engine, a Mode
+  per screen and `Flow` between them. No model of the Amiga's memory, no addresses, no hexadecimal, no bytecode of
+  the original's run at play: every rule is a TypeScript class or a readable data file in decimal with named fields.
+- **Reimplemented from the original, and the player should not notice.** The rules and numbers come from the
+  original's own 68000 code and data (disassembled with `tools/amiga/native/dasm`, run in the Amiga kit's emulator).
+  The checks are frame-for-frame traces of the original (`build/helpers/ctrace.py`, from the save states in
+  `build/states/`) against the remake's: the camera, the hero, his energy, and every creature's place and picture.
 - **Single player, no server.** Node runs only the tools and the checks.
-- **Tenkai's primitives, in the standard shape** (`docs/shape.md`): `src/main.ts`, `src/ClientAssembly.ts` the
-  composition root, `src/Beast.ts` the engine, a Mode per screen (`IntroMode`, `TitleMode`, `PlayMode`,
-  `PictureMode`) and `Flow` between them.
 - **The original's disks stay out of the repository** (`original/`, `build/`, `listings/` are git-ignored); `data/`
   (written by the tools from the disks) is tracked so a clone runs without them.
 - **Tools are TypeScript or C**, never new Python. The existing Python tools (`export.py`, `places.py`, `sound.py`,
@@ -22,47 +23,78 @@ Rules that hold for all of it:
   `build/helpers/py.sh`, briefly.
 - Docs and comments describe the present only.
 
-## Where it stands
+## The rewrite: from the original's memory to Tenkai's parts
 
-All of the game's parts are in and play:
+The game plays in full, but the creatures, the sprite object, the people's talk, the places' triggers, the copper's
+colours and the intro run as the original runs them: its scripts and tables loaded into a `Ram` that keeps its memory
+layout, interpreted at play, with 332 routines keyed by address reading that memory. The rewrite replaces all of it
+with Tenkai's parts, one part at a time, the game playable and checked at every commit. What each thing becomes:
 
-- **Intro** (`IntroMode`, `notes/intro.md`): the first stage's player written again over disk 1's two parts, the
-  script's waits counted as the original's interrupt counts them, the stone held while the second part is read.
-- **Title** (`TitleMode`): the name rising, the II, the credits, the three-line menu (game over sequence, music and
-  effects, begin quest).
-- **Play** (`PlayMode`): every place and its ways out; the hero frame for frame as traces of the original show
-  (running, jumping, ducking, falling, ladders, swimming in Karamoon's oasis, the mace, throwing, potions, dying);
-  the creatures of every place by their scripts and routines, the spawners as each place patches them; the sprite
-  object; the arms and items; the places' triggers (tunes, walls, arches, priorities); the copper's colours by row
-  and BPLCON2 by band.
-- **Talking** (`Talk`, `notes/talk.md`): A asks, O offers, S shows money and score, typed questions matched against
-  the person's words, the creatures' near messages, the people's routines (`TalkRoutines`, TEN PINTS among them).
-- **Between places, game over, ending** (`PictureMode`, `Flow`): the cave mouth, the doorkeeper, the boat; death
-  fading the tune into the game over's own tune; the ending once Zelek is beaten.
-- **Sound**: every tune and effect rendered from the original's players to FLAC (`notes/sound.md`).
-- **Checks**: 36 Vitest specs; traces of the original compared frame by frame (`build/helpers/`: `ctrace.py`,
-  `rtrace.ts`, `rrun.sh`, `compare.ts`, `replay.ts`): Karamoon, the lake, the plains and their east, the pit and the
-  hall match every frame; the crags until the hero dies.
+| The original's | Now | Becomes |
+|---|---|---|
+| its memory (`Ram`, `data/program.bin`, `data/start.bin`, `data/creatures/*.bin`, `data/objects/common.bin`) | read and written by address | gone: the game's state is typed fields on `Game` (score, money, what is done), `Hero`, `World` (the camera, the walls, the tune), the place's entities |
+| a creature slot (60 bytes) and its script (bytecode) and routines (by address) | `Creature` over the `Ram`, `Creatures.run` interpreting, `<Place>Routines` | one `Entity` class per creature kind (`Flyer`, `Jumper`, `Swarm`, `Giant`, `Gate`, `Lift`, `Zelek`, ...): its animation as clips on an `IndexedSheet` (frames and the frames each shows), its behaviour a state machine in `update()`, what the routines did as methods; a `Creatures` roster running them in the original's slot order |
+| a group table (triggers, colours, 60-byte definitions) | read from the `Ram` by the spawner | `data/creatures/<place>.json`: named groups, camera triggers, playfield 2's colours, the creatures by kind and place in decimal; `Spawner` over it |
+| the frames (planes and masks, by address) | `data/creatures/<place>.png` with an atlas by address | the same picture, the atlas by kind and frame name |
+| kill flags (bytes at an address) | `killed` by number | `Game.killed`, a set of named creatures; a creature once killed is not spawned again |
+| the sprite object (its record, scripts, definitions, the items' table) | `SpriteObject` over the `Ram`, `ObjectRoutines` | `Thing` entities (the items lying about, the thrown weapons, the few creatures drawn as sprites) with their behaviours as classes; `data/things.json` |
+| the hero's bytes ($344 to $3CA) | `Hero` fields copied to the `Ram` every frame (`PlayMode.toRam`) | `Hero` fields alone; what reads them is given the hero |
+| the places' triggers and walls (camera comparisons by address) | `PlaceTriggers` with hex constants | `data/places/<place>/triggers.json` (camera x, y ranges, what happens: a tune, a wall, the hero's priority) and a `Triggers` class |
+| the copper lists (colour words by address) | `Copper` over the `Ram` | `Colours`: the place's palettes by row as `PaletteRegion`s, the hero's, the group's and the object's colours as arrays |
+| the messages, the people's words and answers (strings by address) | `Talk` reading the `Ram`, `TalkRoutines` by address | `data/talk/<place>.json` (messages, questions, each person's words and answers) and `Talk`, the answers' effects as named methods |
+| the intro's script (words from the first stage) | `IntroMode` interpreting it over a `Ram` | `data/intro/intro.json`: a timeline of named steps (a picture, an animation, a fade, a wait, a sound) played by `IntroMode` with the animations as entities |
+| the screen (playfields and sprites by band of rows) | `PlayMode.compose` by BPLCON2 | an `IndexedScene` of layers: the landscape, the foreground as an `IndexedTileMap`, the creatures, the hero, the things and the missiles as entities, drawn in the order the original's priorities give |
+| the panel and the text window | drawn into the frame | an `IndexedScreen` over the play scene |
 
-Checking in a browser: `npm start`, then `http://127.0.0.1:8051/` (`?title` skips the intro, `?play` goes straight
-into play, `?nosound` is silent). Headless recordings: `npx tsx tools/frames/frames.ts save <script.json> --shots
-<dir>` from the repository root (scripts in `build/helpers/*.json`).
+The check for every stage is the same: the original's traces (`build/helpers/ctrace.py` from a state, walking a
+scripted way) against the remake's (`build/helpers/rtrace.ts`, `rrun.sh`, `compare.ts`, which record the remake's
+creatures by slot, position and frame), the frames tool's baselines (`tools/frames/frames.ts check`), the type-check
+and `npm test`.
 
-## Open, in order
+### Stages, in order
 
-### 1. Checking against the original where it could not be checked
+Each stage is a commit or a few; after each the game plays in full.
+
+- [ ] **0. Listings for the writers.** `tools/listings.ts` writes, from the data files as they are, every place's
+      creature scripts as readable listings (`build/listings/creatures/<place>.txt`: each group, each creature, its
+      script decoded command by command with the frames named by their place in the picture and the routines marked),
+      the sprite object's scripts and definitions, the talk's messages and words, the triggers, and the intro's
+      script. These are the source the stages below are written from, beside the notes and the 68000 code.
+- [ ] **1. Spawning as data.** `tools/creatures.ts` writes `data/creatures/<place>.json` (groups, triggers, colours,
+      creatures by kind) in decimal with names; `Spawner` reads it. The creatures still run as now underneath.
+- [ ] **2. The creatures as entities, place by place**: the lake first (2 scripts, 3 routines) as the pattern, then
+      the plains, their east and the pit (19 scripts, 23 routines), Karamoon (20, 54), the crags and the hall (23,
+      47), the goblins' caves (23, 55), Barloom's (34, 85), the keep (1). Each place's classes in
+      `src/creatures/<place>/`, checked against the original's traces where there are states, and against the
+      recorded baselines.
+- [ ] **3. The sprite object and the arms**: the things lying about, the items, the thrown weapons, the missiles, as
+      entities with their behaviours; the items' table as data.
+- [ ] **4. Talking**: the messages and the people's words and answers as data; `Talk` without the `Ram`.
+- [ ] **5. The places' triggers, the walls, the tune cues, the hero's priority** as data and a `Triggers` class;
+      `Hero` without the `Ram` bridge.
+- [ ] **6. The colours**: `Copper` becomes `Colours` over the place's palette data.
+- [ ] **7. The intro** as a timeline with entities; the title and the pictures between places checked the same way.
+- [ ] **8. The screen as a scene tree**: layers and entities in an `IndexedScene`, the panel and the text window as
+      an `IndexedScreen`; `PlayMode` thin.
+- [ ] **9. The memory gone**: `Ram`, `program.bin`, `start.bin`, the `.bin` regions, every address and hex constant
+      out of `src/`; `data/` only pictures, sound and decimal JSON; the notes keep the original's addresses as the
+      reference they are; `README.md` and `docs/examples.md` updated.
+
+## Open from before the rewrite, to take up as each stage reaches them
+
+### Checking against the original where it could not be checked
 
 - [ ] The kit's emulator (`build/helpers/ctrace.py`) stops at Karamoon's way into the crags (camera 15184) and
       crashes in Barloom's (`place-p4`): make it move between places, then trace the crags' sitting man and the
       creature above him (group 1, triggers at camera x 14432), and Barloom's.
-- [ ] The frames `tools/creatures.ts` now finds through routines that send another slot on: Karamoon's $3B584, the
+- [ ] The frames `tools/creatures.ts` finds through routines that send another slot on: Karamoon's $3B584, the
       goblins' $3B8A4, Barloom's six (two look like junk headers, $3AE8C and $3AE92).
 - [ ] The goblins' caves: the hero's energy differs from frame 26 (falling into the bats' hole: touch timing).
 - [ ] The hall: the original's camera stops at x 15248, the remake's does not.
 
-### 2. Play that is not yet as the original
+### Play that is not yet as the original
 
-- [ ] $3B6 (the hero's feet off the ground) not honoured by `Hero`: Barloom's lift and the plains' wall at $3994 do
+- [ ] The hero's feet off the ground ($3B6) not honoured by `Hero`: Barloom's lift and the plains' wall at $3994 do
       not hold him; the lift's hold turns into a fall.
 - [ ] The keep's creatures never spawn (their group's triggers decode at x 0).
 - [ ] The plains: the picture in the scenery at camera x $5080 to $5140; the ferry back from the lake (the plains'
@@ -72,7 +104,7 @@ into play, `?nosound` is silent). Headless recordings: `npx tsx tools/frames/fra
 - [ ] Help pausing the game (until Del).
 - [ ] The ending reached in play (the pit's beast sets $458) and seen.
 
-### 3. Display and timing to confirm with the original
+### Display and timing to confirm with the original
 
 - [ ] The text window's first column is hidden by the play's display window (its fetch starts 8 pixels left), so
       lines show without their first character, as a frame of the original in the emulator shows; confirm on a real
@@ -83,11 +115,16 @@ into play, `?nosound` is silent). Headless recordings: `npx tsx tools/frames/fra
 - [ ] Between the intro and the title the original loads the play program and asks for disk 2; the remake goes
       straight on.
 
-### 4. Sound
+### Sound
 
 - [ ] The intro's first part is silent (its samples are in the first stage; only the second part is rendered).
 
-### 5. Tidying
+### Tidying
 
-- [ ] The routines' `KILLED_nn` names count from $B5C, not from each place's own kill flags (the addresses are right).
 - [ ] The existing Python tools rewritten in TypeScript when they are next needed.
+
+## Checking in a browser
+
+`npm start`, then `http://127.0.0.1:8051/` (`?title` skips the intro, `?play` goes straight into play, `?nosound`
+is silent). Headless recordings: `npx tsx tools/frames/frames.ts save <script.json> --shots <dir>` from the
+repository root (scripts in `build/helpers/*.json`).
