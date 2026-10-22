@@ -46,6 +46,18 @@ export class Soundtrack {
     if (tune) this.sounds.play(tune)
   }
 
+  /** The tunes of each music by their number in it: the disk 2 places' (file 14) and the goblins' caves' (file 7) */
+  static readonly BY_NUMBER: Record<'disk2' | 'disk1', Record<number, string>> = {
+    disk2: { 1: 'title', 2: 'tune2', 3: 'tune3', 4: 'karamoon' },
+    disk1: { 1: 'disk1-tune1', 2: 'disk1-tune2', 3: 'disk1-tune3', 4: 'disk1-tune4' }
+  }
+
+  /** A tune asked for by number, from a place's creatures or code. */
+  request (place: string, n: number): void {
+    const tune = Soundtrack.BY_NUMBER[place === 'goblins' ? 'disk1' : 'disk2'][n]
+    if (tune) this.sounds.play(tune)
+  }
+
   /** A step in a place, the camera where it is. */
   step (place: Place, camera: Camera): void {
     const cue = Soundtrack.CUES.find((c) => c.place === place.name && Place.within(camera.x, c.x) && Place.within(camera.y, c.y))

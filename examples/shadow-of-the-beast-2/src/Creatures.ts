@@ -1,12 +1,18 @@
 import type { IndexedSheet, IndexedSurface } from '../../../index.ts'
 import { Creature } from './Creature.ts'
 import type { Camera } from './Place.ts'
-import type { CreatureData, CreaturesData, PlaceCreaturesData } from './types.ts'
+import type { Ram } from './Ram.ts'
+import type { CreaturesData, PlaceCreaturesData } from './types.ts'
 
-/** What a place's routine may look at and change: the creature, the camera, the game's own variables. */
+/** What a place's routines work with: the original's memory, its random numbers, and the parts of the game outside
+ * the creatures that they reach (the map, the tune). */
 export interface CreatureWorld {
-  camera: Camera
-  vars: Map<number, number>
+  ram: Ram
+  random (): number
+  /** Change a byte of the map (a tile), by its address in the original */
+  setMap (address: number, tile: number): void
+  /** Ask for a tune by its number in the music */
+  tune (n: number): void
 }
 
 /** One of a place's 68000 routines that its creatures' scripts call, written again: it may move the script on by
@@ -20,19 +26,30 @@ export interface HeroToCreatures {
   aloft: boolean
   ball: number | null
   drop: number
-  hurt (damage: number): void
+  /** Lose energy, unless already hurt: whether it was */
+  hurt (damage: number): boolean
 }
 
 /**
- * The creatures of a place, as the original runs them (notes/creatures.md): twelve slots; groups spawned when the
- * camera meets their triggers; each creature's script run each frame up to a yield; drawn into playfield 2 behind the
- * foreground; touching the hero and hit by his mace. Positions are kept in the original's camera values.
+ * The creatures of a place, as the original runs them (notes/creatures.md), in the original's memory: twelve slots;
+ * groups spawned when the camera meets their triggers; each creature's script run each frame up to a yield; drawn
+ * into playfield 2 behind the foreground; touching the hero and hit by his mace. Positions are the original's camera
+ * values.
  */
 export class Creatures {
   static readonly SLOTS = 12
-  static readonly SLOT_BYTES = 0x7a
   /** The first slot's address, which spawn commands and groups count from */
   static readonly FIRST_SLOT = 0x466
+  /** The camera's x and y in the original's memory */
+  static readonly CAMERA_X = 0x2be
+  static readonly CAMERA_Y = 0x2c0
+  /** How many creatures are alive (a place's ways out are open only when none are) */
+  static readonly ALIVE = 0x413
+  /** The kill flags: one byte each, from this address by the creature's number */
+  static readonly KILLED = 0xb5c
+  /** The random numbers' state, and what it is at the start of play */
+  static readonly SEED = 0xbe2
+  static readonly FIRST_SEED = 0xa2f8f586
   /** Commands a creature may run in a frame before it is stopped (a script that never yields) */
   static readonly MOST_COMMANDS = 1000
   /** The screen's left edge in the creatures' x: x - camera x - SCREEN_X */
@@ -46,67 +63,169 @@ export class Creatures {
   static readonly FLASH_SOLID = 3
   /** The colour a flashing creature shows in */
   static readonly SOLID = 15
+  /** A group's definitions: its header's length, each creature's; a spawn command's definition */
+  static readonly GROUP_HEADER = 0x1e
+  static readonly DEFINITION = 0x3c
 
-  declare commands: CreaturesData['commands']
+  declare ram: Ram
+  declare commands: Map<number, [string, number]>
   declare data: PlaceCreaturesData
+  declare region: Uint8Array
   declare sheet: IndexedSheet
   declare routines: Map<number, Routine>
   declare slots: Creature[]
-  /** The kill flags set: creatures killed are not spawned again */
-  declare killed: Set<number>
   /** Playfield 2's colours 10 to 15 of the group spawned last, or null before any */
   declare colours: number[] | null
-  declare vars: Map<number, number>
-  /** Spawn definitions by address, for the command spawn */
-  declare spawns: Map<number, CreatureData>
   /** Each frame's number in the sheet, by its address */
   declare frameNumbers: Map<number, number>
+  declare world: CreatureWorld
 
-  constructor ({ commands, data, sheet, routines, spawns }: { commands: CreaturesData['commands'], data: PlaceCreaturesData, sheet: IndexedSheet, routines: Map<number, Routine>, spawns: Map<number, CreatureData> }) {
-    this.commands = commands
+  constructor ({ ram, commands, data, region, sheet, routines, world }: { ram: Ram, commands: CreaturesData['commands'], data: PlaceCreaturesData, region: Uint8Array, sheet: IndexedSheet, routines: Map<number, Routine>, world: Omit<CreatureWorld, 'ram' | 'random'> }) {
+    this.ram = ram
+    this.commands = new Map(Object.entries(commands).map(([code, [name, args]]) => [parseInt(code.slice(1), 16), [name, Creatures.length(args)]]))
     this.data = data
+    this.region = region
     this.sheet = sheet
     this.routines = routines
-    this.spawns = spawns
-    this.slots = Array.from({ length: Creatures.SLOTS }, () => new Creature())
-    this.killed = new Set()
+    this.slots = Array.from({ length: Creatures.SLOTS }, (_, i) => new Creature(ram, Creatures.FIRST_SLOT + i * Creature.BYTES))
     this.colours = null
-    this.vars = new Map()
     this.frameNumbers = new Map(Object.keys(data.frames).map((a, n) => [parseInt(a.slice(1), 16), n]))
+    this.world = { ...world, ram, random: () => this.random() }
+  }
+
+  /** A command's length from its arguments' kinds. */
+  static length (args: string): number {
+    let n = 2
+    for (const kind of args) n += kind === 'l' ? 4 : kind === 'b' ? 1 : 2
+    return n
+  }
+
+  /** Going into the place: its files into memory, every slot free, none alive. */
+  enter (): void {
+    this.ram.load(this.data.region[0], this.region)
+    for (const c of this.slots) c.free()
+    this.ram.setB(Creatures.ALIVE, 0)
+    this.colours = null
+  }
+
+  /** How many creatures are alive. */
+  get alive (): number { return this.ram.b(Creatures.ALIVE) }
+
+  /** The original's random numbers ($26A): the state shifted left, its new bit 0 bit 23 exclusive-or bit 1. */
+  random (): number {
+    let v = (this.ram.l(Creatures.SEED) << 1) >>> 0
+    if (((v >>> 23) & 1) ^ ((v >>> 1) & 1)) v = (v + 1) >>> 0
+    this.ram.setL(Creatures.SEED, v)
+    return v
   }
 
   /** One frame: each creature's script, then the groups the camera meets. */
   update (camera: Camera): void {
-    const world: CreatureWorld = { camera, vars: this.vars }
+    this.ram.setW(Creatures.CAMERA_X, camera.x)
+    this.ram.setW(Creatures.CAMERA_Y, camera.y)
     for (const c of this.slots) {
-      if (c.used) this.run(c, world)
+      if (c.used) this.run(c)
       if (c.flash > 0) c.flash--
     }
     this.spawn(camera)
   }
 
-  /** The groups whose trigger the camera is at: their creatures into their slots. */
+  /** The groups whose trigger the camera is at ($5B04): their creatures into their slots, each where its slot is free
+   * and its kill flag clear; their colours for playfield 2. */
   spawn (camera: Camera): void {
-    for (const g of this.data.groups) {
-      if (!g.triggers.some((t) => t.x === camera.x && camera.y >= t.y[0] && camera.y < t.y[1])) continue
-      let any = false
-      g.creatures.forEach((d, k) => {
-        const slot = this.slots[(g.slot - Creatures.FIRST_SLOT) / Creatures.SLOT_BYTES + k]
-        if (!slot || slot.used || this.killed.has(d.kill)) return
-        slot.start(d, d.x, d.y)
-        any = true
-      })
-      if (any) this.colours = g.colours
+    const r = this.ram
+    let g = this.data.table
+    for (let n = 0; n < this.data.count; n++) {
+      const count = r.w(g + 0xc)
+      const met = [0, 6].some((t) => r.w(g + t) === camera.x && camera.y >= r.w(g + t + 2) && camera.y < r.w(g + t + 4))
+      if (met) {
+        let any = false
+        let slot = r.l(g + 0xe)
+        for (let k = 0; k < count; k++, slot += Creature.BYTES) {
+          const d = g + Creatures.GROUP_HEADER + k * Creatures.DEFINITION
+          if (r.w(slot) !== 0 || this.killed(r.w(d))) continue
+          this.place(slot, d)
+          any = true
+        }
+        if (any) this.colours = [0, 1, 2, 3, 4, 5].map((i) => r.w(g + 0x12 + i * 2))
+      }
+      g += Creatures.GROUP_HEADER + count * Creatures.DEFINITION
     }
   }
 
-  /** A command's name and length. */
-  command (code: number): [string, number] {
-    const c = this.commands['$' + code.toString(16)]
-    if (!c) return ['', 2]
-    let length = 2
-    for (const kind of c[1]) length += kind === 'l' ? 4 : kind === 'b' ? 1 : 2
-    return [c[0], length]
+  /** Copy a group's 60-byte definition into a slot, as the spawner does. */
+  place (slot: number, d: number): void {
+    const r = this.ram
+    r.setW(slot + 0x60, r.w(d))
+    r.setL(slot, r.l(d + 2))
+    r.setL(slot + 4, r.l(d + 6))
+    r.setW(slot + 8, r.w(d + 10))
+    r.setB(slot + 0xa, r.b(d + 12))
+    r.setB(slot + 0xb, 0)
+    r.setB(slot + 0x18, r.b(d + 13))
+    r.setL(slot + 0xc, r.l(d + 14))
+    r.setL(slot + 0x10, r.l(d + 18))
+    r.setL(slot + 0x14, r.l(d + 22))
+    r.setL(slot + 0x76, r.l(d + 26))
+    r.setB(slot + 0x19, 0)
+    r.setL(slot + 0x1a, r.l(d + 30))
+    r.setL(slot + 0x1e, r.l(d + 34))
+    r.setL(slot + 0x22, r.l(d + 38))
+    r.setL(slot + 0x72, r.l(d + 42))
+    for (let o = 0x54; o < 0x60; o += 4) r.setL(slot + o, 0)
+    r.setW(slot + 0x62, r.w(d + 46))
+    r.setL(slot + 0x6a, r.l(d + 48))
+    r.setW(slot + 0x64, r.w(d + 52))
+    r.setL(slot + 0x6e, r.l(d + 54))
+    r.setW(slot + 0x66, r.w(d + 58))
+    r.setW(slot + 0x68, 0)
+    r.setB(Creatures.ALIVE, r.b(Creatures.ALIVE) + 1)
+  }
+
+  /** The command spawn ($60D6): the 44-byte definition at d into the slot, at the spawner's place plus its own. */
+  spawned (c: Creature, slot: number, d: number): void {
+    const r = this.ram
+    const kill = r.w(d)
+    if (this.killed(kill)) return
+    r.setW(slot + 0x60, kill)
+    if (r.w(slot) === 0) r.setB(Creatures.ALIVE, r.b(Creatures.ALIVE) + 1)
+    r.setW(slot, r.w(d + 2) + c.x)
+    r.setW(slot + 2, r.w(d + 4) + c.y)
+    r.setL(slot + 4, r.l(d + 6))
+    r.setW(slot + 8, r.w(d + 10))
+    r.setB(slot + 0xa, r.b(d + 12))
+    r.setB(slot + 0xb, 0)
+    r.setB(slot + 0x18, r.b(d + 13))
+    r.setL(slot + 0xc, r.l(d + 14))
+    r.setL(slot + 0x10, r.l(d + 18))
+    r.setL(slot + 0x14, r.l(d + 22))
+    r.setL(slot + 0x76, r.l(d + 26))
+    r.setB(slot + 0x19, 0)
+    for (let o = 0x1a; o < 0x26; o += 4) r.setL(slot + o, 0)
+    r.setL(slot + 0x72, 0)
+    for (let o = 0x54; o < 0x60; o += 4) r.setL(slot + o, 0)
+    r.setW(slot + 0x62, r.w(d + 30))
+    r.setL(slot + 0x6a, r.l(d + 32))
+    r.setW(slot + 0x64, r.w(d + 36))
+    r.setL(slot + 0x6e, r.l(d + 38))
+    r.setW(slot + 0x66, r.w(d + 42))
+    r.setW(slot + 0x68, 0)
+  }
+
+  killed (kill: number): boolean {
+    return this.ram.b(Creatures.KILLED + kill) !== 0
+  }
+
+  /** Set a creature's kill flag (when it has one). */
+  mark (c: Creature): void {
+    if (c.kill) this.ram.setB(Creatures.KILLED + c.kill, 1)
+  }
+
+  /** A creature gone for good: its kill flag set, one fewer alive, its slot free. */
+  remove (c: Creature): void {
+    this.mark(c)
+    this.ram.setB(Creatures.ALIVE, this.ram.b(Creatures.ALIVE) - 1)
+    c.free()
   }
 
   /** The size a frame's header gives, in the slot's units. */
@@ -120,41 +239,46 @@ export class Creatures {
   }
 
   /** Run a creature's script up to a yield. */
-  run (c: Creature, world: CreatureWorld): void {
+  run (c: Creature): void {
+    const r = this.ram
     for (let n = 0; n < Creatures.MOST_COMMANDS && c.used; n++) {
       const at = c.pc
-      const cmd = this.data.scripts['$' + at.toString(16)]
+      const cmd = this.commands.get(r.w(at))
       if (!cmd) return
-      const [code, a, b] = cmd
-      const [name, length] = this.command(code)
+      const [name, length] = cmd
+      // Arguments: a word, a long, or a word giving an address relative to the command
+      const word = r.sw(at + 2)
+      const rel = (at + word) >>> 0
       const next = at + length
       c.pc = next
       switch (name) {
         case 'call': {
-          const r = this.routines.get(a)
-          if (r) r(c, world)
+          const routine = this.routines.get(rel)
+          if (routine) routine(c, this.world)
           break
         }
         case 'flag0': c.flag = 0; break
         case 'flag1': c.flag = 1; break
-        case 'move': c.x += a; c.y += b; break
-        case 'frame+': c.frame = (c.frame + a) >>> 0; this.sized(c); break
-        case 'frame': c.frame = a; this.sized(c); break
-        case 'size': c.w = a >>> 16; c.h = a & 0xffff; break
-        case 'goto': c.pc = a; break
-        case 'countA': c.countA = a; break
-        case 'countB': c.countB = a; break
+        case 'move': c.x += word; c.y += r.sw(at + 4); break
+        case 'frame+': c.frame = (c.frame + word) >>> 0; this.sized(c); break
+        case 'frame': c.frame = r.l(at + 2); this.sized(c); break
+        case 'size': c.w = r.w(at + 2); c.h = r.w(at + 4); break
+        case 'goto': c.pc = rel; break
+        case 'countA': c.countA = word; break
+        case 'countB': c.countB = word; break
         case 'waitA':
         case 'waitB': {
           const k = name === 'waitA' ? 'countA' : 'countB'
           if (c[k] === 0) {
-            c[k] = a
+            c[k] = word
             c.pc = at
+            this.yielded(c)
             return
           }
-          c[k]--
+          c[k] = c[k] - 1
           if (c[k] > 0) {
             c.pc = at
+            this.yielded(c)
             return
           }
           break
@@ -162,63 +286,50 @@ export class Creatures {
         case 'loopA':
         case 'loopB': {
           const k = name === 'loopA' ? 'countA' : 'countB'
-          c[k]--
-          if (c[k] !== 0) c.pc = a
+          c[k] = c[k] - 1
+          if (c[k] !== 0) c.pc = rel
           break
         }
         case 'ground1': c.ground = true; break
         case 'ground0': c.ground = false; break
-        case 'damage': c.damage = a & 0xff; break
+        case 'damage': c.damage = word; break
         case 'damage0': c.damage = 0; break
         case 'mode1': c.mode = 1; break
         case 'mode0': c.mode = 0; break
         case 'mode-1': c.mode = -1; break
-        case 'touch': c.touch = a; break
+        case 'touch': c.touch = rel; break
         case 'touch0': c.touch = 0; break
-        case 'touchOnce': c.touch = -1; break
-        case 'energy': c.energy = a & 0xff; break
-        case 'chase': this.chase(c, world.camera); break
-        case 'gosubA': c.returnA = next; c.pc = a; break
-        case 'gosubB': c.returnB = next; c.pc = a; break
+        case 'touchOnce': c.touch = 0xffffffff; break
+        case 'energy': c.energy = word; break
+        case 'talk': r.setL(c.at + 0x22, rel); break
+        case 'special': r.setL(c.at + 0x72, rel); break
+        case 'chase': this.chase(c); break
+        case 'gosubA': c.returnA = next; c.pc = rel; break
+        case 'gosubB': c.returnB = next; c.pc = rel; break
         case 'returnA': c.pc = c.returnA; break
         case 'returnB': c.pc = c.returnB; break
-        case 'spawn': {
-          const d = this.spawns.get(b)
-          const slot = this.slots[a / Creatures.SLOT_BYTES]
-          if (d && slot && !this.killed.has(d.kill)) slot.start(d, c.x + d.x, c.y + d.y)
-          break
-        }
-        case 'kill':
-          if (c.kill) this.killed.add(c.kill)
-          c.free()
-          return
-        case 'killed':
-          if (c.kill) this.killed.add(c.kill)
-          break
-        case 'yield':
-          this.yielded(c, world.camera)
-          return
-        default:
-          break
+        case 'spawn': this.spawned(c, Creatures.FIRST_SLOT + word, (at + r.sw(at + 4)) >>> 0); break
+        case 'kill': this.remove(c); return
+        case 'killed': this.mark(c); break
+        case 'yield': this.yielded(c); return
+        default: break
       }
     }
   }
 
-  /** At a yield: removed at its x, or with the camera at one of its removal points (its kill flag set). */
-  yielded (c: Creature, camera: Camera): void {
-    const gone = c.x === c.removeAt || c.remove.some((r) => r.x === camera.x && camera.y >= r.y[0] && camera.y <= r.y[1])
-    if (gone) {
-      if (c.kill) this.killed.add(c.kill)
-      c.free()
-    }
+  /** At a yield ($622A): removed at its x, or with the camera at one of its removal points. */
+  yielded (c: Creature): void {
+    const cx = this.ram.w(Creatures.CAMERA_X)
+    const cy = this.ram.w(Creatures.CAMERA_Y)
+    if (c.x === c.removeAt || c.remove.some((p) => p.x === cx && cy >= p.y[0] && cy <= p.y[1])) this.remove(c)
   }
 
-  /** One pixel towards the hero, in x and in y, from its middle. */
-  chase (c: Creature, camera: Camera): void {
+  /** One pixel towards the hero, in x and in y, from its middle ($606C). */
+  chase (c: Creature): void {
     const x = c.x + c.w * 4
     const y = c.y + (c.h >> 1)
-    const tx = camera.x + 0x192
-    const ty = camera.y + 0x60
+    const tx = this.ram.w(Creatures.CAMERA_X) + 0x192
+    const ty = this.ram.w(Creatures.CAMERA_Y) + 0x60
     if (x > tx) c.x--
     else if (x < tx) c.x++
     if (y > ty) c.y--
@@ -236,11 +347,16 @@ export class Creatures {
       const dx = c.x - camera.x
       const dy = c.y - camera.y
       if (dx <= T.right && dx >= T.left - c.w * 8 && dy <= bottom && dy >= top - c.h) {
-        if (c.touch && c.touch !== -1 && c.damage) c.pc = c.touch
-        if (c.damage) {
-          hero.hurt(c.damage)
-          if (c.touch) c.damage = 0
+        const touch = c.touch
+        if (touch) {
+          if (!c.damage) continue
+          if (touch !== 0xffffffff) {
+            c.pc = touch
+            c.countB = 0
+            c.countA = 0
+          }
         }
+        if (c.damage && hero.hurt(c.damage) && touch) c.damage = 0
       }
     }
     if (hero.ball === null) return
@@ -253,9 +369,9 @@ export class Creatures {
     }
   }
 
-  /** A hit: one energy less; with some left it flashes, with none its death script runs. */
+  /** A hit ($43DE0): one energy less; with some left it flashes, with none its death script runs. */
   hit (c: Creature): void {
-    c.energy--
+    c.energy = c.energy - 1
     if (c.energy > 0) {
       c.flash = Creatures.FLASH
       return
@@ -263,6 +379,8 @@ export class Creatures {
     c.damage = 0
     c.ground = false
     c.pc = c.death
+    c.countB = 0
+    c.countA = 0
   }
 
   /** Draw the creatures into the frame (playfield 2's colours), each on the screen at its place less the camera's. */
@@ -273,8 +391,7 @@ export class Creatures {
       if (n === undefined) continue
       const dx = c.x - camera.x - Creatures.SCREEN_X
       const dy = c.y - camera.y
-      const solid = c.flash >= Creatures.FLASH_SOLID ? SOLID_MAP : undefined
-      this.sheet.draw(frame, n, dx, dy, { key: 0, map: solid })
+      this.sheet.draw(frame, n, dx, dy, { key: 0, map: c.flash >= Creatures.FLASH_SOLID ? SOLID_MAP : undefined })
     }
   }
 }

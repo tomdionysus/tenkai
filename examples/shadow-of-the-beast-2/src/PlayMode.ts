@@ -60,8 +60,9 @@ export class PlayMode implements Mode {
     this.follow()
   }
 
-  /** Play begins: the place's tune. */
+  /** Play begins: the place's creatures, its tune. */
   enter (): void {
+    this.place.creatures?.enter()
     this.soundtrack.arrive(this.place)
   }
 
@@ -75,7 +76,8 @@ export class PlayMode implements Mode {
       creatures.update(camera)
       creatures.fight(camera, this.hero.toCreatures)
     }
-    const exit = this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
+    // The ways out open only when no creature is alive
+    const exit = this.place.creatures?.alive ? null : this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
     if (exit) this.leave(exit)
     this.soundtrack.step(this.place, this.place.camera(this.cameraX, this.cameraY))
     this.text.update()
@@ -116,6 +118,7 @@ export class PlayMode implements Mode {
   /** Be in a place: its ground under the hero. */
   arrive (place: Place): void {
     this.place = place
+    place.creatures?.enter()
     this.hero.ground = place.ground
     this.follow()
   }

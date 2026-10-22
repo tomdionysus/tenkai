@@ -1,29 +1,30 @@
-// Shadow of the Beast II's creatures: what each place spawns, the scripts they run and the pictures they show, read
-// from the game's memory in each place (the save states of the Amiga kit's emulator, build/states/; notes/creatures.md
-// has the rules).
+// Shadow of the Beast II's creatures: what each place spawns, the memory their scripts run in and the pictures they
+// show, read from the game's memory in each place (the save states of the Amiga kit's emulator, build/states/;
+// notes/creatures.md has the rules).
 //
 // A place's table (its address and count patched into the spawner at $5B04) holds a chain of groups: two camera
-// triggers each (x, and y from lo up to hi), a count, the first creature slot, playfield 2's colours 10 to 15, then each creature's 60-byte definition. Creatures run
-// scripts of word commands (the interpreter at $5E82: a command's word is the distance from $5E82 to its handler) and
-// show frames: a header (width in bytes, height, foot) then three planes of playfield 2's colours and a mask, each
-// width x height bytes.
+// triggers each (x, and y from lo up to hi), a count, the first creature slot, playfield 2's colours 10 to 15, then
+// each creature's 60-byte definition. Creatures run scripts of word commands (the interpreter at $5E82: a command's
+// word is the distance from $5E82 to its handler) and show frames: a header (width in bytes, height, foot) then three
+// planes of playfield 2's colours and a mask, each width x height bytes. Every command reachable from the place's
+// creatures is decoded once, to find the frames they show (at most 32 different ones carried to any command).
 //
 // Writes:
 //
 //   data/creatures/<place>.png   the place's creature frames packed in rows, playfield 2's colour numbers (8 to 15;
 //                                0 where the mask is clear)
+//   data/creatures/<place>.bin   the memory the place's creatures run in: from region[0] to region[1] (the files of its
+//                                people and creatures at their addresses: tables, scripts, data)
 //   data/creatures.json          { commands, places }:
 //     commands   { <code>: [name, args] }: the script language; args "w" a signed word, "l" a long, "r" a word giving
 //                an address relative to the command, "b" a byte
-//     places     { <place>: { groups, scripts, spawns, frames } }:
-//       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }]
-//       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, talk, special,
-//                  remove: [{ x, y: [lo, hi] }, ...], removeAt }: x and y the original's camera values (on the screen at
-//                  x - camera x - $100, y - camera y); w in bytes, h in lines; scripts and frames addresses
-//       scripts  { <address>: [code, ...args] }: every command reachable from the groups' creatures, by address (args
-//                of kind "r" given as the address they point to)
-//       spawns   { <address>: Creature }: the definitions the command spawn puts into a slot (x and y relative to
-//                the spawning creature)
+//     places     { <place>: { table, count, region, groups, frames } }:
+//       table, count  the address of the place's group table and how many groups it has
+//       region   [first, end): the memory in <place>.bin
+//       groups   [{ triggers: [{ x, y: [lo, hi] }], slot, colours, creatures: [Creature] }], as in the table (for
+//                reading; the game reads the table itself)
+//       Creature { kill, x, y, w, h, damage, mode, energy, flag, script, frame, death, touch, field1a, message,
+//                  field22, special, remove: [{ x, y: [lo, hi] }, ...], removeAt }
 //       frames   { <address>: { x, y, w, h, foot } }: each frame's place in the place's picture; w in pixels
 //
 //   npx tsx tools/creatures.ts
@@ -132,6 +133,10 @@ interface Group {
   colours: number[]
   creatures: Creature[]
 }
+
+/** The memory a place's creatures run in, from the end of the play program to the music player: the files of its
+ * people and creatures (their tables, scripts and data) at their addresses */
+const REGION: [number, number] = [0xa000, 0xeb7e]
 
 /** Where the place's set-up patches the spawner: its table's address, and its count less one */
 const SPAWNER_TABLE = 0x5b06
@@ -331,13 +336,15 @@ function main (): void {
     const sorted = [...frames].sort((a, b) => a - b)
     const { png, places } = pack(m, sorted)
     fs.writeFileSync(path.join(DATA, 'creatures', place + '.png'), png)
+    fs.writeFileSync(path.join(DATA, 'creatures', place + '.bin'), m.bytes.subarray(REGION[0], REGION[1]))
     out.places[place] = {
+      table: m.l(SPAWNER_TABLE),
+      count: m.sb(SPAWNER_COUNT) + 1,
+      region: REGION,
       groups: gs,
-      scripts: Object.fromEntries([...scripts].sort((a, b) => a[0] - b[0]).map(([a, c]) => ['$' + a.toString(16), c])),
-      spawns: Object.fromEntries([...spawns].map(([a, d]) => ['$' + a.toString(16), d])),
       frames: places
     }
-    console.log(place + ': ' + gs.length + ' groups, ' + gs.reduce((n, g) => n + g.creatures.length, 0) + ' creatures, ' + scripts.size + ' commands, ' + sorted.length + ' frames')
+    console.log(place + ': ' + gs.length + ' groups, ' + gs.reduce((n, g) => n + g.creatures.length, 0) + ' creatures, ' + scripts.size + ' commands, ' + spawns.size + ' spawned, ' + sorted.length + ' frames')
   }
   fs.writeFileSync(path.join(DATA, 'creatures.json'), JSON.stringify(out))
 }

@@ -167,13 +167,14 @@ export interface GroupData {
   creatures: CreatureData[]
 }
 
-/** A place's creatures (in data/creatures.json): its groups, its scripts' commands by address, the definitions its
- * spawn commands use (x and y relative to the spawner), and its frames by address with their place in
- * data/creatures/<place>.png. */
+/** A place's creatures (in data/creatures.json): its group table's address and count, the memory they run in
+ * (data/creatures/<place>.bin, from region[0] to region[1]), its groups as the table has them (for reading), and its
+ * frames by address with their place in data/creatures/<place>.png. */
 export interface PlaceCreaturesData {
+  table: number
+  count: number
+  region: [number, number]
   groups: GroupData[]
-  scripts: Record<string, number[]>
-  spawns: Record<string, CreatureData>
   frames: Record<string, { x: number, y: number, w: number, h: number, foot: number }>
 }
 

@@ -1,92 +1,81 @@
-import type { CreatureData } from './types.ts'
+import type { Ram } from './Ram.ts'
 
 /**
- * A creature in one of the twelve slots: where it is (the original's camera values), its frame and size, how it
- * fights, and where its script is. The slot is free when its x is 0.
+ * One of the twelve creature slots, a view on its $7A bytes of the original's memory (notes/creatures.md): where it
+ * is (the original's camera values), its frame and size, how it fights, where its script is. The slot is free when
+ * its x is 0. Fields the original uses as it likes (the scratch of the routines) are read and written by offset.
  */
 export class Creature {
-  declare x: number
-  declare y: number
-  /** Width in bytes (8 pixels each), height in lines */
-  declare w: number
-  declare h: number
-  declare damage: number
-  /** 0 hittable, 1 not hittable, -1 frames without a header */
-  declare mode: number
-  declare energy: number
-  /** Frames left of its hit flash */
-  declare flash: number
-  /** Where its script goes on next frame */
-  declare pc: number
-  declare frame: number
-  declare death: number
-  /** Its touch script: 0 none, -1 harmful once without one */
-  declare touch: number
-  declare flag: number
-  declare message: number
-  declare kill: number
-  declare countA: number
-  declare countB: number
-  declare returnA: number
-  declare returnB: number
-  declare ground: boolean
-  declare remove: Array<{ x: number, y: [number, number] }>
-  declare removeAt: number
-  /** Whether it has shown its message */
-  declare spoke: boolean
+  static readonly BYTES = 0x7a
 
-  constructor () {
-    this.x = 0
-    this.free()
+  declare ram: Ram
+  /** The slot's address */
+  declare at: number
+
+  constructor (ram: Ram, at: number) {
+    this.ram = ram
+    this.at = at
   }
 
   get used (): boolean { return this.x !== 0 }
 
+  get x (): number { return this.ram.w(this.at) }
+  set x (v: number) { this.ram.setW(this.at, v) }
+  get y (): number { return this.ram.w(this.at + 2) }
+  set y (v: number) { this.ram.setW(this.at + 2, v) }
+  /** Width in bytes (8 pixels each), height in lines */
+  get w (): number { return this.ram.w(this.at + 4) }
+  set w (v: number) { this.ram.setW(this.at + 4, v) }
+  get h (): number { return this.ram.w(this.at + 6) }
+  set h (v: number) { this.ram.setW(this.at + 6, v) }
+  get damage (): number { return this.ram.b(this.at + 8) }
+  set damage (v: number) { this.ram.setB(this.at + 8, v) }
+  /** 0 hittable, 1 not hittable, -1 frames without a header */
+  get mode (): number { return this.ram.sb(this.at + 9) }
+  set mode (v: number) { this.ram.setB(this.at + 9, v) }
+  get energy (): number { return this.ram.sb(this.at + 0xa) }
+  set energy (v: number) { this.ram.setB(this.at + 0xa, v) }
+  /** Frames left of its hit flash */
+  get flash (): number { return this.ram.b(this.at + 0xb) }
+  set flash (v: number) { this.ram.setB(this.at + 0xb, v) }
+  /** Where its script goes on next frame */
+  get pc (): number { return this.ram.l(this.at + 0xc) }
+  set pc (v: number) { this.ram.setL(this.at + 0xc, v) }
+  get frame (): number { return this.ram.l(this.at + 0x10) }
+  set frame (v: number) { this.ram.setL(this.at + 0x10, v) }
+  get death (): number { return this.ram.l(this.at + 0x14) }
+  get flag (): number { return this.ram.b(this.at + 0x18) }
+  set flag (v: number) { this.ram.setB(this.at + 0x18, v) }
+  /** A message shown when the hero comes near */
+  get message (): number { return this.ram.l(this.at + 0x1e) }
+  set message (v: number) { this.ram.setL(this.at + 0x1e, v) }
+  get returnB (): number { return this.ram.l(this.at + 0x54) }
+  set returnB (v: number) { this.ram.setL(this.at + 0x54, v) }
+  get returnA (): number { return this.ram.l(this.at + 0x58) }
+  set returnA (v: number) { this.ram.setL(this.at + 0x58, v) }
+  get countB (): number { return this.ram.sw(this.at + 0x5c) }
+  set countB (v: number) { this.ram.setW(this.at + 0x5c, v) }
+  get countA (): number { return this.ram.sw(this.at + 0x5e) }
+  set countA (v: number) { this.ram.setW(this.at + 0x5e, v) }
+  /** Its kill flag's number */
+  get kill (): number { return this.ram.w(this.at + 0x60) }
+  /** Where it is removed: a camera x with a y range, twice, and its own x */
+  get remove (): Array<{ x: number, y: [number, number] }> {
+    const r = this.ram
+    return [
+      { x: r.w(this.at + 0x62), y: [r.w(this.at + 0x6a), r.w(this.at + 0x6c)] },
+      { x: r.w(this.at + 0x64), y: [r.w(this.at + 0x6e), r.w(this.at + 0x70)] }
+    ]
+  }
+  get removeAt (): number { return this.ram.w(this.at + 0x66) }
+  get ground (): boolean { return this.ram.b(this.at + 0x68) !== 0 }
+  set ground (v: boolean) { this.ram.setB(this.at + 0x68, v ? 1 : 0) }
+  /** Its touch script: 0 none, -1 harmful once without one */
+  get touch (): number { return this.ram.l(this.at + 0x76) }
+  set touch (v: number) { this.ram.setL(this.at + 0x76, v) }
+
   /** Empty the slot. */
   free (): void {
     this.x = 0
-    this.y = 0
-    this.w = 0
-    this.h = 0
-    this.damage = 0
-    this.mode = 0
-    this.energy = 0
-    this.flash = 0
-    this.pc = 0
-    this.frame = 0
-    this.death = 0
-    this.touch = 0
-    this.flag = 0
-    this.message = 0
-    this.kill = 0
-    this.countA = 0
-    this.countB = 0
-    this.returnA = 0
-    this.returnB = 0
-    this.ground = false
-    this.remove = []
-    this.removeAt = 0
-    this.spoke = false
-  }
-
-  /** Fill the slot from a definition, at (x, y). */
-  start (d: CreatureData, x: number, y: number): void {
-    this.free()
-    this.x = x
-    this.y = y
-    this.w = d.w
-    this.h = d.h
-    this.damage = d.damage
-    this.mode = d.mode
-    this.energy = d.energy
-    this.flag = d.flag
-    this.pc = d.script
-    this.frame = d.frame
-    this.death = d.death
-    this.touch = d.touch
-    this.message = d.message
-    this.kill = d.kill
-    this.remove = d.remove
-    this.removeAt = d.removeAt
   }
 }

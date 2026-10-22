@@ -218,11 +218,13 @@ export class Hero {
     return this.hurting >= Hero.HURT_WHITE ? Hero.HURT_COLOURS : null
   }
 
-  /** Lose energy to a creature's touch: the hurt timer starts, and he is not hurt again while it runs. */
-  hurt (damage: number): void {
-    if (this.hurting) return
+  /** Lose energy to a creature's touch: the hurt timer starts, and he is not hurt again while it runs (whether he was
+   * hurt). */
+  hurt (damage: number): boolean {
+    if (this.hurting || this.dying >= 0) return false
     this.energy -= damage
     this.hurting = Hero.HURT_FRAMES
+    return true
   }
 
   /** What the creatures see of him: ducking, in the air or on a ladder, his mace's ball (the original's units) and

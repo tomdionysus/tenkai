@@ -17,6 +17,7 @@ import { Landscape } from './Landscape.ts'
 import { Mace } from './Mace.ts'
 import { Panel } from './Panel.ts'
 import { Place } from './Place.ts'
+import { Ram } from './Ram.ts'
 import { Routines } from './Routines.ts'
 import { Sounds } from './Sounds.ts'
 import { Soundtrack } from './Soundtrack.ts'
@@ -32,6 +33,9 @@ export interface BeastParts extends AssemblyParts {
 }
 
 export class ClientAssembly extends Assembly<GameClient, BeastParts> {
+  /** Where the original keeps the map */
+  static readonly MAP = 0x4d800
+
   declare engine: Beast
   /** The page the data is fetched from */
   declare site: Page
@@ -72,7 +76,15 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const creaturePictures = await this.creaturePictures(pictures, creaturesData)
+    const [creaturePictures, regions] = await Promise.all([this.creaturePictures(pictures, creaturesData), this.regions(creaturesData)])
+    // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
+    const quiet = /[?&]nosound\b/.test(page.window.location.search)
+    const manager = quiet ? null : new SoundManager({ base: 'data/sound/', context: engine.audioContext ?? undefined })
+    const sounds = new Sounds({ manager, data: soundsData })
+    const soundtrack = new Soundtrack(sounds)
+    // The original's low memory, which the creatures of every place live in
+    const ram = new Ram()
+    ram.setL(Creatures.SEED, Creatures.FIRST_SEED)
     const places = new Map<string, Place>()
     for (const data of world.places) {
       const folder = folders.get(data.folder)!
@@ -88,13 +100,20 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
         : null
       const copper = new Copper({ screen: folder.screen, textRows: layout.text.rows, textHeight: fontData.height })
       const own = creaturesData.places[data.name]
+      const map = folder.foreground.map
       const creatures = own
         ? new Creatures({
+          ram,
           commands: creaturesData.commands,
           data: own,
+          region: regions.get(data.name)!,
           sheet: IndexedSheet.atlas(creaturePictures.get(data.name)!, Object.values(own.frames)),
           routines: Routines.of(data.name),
-          spawns: new Map(Object.entries(own.spawns).map(([a, d]) => [parseInt(a.slice(1), 16), d]))
+          world: {
+            // A byte of the original's map (at $4D800, 32 to a column) is a tile of the place's map
+            setMap: (address: number, tile: number) => { map.tiles[address - ClientAssembly.MAP] = tile },
+            tune: (n: number) => soundtrack.request(data.name, n)
+          }
         })
         : null
       places.set(data.name, new Place({ data, foreground: folder.foreground, ground, copper, landscape, heroBehind: folder.screen.heroBehind, creatures }))
@@ -111,13 +130,15 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
     const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
     if (start.data.facing) hero.facing = start.data.facing
-    // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
-    const quiet = /[?&]nosound\b/.test(page.window.location.search)
-    const manager = quiet ? null : new SoundManager({ base: 'data/sound/', context: engine.audioContext ?? undefined })
-    const sounds = new Sounds({ manager, data: soundsData })
-    const soundtrack = new Soundtrack(sounds)
     const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, input: engine.input, heroOnScreen })
     return { display, play, sounds }
+  }
+
+  /** Each place's creatures' memory. */
+  async regions (data: CreaturesData): Promise<Map<string, Uint8Array>> {
+    const names = Object.keys(data.places)
+    const bytes = await Promise.all(names.map((n) => this.site.bytes('data/creatures/' + n + '.bin')))
+    return new Map(names.map((n, i) => [n, bytes[i]]))
   }
 
   /** Each place's creature frames. */
