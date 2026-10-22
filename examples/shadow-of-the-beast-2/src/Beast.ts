@@ -1,0 +1,40 @@
+// Shadow of the Beast II on Tenkai: the engine's options; the parts are built by src/ClientAssembly.ts.
+
+import { GameEngine } from '../../../index.ts'
+import type { GameEngineOptions } from '../../../lib/GameEngine.ts'
+import type Page from '../../../lib/Page.ts'
+import { ClientAssembly } from './ClientAssembly.ts'
+
+/** The options of {@link Beast}: the engine's, and its own. */
+export interface BeastOptions extends GameEngineOptions {
+  /** The page's globals (a Tenkai Page) */
+  page: Page
+}
+
+export class Beast extends GameEngine {
+  declare page: Page
+
+  constructor (options: BeastOptions) {
+    super(Object.assign({
+      enableScroll: false,
+      enableZoom: false,
+      startScreen: { title: 'SHADOW OF THE BEAST II', year: 1990, publisher: 'Psygnosis', cover: 'assets/cover.png' },
+      pixelated: true,
+      // The Amiga's PAL frame rate: the game moves once a frame
+      stepRate: 50,
+      keys: {
+        left: ['ArrowLeft'],
+        right: ['ArrowRight'],
+        up: ['ArrowUp'],
+        down: ['ArrowDown'],
+        fire: ['Space', 'KeyX']
+      }
+    }, options))
+    this.page = options.page
+  }
+
+  async init (): Promise<void> {
+    const parts = await new ClientAssembly({ engine: this, page: this.page }).build()
+    this.setMode(parts.play)
+  }
+}

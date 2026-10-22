@@ -52,7 +52,8 @@ const games: Array<[string, string, Serve?]> = [
   ['duneii', 'examples/duneii', { args: ['PORT', '127.0.0.1'] }],
   ['k240', 'examples/k240', { args: ['PORT', '127.0.0.1'] }],
   ['paradroid-90', 'examples/paradroid-90', { args: ['PORT', '127.0.0.1'] }],
-  ['wreckers', 'examples/wreckers', { args: ['PORT', '127.0.0.1'] }]
+  ['wreckers', 'examples/wreckers', { args: ['PORT', '127.0.0.1'] }],
+  ['beast2', 'examples/shadow-of-the-beast-2']
 ]
 const only = args
 fs.mkdirSync(OUT, { recursive: true })

@@ -1,0 +1,12 @@
+{
+  "name": "tenkai-example-shadow-of-the-beast-2",
+  "private": true,
+  "type": "module",
+  "description": "Shadow of the Beast II (Psygnosis, 1990), remade on Tenkai: single player, in the browser",
+  "scripts": {
+    "build": "../../node_modules/.bin/esbuild src/main.ts --bundle --minify --outfile=dist/main.js",
+    "start": "../../node_modules/.bin/esbuild src/main.ts --bundle --outfile=dist/main.js --servedir=. --serve=127.0.0.1:8051",
+    "test": "../../node_modules/.bin/vitest run",
+    "export": "../../tools/amiga/.venv/bin/python -I tools/export.py"
+  }
+}

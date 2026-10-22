@@ -33,6 +33,11 @@ Rules that hold for all of it:
   and now draws dual playfield and the hardware sprites, as this game needs.
 - The foreground's tiles and the map are read (`notes/screen.md`): 32 x 32 tiles, three planes, a map of one byte a
   tile stored by columns 32 tiles high. A stretch of the first place has been drawn from them.
+- The files: the game's file table read, every file cut out and unpacked (`tools/files.py`).
+- The hero's picture: two sprites, his 64 frames in file 55 (`notes/program.md`).
+- The remake runs: the first place's foreground from its tiles and map, Aarbron running left and right over it at
+  the original's speed, composed into one picture of the Amiga's colour numbers shown through a palette
+  (`src/`). Not yet: following the ground, the background's layers, the copper's colour bands.
 
 ## Open, in order
 
