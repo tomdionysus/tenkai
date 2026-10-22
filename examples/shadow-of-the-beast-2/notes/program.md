@@ -1,0 +1,55 @@
+# The program
+
+What is known of the game's code in play. The listing (`listings/play.s`, git-ignored) is the chip memory of the
+`go600` state disassembled by the kit's `rd.py` from the interrupt vectors, with the coverage of 1,500 frames of
+play (`build/coverage.txt`).
+
+## Where the code is
+
+- **The first stage** ($2B0 on, from disk 1 at boot) holds the engine of play: the play loop ($3F04 on), the
+  hero's control ($30AE on), the scrolling and the drawing of the foreground (the column and row blitters at
+  $5248 and $531C), the loaders ($2E4, $19C8), the unpackers ($1826, $1958) and the interrupt handlers.
+- **Files that are code**, run once loaded (the table's top byte $FF): 21 (to $AC00 in the first place), 45, 49
+  (181 KB), 50 and 62 (to $4324C: the objects drawn as sprites, called every frame from the play loop at $4324C,
+  $4331E and $4337E).
+- **File 13** (to $EB7E) is the music player (four channels at $F2D2, $F2F8, $F31E, $F344, writing the audio
+  registers); **file 14** (to $F920) is music.
+
+## The play loop
+
+Each frame: wait for the vertical blank ($9C2A: the interrupt sets $BB6), then place the objects as sprites, set
+the copper lists' scroll pointers and colours, move the hero and the creatures, and draw the new edges of the
+foreground. The two copper lists are swapped each frame (COP1LC $FDE and $C22).
+
+## Input
+
+The vertical blank interrupt ($9894) reads the joystick and fire into three bytes each frame:
+
+| Byte | Meaning |
+|---|---|
+| $BB2 | horizontal: 1 left, -1 right, 0 neither |
+| $BB3 | vertical: 1 up, -1 down, 0 neither |
+| $BB4 | fire: 1 pressed |
+
+Keys set the same bytes ($BB9 to $BBD).
+
+## The world's coordinates
+
+- World positions are in pixels with $4000 added. The camera is at $2BE (x) and $2C0 (y); its place in the map
+  is $2C2 (the map column at the screen's edge), with the fine scroll in $2E2 and the vertical scroll pointer in
+  $2D2.
+- The hero stays in the middle of the screen; walking scrolls the world. His state is a set of bytes from $344 to
+  $3CA (direction, actions, flags) read by the control code.
+- Objects drawn as sprites are records (at $B1A and on): x (0), y (2), height (4), sprite data (12), attached
+  (33). Their screen position is the world position less the camera's, written into the sprite's control words.
+
+## The map and what stops the hero
+
+The hero's control reads the map's tile numbers directly: tiles $B8 to $C0, for example, block him at the screen's
+edge. Which tile numbers are solid, climbable or deadly is decided by ranges of tile numbers in the code, not by a
+table of the tileset.
+
+## Texts
+
+The places' names and the conversations are in memory as text ("THE SEWER." at $30A0, "THERE'S ..." at $2D28,
+more at $22D2A).

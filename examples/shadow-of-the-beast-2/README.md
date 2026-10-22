@@ -33,5 +33,5 @@ bootblock loads and answers the game's own loader from the disk images:
 - `original/`, `build/`: git-ignored: the disk images, and what is extracted, captured or traced from them.
 - `tools/`: the game profile for the Amiga kit, and the extraction tools.
 - `notes/`: findings about the original: the disks and the loaders (`disk.md`), the screen, the tiles and the map
-  (`screen.md`).
+  (`screen.md`), the program (`program.md`).
 - `TODO/`: `ACTIVE.md`, the plan.

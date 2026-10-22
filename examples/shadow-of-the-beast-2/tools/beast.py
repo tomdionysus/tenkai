@@ -66,3 +66,12 @@ def serve_tracks(m, addr):
         mm.reg('d0', 0)
         return True
     m.trap(addr, read)
+
+
+def resume(state, log=None):
+    """A machine restored from a save state, with the disk of the last load in the drive."""
+    m = machine(log)
+    m.load_state(state)
+    disks = [entry[1] for entry in m.loads if len(entry) == 5]
+    m.drive = disks[-1] if disks else 0
+    return m
