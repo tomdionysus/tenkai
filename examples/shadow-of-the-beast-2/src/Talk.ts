@@ -53,6 +53,9 @@ export class Talk {
   static readonly WHO = 0x3f7
   static readonly LONGEST = 0x3f8
   static readonly IN_HAND = 0x356
+  /** The keyboard's byte as it comes (the goblins' chief reads it), for the keys that ask, offer and show the score */
+  static readonly KEY = 0xbb7
+  static readonly RAW: Record<string, number> = { KeyA: 0xbf, KeyO: 0xcf, KeyS: 0xbd }
   static readonly CAMERA_X = 0x2be
   static readonly CAMERA_Y = 0x2c0
   static readonly PLACE = 0x2c9
@@ -145,6 +148,7 @@ export class Talk {
     // While the window opens or closes, the key waits
     if (r.b(Talk.WINDOW)) return
     this.keys.shift()
+    r.setB(Talk.KEY, Talk.RAW[code] ?? 0)
     if (code === 'KeyA') this.ask()
     else if (code === 'KeyO') this.offer()
     else if (code === 'KeyS') this.say(Talk.SCORE, 3)
