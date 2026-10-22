@@ -35,9 +35,13 @@ Rules that hold for all of it:
   tile stored by columns 32 tiles high. A stretch of the first place has been drawn from them.
 - The files: the game's file table read, every file cut out and unpacked (`tools/files.py`).
 - The hero's picture: two sprites, his 64 frames in file 55 (`notes/program.md`).
+- The first place's background (`notes/background.md`, `tools/background.py`): playfield 2 is one picture (file
+  22) under a copper gradient, scrolling at a quarter of the foreground's speed; no sprite layers; the palette by
+  rows; the panel's flask, item icons, arrow and font.
 - The remake runs: the first place's foreground from its tiles and map, Aarbron running left and right over it at
   the original's speed, composed into one picture of the Amiga's colour numbers shown through a palette
-  (`src/`). Not yet: following the ground, the background's layers, the copper's colour bands.
+  (`src/`); he keeps to the ground, falls, and is stopped by walls as the original's code does
+  (`notes/program.md`). Not yet: the background's layers, the copper's colour bands.
 
 ## Open, in order
 

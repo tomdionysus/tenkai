@@ -9,9 +9,10 @@ import type { Beast } from './Beast.ts'
 import { Colours } from './Colours.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
+import { Ground } from './Ground.ts'
 import { Hero } from './Hero.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { MapData } from './types.ts'
+import type { GroundData, MapData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -39,20 +40,22 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const [tiles, map, heroSheet] = await Promise.all([
+    const [tiles, map, groundData, heroSheet] = await Promise.all([
       pictures.surface('data/places/karamoon/tiles.png'),
       page.json('data/places/karamoon/map.json') as Promise<MapData>,
+      page.json('data/places/karamoon/ground.json') as Promise<GroundData>,
       pictures.surface('data/hero.png')
     ])
     // The screen: one picture of the Amiga's colour numbers, shown through the place's palette
     const frame = new IndexedSurface({ width: engine.width, height: engine.height })
     const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: Colours.palette(ClientAssembly.COLOURS) }))
     const foreground = new Foreground({ tiles, map })
-    // The hero stands where the original keeps him: in the middle, his feet 129 lines down the window
-    const heroOnScreen = { x: 144, y: 129 }
-    // Where the original has him at the start of play: the screen's left edge at map column 167 and its top at
-    // row 8, so his feet at (167 * 32 + 144, 8 * 32 + 129)
-    const hero = new Hero({ sheet: heroSheet, x: 5488, y: 385 })
+    const ground = new Ground({ foreground, data: groundData })
+    // The hero stands where the original keeps him: the ground felt 144 pixels from the window's left, his feet on
+    // its line 128
+    const heroOnScreen = { x: 144, y: 128 }
+    // Where the original has him at the start of play: in map column 171 and row 12, 26 pixels across and 30 down
+    const hero = new Hero({ sheet: heroSheet, ground, x: 171 * 32 + 26, y: 12 * 32 + 30 })
     const play = new PlayMode({ frame, foreground, hero, input: engine.input, heroOnScreen })
     return { display, play }
   }

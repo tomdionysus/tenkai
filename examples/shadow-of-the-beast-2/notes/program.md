@@ -55,11 +55,32 @@ The control code sets $2D6 by action: running right cycles 12 frames from $A6F4 
 running left 12 from $8674 to $99F4; standing, turning, ducking, jumping and punching set other frames, fixed or
 from tables.
 
-## The map and what stops the hero
+## The ground, falling and walls
 
-The hero's control reads the map's tile numbers directly: tiles $B8 to $C0, for example, block him at the screen's
-edge. Which tile numbers are solid, climbable or deadly is decided by ranges of tile numbers in the code, not by a
-table of the tileset.
+The hero's place for the ground is a point fixed on the screen: the map pointer $2C2 (the map byte of the screen's
+top left tile) plus 4 rows and 4 or 5 columns, and within that tile the column (camera x $2BE & 31) and the line
+$2C6 (camera y & 31). The pointer moves on a column when the camera's low bits pass from 16 to 18, so the point
+is the camera's x plus a constant: on the screen it is x 144 (the hero's sprites start at 127, so 17 pixels into
+his picture) and line 128 (his picture's last line). The screen's left edge in the world follows from the
+foreground's fetch ($38), its fine delay (BPLCON1) and BPL1PT, which is $2D0 plus $2E2; at the start of play it is
+x 5354, the point at map column 171, 26 pixels in, row 12, line 30.
+
+- **Heights** ($5458, when the place is set up): for each of tiles $90 to $C7 a row of 16 bytes at $5125C, one for
+  each two-pixel column: the first line from the tile's top with a pixel in any plane in the column's right-hand
+  pixel, 32 when none. Then the place's own changes ($549E for the first place: tile $90 columns 6-8 and tile
+  $9D columns 6-8 set to 6, tile $9E columns 6-8 to 3, tiles $91 and $92 all 0). `tools/export.py` works them
+  out the same way into `ground.json`; they match the table in memory.
+- **Walking** ($5036, each frame unless falling): in a ground tile the feet go straight to the column's height
+  (the camera scrolled up or down by the difference, $3736 / $3B40); a height of 32 starts a fall. In another tile:
+  at its top line, the feet go up onto the tile above (32 less its height); at its last line, down one; elsewhere
+  a fall starts ($34F set, its steps $350 cleared, the direction held $BB2 kept in $34C).
+- **Falling** ($50F8): each frame drops by the table at $51DC (1 0 1 1 2 2 3 3 4 4 5 5 5 6 6 6 6 7 7 7 7 8, the last
+  held). In a ground tile with ground in the column: up to 3 lines below it the feet go back up onto it and the
+  fall ends; above it, the fall ends when the drop reaches it. In a tile without, the same against the height in
+  the tile below. The camera's moves in $34C's direction go on while falling, without the running frames.
+- **Walls** ($33A6 right, $318E left): going right with the camera's low bits at 30, the tile one column on, on
+  the row above the feet (on the feet's row when they are inside a tile), stops him if it is $BF or more; going
+  left at 0, the tile one column back, if it is $B8 to $C0.
 
 ## Texts
 
