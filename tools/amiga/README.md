@@ -124,7 +124,8 @@ from planar import decode, to_rgb
   the beam; JOY1DAT and the fire buttons from `m.joy`, `m.fire`, `m.mouse_button`; the keyboard byte from
   `m.key_code`.
 - **CIAs** decoded as the hardware does (CIA-A when address bit 12 is low, CIA-B when bit 13 is low; register
-  from bits 8 to 11).
+  from bits 8 to 11); `m.drive_ready` makes the drive answer ready and at track 0, for a game that runs the motor and
+  steps the head itself around a read the profile answers).
 - **Copper**, run in step with the CPU: MOVEs reach the real registers when they happen (palette splits,
   bitplane pointers, interrupt requests), WAITs compare the beam's low 8 bits under their mask in sequence (so
   the usual `WAIT $FFDF` idiom works), SKIP, COPJMP1 and COPJMP2.

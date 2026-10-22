@@ -77,6 +77,9 @@ class Amiga:
         self.log = log or (lambda m: None)
         self.joy = 0                       # JOY1DAT
         self.fire = False
+        # A game that drives the disk hardware itself (motor, steps, ready) around a read the profile answers sees a
+        # drive that is ready and at track 0 when this is True
+        self.drive_ready = False
         self.mouse_button = False
         self.key_code = 0
         self.palette = [0] * 32
@@ -233,6 +236,8 @@ class Amiga:
                     v &= ~0x80
                 if self.mouse_button:
                     v &= ~0x40
+                if self.drive_ready:          # /RDY and /TK0 low: a drive spun up, its head at track 0
+                    v &= ~0x30
                 return v
             if reg == 0xd:                    # ICR: nothing pending
                 return 0
