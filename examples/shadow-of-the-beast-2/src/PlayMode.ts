@@ -15,6 +15,7 @@ import { Soundtrack } from './Soundtrack.ts'
 import { SpriteObject } from './SpriteObject.ts'
 import type { TextStrip } from './TextStrip.ts'
 import type { Clip, ExitData } from './types.ts'
+import type { Water } from './Hero.ts'
 
 /**
  * Playing in the world: the hero moved each step, the camera kept on him, the ways out of the place he is in
@@ -54,6 +55,27 @@ export class PlayMode implements Mode {
   static readonly TUNE = 0xbc0
   /** The map, a byte a tile, 32 to a column */
   static readonly MAP = 0x4d800
+  /** The water ($9050): $408 set where the hero can fall into it, $409 while he swims, $40A the frames to the next
+   * energy it takes; the hero dead ($419) */
+  static readonly WATER = 0x408
+  static readonly SWIMMING = 0x409
+  static readonly SOAK = 0x40a
+  static readonly DEAD = 0x419
+  /** The water's camera points: where walking on sets $408 (Karamoon going right, its way the hero faces; the plains
+   * going left, the other way), the line he swims at, where up takes him out, where his drift stops, the lake's way
+   * in; the rows he shows in front of the foreground in, Karamoon's pool (x and y from) */
+  static readonly WATER_KARAMOON = 0x4ae0
+  static readonly WATER_PLAINS = 0x51b8
+  static readonly SWIM_LINE = 0x41c0
+  static readonly SWIM_OUT = 0x4f0a
+  static readonly SWIM_STOP = 0x4f40
+  static readonly LAKE = 0x51aa
+  static readonly POOL: [number, number, number] = [0x4ac0, 0x4d90, 0x40fc]
+  /** BPLCON2 for the rows the hero is in, in the water (his sprites in front of the foreground), and dead in it */
+  static readonly PRIORITY_WATER = 0x23
+  static readonly PRIORITY_DROWNED = 0x20
+  /** The frames between the energy the water takes */
+  static readonly SOAK_FRAMES = 12
 
   /** Play's window, and the screen it is shown in */
   declare frame: IndexedSurface
@@ -110,6 +132,7 @@ export class PlayMode implements Mode {
     this.ram = ram
     this.arms = arms
     hero.use = (item, pose) => arms.use(item, pose)
+    hero.priority = (value) => ram.setW(PlayMode.PRIORITY_72, value)
     this.input = input
     this.heroOnScreen = heroOnScreen
     this.cameraX = 0
@@ -150,6 +173,7 @@ export class PlayMode implements Mode {
     r.setB(Arms.FACING, hero.facing === 'right' ? 1 : 0)
     const swung = hero.swinging !== null
     hero.invincible = r.b(PlayMode.CHEAT) !== 0
+    hero.water = this.waterUnder()
     // Typing a question, the keys are its letters, not fire
     const input = this.input
     hero.update(this.talk.typing ? { down: (a: string) => a !== 'fire' && input.down(a), axis: (n: string, p: string) => input.axis(n, p) } : input)
@@ -164,6 +188,7 @@ export class PlayMode implements Mode {
       this.arms.colours = Arms.MACE_COLOURS
     }
     this.follow()
+    if (this.water()) return
     this.toRam()
     // The original's order: the sprite object ($6A70), then the spawner and the creatures ($5B04)
     const object = this.place.object
@@ -193,6 +218,71 @@ export class PlayMode implements Mode {
     this.text.lines = this.talk.text
     this.text.offset = this.talk.fade
     this.compose()
+  }
+
+  /** The water the hero can fall into here (with $408 set), in his places: the line he swims at, where up takes
+   * him out. */
+  waterUnder (): Water | null {
+    if (!this.ram.b(PlayMode.WATER)) return null
+    const p = this.place.data
+    return {
+      line: PlayMode.SWIM_LINE - p.screenTop + this.heroOnScreen.y,
+      out: PlayMode.SWIM_OUT - p.screenLeft + this.heroOnScreen.x
+    }
+  }
+
+  /**
+   * The water ($9050, after the hero moves): $408 set walking right past Karamoon's point or left past the plains',
+   * cleared going the other way (at the plains' point nothing more). Swimming, the water takes an energy every 13th frame (the swing of the mace ended);
+   * at the lake's way in the hero goes into the lake, at the end of the pool his drift stops, elsewhere he shows in
+   * front of the foreground. Not swimming, in Karamoon's pool he shows in front of it too. Whether he left the
+   * place.
+   */
+  water (): boolean {
+    const r = this.ram
+    const hero = this.hero
+    const camera = this.place.camera(this.cameraX, this.cameraY)
+    const number = this.place.data.number
+    const facing = hero.facing === 'right' ? 1 : 0
+    // At either point in another place, or at the plains' point, nothing more this frame
+    if (camera.x === PlayMode.WATER_KARAMOON) {
+      if (number !== 1) return false
+      r.setB(PlayMode.WATER, facing)
+    } else if (camera.x === PlayMode.WATER_PLAINS) {
+      if (number === 6) r.setB(PlayMode.WATER, 1 - facing)
+      return false
+    }
+    r.setB(PlayMode.SWIMMING, hero.action === 'swim' ? 1 : 0)
+    if (!r.b(PlayMode.WATER)) return false
+    if (!r.b(PlayMode.SWIMMING)) {
+      const [from, to, y] = PlayMode.POOL
+      if ((number === 1 || number === 6) && camera.x >= from && camera.x <= to && camera.y >= y) {
+        r.setW(PlayMode.PRIORITY_72, PlayMode.PRIORITY_WATER)
+      }
+      return false
+    }
+    if (hero.dying >= 0 || hero.energy <= 0) {
+      r.setW(PlayMode.PRIORITY_72, PlayMode.PRIORITY_DROWNED)
+      return false
+    }
+    const left = r.sb(PlayMode.SOAK) - 1
+    if (left < 0) {
+      r.setB(PlayMode.SOAK, PlayMode.SOAK_FRAMES)
+      hero.soak()
+    } else {
+      r.setB(PlayMode.SOAK, left)
+    }
+    if (camera.y < PlayMode.SWIM_LINE) return false
+    if (camera.x === PlayMode.LAKE) {
+      const exit = this.place.data.exits.find((e) => e.kind === 'water')
+      if (exit) {
+        for (let a = PlayMode.WATER; a < PlayMode.WATER + 4; a++) r.setB(a, 0)
+        return this.leave(exit)
+      }
+    }
+    if (camera.x === PlayMode.SWIM_STOP) hero.drifting = false
+    else r.setW(PlayMode.PRIORITY_72, PlayMode.PRIORITY_WATER)
+    return false
   }
 
   /** The hero and the joystick as the original keeps them, for the creatures, the object and the place's triggers to

@@ -196,6 +196,32 @@ describe('Hero', () => {
     expect(h.y & 31).toBeGreaterThanOrEqual(Hero.CLIMB_TOP - Hero.CLIMB_SPEED)
   })
 
+  it('should walk to a ladder short of its place in a straight jump too, take hold of it, and say so for the priority', () => {
+    // Under the ladder in row 3, 4 pixels past its place: the jump rises, the walk takes him back to it
+    const priorities: number[] = []
+    const h = hero(withLadder(), 44, 96 + 10)
+    h.priority = (v) => priorities.push(v)
+    steps(h, ['ArrowUp'], 12)
+    expect([h.x & 31, h.action, priorities]).toEqual([Hero.LADDER_AT.right, 'climb', [Hero.PRIORITY_ON_LADDER]])
+    steps(h, ['ArrowLeft', 'ArrowDown'], 1)
+    expect(priorities).toEqual([Hero.PRIORITY_ON_LADDER, Hero.PRIORITY_OFF_LADDER])
+  })
+
+  it('should swim at the water\'s line, carried right, and jump out with up at its way out', () => {
+    // A hole in column 1 down past the map: falling into it he swims at line 100
+    const h = hero(place([[0, 0, FLAT, 0], [0, 0, HOLE, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 40, 64 + 10)
+    h.water = { line: 100, out: 160 }
+    steps(h, [], 30)
+    expect([h.action, h.y, h.facing]).toEqual(['swim', 100, 'right'])
+    const x = h.x
+    steps(h, ['ArrowLeft'], 3)
+    expect(h.x).toBe(x + 3 * Hero.RUN_SPEED)
+    // Up held on the step that carries him to the way out
+    while (h.x < 160 - Hero.RUN_SPEED) steps(h, [], 1)
+    steps(h, ['ArrowUp'], 1)
+    expect([h.action, h.x, h.carried]).toEqual(['jump', 160, 0])
+  })
+
   it('should let go of a ladder with left or right and down, and fall', () => {
     const h = hero(withLadder(), 40, 64 + 10)
     h.begin('climb')

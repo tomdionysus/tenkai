@@ -49,10 +49,11 @@ export class Place {
     return { left: camera.x - this.data.screenLeft, top: camera.y - this.data.screenTop }
   }
 
-  /** The way out the camera is at (with up held or not), or null. */
+  /** The way out the camera is at (with up held or not), or null. The ways out by an event, and through the water
+   * (taken only swimming, PlayMode.water), are not met so. */
   exitAt (camera: Camera, up: boolean): ExitData | null {
     return this.data.exits.find((e) => {
-      if (e.kind === 'event') return false
+      if (e.kind === 'event' || e.kind === 'water') return false
       if (e.kind === 'up' && !up) return false
       return Place.within(camera.x, e.at.x) && Place.within(camera.y, e.at.y)
     }) ?? null

@@ -14,7 +14,13 @@ export type Facing = 'left' | 'right'
 export type Swing = 'stand' | 'duck' | 'air' | 'climb'
 
 /** What the hero is doing. */
-export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise' | 'climb'
+export type HeroAction = 'stand' | 'run' | 'turn' | 'jump' | 'duck' | 'rise' | 'climb' | 'swim'
+
+/** Water he swims in: the line his feet are held at once he falls to it, and the place where up takes him out. */
+export interface Water {
+  line: number
+  out: number
+}
 
 /**
  * Aarbron, the beast-man: where he stands in the world, which way he faces and what he is doing, and his picture:
@@ -94,13 +100,21 @@ export class Hero {
   static readonly SWING_DROP: Record<Swing, number> = { stand: 0, duck: 13, air: 0, climb: 2 }
   /** Where in a ladder's tile he takes hold of it for each facing, and how far short of it he walks there */
   static readonly LADDER_AT: Record<Facing, number> = { right: 8, left: 24 }
-  static readonly LADDER_REACH = 6
+  static readonly LADDER_REACH: Record<Facing, [number, number]> = { right: [2, 16], left: [16, 30] }
+  /** The column the original looks in for a ladder is the map pointer's fifth facing right ($3A36), its fourth
+   * facing left ($3ABC): the pointer moves on a column at 18 pixels into one, so facing right from there on it is the
+   * next column, facing left before there the one before */
+  static readonly LADDER_COLUMN_MOVES = 18
   /** Lines climbed a step; steps each climbing frame is shown; the top piece's line he climbs no higher than */
   static readonly CLIMB_SPEED = 2
   static readonly CLIMB_FRAME_STEPS = 7
   static readonly CLIMB_TOP = 0x1c
   /** The top pieces take him only with his feet this far down their tile */
   static readonly LADDER_TOP_FEET = 15
+  /** BPLCON2 for the rows he is in while on a ladder (the foreground behind his sprites, $3B0C), and off it again
+   * ($391A) */
+  static readonly PRIORITY_ON_LADDER = 0x21
+  static readonly PRIORITY_OFF_LADDER = 0x20
   /** The sheet's frames for each action and facing (for a turn, the facing it turns to) */
   static readonly FRAMES: Record<HeroAction, Record<Facing, number[]>> = {
     stand: { left: [33], right: [13] },
@@ -112,6 +126,7 @@ export class Hero {
     jump: { left: [53, 46], right: [52, 26] },
     duck: { left: [47, 48], right: [27, 28] },
     rise: { left: [47], right: [27] },
+    swim: { left: [12], right: [12] },
     climb: { left: [51, 50, 49, 50], right: [2, 1, 0, 1] }
   }
 
@@ -166,6 +181,13 @@ export class Hero {
   declare nudge: number
   /** Steps into turning round on a ladder, or -1 */
   declare ladderTurn: number
+  /** The water under him (the original's $408 set), or none */
+  declare water: Water | null
+  /** Carried on through the water as he swims (the original's $34C at -1) */
+  declare drifting: boolean
+  /** Where the hero's priority against the foreground goes (BPLCON2 for the rows he is in, $DB8): in front on a
+   * ladder, behind again off it */
+  declare priority: ((value: number) => void) | null
 
   constructor ({ sheet, deathSheet, ground, mace, x, y }: { sheet: IndexedSurface, deathSheet: IndexedSurface, ground: Ground, mace: Mace, x: number, y: number }) {
     this.sheet = sheet
@@ -199,6 +221,9 @@ export class Hero {
     this.letGo = false
     this.nudge = 0
     this.ladderTurn = -1
+    this.water = null
+    this.drifting = false
+    this.priority = null
   }
 
   /** One step: turn, run or stand by what is held (while he falls, go on the way he was going); then keep to the
@@ -214,11 +239,15 @@ export class Hero {
     const fire = input.down('fire')
     if (!up) this.upHeld = false
     if (!fire) this.fireHeld = false
-    if (this.swinging || this.throwing) {
+    if (this.action === 'swim') {
+      this.swim(up)
+    } else if (this.swinging || this.throwing) {
       this.swingStep(fire)
+      this.wet()
     } else {
       this.move(input, held, up)
-      if (fire && !this.fireHeld && this.action !== 'turn') {
+      this.wet()
+      if (fire && !this.fireHeld && this.action !== 'turn' && !this.swimming) {
         this.fireHeld = true
         const pose: Swing = this.falling || this.action === 'jump' ? 'air' : this.action === 'duck' || this.action === 'rise' ? 'duck' : this.action === 'climb' ? 'climb' : 'stand'
         if (this.item === Hero.MACE) {
@@ -231,6 +260,46 @@ export class Hero {
     }
   }
 
+  /** Down into the water ($3B40, as the camera goes down with $408 set): his feet at its line or below, he is held
+   * there and swims, facing right, carried right, his mace's swing ended, no longer falling, jumping or climbing. */
+  wet (): void {
+    const water = this.water
+    if (!water || this.action === 'swim' || this.y < water.line) return
+    this.y = water.line
+    this.falling = false
+    this.fallDirection = 0
+    this.jumpDirection = 0
+    this.swinging = null
+    this.throwing = null
+    this.ladderTurn = -1
+    this.nudge = 0
+    this.facing = 'right'
+    this.drifting = true
+    this.begin('swim')
+  }
+
+  /** One step swimming ($32C0 with $409 set): carried right while he drifts, unless a wall stops him; with up held at
+   * the water's way out ($35B2), he jumps straight up out of it. Nothing else: no walking, falling, ducking, ladders
+   * (none reaches the line he swims at) or arms. */
+  swim (up: boolean): void {
+    if (this.drifting && !this.walled(1)) this.x += Hero.RUN_SPEED
+    if (up && !this.noJump && this.water && this.x === this.water.out) {
+      this.drifting = false
+      this.upHeld = true
+      this.jumpDirection = 0
+      this.begin('jump')
+      this.jump()
+    }
+  }
+
+  /** The water's drain on him ($9050, every 13th frame he swims): one energy less (none with the cheat on), the hurt
+   * timer at a frame, without the white. */
+  soak (): void {
+    if (!this.invincible) this.energy -= 1
+    this.hurting = 1
+    this.white = false
+  }
+
   /** Put him somewhere new, standing. */
   place (x: number, y: number): void {
     this.x = x
@@ -241,6 +310,7 @@ export class Hero {
     this.swinging = null
     this.throwing = null
     this.nudge = 0
+    this.drifting = false
     this.begin('stand')
   }
 
@@ -284,8 +354,8 @@ export class Hero {
 
   /** The way he is carried in a jump or a fall, as the original keeps it: 1 left, -1 right, 0 none */
   get carried (): number {
-    const way = this.falling ? this.fallDirection : this.action === 'jump' ? this.jumpDirection : 0
-    return -way
+    const way = this.falling ? this.fallDirection : this.action === 'jump' ? this.jumpDirection : this.action === 'swim' && this.drifting ? 1 : 0
+    return way ? -way : 0
   }
 
   /** What the creatures see of him: ducking, in the air or on a ladder, his mace's ball (the original's units) and
@@ -338,17 +408,19 @@ export class Hero {
       this.climb(held, up, input.down('down'))
       return
     }
-    if (this.nudge && !held) held = this.nudge
+    // The walk to a ladder's place ($3C5) goes before the rest, in the air or ducking too
+    const nudge = this.nudge
     this.nudge = 0
     // The original's order in a frame: moving (or being carried), a ladder taking him, a jump's rise, keeping to the
     // ground, falling
     if (this.falling) {
-      this.carry(this.fallDirection)
+      this.carry(this.fallDirection || nudge)
       this.ladder()
       if (!this.climbing) this.fall()
     } else if (this.action === 'jump') {
-      this.jump()
+      this.jump(nudge)
     } else if (this.action === 'duck' || this.action === 'rise') {
+      this.carry(nudge)
       this.duck(input.down('down'))
       this.ladder()
       if (!this.climbing) this.walk(0)
@@ -357,16 +429,29 @@ export class Hero {
       this.jumpDirection = held
       if (held) this.facing = held < 0 ? 'left' : 'right'
       this.begin('jump')
-      this.jump()
+      this.jump(nudge)
     } else if (input.down('down') && this.action !== 'turn') {
+      this.carry(nudge)
       this.begin('duck')
       this.walk(0)
+    } else if (!held && nudge && this.action !== 'turn') {
+      // Walking to the ladder's place runs without turning ($316A, $337E)
+      if (!this.walled(nudge)) {
+        if (this.action === 'run') this.steps++
+        else this.begin('run')
+        this.x += nudge * Hero.RUN_SPEED
+      }
+      this.ladder()
+      if (!this.climbing) this.walk(nudge)
     } else {
       this.act(held)
       if (this.action !== 'turn') this.ladder()
       if (!this.climbing) this.walk(held)
     }
   }
+
+  /** Whether he swims (after a step that may have put him in the water). */
+  get swimming (): boolean { return this.action === 'swim' }
 
   /** Whether he is on a ladder (after a step that may have put him on one). */
   get climbing (): boolean { return this.action === 'climb' }
@@ -389,21 +474,26 @@ export class Hero {
     return this.ground.tile(this.x, (this.y >> 5) - 1)
   }
 
-  /** Take hold of a ladder at his place, or walk to it when a few pixels short. */
+  /** Take hold of a ladder at his place ($3A22), or walk to it when a few pixels short, unless carried in a jump or a
+   * fall (the walk taken on the next step, in the air too). */
   ladder (): void {
     if (this.letGo) return
-    const tile = this.body
+    const into = this.x & 31
+    const next = this.facing === 'right' ? (into >= Hero.LADDER_COLUMN_MOVES ? 32 : 0) : (into < Hero.LADDER_COLUMN_MOVES ? -32 : 0)
+    const tile = this.ground.tile(this.x + next, (this.y >> 5) - 1)
     if (!this.ground.isLadder(tile)) return
     if (this.ground.isLadderTop(tile) && (this.y & 31) < Hero.LADDER_TOP_FEET) return
-    const short = Hero.LADDER_AT[this.facing] - (this.x & 31)
+    const short = Hero.LADDER_AT[this.facing] - into
+    const [near, far] = Hero.LADDER_REACH[this.facing]
     if (short === 0) {
       this.falling = false
       this.fallDirection = 0
       this.jumpDirection = 0
       this.begin('climb')
+      this.priority?.(Hero.PRIORITY_ON_LADDER)
       // Taking hold shows the cycle's second frame
       this.steps = Hero.CLIMB_FRAME_STEPS
-    } else if (Math.abs(short) <= Hero.LADDER_REACH && !this.fallDirection && !this.jumpDirection) {
+    } else if (into >= near && into <= far && !this.fallDirection && !this.jumpDirection) {
       this.nudge = Math.sign(short)
     }
   }
@@ -417,9 +507,10 @@ export class Hero {
       this.ladderTurn = 0
       return
     }
-    // The other way, with up he jumps off, with down he lets go
+    // The other way, with up he jumps off, with down he lets go; behind the foreground again either way
     if (way && (up || down)) {
       this.facing = way
+      this.priority?.(Hero.PRIORITY_OFF_LADDER)
       if (up) {
         this.upHeld = true
         this.jumpDirection = held
@@ -437,8 +528,9 @@ export class Hero {
       this.y -= Hero.CLIMB_SPEED
       this.steps++
     } else if (down) {
+      // Off its foot he falls ($3908), behind the foreground again; another ladder can still take him
       if (!g.isLadder(this.body)) {
-        this.letGo = true
+        this.priority?.(Hero.PRIORITY_OFF_LADDER)
         this.startFall(0)
         return
       }
@@ -452,9 +544,9 @@ export class Hero {
     if (direction && !this.walled(direction)) this.x += direction * Hero.RUN_SPEED
   }
 
-  /** One step of a jump: up, then over its top, then into a fall. */
-  jump (): void {
-    this.carry(this.jumpDirection)
+  /** One step of a jump: up, then over its top, then into a fall; carried its way, or walked to a ladder's place. */
+  jump (nudge = 0): void {
+    this.carry(this.jumpDirection || nudge)
     this.ladder()
     if (this.climbing) return
     const s = this.steps++
