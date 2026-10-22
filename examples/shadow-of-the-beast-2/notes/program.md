@@ -69,7 +69,9 @@ $2C6 (camera y & 31). The pointer moves on a column when the camera's low bits p
 is the camera's x plus a constant: on the screen it is x 144 (the hero's sprites start at 127, so 17 pixels into
 his picture) and line 128 (his picture's last line). The screen's left edge in the world follows from the
 foreground's fetch ($38), its fine delay (BPLCON1) and BPL1PT, which is $2D0 plus $2E2; at the start of play it is
-x 5354, the point at map column 171, 26 pixels in, row 12, line 30.
+x 5354, the point at map column 171, 26 pixels in, row 12, line 30. The screen's top is the map pointer's row plus
+the camera's y & 31. Both are checked against the emulator's display, whose foreground matches the map pixel for
+pixel (`build/pf1line.py`).
 
 - **Heights** ($5458, when the place is set up): for each of tiles $90 to $C7 a row of 16 bytes at $5125C, one for
   each two-pixel column: the first line from the tile's top with a pixel in any plane in the column's right-hand

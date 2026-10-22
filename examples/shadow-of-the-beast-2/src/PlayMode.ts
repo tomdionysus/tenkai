@@ -1,6 +1,6 @@
 import type { IndexedScene, IndexedSurface, Input } from '../../../index.ts'
 import type { Mode } from '../../../lib/GameEngine.ts'
-import type { Copper } from './Copper.ts'
+import { Copper } from './Copper.ts'
 import type { Foreground } from './Foreground.ts'
 import type { Hero } from './Hero.ts'
 import type { Landscape } from './Landscape.ts'
@@ -55,7 +55,8 @@ export class PlayMode implements Mode {
   }
 
   /** The frame as the display shows it: the landscape, the hero, the foreground over him, and the hero again over
-   * the foreground outside the rows where it is in front; the copper's colours by row for the camera. */
+   * the foreground outside the rows where it is in front, all in the playfields' rows; below them the text strip,
+   * empty; the copper's colours by row for the camera. */
   compose (): void {
     const f = this.frame
     const [from, to] = this.heroBehind
@@ -65,6 +66,7 @@ export class PlayMode implements Mode {
     this.foreground.draw(f, this.cameraX, this.cameraY)
     this.hero.draw(f, this.cameraX, this.cameraY, { x: 0, y: 0, width: f.width, height: from })
     this.hero.draw(f, this.cameraX, this.cameraY, { x: 0, y: to, width: f.width, height: f.height - to })
+    f.fill(0, Copper.PLAY_ROWS, f.width, f.height - Copper.PLAY_ROWS, 0)
     this.display.regions = this.copper.regions(this.cameraY)
   }
 }

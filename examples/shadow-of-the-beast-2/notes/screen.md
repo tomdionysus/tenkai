@@ -36,3 +36,6 @@ Read from the game in play, just after "THE LAND OF KARAMOON ..." (the first pla
   columns (11,000 pixels).
 - The game keeps where it is in $2C2 (the map's column at the screen's edge), the horizontal fine position in $2E2
   and the buffer's pointer in $2D0.
+
+The playfields fill the window's first 192 rows; the 16 below are the text strip, so the map's rows that would fall
+there are never seen.
