@@ -68,13 +68,16 @@ Each stage is a commit or a few; after each the game plays in full.
       death and its touch as generators (one yield a frame, the counters A and B kept as the scripts keep them),
       seeing the world through `src/creatures/World.ts` (the hero, the walls, the sprite object, the flags of
       `src/Variables.ts`, the map and the ground by column and row, the colours), which `src/RamWorld.ts` serves from
-      the original's memory until stage 9. The lake (`Flyer`, `Boatman`) and the plains, their east and the pit
-      (fourteen kinds, `src/creatures/plains/`) are done; the brief for a place's writer is
-      `build/helpers/KINDS-BRIEF.md`. Left, in order: Karamoon (20 scripts, 54 routines), the crags and the hall
-      (23, 47), the goblins' caves (23, 55), Barloom's (34, 85), the keep (1). Each place checked against the
-      original's traces (`build/rt/orig-*.json`) in Node (`replay.ts`) and in the browser (`rrun.sh`). Where a
-      kind sends the sprite object's script on, it writes the address into `world.thing.script` until stage 3 gives
-      the object's scripts names (`Ogre.THING_FALLEN`).
+      the original's memory until stage 9. Done: the lake (`Flyer`, `Boatman`), the plains, their east and the pit
+      (fourteen kinds, `src/creatures/plains/`), Karamoon (27 kinds, `src/creatures/karamoon/`; only its group 4,
+      the lurkers and the spores, is reached by a trace, the rest is from the listing and the routines); the brief
+      for a place's writer is `build/helpers/KINDS-BRIEF.md`. Left, in order: the crags and the hall (23 scripts,
+      47 routines), the goblins' caves (23, 55), Barloom's (34, 85), the keep (1). Each place checked against the
+      original's traces (`build/rt/orig-*.json`) in Node (`replay.ts`) and in the browser (`rrun.sh`); a trace from
+      a state whose slots are mid-script can no longer be replayed by classes, so such traces are joined to the
+      walk from `go600` that reaches them (`orig-kl-man.json`). Where a kind sends the sprite object's script on, it
+      writes the address into `world.thing.script` until stage 3 gives the object's scripts names
+      (`Ogre.THING_FALLEN`).
 - [ ] **3. The sprite object and the arms**: the things lying about, the items, the thrown weapons, the missiles, as
       entities with their behaviours; the items' table as data.
 - [ ] **4. Talking**: the messages and the people's words and answers as data; `Talk` without the `Ram`.

@@ -159,9 +159,9 @@ own 68000 code; they are listed in `data/creatures.json` by their addresses (des
 
 Each place's routines are 68000 code in its creatures' file, called by the command call with A6 the slot and A2 the
 script's next place: a routine sends the script on by setting A2 (in the remake, the creature's pc). A place whose
-creatures are written again as classes (`src/creatures/<place>/`: the lake; the plains, their east and the pit) has its
+creatures are written again as classes (`src/creatures/<place>/`: Karamoon; the lake; the plains, their east and the pit) has its
 scripts and routines in those classes, one a kind, over `src/creatures/Kind.ts`; the others' routines are written again
-in `src/<Place>Routines.ts` (Karamoon, the crags, the goblins' caves, Barloom), keyed by address in `src/Routines.ts`; the sprite
+in `src/<Place>Routines.ts` (the crags, the goblins' caves, Barloom), keyed by address in `src/Routines.ts`; the sprite
 object's are in `src/ObjectRoutines.ts`. Many reach outside their slot:
 other slots by address, the next slot (A6 + $7A on), the hero's state, the camera's walls ($3B8 to $3C2), kill
 flags, the sprite object at $B1A, the tune ($BC0), the map at $4D800 and the ground's heights at $5125C.
@@ -173,6 +173,24 @@ remake's creatures and sprite object alone in Node on the camera the original's 
 the original's frame runs $6A70 before $5B04; the hero's frames in the air or on a ladder given; KILL=<frame> strikes
 slot SLOT, 1 by default, with item 16 from that frame on), putting back what differs with "sync" to look further. A dead hero stops the original's creatures ($26FA runs $4D4A instead of the frame), so
 a trace ends there.
+
+### Karamoon (54 routines; `src/creatures/karamoon/`)
+
+The tree pygmies of the wood (groups 0 to 2; `Pygmy` the guards standing and throwing their spears `PygmySpear`: $D8A4,
+$D8CC, $D84A, $D966; `TreePygmy` the eight up in the trees, told apart by their kill flags, dropping when the camera is
+at their x, $D9C4 to $DA58, and walking between the bounds at $D7B0, $DB5E, $DCD8; their death by the way they face,
+$DDFA), the warrior at the wood's end (group 2; `Warrior`: $E2FC, $E338, $E188; its darts `Dart`, its halves
+`WarriorHalf`, $E36E), the behemoth (group 3; `Behemoth`: $D498, $D4A6, $D618; its spit `Spit`; its puffs
+`BehemothPuff` and the bonus `Bonus`), the lurkers below the ground west of the wood (group 4; `Lurker`: $CCA8, $CF88,
+$CDCE, $CDDC, $D0AE, $D0BC; their spores `Spore`; the spores falling from above `FallingSpore`: $D1D0, $D312), the
+mount and its rider (groups 5 and 6; `Mount`: $BFD2, $C064, $C016, $C0AE, $C238, $C254, and its death $C9F6, $CA1E;
+`Rider`, its spears `RiderSpear`: $C300, $C326; the eggs `Egg` landing on the ledges at $C3DE: $C70C, $C4A8, $C6C4,
+$C7BA, $C7C8, their landings given by $C040, $C058; the hatchlings of the mount's death `Hatchling` along the paths at
+$CB5C: $CC0C, $CC40; the link `Link` sharing their flashes, $BE1C; the trapdoor `Trapdoor`, $BDD2 and $441; the tree
+`Tree` holding the right wall, $BD88, $BD9A, $BDB0, and its puffs `TreeSmoke`), the bats at the east (group 7; `Bat`:
+$BC2A, $BAA6, $BBB2), and the points a creature leaves (`Points`). Checked from go600 walking right 850 frames and
+left 1379 (the lurkers and the spores, to the sitting man by the crags' way): the creatures alone match every frame,
+and the remake in the browser matches all 708 frames it ran walking right; the other groups have no trace.
 
 ### The lake (3 routines; `src/creatures/lake/`)
 
