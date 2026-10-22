@@ -18,6 +18,7 @@ const data = (over: Partial<PlaceData> = {}): PlaceData => ({
   screenTop: 16128,
   columns: [0, 319],
   start: [16608, 16320],
+  picture: null,
   facing: 'right',
   landscape: 22,
   mode: 0,
@@ -77,10 +78,10 @@ describe('Soundtrack', () => {
 })
 
 describe('PlaceTriggers', () => {
-  const world = (): { ram: Ram, tunes: number[], tune: (n: number) => void } => {
+  const world = (): { ram: Ram, tunes: number[], tune: (n: number) => void, ending: () => void } => {
     const ram = new Ram()
     const tunes: number[] = []
-    return { ram, tunes, tune: (n: number) => tunes.push(n) }
+    return { ram, tunes, tune: (n: number) => tunes.push(n), ending: () => tunes.push(-1) }
   }
 
   it('should bring Karamoon\u2019s first groups again with the camera at their points', () => {

@@ -9,6 +9,9 @@ import { Arms } from './Arms.ts'
 import type { Beast } from './Beast.ts'
 import { Copper } from './Copper.ts'
 import { Creatures } from './Creatures.ts'
+import { Flow } from './Flow.ts'
+import type { Picture } from './Flow.ts'
+import { PictureMode } from './PictureMode.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
 import { Ground } from './Ground.ts'
@@ -26,12 +29,12 @@ import { SpriteObject } from './SpriteObject.ts'
 import { Soundtrack } from './Soundtrack.ts'
 import { TextStrip } from './TextStrip.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { AtlasData, CreaturesData, FontData, MissilesData, ObjectsData, GroundData, MapData, PanelData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
+import type { AtlasData, CreaturesData, FontData, MissilesData, ObjectsData, GroundData, MapData, PanelData, PicturesData, PlaceData, PlacesData, ScreenData, SoundsData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
   display: IndexedScene
-  play: PlayMode
+  flow: Flow
   sounds: Sounds
 }
 
@@ -39,6 +42,11 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
   /** Where the original keeps the map, and where a new game's variables go */
   static readonly MAP = 0x4d800
   static readonly START = 0x2a8
+  /** What a new game clears ($1D48), and the items' definitions it copies into the game's object table */
+  static readonly CLEARED = [0x43c, 0xbb2]
+  static readonly ITEMS = 0x44b80
+  static readonly ITEM_TABLE = 0x44680
+  static readonly ITEM_ENTRIES = 20
   /** The tune playing, as the original notes it */
   static readonly TUNE = 0xbc0
 
@@ -85,12 +93,13 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     // its line 128
     const heroOnScreen = { x: world.frame.hero[0], y: world.frame.hero[1] }
     const folders = await this.folders(pictures, world.places)
-    const [creaturePictures, regions, objectPictures, common, variables] = await Promise.all([
+    const [creaturePictures, regions, objectPictures, common, variables, fullPictures] = await Promise.all([
       this.creaturePictures(pictures, creaturesData),
       this.regions(creaturesData),
       this.objectPictures(pictures, objectsData),
       page.bytes('data/objects/common.bin'),
-      page.bytes('data/start.bin')
+      page.bytes('data/start.bin'),
+      this.fullPictures(pictures)
     ])
     // The sound, through the audio the start screen unlocked; none with ?nosound in the page's address
     const quiet = /[?&]nosound\b/.test(page.window.location.search)
@@ -101,10 +110,6 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const ram = new Ram()
     ram.setL(Creatures.SEED, Creatures.FIRST_SEED)
     ram.load(objectsData.common[0], common)
-    // A new game's variables (the hero's energy, the panel's slots), as the original loads them; the chosen slot's
-    // item in hand
-    ram.load(ClientAssembly.START, variables)
-    ram.setB(SpriteObject.IN_HAND, ram.b(SpriteObject.SLOTS + ram.b(SpriteObject.CHOSEN)))
     const places = new Map<string, Place>()
     for (const data of world.places) {
       const folder = folders.get(data.folder)!
@@ -161,21 +166,52 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const frame = new IndexedSurface({ width: engine.width, height: engine.height })
     const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: start.copper.palette(start.copper.data.rows[0][1]) }))
     const font = ClientAssembly.font(fontData)
-    const text = new TextStrip({ font, colours: layout.text.colours, rows: layout.text.rows, left: layout.text.left })
     const panel = new Panel({ layout, flask, icons: IndexedSheet.grid(icons, Panel.ICON_W, Panel.ICON_H), arrow })
     const mace = new Mace({ sheet: IndexedSheet.atlas(macePicture, maceAtlas.frames), pieces: { right: maceAtlas.right, left: maceAtlas.left } })
-    // Where a new game starts: the start place's camera
-    const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
-    const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
-    if (start.data.facing) hero.facing = start.data.facing
-    const arms = new Arms({
-      ram,
-      sheet: IndexedSheet.atlas(missilePicture, Object.values(missiles.frames)),
-      frames: Object.keys(missiles.frames),
-      world: { effect: (name) => sounds.effect(name), heal: (amount) => hero.heal(amount) }
-    })
-    const play = new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, arms, input: engine.input, heroOnScreen })
-    return { display, play, sounds }
+    const missileSheet = IndexedSheet.atlas(missilePicture, Object.values(missiles.frames))
+    // The places' maps as loaded, which the creatures change as they play
+    const maps = new Map([...places.values()].map((p) => [p.foreground.map, p.foreground.map.tiles.slice()]))
+    const newGame = (): PlayMode => {
+      // The original's variables as a new game sets them ($1D48): cleared, file 53 loaded (the hero's energy, the
+      // panel's slots, the place), the items' definitions copied into the game's object table; the chosen slot's
+      // item in hand
+      const [from, to] = ClientAssembly.CLEARED
+      ram.load(from, new Uint8Array(to - from))
+      ram.load(ClientAssembly.START, variables)
+      for (let i = 0; i < ClientAssembly.ITEM_ENTRIES; i++) {
+        const a = ClientAssembly.ITEMS + i * 0x12
+        const e = ClientAssembly.ITEM_TABLE + i * 0x40
+        ram.setL(e + 0x1a, ram.l(a))
+        ram.setW(e + 0x22, ram.w(a + 4))
+        for (let k = 0; k < 3; k++) ram.setL(e + 0x34 + k * 4, ram.l(a + 6 + k * 4))
+      }
+      ram.setB(SpriteObject.IN_HAND, ram.b(SpriteObject.SLOTS + ram.b(SpriteObject.CHOSEN)))
+      for (const [map, tiles] of maps) map.tiles = tiles.slice()
+      for (const p of places.values()) p.copper.shift = 0
+      // Where a new game starts: the start place's camera
+      const at = start.screen({ x: start.data.start![0], y: start.data.start![1] })
+      const hero = new Hero({ sheet: heroSheet, deathSheet, ground: start.ground, mace, x: at.left + heroOnScreen.x, y: at.top + heroOnScreen.y })
+      if (start.data.facing) hero.facing = start.data.facing
+      const arms = new Arms({
+        ram,
+        sheet: missileSheet,
+        frames: Object.keys(missiles.frames),
+        world: { effect: (name) => sounds.effect(name), heal: (amount) => hero.heal(amount) }
+      })
+      const text = new TextStrip({ font, colours: layout.text.colours, rows: layout.text.rows, left: layout.text.left })
+      return new PlayMode({ frame, display, places, place: start, hero, panel, text, soundtrack, ram, arms, input: engine.input, heroOnScreen })
+    }
+    const pictureMode = new PictureMode({ frame, display, input: engine.input })
+    const flow = new Flow({ engine, pictureMode, pictures: fullPictures, soundtrack, newGame })
+    return { display, flow, sounds }
+  }
+
+  /** The full pictures: the title, those shown while a place loads, the game over, the ending. */
+  async fullPictures (pictures: Pictures): Promise<Map<string, Picture>> {
+    const data = await this.site.json('data/pictures.json') as PicturesData
+    const names = Object.keys(data)
+    const surfaces = await Promise.all(names.map((n) => pictures.surface('data/pictures/' + n + '.png')))
+    return new Map(names.map((n, i) => [n, { surface: surfaces[i], data: data[n] }]))
   }
 
   /** Each place's object frames. */

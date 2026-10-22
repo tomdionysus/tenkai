@@ -99,6 +99,17 @@ export interface ExitData {
  * at and the way the hero faces then (or null: kept), its landscape's file and mode (null and -1 for none), its
  * invisible walls and its exits.
  */
+/** A full picture (data/pictures.json beside data/pictures/<name>.png): its file, its size, its 32 colours. */
+export interface PictureData {
+  file: number
+  width: number
+  height: number
+  palette: number[]
+}
+
+/** Every full picture by its name. */
+export type PicturesData = Record<string, PictureData>
+
 export interface PlaceData {
   name: string
   number: number
@@ -110,6 +121,8 @@ export interface PlaceData {
   facing: 'left' | 'right' | null
   landscape: number | null
   mode: number
+  /** The picture shown while it loads, going in and coming out (its file, and its palette's address) */
+  picture: { file: number, palette: string } | null
   limits: { left: LimitData | null, right: LimitData | null } | null
   exits: ExitData[]
 }

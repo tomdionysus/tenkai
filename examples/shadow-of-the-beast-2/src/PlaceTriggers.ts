@@ -1,10 +1,12 @@
 import type { Ram } from './Ram.ts'
 
-/** What a place's triggers reach outside the original's memory: the tune. */
+/** What a place's triggers reach outside the original's memory: the tune, the ending. */
 export interface TriggerWorld {
   ram: Ram
   /** Ask for a tune by its number in the music (the request the original makes) */
   tune (n: number): void
+  /** Zelek beaten: the game's end */
+  ending (): void
 }
 
 /** One place's triggers, run each frame. */
@@ -26,6 +28,8 @@ const PRIORITY_129 = 0xe6c
 const NO_JUMP = 0x3b0
 const JUMPING = 0x349
 const FALLING = 0x34f
+/** Set when Zelek is beaten */
+const ZELEK_BEATEN = 0x458
 
 /** A word as a signed number. */
 const signed = (v: number): number => (v << 16) >> 16
@@ -110,9 +114,13 @@ export class PlaceTriggers {
         tune(world, 2)
       }
     },
-    // $8560 (the ending, the plains' wrapping round and the picture in the scenery are elsewhere)
+    // $8560 (the plains' wrapping round and the picture in the scenery are elsewhere)
     plains: (world) => {
       const { ram } = world
+      if (ram.b(ZELEK_BEATEN)) {
+        world.ending()
+        return
+      }
       const x = ram.w(CAMERA_X)
       if (x === 0x2dc4) arch(world, true)
       else if (x === 0x2f04) arch(world, false)

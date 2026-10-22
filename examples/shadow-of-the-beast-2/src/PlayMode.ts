@@ -1,5 +1,6 @@
 import type { IndexedScene, IndexedSurface, Input } from '../../../index.ts'
 import type { Mode } from '../../../lib/GameEngine.ts'
+import type { Flow } from './Flow.ts'
 import { Colours } from './Colours.ts'
 import { Copper } from './Copper.ts'
 import { Hero } from './Hero.ts'
@@ -51,6 +52,12 @@ export class PlayMode implements Mode {
   declare heroOnScreen: { x: number, y: number }
   declare cameraX: number
   declare cameraY: number
+  /** The game around play (the pictures, the game over, the ending), or none */
+  declare flow: Flow | null
+  /** Whether play has begun (its first place arrived in) */
+  declare begun: boolean
+  /** Whether play is over (the hero dead, or the ending) */
+  declare over: boolean
 
   constructor ({ frame, display, places, place, hero, panel, text, soundtrack, ram, arms, input, heroOnScreen }: {
     frame: IndexedSurface
@@ -81,11 +88,22 @@ export class PlayMode implements Mode {
     this.heroOnScreen = heroOnScreen
     this.cameraX = 0
     this.cameraY = 0
+    this.flow = null
+    this.begun = false
+    this.over = false
     this.follow()
   }
 
-  /** Play begins: the place, its tune. */
+  /** Played within the game's flow. */
+  with (flow: Flow): this {
+    this.flow = flow
+    return this
+  }
+
+  /** Play begins: the place, its tune (once: coming back from a picture it goes on). */
   enter (): void {
+    if (this.begun) return
+    this.begun = true
     this.arrive(this.place)
     this.tune(this.place)
   }
@@ -105,6 +123,10 @@ export class PlayMode implements Mode {
     r.setB(Arms.FACING, hero.facing === 'right' ? 1 : 0)
     const swung = hero.swinging !== null
     hero.update(this.input)
+    if (hero.dead) {
+      this.end(() => this.flow?.gameOver())
+      return
+    }
     // A swing of the mace makes it the weapon in use, in its colours ($434AA)
     if (hero.swinging && !swung) {
       r.setB(Arms.THROWN, Hero.MACE)
@@ -122,7 +144,8 @@ export class PlayMode implements Mode {
     }
     // The place's triggers; a jump they stop becomes a fall
     r.setB(PlayMode.JUMPING, hero.action === 'jump' ? 1 : 0)
-    PlaceTriggers.of(this.place.name)?.({ ram: r, tune: (n) => this.soundtrack.request(this.place.name, n) })
+    PlaceTriggers.of(this.place.name)?.({ ram: r, tune: (n) => this.soundtrack.request(this.place.name, n), ending: () => this.end(() => this.flow?.ending(this.place.name)) })
+    if (this.over) return
     hero.noJump = r.b(PlayMode.NO_JUMP) !== 0
     if (hero.action === 'jump' && r.b(PlayMode.JUMPING) === 0) hero.startFall(hero.jumpDirection)
     const object = this.place.object
@@ -132,7 +155,7 @@ export class PlayMode implements Mode {
     if (object && reach.ball !== null) object.maced(reach.ball, reach.drop, this.place.camera(this.cameraX, this.cameraY), r.b(Arms.THROWN))
     // The ways out open only when no creature is alive
     const exit = this.place.creatures?.alive ? null : this.place.exitAt(this.place.camera(this.cameraX, this.cameraY), this.input.down('up'))
-    if (exit) this.leave(exit)
+    if (exit && this.leave(exit)) return
     this.soundtrack.step(this.place, this.place.camera(this.cameraX, this.cameraY))
     this.text.update()
     this.compose()
@@ -163,10 +186,19 @@ export class PlayMode implements Mode {
     this.cameraY = this.hero.y - this.heroOnScreen.y
   }
 
-  /** Go out of the place by a way out: into the next place where he is, at the camera it gives, or moved by it. */
-  leave (exit: ExitData): void {
+  /** Play over: what comes next, once. */
+  end (next: () => void): void {
+    if (this.over) return
+    this.over = true
+    next()
+  }
+
+  /** Go out of the place by a way out: into the next place where he is, at the camera it gives, or moved by it. Going
+   * into or out of a place with a picture shows it while the place loads (true then). */
+  leave (exit: ExitData): boolean {
     const to = this.places.get(exit.to)
-    if (!to) return
+    if (!to) return false
+    const picture = to.data.picture ?? (to !== this.place ? this.place.data.picture : null)
     const arrive = exit.arrive
     if (Array.isArray(arrive)) {
       const { left, top } = to.screen({ x: arrive[0], y: arrive[1] })
@@ -180,6 +212,10 @@ export class PlayMode implements Mode {
     this.arrive(to)
     to.copper.shift = shift
     if (arrive !== 'continuous') this.tune(to)
+    if (!picture || !this.flow) return false
+    this.compose()
+    this.flow.loading(picture.file, this)
+    return true
   }
 
   /** The bands of the playfields' rows and the BPLCON2 each has (the place's two in the original's memory, where

@@ -40,6 +40,8 @@ export class Beast extends GameEngine {
 
   async init (): Promise<void> {
     const parts = await new ClientAssembly({ engine: this, page: this.page }).build()
-    this.setMode(parts.play)
+    // The title first; straight into play with ?play in the page's address (for the checks)
+    if (/[?&]play\b/.test(this.page.window.location.search)) parts.flow.start()
+    else parts.flow.title()
   }
 }
