@@ -41,7 +41,9 @@ Rules that hold for all of it:
 - The remake runs: the first place's foreground from its tiles and map, Aarbron running left and right over it at
   the original's speed, composed into one picture of the Amiga's colour numbers shown through a palette
   (`src/`); he keeps to the ground, falls, and is stopped by walls as the original's code does
-  (`notes/program.md`). Not yet: the background's layers, the copper's colour bands.
+  (`notes/program.md`); behind, the distant landscape at a quarter of the speed, the sky's colours and the
+  foreground's two colour sets by row as the copper sets them, and the foreground in front of him on the rows
+  where the original puts it. Not yet: the panel, his other actions, the creatures.
 
 ## Open, in order
 

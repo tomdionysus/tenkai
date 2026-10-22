@@ -1,25 +1,46 @@
-import type { IndexedSurface, Input } from '../../../index.ts'
+import type { IndexedScene, IndexedSurface, Input } from '../../../index.ts'
 import type { Mode } from '../../../lib/GameEngine.ts'
+import type { Copper } from './Copper.ts'
 import type { Foreground } from './Foreground.ts'
 import type { Hero } from './Hero.ts'
+import type { Landscape } from './Landscape.ts'
 
 /** Playing in a place: the hero moved each step, the camera kept on him, and the frame composed for the display. */
 export class PlayMode implements Mode {
   declare frame: IndexedSurface
+  declare display: IndexedScene
+  declare copper: Copper
+  declare landscape: Landscape
   declare foreground: Foreground
   declare hero: Hero
   declare input: Input
   /** Where the hero stands on the screen, as the original keeps him: x from the left, his feet from the top */
   declare heroOnScreen: { x: number, y: number }
+  /** The screen rows (from, to) where the foreground is in front of the hero */
+  declare heroBehind: [number, number]
   declare cameraX: number
   declare cameraY: number
 
-  constructor ({ frame, foreground, hero, input, heroOnScreen }: { frame: IndexedSurface, foreground: Foreground, hero: Hero, input: Input, heroOnScreen: { x: number, y: number } }) {
+  constructor ({ frame, display, copper, landscape, foreground, hero, input, heroOnScreen, heroBehind }: {
+    frame: IndexedSurface
+    display: IndexedScene
+    copper: Copper
+    landscape: Landscape
+    foreground: Foreground
+    hero: Hero
+    input: Input
+    heroOnScreen: { x: number, y: number }
+    heroBehind: [number, number]
+  }) {
     this.frame = frame
+    this.display = display
+    this.copper = copper
+    this.landscape = landscape
     this.foreground = foreground
     this.hero = hero
     this.input = input
     this.heroOnScreen = heroOnScreen
+    this.heroBehind = heroBehind
     this.cameraX = 0
     this.cameraY = 0
   }
@@ -33,10 +54,17 @@ export class PlayMode implements Mode {
     this.compose()
   }
 
-  /** The frame as the display shows it: the foreground, then the hero over it. */
+  /** The frame as the display shows it: the landscape, the hero, the foreground over him, and the hero again over
+   * the foreground outside the rows where it is in front; the copper's colours by row for the camera. */
   compose (): void {
-    this.frame.clear(0)
-    this.foreground.draw(this.frame, this.cameraX, this.cameraY)
-    this.hero.draw(this.frame, this.cameraX, this.cameraY)
+    const f = this.frame
+    const [from, to] = this.heroBehind
+    f.clear(0)
+    this.landscape.draw(f, this.cameraX)
+    this.hero.draw(f, this.cameraX, this.cameraY)
+    this.foreground.draw(f, this.cameraX, this.cameraY)
+    this.hero.draw(f, this.cameraX, this.cameraY, { x: 0, y: 0, width: f.width, height: from })
+    this.hero.draw(f, this.cameraX, this.cameraY, { x: 0, y: to, width: f.width, height: f.height - to })
+    this.display.regions = this.copper.regions(this.cameraY)
   }
 }

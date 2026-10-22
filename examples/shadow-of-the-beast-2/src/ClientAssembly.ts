@@ -7,12 +7,14 @@ import type GameClient from '../../../lib/GameClient.ts'
 import type Page from '../../../lib/Page.ts'
 import type { Beast } from './Beast.ts'
 import { Colours } from './Colours.ts'
+import { Copper } from './Copper.ts'
 import { Pictures } from './Pictures.ts'
 import { Foreground } from './Foreground.ts'
 import { Ground } from './Ground.ts'
 import { Hero } from './Hero.ts'
+import { Landscape } from './Landscape.ts'
 import { PlayMode } from './PlayMode.ts'
-import type { GroundData, MapData } from './types.ts'
+import type { GroundData, MapData, ScreenData } from './types.ts'
 
 /** Every part, built and wired. */
 export interface BeastParts extends AssemblyParts {
@@ -21,10 +23,6 @@ export interface BeastParts extends AssemblyParts {
 }
 
 export class ClientAssembly extends Assembly<GameClient, BeastParts> {
-  // The first place's colours at the top of the screen: the foreground's (0 to 7) and the hero's (17 to 19)
-  static readonly COLOURS = [0x000, 0x344, 0x233, 0x122, 0x011, 0x221, 0x432, 0x544,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0x840, 0x520, 0x300]
-
   declare engine: Beast
   /** The page the data is fetched from */
   declare site: Page
@@ -40,15 +38,20 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const engine = this.engine
     const page = this.site
     const pictures = new Pictures(page)
-    const [tiles, map, groundData, heroSheet] = await Promise.all([
-      pictures.surface('data/places/karamoon/tiles.png'),
-      page.json('data/places/karamoon/map.json') as Promise<MapData>,
-      page.json('data/places/karamoon/ground.json') as Promise<GroundData>,
+    const place = 'data/places/karamoon/'
+    const [tiles, map, groundData, screen, landscapePicture, heroSheet] = await Promise.all([
+      pictures.surface(place + 'tiles.png'),
+      page.json(place + 'map.json') as Promise<MapData>,
+      page.json(place + 'ground.json') as Promise<GroundData>,
+      page.json(place + 'screen.json') as Promise<ScreenData>,
+      pictures.surface(place + 'landscape.png'),
       pictures.surface('data/hero.png')
     ])
-    // The screen: one picture of the Amiga's colour numbers, shown through the place's palette
+    // The screen: one picture of the Amiga's colour numbers, shown through the place's palettes by row
     const frame = new IndexedSurface({ width: engine.width, height: engine.height })
-    const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: Colours.palette(ClientAssembly.COLOURS) }))
+    const display = engine.addScene('display', new IndexedScene({ surface: frame, palette: Colours.palette(screen.colours) }))
+    const copper = new Copper(screen)
+    const landscape = new Landscape({ picture: landscapePicture, speed: screen.landscape.speed, phase: screen.landscape.phase })
     const foreground = new Foreground({ tiles, map })
     const ground = new Ground({ foreground, data: groundData })
     // The hero stands where the original keeps him: the ground felt 144 pixels from the window's left, his feet on
@@ -56,7 +59,7 @@ export class ClientAssembly extends Assembly<GameClient, BeastParts> {
     const heroOnScreen = { x: 144, y: 128 }
     // Where the original has him at the start of play: in map column 171 and row 12, 26 pixels across and 30 down
     const hero = new Hero({ sheet: heroSheet, ground, x: 171 * 32 + 26, y: 12 * 32 + 30 })
-    const play = new PlayMode({ frame, foreground, hero, input: engine.input, heroOnScreen })
+    const play = new PlayMode({ frame, display, copper, landscape, foreground, hero, input: engine.input, heroOnScreen, heroBehind: screen.heroBehind })
     return { display, play }
   }
 }

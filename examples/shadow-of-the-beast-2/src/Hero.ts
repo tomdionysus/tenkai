@@ -163,8 +163,8 @@ export class Hero {
     return frames[Math.floor(this.steps / Hero.RUN_FRAME_STEPS) % frames.length]
   }
 
-  /** Draw the hero into the frame, his place less the camera's. */
-  draw (frame: IndexedSurface, cameraX: number, cameraY: number): void {
+  /** Draw the hero into the frame, his place less the camera's, only inside `clip` when given. */
+  draw (frame: IndexedSurface, cameraX: number, cameraY: number, clip?: { x: number, y: number, width: number, height: number }): void {
     const f = this.frame
     frame.blit(this.sheet, {
       sx: (f % Hero.SHEET_COLUMNS) * Hero.WIDTH,
@@ -173,7 +173,8 @@ export class Hero {
       h: Hero.HEIGHT,
       dx: this.x - cameraX - Hero.FEET_X,
       dy: this.y - cameraY - (Hero.HEIGHT - 1),
-      key: 0
+      key: 0,
+      clip
     })
   }
 }
