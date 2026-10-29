@@ -36,6 +36,8 @@ examples/paradroid-90/remake/data/start/*.bin
 examples/*/.venv/
 examples/**/__pycache__/
 examples/*/*.state
+CLAUDE.local.md
+.claude/settings.local.json
 
 # macOS metadata
 ._*

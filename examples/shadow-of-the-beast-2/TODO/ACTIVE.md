@@ -97,9 +97,12 @@ Each stage is a commit or a few; after each the game plays in full.
 
 ### Checking against the original where it could not be checked
 
-- [ ] The kit's emulator (`build/helpers/ctrace.py`) stops at Karamoon's way into the crags (camera 15184) and
-      crashes in Barloom's (`place-p4`): make it move between places, then trace the crags' sitting man and the
-      creature above him (group 1, triggers at camera x 14432), and Barloom's.
+- [ ] The kit's emulator (`build/helpers/ctrace.py`) stops at Karamoon's way into the crags (camera 15184, the
+      exit's own trigger: the place change hangs on something the kit does not run) and crashes in Barloom's
+      (`place-p4`, a state forced from the crags with the camera left where the crags had it): make the place change
+      work in the kit, reach Barloom's by play, and trace it before its creatures are written as classes
+      (`build/helpers/EMU-BRIEF.md`); then the crags' sitting man and the creature above him (Karamoon's group 1,
+      triggers at camera x 14432) into the crags.
 - [ ] The frames `tools/creatures.ts` finds through routines that send another slot on: Karamoon's $3B584, the
       goblins' $3B8A4, Barloom's six (two look like junk headers, $3AE8C and $3AE92).
 - [ ] The goblins' caves: the hero's energy differs from frame 26 (falling into the bats' hole: touch timing).
