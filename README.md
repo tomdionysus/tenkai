@@ -1,14 +1,14 @@
 # Tenkai
 
-[![NPM version](https://img.shields.io/npm/v/tenkai.svg)](https://www.npmjs.com/package/tenkai)
-
 Tenkai is a game engine written in TypeScript for remaking old games faithfully in the browser, from standard PNG/JPG/MP3/JSON assets. It has nested scenes and entities (sprites), screens over the game, the old machines' ways of drawing (256-colour surfaces and palettes, bit fonts, isometric worlds, early 3D in WebGL), audio and sfx, and, for a game whose rules run on a server, the client's side (`tenkai`) and a server kit for Node (`tenkai/server`). Every game on it follows [the same shape](docs/shape.md). The name is the Tenkai Star of the Suikoden games, which the logo follows.
 
 ## Installation
 
 ```
-npm install tenkai
+npm install https://github.com/tomdionysus/tenkai/releases/download/v0.5.0/tenkai-0.5.0.tgz
 ```
+
+The version on npm (0.1.2) is an old one. What has changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation
 
@@ -43,7 +43,7 @@ See [Point-and-click adventures](docs/point-and-click.md) for how they fit toget
 * [1945](examples/1945) - a vertically scrolling shoot-em-up. Run it with `npm run example:1945` and open http://localhost:8045.
 * [Tim the Enchanter](examples/tim-the-enchanter) - a cat in a tile-based dungeon room, with a built-in map editor. Run it with `npm run example:tim` and open http://localhost:8048.
 
-The remakes of old games from their own code and data, each with its README (the originals are not in the repository): [Blood](examples/blood), [Dune II](examples/duneii), [Golden Axe](examples/golden-axe), [K240](examples/k240), [Monkey Island 2](examples/monkey2), [Myst](examples/myst), [Paradroid 90](examples/paradroid-90) and [Wreckers](examples/wreckers). Each is run from its folder with `npm run build` and `npm start`.
+The remakes of old games from their own code and data, each with its README (the originals are not in the repository): [Blood](examples/blood), [Dune II](examples/duneii), [Golden Axe](examples/golden-axe), [K240](examples/k240), [Monkey Island 2](examples/monkey2), [Myst](examples/myst), [Paradroid 90](examples/paradroid-90), [Shadow of the Beast II](examples/shadow-of-the-beast-2) and [Wreckers](examples/wreckers). Each is run from its folder with `npm run build` and `npm start`.
 
 ## License
 

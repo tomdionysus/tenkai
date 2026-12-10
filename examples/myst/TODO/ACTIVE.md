@@ -2,7 +2,7 @@
 
 Myst (Cyan, 1993), Masterpiece Edition: the opening, Myst Island and D'ni, rebuilt on Tenkai from the data files of
 the player's own copy of the game. It is a port that drove engine work rather than a remake with a plan of its own:
-the point-and-click pieces of the engine core (hotspots, cursors, video; the repository's `TODO/03-engine-core.md`)
+the point-and-click pieces of the engine core (hotspots, cursors, video; the repository's `docs/point-and-click.md`)
 were added for it. It is playable from the first click to the true ending. The formats and behaviour follow
 ScummVM's open-source Mohawk engine, which was used as the reference.
 

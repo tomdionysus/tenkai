@@ -38,7 +38,7 @@ screen; checks drive the page through `window.game`.
 
 ## 3. The engine: the game's subclass of GameEngine
 
-`src/MyClient.js` (`DuneClient`, `K240Client`, `ParadroidClient`, `Wreckers`, `GoldenAxe`, `BloodClient`) extends
+`src/MyClient.ts` (`DuneClient`, `K240Client`, `ParadroidClient`, `Wreckers`, `GoldenAxe`, `BloodClient`) extends
 [GameEngine](api/GameEngine.md). It is the game's options and its frame, nothing else:
 
 - **The options**, in the constructor: `startScreen` with the game's title, year, publisher and the cover from
@@ -128,9 +128,9 @@ game needs them at run time.
 |---|---|
 | how the game starts | `src/main.ts`, then the engine's constructor and `init` |
 | what is built from what | `src/ClientAssembly.ts` |
-| what a key does | the engine's `keys` option, then `src/PlayInput.js` |
+| what a key does | the engine's `keys` option, then `src/PlayInput.ts` |
 | what is drawn | the view and the painters (the scene added in `init`) |
-| a menu or window | `src/screens/` or the `*Screen.js` and `*Window.js` parts |
+| a menu or window | `src/screens/` or the `*Screen.ts` and `*Window.ts` parts |
 | a rule of the game | `server/game/` (behind a server) or the engine's modes |
 | how the server is set up | `server/index.ts` |
 | what the original did | `notes/`, `formats/`, `fidelity/`, the README |

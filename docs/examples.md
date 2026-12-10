@@ -40,7 +40,8 @@ of the Tenkai class it extends (a screen's picture kept as `background`, which t
 
 The remakes from the originals' own code and data, each with its own README: Blood (`examples/blood`), Dune II
 (`examples/duneii`), Golden Axe (`examples/golden-axe`), K240 (`examples/k240`), Monkey Island 2 (`examples/monkey2`),
-Myst (`examples/myst`), Paradroid 90 (`examples/paradroid-90`) and Wreckers (`examples/wreckers`). Their originals are
+Myst (`examples/myst`), Paradroid 90 (`examples/paradroid-90`), Shadow of the Beast II
+(`examples/shadow-of-the-beast-2`) and Wreckers (`examples/wreckers`). Their originals are
 not in the repository; the README says what to put in `original/` and how the tools make `data/` from it, or, for
 Monkey Island 2 and Myst, which run on the extracted data itself, how to extract it into `build/`.
 
@@ -80,7 +81,7 @@ sheet with animation clips, sprites rotating about their centres, child entities
 | `main.ts` | The game: modes, spawning, weapons, collisions. |
 | `actor.ts` | `Actor`, a game object wrapping an `Entity`. |
 | `scenes.ts` | The `Ocean` and `Hud` scenes. |
-| `sprites.js` | The sheets: regions of the sprite image, with their clips. |
+| `sprites.ts` | The sheets: regions of the sprite image, with their clips. |
 
 **Layers.** `init` adds four scenes with increasing `z`:
 
@@ -96,7 +97,7 @@ lines in its `background`; `Hud` writes the score and health bar in its `foregro
 game-over images.
 
 **One image, many sheets.** Everything comes from `assets/sprite.png`, laid out as several grids of
-differently sized tiles with borders between them. `sprites.js` makes a `Sheet` for each grid, with its
+differently sized tiles with borders between them. `sprites.ts` makes a `Sheet` for each grid, with its
 offset, tile size and spacing, anchored at the centre of its tiles, and with its clips: `fly` for the
 propellers, `explode`, `surface` and `dive`. The engine's `pixelated` option keeps the scaled pixel art
 sharp, so tile borders do not bleed into the sprites.

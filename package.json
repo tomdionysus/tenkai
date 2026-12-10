@@ -1,6 +1,7 @@
 {
   "name": "tenkai",
-  "version": "0.4.0",
+  "version": "0.5.0",
+  "description": "A game engine for the browser in TypeScript: scenes, sprites, tile maps, 256-colour drawing, WebGL, sound, and a server kit for Node",
   "type": "module",
   "exports": {
     ".": "./dist/index.js",
@@ -8,7 +9,11 @@
     "./lib/*": "./dist/lib/*"
   },
   "files": [
-    "dist"
+    "dist",
+    "lib",
+    "index.ts",
+    "server.ts",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "engines": {
@@ -16,7 +21,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build",
+    "prepare": "npm run build",
     "typecheck": "tsx tools/typecheck.ts",
     "test": "vitest run",
     "coverage": "vitest run --coverage --project tenkai",
@@ -27,7 +32,10 @@
   },
   "author": "Tom Cully <tomhughcully@gmail.com>",
   "license": "GPL-3.0-or-later",
-  "repository": "git@github.com:tomdionysus/tenkai.git",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tomdionysus/tenkai.git"
+  },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^5.0.5",
@@ -35,5 +43,16 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
-  }
+  },
+  "homepage": "https://github.com/tomdionysus/tenkai#readme",
+  "bugs": "https://github.com/tomdionysus/tenkai/issues",
+  "keywords": [
+    "game",
+    "game-engine",
+    "canvas",
+    "webgl",
+    "typescript",
+    "sprites",
+    "tilemap"
+  ]
 }

@@ -230,7 +230,8 @@ tools/              frames (frame baselines), smoke.ts (every game loaded headle
                     (fields of a game's classes that shadow a Tenkai method), amiga (the
                     Amiga extraction kit)
 docs/               these pages
-TODO/               the plan, and each remake's TODO/ its own
+CHANGELOG.md        what each version changed
+TODO/               the open work, and each remake's TODO/ its own
 ```
 
 The code is TypeScript, ES modules in JavaScript Standard style, strict, with imports naming the `.ts` file;

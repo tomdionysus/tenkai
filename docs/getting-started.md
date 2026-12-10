@@ -5,7 +5,7 @@ This page builds the smallest useful Tenkai game: a ball you move with the arrow
 ## Install
 
 ```
-npm install tenkai
+npm install https://github.com/tomdionysus/tenkai/releases/download/v0.5.0/tenkai-0.5.0.tgz
 npm install --save-dev esbuild
 ```
 
