@@ -102,6 +102,11 @@ Everything below is exported from the package (`import { ... } from 'tenkai'`) u
   window of any size.
 - [MouseLook](api/MouseLook.md): the mouse as a first-person game reads it: pointer lock, how far it moved since
   the last frame, its buttons; taken by a click, let go by Escape or leaving the page.
+- [Pointer](api/Pointer.md): the mouse, a pen or fingers told apart into clicks, double clicks, drags and zooms.
+- [OrbitCamera](api/OrbitCamera.md): the view of a 3D scene: it glides, is dragged, zooms towards the mouse and turns
+  about its target, gives a shader its matrix, and turns world places to screen places and back.
+- [Ray](api/Ray.md): what is under a point of the screen in a 3D scene, and where it meets a flat panel.
+- [EasedPath](api/EasedPath.md): a number's way to another over a time, from the speed it already has.
 - [Camera](api/Camera.md): the scroll of a flat scene after a target: a lead, a speed, forward only or both
   ways, a limit, an eased other axis, and what is off screen.
 - [Motion](api/Motion.md): a character's movement through scripted steps and animation frames.

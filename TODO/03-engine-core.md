@@ -51,7 +51,8 @@ each item small; the aim is a readable engine, not a feature-complete one.
       only `document.onkeyup` assigned to `processKey`, which overwrites any
       other handler on the page.
 - [ ] Pointer Events (`pointerdown` / `pointermove` / `pointerup`) instead of
-      mouse events, so touch and pen work.
+      mouse events, so touch and pen work. (`Pointer` has them for an element of
+      its own; `GameEngine` still listens to the mouse.)
 - [ ] `wheel` event with `{ passive: false }` instead of the removed
       `mousewheel` and `DOMMouseScroll`.
 - [ ] Gamepad API polling in `update`.

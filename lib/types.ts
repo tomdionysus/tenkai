@@ -4,6 +4,13 @@ export type Rectangle = [number, number, number, number]
 /** A point as `[x, y]`. */
 export type Point = [number, number]
 
+/** A point of the world in three dimensions. */
+export interface Point3 {
+  x: number
+  y: number
+  z: number
+}
+
 /** A tile of a {@link Sheet} as `[column, row]`; a packed frame as `[frame, 0]`. */
 export type Tile = [number, number]
 
