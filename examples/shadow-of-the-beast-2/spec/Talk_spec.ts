@@ -30,7 +30,10 @@ const frames = (talk: Talk, n: number): void => {
   for (let i = 0; i < n; i++) talk.frame()
 }
 
-describe('Talk', () => {
+/** The original's program is not in the repository (the README says how it is made): a clone without it skips these. */
+const without = !fs.existsSync(path.join(GAME, 'data', 'program.bin'))
+
+describe.skipIf(without)('Talk', () => {
   it('asks the pygmy, takes TEN PINTS and runs the cheat with its answer', () => {
     const ram = karamoon()
     const routines: number[] = []

@@ -7,6 +7,9 @@ import type { NamesData, ShipJson } from '../common/types.ts'
 
 const names = new Names(JSON.parse(fs.readFileSync(new URL('../data/names.json', import.meta.url), 'utf8')) as NamesData)
 
+/** The original's memory is not in the repository (the README says how it is made): a clone without it skips its spec. */
+const chip = new URL('../data/start/chip.bin', import.meta.url)
+
 describe('OriginalListings', () => {
   let memory: Memory
   let reader: OriginalListings
@@ -22,8 +25,8 @@ describe('OriginalListings', () => {
     expect(reader.bits()).toEqual({})
   })
 
-  it('should read every listed entry\'s bits of the ship in play, by place', () => {
-    const start = fs.readFileSync(new URL('../data/start/chip.bin', import.meta.url))
+  it.skipIf(!fs.existsSync(chip))('should read every listed entry\'s bits of the ship in play, by place', () => {
+    const start = fs.readFileSync(chip)
     const exported = JSON.parse(fs.readFileSync(new URL('../data/ship.json', import.meta.url), 'utf8')) as ShipJson
     const record = exported.records[0]
     memory = new Memory({ chip: start })
