@@ -41,3 +41,6 @@ CLAUDE.local.md
 
 # macOS metadata
 ._*
+
+# Memory images and program files of the original games: never committed
+examples/**/*.bin

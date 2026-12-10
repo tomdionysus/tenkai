@@ -31,6 +31,9 @@ In the address: `?title` skips the intro, `?play` goes straight into play, `?nos
 The original's two disk images are not in the repository. Put them in `original/` (git-ignored) as `disk1.adf` and
 `disk2.adf`. Everything taken from them goes to `build/` (git-ignored); the remake's converted assets are in `data/`.
 
+The `.bin` files in `data/` are pieces of the original's own program and memory, so they are git-ignored: a clone does
+not have them, and the game does not run until `npm run export` has made them from your own disk images.
+
 ## Taking the original apart
 
 The game runs in the Amiga kit's emulator through the profile `tools/beast.py`, which places the first stage the
