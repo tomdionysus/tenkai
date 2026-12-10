@@ -52,4 +52,4 @@ classes share, for a pass of its own.
 - **Breaking changes are fine before 1.0.**
 - **The originals' own files are never committed**: each game's `original/`, `build/`, `reference/` and `listings/`
   are git-ignored. The converted assets (`data/`, `assets/`) are tracked, so a clone runs without the originals,
-  but for Monkey Island 2 and Myst, which run on data extracted from one's own copy.
+  but for Blood, Monkey Island 2, Myst and Shadow of the Beast II, which also need files from one's own copy.

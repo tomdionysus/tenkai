@@ -43,7 +43,7 @@ See [Point-and-click adventures](docs/point-and-click.md) for how they fit toget
 * [1945](examples/1945) - a vertically scrolling shoot-em-up. Run it with `npm run example:1945` and open http://localhost:8045.
 * [Tim the Enchanter](examples/tim-the-enchanter) - a cat in a tile-based dungeon room, with a built-in map editor. Run it with `npm run example:tim` and open http://localhost:8048.
 
-The remakes of old games from their own code and data, each with its README (the originals are not in the repository): [Blood](examples/blood), [Dune II](examples/duneii), [Golden Axe](examples/golden-axe), [K240](examples/k240), [Monkey Island 2](examples/monkey2), [Myst](examples/myst), [Paradroid 90](examples/paradroid-90), [Shadow of the Beast II](examples/shadow-of-the-beast-2) and [Wreckers](examples/wreckers). Each is run from its folder with `npm run build` and `npm start`.
+The remakes of old games from their own code and data, each with its README (the originals are not in the repository): [Blood](examples/blood), [Dune II](examples/duneii), [Golden Axe](examples/golden-axe), [K240](examples/k240), [Monkey Island 2](examples/monkey2), [Myst](examples/myst), [Paradroid 90](examples/paradroid-90), [Shadow of the Beast II](examples/shadow-of-the-beast-2) and [Wreckers](examples/wreckers). Each is run from its folder with `npm run build` and `npm start`. Dune II, Golden Axe, K240, Paradroid 90 and Wreckers run from a clone; Blood, Monkey Island 2, Myst and Shadow of the Beast II also need files from your own copy of the original, as their READMEs say.
 
 ## License
 

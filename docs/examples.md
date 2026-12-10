@@ -26,7 +26,7 @@ Every game in `examples/` is laid out the same way, so that one is read like ano
 | `src/` | the client on Tenkai in TypeScript, entered at `src/main.ts`; its parts built in one place by `src/ClientAssembly.ts` (Tenkai's [Assembly](api/Assembly.md)); its own types in `src/types.ts` |
 | `server/` | the game's server on Node (run through tsx), entered at `server/index.ts`, with the game's rules beneath it (`server/game/`); Tenkai only as a library there, if at all |
 | `common/` | what the client and the server both import: no Tenkai, no browser |
-| `data/` | the converted assets the game loads, made from the original by the tools: tracked, so a clone runs without the original |
+| `data/` | the converted assets the game loads, made from the original by the tools: tracked, so most games run from a clone without the original (Blood, Monkey Island 2, Myst and Shadow of the Beast II also need files of it) |
 | `assets/` | what the remake's authors made or gathered: the cover art, hand-cut pieces, rips |
 | `tools/` | the extraction, data and check tools |
 | `spec/` | the Vitest specs, with `vitest.config.ts` in the game's folder; `npm test` there runs them, and `npm test` at the repository root runs every game's with the library's |
