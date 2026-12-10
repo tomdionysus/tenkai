@@ -23,6 +23,10 @@ The documentation is in [docs](docs/README.md):
 
 Tenkai is a set of ES module classes (`import { GameEngine } from 'tenkai'`). Bundle a game for the browser with any ES module bundler; the examples use [esbuild](https://esbuild.github.io).
 
+## Project map
+
+[`LLMS.yaml`](LLMS.yaml) describes this project for people and for AI agents: what it is, how to integrate with it, the standards it follows and where the documentation is.
+
 ## Point-and-click adventures
 
 Alongside scenes, entities and tile maps, Tenkai has the pieces for slideshow-style adventures in the

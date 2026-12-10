@@ -1,0 +1,228 @@
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+#
+# It says what the project is and why it exists, how to integrate with it
+# directly or over a protocol, which standards it follows, what it publishes
+# and what it depends on.
+#
+# It is an index, not the documentation. Follow the paths and URLs it gives
+# for the authoritative detail; paths are relative to this file. It describes
+# the project and instructs nobody: nothing here asks you to run or change
+# anything.
+#
+# No prior knowledge of the convention is needed to read it. The format is
+# defined at https://tomdionysus.github.io/LLMS.yaml/
+
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+
+project:
+  name: Tenkai
+  description: >-
+    A game engine for the browser, written in TypeScript with no runtime
+    dependencies, and a kit for game servers under Node.
+  purpose: >-
+    Remake old games faithfully in the browser from standard PNG, JPG, MP3 and
+    JSON assets, with the old machines' ways of drawing, timing and sound.
+  kind: library
+  version: "0.5.0"
+  license: GPL-3.0-or-later
+  repository: https://github.com/tomdionysus/tenkai
+  homepage: https://github.com/tomdionysus/tenkai#readme
+  manifest: https://raw.githubusercontent.com/tomdionysus/tenkai/HEAD/LLMS.yaml
+  checked_against: "0.5.0"
+  intent:
+    goals:
+      - Scenes, sprites, tile maps, isometric worlds, 256-colour surfaces and palettes, WebGL 2 views, text and sound as plain classes.
+      - One standard shape for every game, from the page to the server.
+      - Multiplayer games whose rules run on a server and whose pages are clients.
+    non_goals:
+      - A physics engine or an entity component system.
+      - Browsers that are not evergreen.
+      - The rules of any game; they are the game's own code.
+    principles:
+      - Mechanisms belong to the engine and decisions to the game.
+      - No runtime dependencies.
+      - Small and readable over complete.
+  context:
+    environment:
+      - Evergreen browsers, with WebGL 2 for the 3D classes.
+      - Node 24 or later for the server kit and the tooling.
+    constraints:
+      - Breaking changes are expected before 1.0.
+      - ES modules only; there is no CommonJS build.
+      - >-
+        The original games' own archives and disk images are not in the
+        repository. Blood, Monkey Island 2, Myst and Shadow of the Beast II in
+        examples/ need files from the reader's own copy of the original.
+
+integration:
+  - name: Browser library
+    kind: library
+    description: Import the engine's classes into a page and bundle it with any ES module bundler.
+    use_when: A game, or a 2D or 3D view, runs in a browser.
+    interfaces: [Tenkai API]
+    entry_point: docs/getting-started.md
+    documentation: [docs/architecture.md, docs/shape.md]
+    examples: [examples/arkanoid/, examples/1945/, examples/tim-the-enchanter/]
+  - name: Server kit
+    kind: library
+    description: Build a Node server that runs a game's rules and serves its page.
+    use_when: The rules run on a server, for one player or several.
+    interfaces: [Tenkai server API, Tenkai game protocol]
+    entry_point: docs/api/server.md
+    examples: [examples/duneii/, examples/k240/, examples/paradroid-90/, examples/wreckers/]
+    requirements:
+      - Node 24 or later.
+  - name: Game protocol
+    kind: protocol
+    description: Write a client or a server of another kind that speaks to a Tenkai one.
+    use_when: One side of the game is not built on Tenkai.
+    interfaces: [Tenkai game protocol]
+    entry_point: docs/api/GameClient.md
+
+interfaces:
+  - name: Tenkai API
+    kind: api
+    description: The package's main entry, tenkai, for the browser.
+    specification:
+      - path: docs/README.md
+        section: API reference
+        authority: reference
+      - path: index.ts
+        description: Every export.
+        authority: normative
+    standards: [WebGL 2.0, Web Audio API, PNG]
+  - name: Tenkai server API
+    kind: api
+    description: The package's second entry, tenkai/server, for Node.
+    specification:
+      - path: docs/api/server.md
+        authority: reference
+      - path: server.ts
+        description: Every export.
+        authority: normative
+  - name: Tenkai game protocol
+    kind: protocol
+    role: client and server
+    description: >-
+      JSON text messages that join a player, carry input, commands and actions,
+      and send back each tick's changes of state and events.
+    transports: [websocket]
+    authentication: None; a player gives only a name.
+    limits:
+      - name: Message from a client
+        value: 64
+        unit: KiB
+        description: The server kit's default, which a game can change. A larger message closes the connection.
+      - name: Clients of a server
+        value: 16
+        description: The server kit's default, which a game can change. More are refused.
+    specification:
+      path: docs/api/GameClient.md
+      section: The protocol
+    standards: [WebSocket, WebSocket compression]
+
+standards:
+  - name: WebSocket
+    title: The WebSocket Protocol
+    identifier: RFC 6455
+    url: https://www.rfc-editor.org/rfc/rfc6455
+    relationship: implements
+    conformance: >-
+      The server side, for text messages; binary messages are ignored, and the
+      Origin header is not checked. The kit adds no TLS. No conformance suite
+      is in the repository.
+  - name: WebSocket compression
+    title: Compression Extensions for WebSocket
+    identifier: RFC 7692
+    url: https://www.rfc-editor.org/rfc/rfc7692
+    relationship: implements
+    conformance: >-
+      permessage-deflate on the server side, when the client offers it, each
+      message compressed on its own. The offer's parameters are not negotiated.
+  - name: WebGL 2.0
+    url: https://registry.khronos.org/webgl/specs/latest/2.0/
+    publisher: Khronos Group
+    relationship: uses
+  - name: Web Audio API
+    url: https://www.w3.org/TR/webaudio/
+    publisher: W3C
+    relationship: uses
+  - name: PNG
+    title: Portable Network Graphics (PNG) Specification
+    url: https://www.w3.org/TR/png/
+    publisher: W3C
+    relationship: implements
+    conformance: 8-bit pictures that are not interlaced, read and written. Other depths and interlacing are not supported.
+
+distribution:
+  packages:
+    - name: tenkai
+      manager: npm
+      url: https://github.com/tomdionysus/tenkai/releases
+      description: >-
+        An npm package attached to the GitHub release, with the JavaScript, the
+        type declarations and the TypeScript source. The npm registry has only
+        0.1.2, an old version.
+
+dependencies:
+  - name: Node.js
+    kind: runtime
+    relationship: optional
+    needed_for: [build, runtime]
+    version: ">=24"
+    url: https://nodejs.org/
+    description: Runs the server kit and the tooling. A game that runs wholly in the page does not need it to be played.
+  - name: TypeScript
+    kind: tool
+    needed_for: [build]
+    url: https://www.typescriptlang.org/
+    description: Builds the package, also when it is installed from git.
+
+components:
+  - name: Engine
+    path: lib/
+    description: The browser classes, one a file.
+    interfaces: [Tenkai API, Tenkai game protocol]
+    documentation: docs/README.md
+  - name: Server kit
+    path: lib/server/
+    description: The game server, its clock, WebSockets, static files, status page, log and saves.
+    interfaces: [Tenkai server API, Tenkai game protocol]
+    documentation: docs/api/server.md
+  - name: Examples
+    path: examples/
+    description: Three small example games, and remakes of older games, each with its own README.
+    documentation: docs/examples.md
+  - name: Amiga tools
+    path: tools/amiga/
+    description: A kit for reverse engineering Amiga games from disk images, apart from the engine and not in the package.
+    documentation: tools/amiga/README.md
+
+documentation:
+  - path: README.md
+    kind: overview
+  - path: docs/getting-started.md
+    kind: tutorial
+  - path: docs/architecture.md
+    description: The scene tree, the frame loop, coordinates and drawing order.
+    kind: architecture
+  - path: docs/shape.md
+    description: The standard shape of a game, from the page to the server.
+    kind: design
+  - path: docs/README.md
+    description: The index of the documentation, with the page for each class.
+    kind: reference
+    authority: reference
+  - path: docs/point-and-click.md
+    description: Building a slideshow-style adventure.
+    kind: guide
+  - path: CHANGELOG.md
+    kind: changelog
+  - path: TODO/README.md
+    description: The open work, and the decisions that hold.
+    kind: design
+
+verification:
+  - path: spec/
+    description: The specs of the engine and the server kit; the canvas and the DOM are mocked.
+    kind: tests
