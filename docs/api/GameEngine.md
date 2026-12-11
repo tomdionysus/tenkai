@@ -112,7 +112,8 @@ the option out and call `unlockAudio()` from its own click or key handler instea
 ### `unlockAudio()`
 
 Creates the shared `audioContext` if there is none, resumes it, sets `audioUnlocked` and triggers
-`audiounlocked`. Call it from inside a click, tap or key handler: browsers only allow it there. Returns the
+`audiounlocked`. Call it from inside a click, tap or key handler: browsers only allow it there.
+Called as a finger comes down on the canvas, it takes effect as the finger lifts. Returns the
 context, or `null` in a browser without Web Audio.
 
 ### `showStartScreen({ signal })`
@@ -379,9 +380,9 @@ Each is a `CustomEvent` with the engine as `event.target`.
 | `loading` | `{ loaded, total }` | Another of the declared assets and sounds has loaded. |
 | `running` | | The game has started. |
 | `paused`, `resumed` | | The game was paused, or goes on: by `pause()` and `resume()`, or with the page hidden and shown. |
-| `mousedown` | the DOM `MouseEvent` | A mouse button was pressed on the canvas. |
-| `mouseup` | the DOM `MouseEvent` | A mouse button was released on the canvas. |
-| `mousemove` | the DOM `MouseEvent` | The mouse moved over the canvas. |
+| `mousedown` | the DOM `PointerEvent` | A mouse button was pressed on the canvas, or a pen or finger came down on it. |
+| `mouseup` | the DOM `PointerEvent` | The button was released, or the pen or finger lifted, on the canvas or off it. |
+| `mousemove` | the DOM `PointerEvent` | The mouse, pen or finger moved over the canvas, or anywhere while pressed. |
 | `wheel` | the DOM `WheelEvent` | The wheel turned over the canvas, when `enableScroll` and `enableZoom` are both off (the engine neither pans nor zooms). While the game listens, the page under the canvas does not scroll. |
 | `resize` | | The canvas was resized: to the window, in fullscreen mode, or to another density, with `hiDPI`. |
 | `audiounlocked` | | The player clicked or pressed a key, so sound may play (see `unlockAudio`). |
@@ -405,4 +406,11 @@ to `pointAt(event)`, which gives `{ x, y }` in game coordinates without touching
 - The wheel pans by the wheel delta when `enableScroll` is on. With shift held, it zooms about the centre
   of the view when `enableZoom` is on. Both keep within the configured limits. While either is on, wheel
   events over the canvas do not scroll the page; with both off, they reach the game as the `wheel` event.
-- `mouseup` is only seen if the mouse is released over the canvas.
+- A press on the canvas is followed until its release, wherever that is, so `mouseup` always comes and `mouseX` and
+  `mouseY` may be outside the view meanwhile.
+- A pen and the first finger are the mouse, with button 0; `event.detail.pointerType` tells them apart (`mouse`, `pen`
+  or `touch`). A finger has no place until it comes down, so a `mousemove` comes before its `mousedown`. Further
+  fingers are ignored: for pinches, give a [Pointer](Pointer.md) the canvas.
+- A finger on the canvas does not scroll or zoom the page (`touch-action: none`).
+- When the browser takes a press for itself, `mouseup` comes with an `event.detail.type` of `pointercancel`, and a
+  screen's pressed button does not act.

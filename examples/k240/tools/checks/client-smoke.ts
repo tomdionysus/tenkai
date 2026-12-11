@@ -128,11 +128,11 @@ export class ClientSmoke {
   async click (x: number, y: number, button = 0, hold = 2): Promise<void> {
     this.counts.clicks++
     try {
-      this.mouse.mousemove({ x, y, preventDefault () {}, stopPropagation () {} })
-      this.mouse.mousedown({ x, y, button })
+      this.mouse.pointermove({ x, y, preventDefault () {}, stopPropagation () {} })
+      this.mouse.pointerdown({ x, y, button })
       await this.settle()
       await this.frames(hold)
-      this.mouse.mouseup({ x, y, button })
+      this.mouse.pointerup({ x, y, button })
       await this.settle()
       await this.frames(2)
     } catch (e) {

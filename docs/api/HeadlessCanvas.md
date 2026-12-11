@@ -13,7 +13,7 @@ const canvas = new HeadlessCanvas(320, 200)
 game.attach(canvas)
 game.step(1 / 50)
 game.draw(canvas.getContext('2d'))
-canvas.listeners.mousedown({ x: 40, y: 60, button: 0 })
+canvas.listeners.pointerdown({ x: 40, y: 60, button: 0 })
 ```
 
 | Member | |

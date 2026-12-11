@@ -21,7 +21,6 @@ The engine:
 
 - [ ] `TiledScene`: only the tiles in view drawn; layers that do not change drawn once.
 - [ ] Wheel panning and zooming off unless asked for; the scale's scroll limits put right.
-- [ ] `GameEngine` on pointer events, so that touch and pen work (`Pointer` has them for an element of its own).
 - [ ] Gamepads, read once a step.
 - [ ] Which entity is under the pointer; solid tiles within a rectangle.
 - [ ] Maps read from the Tiled editor's JSON.

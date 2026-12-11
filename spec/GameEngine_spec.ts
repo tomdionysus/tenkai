@@ -101,9 +101,9 @@ describe('GameEngine', () => {
 
       x1._bindMouseWheel()
 
-      expect(ele.addEventListener).toHaveBeenCalledWith('mousemove', expect.any(Function), false)
-      expect(ele.addEventListener).toHaveBeenCalledWith('mousedown', expect.any(Function))
-      expect(ele.addEventListener).toHaveBeenCalledWith('mouseup', expect.any(Function))
+      expect(ele.addEventListener).toHaveBeenCalledWith('pointermove', expect.any(Function))
+      expect(ele.addEventListener).toHaveBeenCalledWith('pointerdown', expect.any(Function))
+      expect(ele.addEventListener).toHaveBeenCalledWith('pointerup', expect.any(Function))
     })
 
     it('should bind wheel if enableScroll and enableZoom are true', () => {
@@ -959,7 +959,7 @@ describe('GameEngine', () => {
     expect([game.width, game.height]).toEqual([320, 200])
     const clicks: number[][] = []
     game.showScreen(new Screen({ click: (x, y) => { clicks.push([x, y, game.mouseButton]); return true } }))
-    listeners.mousedown({ x: 40, y: 20, button: 2 })
+    listeners.pointerdown({ x: 40, y: 20, button: 2 })
     expect(clicks).toEqual([[20, 10, 2]])
   })
 
@@ -1188,14 +1188,14 @@ describe('GameEngine at the screen\'s density', () => {
   it('should leave the canvas at the page\'s density unless asked', () => {
     const { game, canvas, queries } = booted({}, 2)
     expect([canvas.width, canvas.height, game.pixelRatio]).toEqual([300, 150, 1])
-    expect(canvas.style).toEqual({})
+    expect(canvas.style).toEqual({ touchAction: 'none' })
     expect(queries).toEqual([])
   })
 
   it('should give the canvas the screen\'s pixels, at its size on the page, and keep the game\'s coordinates', () => {
     const { game, canvas } = booted({ hiDPI: true, scale: 2 }, 2)
     expect([canvas.width, canvas.height, game.pixelRatio]).toEqual([600, 300, 2])
-    expect(canvas.style).toEqual({ width: '300px', height: '150px' })
+    expect(canvas.style).toMatchObject({ width: '300px', height: '150px' })
     expect([game.width, game.height]).toEqual([150, 75])
     expect(game.pointAt({ x: 0, y: 0, clientX: 160, clientY: 95 })).toEqual({ x: 75, y: 37.5 })
 
@@ -1219,7 +1219,7 @@ describe('GameEngine at the screen\'s density', () => {
   it('should fill the window, and fit a block to whole pixels of the screen', () => {
     const { game, canvas, move } = booted({ hiDPI: true, fullscreen: true, block: { width: 200, height: 150 }, maxScale: 4 }, 2)
     expect([canvas.width, canvas.height]).toEqual([1402, 900])
-    expect(canvas.style).toEqual({ width: '701px', height: '450px' })
+    expect(canvas.style).toMatchObject({ width: '701px', height: '450px' })
     // 6 of the screen's pixels would be 3 of the page's; 7 do not fit in the height
     expect(game.scale).toEqual(3)
     move(1)
@@ -1229,6 +1229,82 @@ describe('GameEngine at the screen\'s density', () => {
     expect(small.game.scale).toEqual(2.5)
     const capped = booted({ hiDPI: true, fullscreen: true, block: { width: 260, height: 180 }, maxScale: 2 }, 2)
     expect(capped.game.scale).toEqual(2)
+  })
+})
+
+describe('GameEngine and the pointer', () => {
+  const booted = (capture: (id: number) => void = () => {}) => {
+    const game = new GameEngine({ enableScroll: false, enableZoom: false })
+    const listeners: Record<string, Listener> = {}
+    const setPointerCapture = vi.fn(capture)
+    game.element = stub<HTMLCanvasElement>({ setPointerCapture, addEventListener: (name: string, fn: Listener) => { listeners[name] = fn } })
+    game._bindMouseWheel()
+    const sent: string[] = []
+    vi.spyOn(game, 'emit').mockImplementation((name) => { sent.push(name + ' ' + game.mouseX + ',' + game.mouseY + ' ' + game.mouseButton) })
+    const fire = (type: string, x: number, y: number, e: object = {}) => listeners['pointer' + type]({ type: 'pointer' + type, x, y, pointerId: 7, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 0, preventDefault () {}, stopPropagation () {}, ...e })
+    return { game, sent, fire, setPointerCapture }
+  }
+  const touch = { pointerType: 'touch' }
+
+  it('should follow a press until its release, and go on where it cannot', () => {
+    const { sent, fire, setPointerCapture } = booted()
+    fire('down', 1, 2, { buttons: 1 })
+    fire('up', -5, 2)
+    expect(setPointerCapture).toHaveBeenCalledWith(7)
+    expect(sent).toEqual(['mousedown 1,2 0', 'mouseup -5,2 0'])
+
+    const locked = booted(() => { throw new Error('InvalidStateError') })
+    locked.fire('down', 1, 2)
+    expect(locked.sent).toEqual(['mousedown 1,2 0'])
+  })
+
+  it('should tell the presses and releases of a second button from moves', () => {
+    const { sent, fire } = booted()
+    fire('down', 1, 1, { button: 0, buttons: 1 })
+    fire('move', 2, 1, { button: -1, buttons: 1 })
+    fire('move', 2, 1, { button: 2, buttons: 3 })
+    fire('move', 2, 1, { button: 1, buttons: 7 })
+    fire('move', 3, 1, { button: 2, buttons: 5 })
+    fire('move', 3, 1, { button: 0, buttons: 4 })
+    fire('up', 4, 1, { button: 1 })
+    expect(sent).toEqual(['mousedown 1,1 0', 'mousemove 2,1 0', 'mousedown 2,1 2', 'mousedown 2,1 1', 'mouseup 3,1 1', 'mouseup 3,1 1', 'mouseup 4,1 1'])
+  })
+
+  it('should take the first finger as the mouse, moved to where it comes down, and no other', () => {
+    const { game, sent, fire } = booted()
+    const screen = game.showScreen(new Screen())
+    fire('down', 30, 40, touch)
+    expect(screen.pointer).toEqual({ x: 30, y: 40 })
+    fire('down', 90, 90, { ...touch, isPrimary: false })
+    fire('move', 91, 90, { ...touch, isPrimary: false, button: -1 })
+    fire('up', 91, 90, { ...touch, isPrimary: false })
+    fire('up', 31, 40, touch)
+    expect(sent).toEqual(['mousemove 30,40 undefined', 'mousedown 30,40 0', 'mouseup 31,40 0'])
+  })
+
+  it('should let go of a press the browser takes, without acting on it', () => {
+    const { game, sent, fire } = booted()
+    const screen = game.showScreen(new Screen())
+    vi.spyOn(screen, 'letGo')
+    vi.spyOn(screen, 'mouseUp')
+    fire('down', 30, 40, touch)
+    fire('cancel', 0, 0, touch)
+    expect(screen.letGo).toHaveBeenCalled()
+    expect(screen.mouseUp).not.toHaveBeenCalled()
+    expect(sent.at(-1)).toEqual('mouseup 30,40 0')
+  })
+
+  it('should let sound asked for as a finger comes down play as it lifts, once', () => {
+    const { game, fire } = booted()
+    const context = { state: 'suspended', resume: vi.fn() }
+    game.audioContext = stub<AudioContext>(context)
+    fire('down', 1, 1, touch)
+    game.unlockAudio()
+    expect(context.resume).toHaveBeenCalledTimes(1)
+    fire('up', 1, 1, touch)
+    expect(context.resume).toHaveBeenCalledTimes(2)
+    fire('up', 1, 1, touch)
+    expect(context.resume).toHaveBeenCalledTimes(2)
   })
 })
 

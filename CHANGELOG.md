@@ -8,6 +8,7 @@
 - `GameEngine.pause()` and `resume()`, `paused`, and the events `paused` and `resumed`. `Input.forgetPresses()`.
 - `GameEngine`'s `hiDPI` option: the canvas at the screen's own density, with the game's coordinates unchanged, and
   `pixelRatio`. `WebGLScene` follows it.
+- Touch and pen: the first finger or a pen plays as the mouse does, in `GameEngine` and `StartScreen`.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
 
 ### Changed
@@ -16,6 +17,9 @@
   `Audio.load` return one and take no callback. `init` takes none either: it returns, or is `async`.
 - The game is paused, and the shared `audioContext` suspended, while the page is hidden; `pauseWhenHidden: false`
   turns this off.
+- `GameEngine` listens to pointer events. `mousedown`, `mouseup` and `mousemove` carry a `PointerEvent`; a press is
+  followed off the canvas until its release; a finger on the canvas does not scroll the page. A check that calls a
+  `HeadlessCanvas`'s listeners calls `pointerdown`, `pointerup` and `pointermove`.
 - A failed `start()` rejects its promise and is no longer logged by the engine.
 
 ### Removed

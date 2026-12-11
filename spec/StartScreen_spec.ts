@@ -139,10 +139,25 @@ describe('StartScreen', () => {
     ;(frames.pop() as FrameRequestCallback)(100)
     expect(overlay.width).toEqual(800)
     expect(c.fillText).toHaveBeenCalledWith('Test', 200, expect.any(Number))
+    // A finger coming down does not start it, as it may not yet play sound
+    overlay.listeners.pointerdown({ type: 'pointerdown', pointerType: 'touch' })
+    overlay.listeners.pointerup({ type: 'pointerup', pointerType: 'mouse' })
+    expect(started).not.toHaveBeenCalled()
     // A click on it starts the game and takes it away
     overlay.listeners.pointerdown({ type: 'pointerdown' })
     expect(started).toHaveBeenCalled()
     expect(body.removeChild).toHaveBeenCalledWith(overlay)
+  })
+
+  it('should start as a finger lifts', () => {
+    var element = Object.assign(target(), { width: 320, height: 200, getContext: () => context() })
+    var started = vi.fn()
+    new StartScreen({ logo: null }).show({ element: stub<HTMLCanvasElement>(element), window: stub<PageWindow>(target()), onStart: started })
+    element.listeners.pointerdown({ type: 'pointerdown', pointerType: 'touch' })
+    expect(started).not.toHaveBeenCalled()
+    element.listeners.pointerup({ type: 'pointerup', pointerType: 'touch' })
+    expect(started).toHaveBeenCalled()
+    expect(element.listeners.pointerup).toBeUndefined()
   })
 
   it('should cover only the game canvas when asked, where it shows in the window', () => {

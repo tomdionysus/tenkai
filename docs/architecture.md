@@ -120,7 +120,7 @@ states, and Tim the Enchanter's play and edit modes are all modes.
 `released('jump')`, `doubleTapped('right')`, `latest('up', 'down', 'left', 'right')` or
 `axis('left', 'right')`. See [Input](api/Input.md).
 
-The mouse arrives as events. `mousedown`, `mouseup` and `mousemove` are triggered on the engine, with
+The mouse, a pen or a finger arrives as events. `mousedown`, `mouseup` and `mousemove` are triggered on the engine, with
 `game.mouseX` and `game.mouseY` already in game coordinates. [Hotspots](api/Hotspots.md) turn the mouse
 into clickable and draggable regions.
 

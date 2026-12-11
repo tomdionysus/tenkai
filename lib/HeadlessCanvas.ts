@@ -17,8 +17,8 @@ export interface HeadlessContext {
   [name: string]: unknown
 }
 
-/** A listener kept by a {@link HeadlessCanvas}, called by hand with the fields of a mouse or wheel event the check sends. */
-export type HeadlessListener = (event: Partial<WheelEvent>) => void
+/** A listener kept by a {@link HeadlessCanvas}, called by hand with the fields of a pointer or wheel event the check sends. */
+export type HeadlessListener = (event: Partial<PointerEvent & WheelEvent>) => void
 
 /**
  * A canvas that draws nothing, for running a game where there is no page (a check in Node): its 2D context takes
@@ -41,7 +41,7 @@ const canvas = new HeadlessCanvas(320, 200)
 game.attach(canvas.asCanvas())
 game.step(1 / 50)
 game.draw(canvas.context2D())
-canvas.listeners.mousedown({ x: 40, y: 60, button: 0 })
+canvas.listeners.pointerdown({ x: 40, y: 60, button: 0 })
  */
 class HeadlessCanvas {
   declare width: number

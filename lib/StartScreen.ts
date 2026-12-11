@@ -291,21 +291,29 @@ class StartScreen {
       frame = win && win.requestAnimationFrame ? win.requestAnimationFrame(draw) : null
     }
 
-    var go = (e?: Event & { key?: string }): void => {
+    var go = (e?: Event & { key?: string, pointerType?: string }): void => {
       if (!this.showing) return
+      // Browsers allow sound as a mouse is pressed, but only as a finger or a pen lifts
+      const lifts = !!e?.pointerType && e.pointerType !== 'mouse'
+      if (e?.type === 'pointerdown' && lifts) return
+      if (e?.type === 'pointerup' && !lifts) return
       if (e && e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) return
       this.hide()
       if (where.onStart) where.onStart(e)
     }
     this._hide = () => {
-      target.removeEventListener('pointerdown', go)
-      if (overlay && element) element.removeEventListener('pointerdown', go)
+      for (const type of ['pointerdown', 'pointerup']) {
+        target.removeEventListener(type, go)
+        if (overlay && element) element.removeEventListener(type, go)
+      }
       if (win) win.removeEventListener('keydown', go)
       if (frame !== null && win && win.cancelAnimationFrame) win.cancelAnimationFrame(frame)
       if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay)
     }
-    target.addEventListener('pointerdown', go)
-    if (overlay && element) element.addEventListener('pointerdown', go)
+    for (const type of ['pointerdown', 'pointerup']) {
+      target.addEventListener(type, go)
+      if (overlay && element) element.addEventListener(type, go)
+    }
     if (win) win.addEventListener('keydown', go)
     draw()
     return this

@@ -15,9 +15,9 @@ describe('Screen', () => {
     game.element = stub<HTMLCanvasElement>({ addEventListener: (name: string, fn: Listener) => { listeners[name] = fn } })
     game._bindMouseWheel()
     return Object.assign(game, {
-      click: (x: number, y: number) => listeners.mousedown({ x, y }),
-      move: (x: number, y: number) => listeners.mousemove({ x, y, preventDefault () {}, stopPropagation () {} }),
-      release: (x: number, y: number) => listeners.mouseup({ x, y })
+      click: (x: number, y: number) => listeners.pointerdown({ x, y }),
+      move: (x: number, y: number) => listeners.pointermove({ x, y, preventDefault () {}, stopPropagation () {} }),
+      release: (x: number, y: number) => listeners.pointerup({ x, y })
     })
   }
 
@@ -38,8 +38,8 @@ describe('Screen', () => {
     game._bindMouseWheel()
     const pressed: number[] = []
     game.showScreen(new Screen({ click: () => { pressed.push(game.mouseButton); return true } }))
-    listeners.mousedown({ x: 1, y: 1, button: 2 })
-    listeners.mousedown({ x: 1, y: 1 })
+    listeners.pointerdown({ x: 1, y: 1, button: 2 })
+    listeners.pointerdown({ x: 1, y: 1 })
     expect(pressed).toEqual([2, 0])
   })
 

@@ -35,8 +35,8 @@ describe('HeadlessCanvas', () => {
     expect(context.createImageData(2, 3).data.length).toEqual(24)
     expect(context.canvas).toBe(canvas)
     const seen: Array<number | undefined> = []
-    canvas.addEventListener('mousedown', (e) => seen.push(e.x))
-    canvas.listeners.mousedown({ x: 5 })
+    canvas.addEventListener('pointerdown', (e) => seen.push(e.x))
+    canvas.listeners.pointerdown({ x: 5 })
     expect(seen).toEqual([5])
   })
 })

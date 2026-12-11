@@ -6,6 +6,7 @@ Object.assign(globalThis, { document: {
       onload: () => {},
       oncanplaythrough: () => {},
       appendChild: () => {},
+      style: {},
       classList: {
         add: () => {}
       }

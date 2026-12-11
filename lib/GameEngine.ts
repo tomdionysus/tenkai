@@ -114,6 +114,8 @@ class GameEngine extends Container {
   declare _paused: boolean
   declare _hidden: boolean
   declare _soundHeld: boolean
+  /** Sound was asked for and may wait for a finger to lift. */
+  declare _unlocking: boolean
 
   /**
 	* Create a new GameEngine with the specified options.
@@ -196,6 +198,7 @@ class GameEngine extends Container {
     this._paused = false
     this._hidden = false
     this._soundHeld = false
+    this._unlocking = false
   }
 
   /**
@@ -261,7 +264,10 @@ class GameEngine extends Container {
     var win: (Window & typeof globalThis & { webkitAudioContext?: typeof AudioContext }) | null = this.window || (typeof window !== 'undefined' ? window : null)
     var Context = win && (win.AudioContext || win.webkitAudioContext)
     if (!this.audioContext && Context) this.audioContext = new Context()
-    if (this.audioContext && this.audioContext.state === 'suspended') this.audioContext.resume()
+    if (this.audioContext && this.audioContext.state === 'suspended') {
+      this._unlocking = true
+      this.audioContext.resume()
+    }
     this.audioUnlocked = true
     this.emit('audiounlocked')
     return this.audioContext
@@ -536,6 +542,8 @@ class GameEngine extends Container {
 
     this.element.classList.add('gamescreen')
     if (this.pixelated) this.element.style.imageRendering = 'pixelated'
+    // A finger plays the game: it does not scroll or zoom the page
+    this.element.style.touchAction = 'none'
     if (target.parentNode) target.parentNode.replaceChild(this.element, target)
     // A key goes to the top screen first (before the keyboard's sampling): a name typed into a screen
     this.window.addEventListener('keydown', (e) => this.keyToScreen(e), true)
@@ -577,7 +585,7 @@ class GameEngine extends Container {
   }
 
   /**
-   * Use an element as the canvas without booting from the page: it is drawn on, its size taken, and its mouse
+   * Use an element as the canvas without booting from the page: it is drawn on, its size taken, and its pointer
    * events bound as `start` binds them. For running a game where there is no page (a check in Node, with a stand-in
    * element whose `addEventListener` keeps the listeners so the check can call them); `step` and `draw` then drive
    * it.
@@ -648,24 +656,63 @@ class GameEngine extends Container {
       this.element.addEventListener('wheel', (e) => this._wheel(e), { passive: false })
     }
 
-    this.element.addEventListener('mousemove', (e) => this._move(e), false)
-    this.element.addEventListener('mousedown', (e) => {
-      this._setMouseCoords(e)
-      // Which button (MouseEvent.button: 0 left, 2 right), for a screen's click to ask
-      this.mouseButton = e.button || 0
-      // The top visible screen takes the click first (unless it falls through, Screen.covers); the game sees it
-      // only if the screen does not
-      var screen = this.topScreen
-      if (screen && screen.covers(this.mouseX, this.mouseY) && screen.click(this.mouseX, this.mouseY)) return
-      this.emit('mousedown', e)
-    })
-    this.element.addEventListener('mouseup', (e) => {
-      this._setMouseCoords(e)
-      // The top visible screen sees the release (a pressed button acts), then the game
-      var screen = this.topScreen
-      if (screen && screen.mouseUp) screen.mouseUp(this.mouseX, this.mouseY)
-      this.emit('mouseup', e)
-    })
+    // The mouse, a pen or the first finger. Other fingers are not the mouse's.
+    const first = (e: PointerEvent) => e.pointerType !== 'touch' || e.isPrimary
+    this.element.addEventListener('pointermove', (e) => { if (first(e)) this._pointerMove(e) })
+    this.element.addEventListener('pointerdown', (e) => { if (first(e)) this._press(e) })
+    this.element.addEventListener('pointerup', (e) => { if (first(e)) this._release(e) })
+    this.element.addEventListener('pointercancel', (e) => { if (first(e)) this._cancelPress(e) })
+  }
+
+  // With one button of the mouse held, another pressed or released comes as a move that names it
+  _pointerMove (e: PointerEvent): void {
+    if (!(e.button >= 0)) return this._move(e)
+    // MouseEvent.buttons has the middle and right buttons the other way round from MouseEvent.button
+    const bit = [1, 4, 2, 8, 16][e.button]
+    if (e.buttons & bit) this._press(e)
+    else this._release(e)
+  }
+
+  _press (e: PointerEvent): void {
+    // A finger comes down with no move before it
+    if (!this._isMouse(e)) this._move(e)
+    this._setMouseCoords(e)
+    // The release is then seen wherever it is
+    try {
+      this.element.setPointerCapture?.(e.pointerId)
+    } catch {
+      // Not while the pointer is locked: every event is the canvas's then
+    }
+    // Which button (MouseEvent.button: 0 left, 2 right), for a screen's click to ask
+    this.mouseButton = e.button || 0
+    // The top visible screen takes the click first (unless it falls through, Screen.covers); the game sees it
+    // only if the screen does not
+    var screen = this.topScreen
+    if (screen && screen.covers(this.mouseX, this.mouseY) && screen.click(this.mouseX, this.mouseY)) return
+    this.emit('mousedown', e)
+  }
+
+  _release (e: PointerEvent): void {
+    this._setMouseCoords(e)
+    // Sound asked for as a finger came down: the browser allows it only as it lifts
+    if (!this._isMouse(e) && this._unlocking) {
+      this._unlocking = false
+      if (this.audioContext?.state === 'suspended') this.audioContext.resume()
+    }
+    // The top visible screen sees the release (a pressed button acts), then the game
+    var screen = this.topScreen
+    if (screen && screen.mouseUp) screen.mouseUp(this.mouseX, this.mouseY)
+    this.emit('mouseup', e)
+  }
+
+  // The browser took the press for itself: a screen's button does not act. The event's place means nothing.
+  _cancelPress (e: PointerEvent): void {
+    this.topScreen?.letGo()
+    this.emit('mouseup', e)
+  }
+
+  _isMouse (e: PointerEvent): boolean {
+    return !e.pointerType || e.pointerType === 'mouse'
   }
 
   /**
@@ -951,9 +998,9 @@ export interface GameEngineEventMap {
   resumed: CustomEvent<undefined>
   resize: CustomEvent<undefined>
   audiounlocked: CustomEvent<undefined>
-  mousedown: CustomEvent<MouseEvent>
-  mouseup: CustomEvent<MouseEvent>
-  mousemove: CustomEvent<MouseEvent>
+  mousedown: CustomEvent<PointerEvent>
+  mouseup: CustomEvent<PointerEvent>
+  mousemove: CustomEvent<PointerEvent>
   wheel: CustomEvent<WheelEvent>
 }
 
