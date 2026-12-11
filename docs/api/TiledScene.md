@@ -26,9 +26,12 @@ All [Scene](Scene.md) options, plus:
 | `sheet` | none | The tiles. |
 | `asset`, `tileWidth`, `tileHeight` | `32` | Instead of `sheet`, for a plain grid with no description: the image and tile size. |
 | `layers` | `{}` | The map (see below). |
+| `size` | `null` | The map's `[columns, rows]`, for a map with open cells that have no tiles (see `isSolid`). |
 | `perspectiveMode` | `PERSPECTIVE_OVERHEAD` | Flat or depth drawing (see below). |
 
 ## The map
+
+A map from the Tiled editor is read by a [TiledMap](TiledMap.md). To write one in code:
 
 `layers` is a list, or an object keyed by number, of layers. Each layer is a grid of rows, and each cell
 is `null` or a tile placement:
@@ -98,7 +101,7 @@ The placements in a cell, lowest layer first, each `{ layer, tile, overrides }`.
 
 Whether a cell blocks movement. A cell override wins if there is one (see `setSolid`). Otherwise a cell is
 solid if any of its tiles is solid, and a cell with no tiles at all is solid, so the edges of a room hold
-things in.
+things in. For a scene with a `size`, a cell with no tiles is solid only off the map.
 
 ### `setSolid(x, y, solid)` / `clearSolid()`
 

@@ -33,6 +33,8 @@ if (!room.isSolid(x + 1, y)) walk()
  */
 class TiledScene extends Scene {
   declare sheet: Sheet
+  /** The map's columns and rows, or null when only its tiles say (see {@link TiledScene#isSolid}). */
+  declare size: [number, number] | null
   declare _solid: Record<string, boolean>
   declare _layers: TileLayers
   declare _pieces: DepthPieces | null
@@ -41,13 +43,15 @@ class TiledScene extends Scene {
 	* @param options The options for the TiledScene, as well as those of {@link Scene}:
 	* @property sheet The tiles (or `asset` with `tileWidth` and `tileHeight`, for a plain grid)
 	* @property layers The map: layers keyed by number, each a grid of tile placements
+	* @property size The map's `[columns, rows]`, for one with open cells that have no tiles (optional)
 	* @property perspectiveMode `TiledScene.PERSPECTIVE_OVERHEAD` or `TiledScene.PERSPECTIVE_DEPTH`
 	*/
   constructor (options: TiledSceneOptions = {}) {
     super(options)
     this.sheet = options.sheet || new Sheet({ image: options.asset, tileWidth: options.tileWidth || 32, tileHeight: options.tileHeight || 32 })
+    this.size = options.size || null
     this._solid = {}
-    this.layers = options.layers || {}
+    this.layers =options.layers || {}
   }
 
   get tileWidth (): number { return this.sheet.tileWidth }
@@ -106,13 +110,15 @@ class TiledScene extends Scene {
 
   /**
    * Whether a cell blocks movement: a cell override if there is one, otherwise whether any of its tiles is
-   * solid. A cell with no tiles at all is solid, so the edge of the map holds things in.
+   * solid. A cell with no tiles at all is solid, so the edge of the map holds things in; for a scene with a `size`,
+   * only one off the map is.
    */
   isSolid (x: number, y: number): boolean {
     var key = x + ',' + y
     if (key in this._solid) return this._solid[key]
     var tiles = this.tilesAt(x, y)
-    return tiles.length === 0 || tiles.some((t) => this.sheet.info(t.tile, t.overrides || undefined).solid)
+    if (!tiles.length) return !this.size || x < 0 || y < 0 || x >= this.size[0] || y >= this.size[1]
+    return tiles.some((t) => this.sheet.info(t.tile, t.overrides || undefined).solid)
   }
 
   /**
@@ -316,6 +322,7 @@ export interface TiledSceneOptions extends SceneOptions {
   tileWidth?: number
   tileHeight?: number
   layers?: TileLayers
+  size?: [number, number]
 }
 
 export default TiledScene

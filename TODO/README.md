@@ -21,7 +21,6 @@ The engine:
 
 - [ ] `TiledScene` layers that do not change kept as a picture, once a game needs it: two full layers of 32-pixel tiles at
       1920 x 1080 (4,200 tiles) take 5 to 10 ms a frame. The picture must follow changes to the map, scale and density.
-- [ ] Maps read from the Tiled editor's JSON.
 
 The documentation:
 

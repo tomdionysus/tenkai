@@ -63,6 +63,7 @@ Everything below is exported from the package (`import { ... } from 'tenkai'`) u
   across as a parallax layer over a fill.
 - [TiledScene](api/TiledScene.md): a scene drawn from a tile map, flat or in depth with characters among
   the scenery.
+- [TiledMap](api/TiledMap.md): a map from the Tiled editor, read for a TiledScene, with its objects.
 - [Shroud](api/Shroud.md): the fog of war over a TiledScene: unseen cells covered, seen ground edged by its seen
   neighbours.
 - [BufferedScene](api/BufferedScene.md): a back buffer and screen with dissolve and wipe transitions.
@@ -75,6 +76,7 @@ Everything below is exported from the package (`import { ... } from 'tenkai'`) u
 
 - [Sheet](api/Sheet.md): an image divided into tiles, with an anchor, animation clips, and for tilesets,
   what each tile is.
+- [TiledSheet](api/TiledSheet.md): the tilesets of a map from the Tiled editor as one sheet, with its flips.
 - [BitmapFont](api/BitmapFont.md): text from a sheet of glyph cells, recoloured, wrapped, measured and
   clipped, for the fonts of old games.
 - [Entity](api/Entity.md): a sprite showing a tile of a sheet, positioned by its anchor, playing clips, with
