@@ -41,6 +41,7 @@ new MyGame({ targetId: 'game' }).start()
 | `stepRate` | `60` | Game steps per second. |
 | `keys` | none | Key bindings for [`input`](Input.md): `{ action: ['KeyCode', ...] }`. |
 | `pixelated` | `false` | Draw images without smoothing, and ask the page to scale the canvas without smoothing, for pixel art. |
+| `hiDPI` | `false` | Draw at the screen's own density, for sharp text, shapes and large pictures (see [High-density screens](#high-density-screens)). |
 | `fullscreen` | `false` | Size the canvas to the window, and follow window resizes. |
 | `showHUD` | `false` | Draw a debug line with the viewport, zoom, mouse position and limits. |
 | `scale` | `1` | Zoom; 2 draws everything twice the size. |
@@ -61,7 +62,8 @@ new MyGame({ targetId: 'game' }).start()
 | Property | Meaning |
 |----------|---------|
 | `element` | The canvas, after start-up. |
-| `width`, `height` | The visible area in game pixels: the canvas size divided by `scale`. |
+| `width`, `height` | The visible area in game pixels: the canvas's size on the page divided by `scale`. |
+| `pixelRatio` | The canvas's pixels to one of the page's: the screen's density with `hiDPI`, else 1 (readonly). |
 | `mouseX`, `mouseY` | The last mouse position in game coordinates. |
 | `mouseButton` | The button of the last press (the `MouseEvent`'s: 0 left, 1 middle, 2 right), set before a screen's `click` is called, so a screen can answer the right button as its own. |
 | `input` | The keyboard, an [Input](Input.md). |
@@ -137,6 +139,22 @@ Because logic, timers and animation all advance together in steps, they stay in 
 pause together, and behave the same at any frame rate.
 
 Each drawn frame then calls [`beforeDraw(dt)`](#beforedrawdt) with the seconds since the last frame, and draws.
+
+### High-density screens
+
+On a phone, or a laptop with a fine screen, one pixel of the page is two or three of the screen's, and the browser
+enlarges the canvas to match: text and shapes look soft. With `hiDPI: true` the canvas holds the screen's own pixels
+(`devicePixelRatio` to one of the page's) at the same size on the page, and the engine draws through that density.
+The game's coordinates do not change: `width`, `height`, `scale` and the mouse are as without it. The engine follows
+the density as it changes, with the browser's zoom or a window moved to another screen, and sends `resize`.
+
+It is off by default, because there are four or nine times the pixels to fill, and pixel art gains nothing:
+`pixelated` already keeps it sharp. With `block`, a game pixel is a whole number of the canvas's pixels, so the block
+can fit more closely (a `scale` of 1.5 at a density of 2).
+
+A game that draws on the canvas itself, past the engine's `draw`, must count in the canvas's pixels: `element.width`
+is the page's width times `pixelRatio`. With `hiDPI` the engine sets the canvas's size on the page in its style,
+over any the page's style sheet gives it.
 
 ### Pausing
 
@@ -365,7 +383,7 @@ Each is a `CustomEvent` with the engine as `event.target`.
 | `mouseup` | the DOM `MouseEvent` | A mouse button was released on the canvas. |
 | `mousemove` | the DOM `MouseEvent` | The mouse moved over the canvas. |
 | `wheel` | the DOM `WheelEvent` | The wheel turned over the canvas, when `enableScroll` and `enableZoom` are both off (the engine neither pans nor zooms). While the game listens, the page under the canvas does not scroll. |
-| `resize` | | The canvas was resized to the window, in fullscreen mode. |
+| `resize` | | The canvas was resized: to the window, in fullscreen mode, or to another density, with `hiDPI`. |
 | `audiounlocked` | | The player clicked or pressed a key, so sound may play (see `unlockAudio`). |
 
 ```js

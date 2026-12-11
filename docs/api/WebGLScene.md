@@ -22,7 +22,8 @@ All [Scene](Scene.md) options, plus:
 
 | Option | Default | Meaning |
 |--------|---------|---------|
-| `width`, `height` | the game's | The canvas's size in pixels. Without them the scene takes the game's size when first drawn. |
+| `width`, `height` | the game's | The scene's size in pixels, and its canvas's at a density of 1. Without them the scene takes the game's size when first drawn. |
+| `pixelRatio` | the game's | The canvas's pixels to one of the scene's: the screen's density in a game with `hiDPI`, else 1. |
 | `render` | none | `render(gl)`, instead of overriding the method. |
 | `createCanvas` | `document.createElement('canvas')` | Returns a new canvas, for tests. |
 | `contextAttributes` | no antialiasing, alpha | Passed to `getContext('webgl2', ...)`. |
@@ -43,8 +44,9 @@ Draws the frame. Does nothing; override it.
 
 ### `resize(width, height)`
 
-Changes the canvas's size and the viewport, then calls `resized(width, height)`, which a subclass overrides
-to remake buffers of the canvas's size.
+Changes the scene's size, its canvas's (that times `pixelRatio`) and the viewport, then calls
+`resized(width, height)` with the canvas's, which a subclass overrides to remake buffers of that size. It is called
+again when the density changes.
 
 ### `present(page)` / `withdraw(page)`
 

@@ -41,6 +41,8 @@ import type { LoadOptions, Rect, Size } from './types.ts'
  * @property height The height of the viewport in pixels (readonly)
  * @property stepRate Game steps per second (optional, default 60). See [update()]{@link GameEngine#update}.
  * @property pixelated Draw images without smoothing, for pixel art (optional, default false)
+ * @property hiDPI Draw at the screen's own density: the canvas holds `devicePixelRatio` pixels to each of the page's (optional, default false)
+ * @property pixelRatio The canvas's pixels to one of the page's: 1 without `hiDPI` (readonly)
  * @property pauseWhenHidden Pause the game, and suspend the shared audio context, while the page is hidden (optional, default true)
  * @property keys Key bindings for [input]{@link Input#bind} (optional)
  * @property startScreen Before init, show a screen asking the player to click or press a key,
@@ -105,6 +107,9 @@ class GameEngine extends Container {
   declare _lastFrame: number | undefined
   declare _reported: Set<string> | undefined
   declare _loading: LoadProgress
+  declare hiDPI: boolean
+  /** The canvas's pixels to one of the page's: `devicePixelRatio` with the `hiDPI` option, else 1. */
+  declare pixelRatio: number
   declare pauseWhenHidden: boolean
   declare _paused: boolean
   declare _hidden: boolean
@@ -162,6 +167,9 @@ class GameEngine extends Container {
     this._timers = []
 
     this.pixelated = !!options.pixelated
+
+    this.hiDPI = !!options.hiDPI
+    this.pixelRatio = 1
 
     this.pauseWhenHidden = options.pauseWhenHidden ?? true
 
@@ -508,13 +516,22 @@ class GameEngine extends Container {
     if (!win) throw new Error('The target element is not in a window')
     this.window = win
 
+    const width = Number(target.getAttribute('width'))
+    const height = Number(target.getAttribute('height'))
     if (this.fullscreen) {
       this.recomputeFullScreen()
       const fit = Util.debounce(() => { this.recomputeFullScreen() }, 100)
       this.window.addEventListener('resize', () => fit([]))
     } else {
-      this.element.width = Number(target.getAttribute('width'))
-      this.element.height = Number(target.getAttribute('height'))
+      this._sizeCanvas(width, height)
+    }
+    if (this.hiDPI) {
+      this._watchPixelRatio(() => {
+        if (this.fullscreen) return this.recomputeFullScreen()
+        this._sizeCanvas(width, height)
+        this._sizeView()
+        this.emit('resize')
+      })
     }
 
     this.element.classList.add('gamescreen')
@@ -528,10 +545,35 @@ class GameEngine extends Container {
       this._visibilityChanged()
     }
 
-    this.width = this.element.width / this.scale
-    this.height = this.element.height / this.scale
+    this._sizeView()
 
     this._bindMouseWheel()
+  }
+
+  // Size the canvas to so many of the page's pixels, at the screen's density with `hiDPI`
+  _sizeCanvas (width: number, height: number): void {
+    this.pixelRatio = this.hiDPI ? this.window.devicePixelRatio || 1 : 1
+    this.element.width = Math.round(width * this.pixelRatio)
+    this.element.height = Math.round(height * this.pixelRatio)
+    if (!this.hiDPI) return
+    this.element.style.width = width + 'px'
+    this.element.style.height = height + 'px'
+  }
+
+  // The viewport's size from the canvas's
+  _sizeView (): void {
+    this.width = this.element.width / this.pixelRatio / this.scale
+    this.height = this.element.height / this.pixelRatio / this.scale
+  }
+
+  // The density changes with the browser's zoom, or with the window moved to another screen. A query answers for one
+  // density only, so each change asks anew.
+  _watchPixelRatio (changed: () => void): void {
+    const query = this.window.matchMedia('(resolution: ' + (this.window.devicePixelRatio || 1) + 'dppx)')
+    query.addEventListener('change', () => {
+      changed()
+      this._watchPixelRatio(changed)
+    }, { once: true })
   }
 
   /**
@@ -544,8 +586,7 @@ class GameEngine extends Container {
    */
   attach (element: HTMLCanvasElement): this {
     this.element = element
-    this.width = element.width / this.scale
-    this.height = element.height / this.scale
+    this._sizeView()
     this._bindMouseWheel()
     return this
   }
@@ -568,11 +609,11 @@ class GameEngine extends Container {
 	* Recompute the [width]{@link GameEngine.width} and [height]{@link GameEngine.height} from the window's size
 	*/
   recomputeFullScreen (): void {
-    this.element.width = this.window.innerWidth
-    this.element.height = this.window.innerHeight
+    this._sizeCanvas(this.window.innerWidth, this.window.innerHeight)
     if (this.block) return this.fitBlock()
-    this.width = Math.round(this.element.width / this.scale)
-    this.height = Math.round(this.element.height / this.scale)
+    this._sizeView()
+    this.width = Math.round(this.width)
+    this.height = Math.round(this.height)
     this.emit('resize')
   }
 
@@ -581,14 +622,15 @@ class GameEngine extends Container {
    * `maxScale`), the canvas's size in game pixels at that scale (`width`, `height`), and the block centred in it
    * (`x`, `y`: where the game's coordinates, the block's, start in the canvas). Then `resize` is triggered. A game
    * draws its fixed screens in the block's coordinates, and fills the rest of the canvas (`windowRect`) as it likes.
+   * With `hiDPI` a game pixel is a whole number of the canvas's pixels, so the scale may be 1.5 at a density of 2.
    */
   fitBlock (): void {
     var b = this.block
     if (!b) return
     var fit = Math.floor(Math.min(this.element.width / b.width, this.element.height / b.height))
-    this.scale = Math.max(1, this.maxScale ? Math.min(this.maxScale, fit) : fit)
-    this.width = this.element.width / this.scale
-    this.height = this.element.height / this.scale
+    if (this.maxScale) fit = Math.min(Math.floor(this.maxScale * this.pixelRatio), fit)
+    this.scale = Math.max(1, fit) / this.pixelRatio
+    this._sizeView()
     this.x = Math.floor((this.width - b.width) / 2)
     this.y = Math.floor((this.height - b.height) / 2)
     this.emit('resize')
@@ -729,7 +771,7 @@ class GameEngine extends Container {
     context.fillRect(0, 0, this.element.width, this.element.height)
 
     context.save()
-    context.scale(this.scale, this.scale)
+    context.scale(this.scale * this.pixelRatio, this.scale * this.pixelRatio)
     context.translate(this.x, this.y)
     context.globalAlpha = this.globalAlpha
     if (!this._sceneOrderMap) this.sortScenesZ()
@@ -770,8 +812,7 @@ class GameEngine extends Container {
 
       // Update Width/Height
       var ow = this.width; var oh = this.height
-      this.width = this.element.width / this.scale
-      this.height = this.element.height / this.scale
+      this._sizeView()
 
       // Update x and y to centre zoom
       this.x = this.x - (ow - this.width) / 2
@@ -825,7 +866,7 @@ class GameEngine extends Container {
   }
 
   /**
-   * Where a mouse event is in the game's coordinates: from page coordinates to canvas pixels, allowing for where the
+   * Where a mouse event is in the game's coordinates: from page coordinates to the canvas's own, allowing for where the
    * canvas is on the page and any CSS scaling of it, then through `scale` and the viewport offset. The event's own
    * place, for a handler that runs after later events have moved the pointer (`mouseX` is then the latest).
    * @param e
@@ -836,8 +877,8 @@ class GameEngine extends Container {
     var py = e.y
     if (e.clientX !== undefined && e.clientY !== undefined && this.element && this.element.getBoundingClientRect) {
       var rect = this.element.getBoundingClientRect()
-      px = (e.clientX - rect.left) * this.element.width / rect.width
-      py = (e.clientY - rect.top) * this.element.height / rect.height
+      px = (e.clientX - rect.left) * this.element.width / this.pixelRatio / rect.width
+      py = (e.clientY - rect.top) * this.element.height / this.pixelRatio / rect.height
     }
     return { x: (px / this.scale) - this.x, y: (py / this.scale) - this.y }
   }
@@ -850,6 +891,7 @@ class GameEngine extends Container {
 
   _drawHUD (context: CanvasRenderingContext2D): void {
     context.save()
+    context.scale(this.pixelRatio, this.pixelRatio)
     context.font = '14px Arial'
     context.fillStyle = 'white'
     context.fillText(
@@ -943,6 +985,7 @@ export interface GameEngineOptions {
   enableZoom?: boolean
   stepRate?: number
   pixelated?: boolean
+  hiDPI?: boolean
   pauseWhenHidden?: boolean
   keys?: InputOptions['bindings']
   startScreen?: boolean | StartScreenOptions | null

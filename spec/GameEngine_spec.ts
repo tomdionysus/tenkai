@@ -521,7 +521,7 @@ describe('GameEngine', () => {
 
   describe('_drawHUD', () => {
     it('should call context functions correctly', () => {
-      var context = spyObject(['save', 'fillText', 'restore'])
+      var context = spyObject(['save', 'scale', 'fillText', 'restore'])
 
       var x1 = new GameEngine(stub<GameEngineOptions>({
         x: 3,
@@ -1160,6 +1160,75 @@ describe('GameEngine', () => {
     } finally {
       global.window = saved
     }
+  })
+})
+
+describe('GameEngine at the screen\'s density', () => {
+  // A page on a screen of a density, which the specs can change as moving the window to another screen does
+  const booted = (options: GameEngineOptions, density: number) => {
+    const queries: Array<{ media: string, change: () => void }> = []
+    const win = {
+      innerWidth: 701,
+      innerHeight: 450,
+      devicePixelRatio: density,
+      addEventListener () {},
+      matchMedia: (media: string) => ({ addEventListener: (type: string, change: () => void) => { queries.push({ media, change }) } })
+    }
+    const doc = { hidden: false, defaultView: win, addEventListener () {} }
+    const size: Record<string, string> = { width: '300', height: '150' }
+    vi.spyOn(document, 'getElementById').mockReturnValue(stub<HTMLElement>({ ownerDocument: doc, getAttribute: (name: string) => size[name] }))
+    const canvas = { width: 0, height: 0, style: {} as Record<string, string>, classList: { add () {} }, addEventListener () {}, getBoundingClientRect: () => ({ left: 10, top: 20, width: 300, height: 150 }) }
+    vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLCanvasElement>(canvas))
+    const game = new GameEngine(options)
+    vi.spyOn(game, 'emit').mockImplementation(() => {})
+    game.bootElement()
+    return { game, canvas, queries, move: (to: number) => { win.devicePixelRatio = to; queries[queries.length - 1].change() } }
+  }
+
+  it('should leave the canvas at the page\'s density unless asked', () => {
+    const { game, canvas, queries } = booted({}, 2)
+    expect([canvas.width, canvas.height, game.pixelRatio]).toEqual([300, 150, 1])
+    expect(canvas.style).toEqual({})
+    expect(queries).toEqual([])
+  })
+
+  it('should give the canvas the screen\'s pixels, at its size on the page, and keep the game\'s coordinates', () => {
+    const { game, canvas } = booted({ hiDPI: true, scale: 2 }, 2)
+    expect([canvas.width, canvas.height, game.pixelRatio]).toEqual([600, 300, 2])
+    expect(canvas.style).toEqual({ width: '300px', height: '150px' })
+    expect([game.width, game.height]).toEqual([150, 75])
+    expect(game.pointAt({ x: 0, y: 0, clientX: 160, clientY: 95 })).toEqual({ x: 75, y: 37.5 })
+
+    const context = spyObject('context', ['save', 'restore', 'scale', 'translate', 'fillRect'])
+    game.draw(stub<CanvasRenderingContext2D>(context))
+    expect(context.fillRect).toHaveBeenCalledWith(0, 0, 600, 300)
+    expect(context.scale).toHaveBeenCalledWith(4, 4)
+  })
+
+  it('should follow the density each time it changes, and say resize', () => {
+    const { game, canvas, queries, move } = booted({ hiDPI: true }, 1)
+    expect(queries[0].media).toEqual('(resolution: 1dppx)')
+    move(1.5)
+    expect([canvas.width, canvas.height, game.width, game.height]).toEqual([450, 225, 300, 150])
+    expect(game.emit).toHaveBeenCalledWith('resize')
+    move(3)
+    expect([canvas.width, game.width]).toEqual([900, 300])
+    expect(queries.map((q) => q.media)).toEqual(['(resolution: 1dppx)', '(resolution: 1.5dppx)', '(resolution: 3dppx)'])
+  })
+
+  it('should fill the window, and fit a block to whole pixels of the screen', () => {
+    const { game, canvas, move } = booted({ hiDPI: true, fullscreen: true, block: { width: 200, height: 150 }, maxScale: 4 }, 2)
+    expect([canvas.width, canvas.height]).toEqual([1402, 900])
+    expect(canvas.style).toEqual({ width: '701px', height: '450px' })
+    // 6 of the screen's pixels would be 3 of the page's; 7 do not fit in the height
+    expect(game.scale).toEqual(3)
+    move(1)
+    expect([canvas.width, game.scale]).toEqual([701, 3])
+
+    const small = booted({ hiDPI: true, fullscreen: true, block: { width: 260, height: 180 } }, 2)
+    expect(small.game.scale).toEqual(2.5)
+    const capped = booted({ hiDPI: true, fullscreen: true, block: { width: 260, height: 180 }, maxScale: 2 }, 2)
+    expect(capped.game.scale).toEqual(2)
   })
 })
 

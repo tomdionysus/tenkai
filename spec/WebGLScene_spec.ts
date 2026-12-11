@@ -33,7 +33,7 @@ describe('WebGLScene', () => {
     vi.spyOn(scene, 'drawScenes').mockImplementation(() => order.push('scenes'))
     scene.draw(stub<CanvasRenderingContext2D>(context))
     expect(order).toEqual(['render', 'canvas', 'scenes'])
-    expect(context.drawImage).toHaveBeenCalledWith(scene.canvas, 0, 0)
+    expect(context.drawImage).toHaveBeenCalledWith(scene.canvas, 0, 0, 320, 200)
     expect(gl.viewport).toHaveBeenCalledWith(0, 0, 320, 200)
   })
 
@@ -43,6 +43,32 @@ describe('WebGLScene', () => {
     scene.draw(stub<CanvasRenderingContext2D>(new ContextMock2D()))
     expect(scene.canvas.width).toEqual(800)
     expect(scene.canvas.height).toEqual(450)
+  })
+
+  it('should hold the screen\'s density of pixels in a game drawn at it, at the same size in the scene', () => {
+    var game = { isGameEngine: true, width: 800, height: 450, pixelRatio: 2, parent: null }
+    var gl = fakeGL()
+    var scene = new WebGLScene({ createCanvas: fakeCanvas(gl) })
+    scene.parent = stub<GameEngine>(game)
+    vi.spyOn(scene, 'resized').mockImplementation(() => {})
+    var context = new ContextMock2D()
+    scene.draw(stub<CanvasRenderingContext2D>(context))
+    expect([scene.width, scene.height]).toEqual([800, 450])
+    expect([scene.canvas.width, scene.canvas.height]).toEqual([1600, 900])
+    expect(gl.viewport).toHaveBeenLastCalledWith(0, 0, 1600, 900)
+    expect(context.drawImage).toHaveBeenLastCalledWith(scene.canvas, 0, 0, 800, 450)
+
+    // Moved to another screen
+    game.pixelRatio = 1
+    scene.draw(stub<CanvasRenderingContext2D>(context))
+    scene.draw(stub<CanvasRenderingContext2D>(context))
+    expect(scene.canvas.width).toEqual(800)
+    expect(vi.mocked(scene.resized).mock.calls).toEqual([[1600, 900], [800, 450]])
+
+    // Presented, it is the game canvas's size
+    game.pixelRatio = 2
+    scene.present(stub<HTMLCanvasElement>({ ...fakePage(), width: 1600, height: 900 }))
+    expect([scene.canvas.width, scene.width]).toEqual([1600, 800])
   })
 
   it('should call resized when its size changes', () => {

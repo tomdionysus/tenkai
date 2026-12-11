@@ -9,7 +9,8 @@ import type { SceneOptions } from './Scene.ts'
  *
  * Override `render(gl)` in a subclass, or pass it as an option. The canvas is the scene's size (by default the
  * game's), drawn at the scene's scale; `resize` changes it. Without WebGL (a page without it, or a test), the
- * context is null and nothing is drawn.
+ * context is null and nothing is drawn. In a game with the `hiDPI` option the canvas holds the screen's density of
+ * pixels (`pixelRatio`), so its `width` and `height` are the scene's times that.
  *
  * @example
 class View extends WebGLScene {
@@ -31,13 +32,17 @@ class WebGLScene extends Scene {
   /** The WebGL 2 context, or null where there is none. */
   declare gl: WebGL2RenderingContext | null
   declare _sized: boolean
+  declare _pixelRatio: number | undefined
+  /** The density the canvas was last sized for. */
+  declare _density: number
   /** Where `present` last put the canvas on the page, as left, top, width and height. */
   declare _place?: string
 
   /**
    * @param options All {@link Scene} options, and:
-   * @param options.width The canvas's width in pixels (default: the game's `width` when drawn, else 640)
-   * @param options.height The canvas's height in pixels (default: the game's `height` when drawn, else 400)
+   * @param options.pixelRatio The canvas's pixels to one of the scene's (default: the game's `pixelRatio`)
+   * @param options.width The scene's width in pixels (default: the game's `width` when drawn, else 640)
+   * @param options.height The scene's height in pixels (default: the game's `height` when drawn, else 400)
    * @param options.render `render(gl)`, called each frame before the canvas is drawn (optional)
    * @param options.createCanvas Returns a new canvas (default `document.createElement('canvas')`)
    * @param options.contextAttributes For `getContext('webgl2', ...)` (default: no antialiasing, no depth
@@ -62,28 +67,36 @@ class WebGLScene extends Scene {
       this.gl = null
     }
     this._sized = false
+    this._pixelRatio = options.pixelRatio
+    this._density = 1
   }
 
+  /** The canvas's pixels to one of the scene's: the option, else the game's, else 1. */
+  get pixelRatio (): number { return this._pixelRatio || this.game?.pixelRatio || 1 }
+
   /**
-   * Change the canvas's size. A scene made without a size takes the game's when first drawn, and follows the
+   * Change the scene's size, and the canvas's to that times `pixelRatio`. A scene made without a size takes the game's when first drawn, and follows the
    * game's `resize` event if told to (`followGame`).
    * @param width
    * @param height
    */
   resize (width: number, height: number): void {
-    if (this.canvas.width === width && this.canvas.height === height && this._sized) return
+    this._density = this.pixelRatio
+    const across = Math.round(width * this._density)
+    const down = Math.round(height * this._density)
     this.width = width
     this.height = height
-    this.canvas.width = width
-    this.canvas.height = height
+    if (this.canvas.width === across && this.canvas.height === down && this._sized) return
+    this.canvas.width = across
+    this.canvas.height = down
     this._sized = true
-    if (this.gl) this.gl.viewport(0, 0, width, height)
-    this.resized(width, height)
+    if (this.gl) this.gl.viewport(0, 0, across, down)
+    this.resized(across, down)
   }
 
   /**
    * Called after the canvas changes size, for a subclass that keeps buffers of the canvas's size. Does nothing.
-   * @param width
+   * @param width The canvas's, in its own pixels
    * @param height
    */
   resized (width: number, height: number): void {}
@@ -99,11 +112,11 @@ class WebGLScene extends Scene {
     if (!this._sized) {
       var game = this.game
       this.resize(this.width || (game && game.width) || this.canvas.width, this.height || (game && game.height) || this.canvas.height)
-    }
+    } else if (this._density !== this.pixelRatio) this.resize(this.width, this.height)
     if (this.gl) {
       this.render(this.gl)
       if (this.pixelated !== undefined && context.imageSmoothingEnabled !== undefined) context.imageSmoothingEnabled = !this.pixelated
-      context.drawImage(this.canvas, 0, 0)
+      context.drawImage(this.canvas, 0, 0, this.width, this.height)
     }
     super.drawContent(context)
   }
@@ -118,7 +131,7 @@ class WebGLScene extends Scene {
    */
   present (page: HTMLCanvasElement): void {
     if (!this.gl) return
-    this.resize(page.width, page.height)
+    this.resize(page.width / this.pixelRatio, page.height / this.pixelRatio)
     var style = this.canvas.style
     if (this.canvas.parentNode !== page.parentNode) {
       style.position = 'fixed'
@@ -175,6 +188,7 @@ class WebGLScene extends Scene {
 export interface WebGLSceneOptions extends SceneOptions {
   width?: number
   height?: number
+  pixelRatio?: number
   render?: (gl: WebGL2RenderingContext) => void
   createCanvas?: () => HTMLCanvasElement
   contextAttributes?: WebGLContextAttributes

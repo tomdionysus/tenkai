@@ -19,7 +19,6 @@ The public API:
 
 The engine:
 
-- [ ] HiDPI: the canvas's backing store sized by `devicePixelRatio`.
 - [ ] `TiledScene`: only the tiles in view drawn; layers that do not change drawn once.
 - [ ] Wheel panning and zooming off unless asked for; the scale's scroll limits put right.
 - [ ] `GameEngine` on pointer events, so that touch and pen work (`Pointer` has them for an element of its own).

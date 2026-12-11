@@ -6,6 +6,8 @@
 
 - The engine's `loading` event, with `{ loaded, total }`, as the assets and audio load.
 - `GameEngine.pause()` and `resume()`, `paused`, and the events `paused` and `resumed`. `Input.forgetPresses()`.
+- `GameEngine`'s `hiDPI` option: the canvas at the screen's own density, with the game's coordinates unchanged, and
+  `pixelRatio`. `WebGLScene` follows it.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
 
 ### Changed
