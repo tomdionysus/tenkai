@@ -252,3 +252,5 @@ shows the library's specs running in a browser tab.
 mouse, keys and touch, the start screen and sound. They need Google Chrome installed, which Vitest's browser mode drives
 out of sight through Playwright, and run twice, on an ordinary screen and on one of twice the density. `npm test` leaves
 them out, and needs no browser.
+
+GitHub runs all of it, on Linux, for every push to `main` and every pull request (`.github/workflows/ci.yml`).

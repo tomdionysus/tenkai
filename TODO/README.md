@@ -8,7 +8,6 @@ learned).
 
 Tooling:
 
-- [ ] GitHub Actions: install, type check, the specs, those in a browser too; dependency updates.
 - [ ] npm: the version there is 0.1.2, from before all of this.
 
 The engine:
