@@ -2,7 +2,7 @@ import Scene from './Scene.ts'
 import type { SceneOptions } from './Scene.ts'
 import Sheet from './Sheet.ts'
 import type { TileInfo } from './Sheet.ts'
-import type { Tile } from './types.ts'
+import type { Rectangle, Tile } from './types.ts'
 
 /**
  * TiledScene draws a map built from the tiles of a {@link Sheet}, in layers, with entities among them.
@@ -154,15 +154,15 @@ class TiledScene extends Scene {
     var layer = this._layers[z]
     if (layer) {
       // Only the cells that can be seen
-      var b = this.visibleBounds(context)
+      var b = this._tileBounds(context)
       var w = this.tileWidth
       var h = this.tileHeight
-      var y0 = b ? Math.max(0, Math.floor(b[1] / h)) : 0
+      var y0 = b ? Math.max(0, Math.floor(b[1] / h) + 1) : 0
       var y1 = b ? Math.min(layer.length, Math.ceil(b[3] / h)) : layer.length
       for (var y = y0; y < y1; y++) {
         var row = layer[y]
         if (!row) continue
-        var x0 = b ? Math.max(0, Math.floor(b[0] / w)) : 0
+        var x0 = b ? Math.max(0, Math.floor(b[0] / w) + 1) : 0
         var x1 = b ? Math.min(row.length, Math.ceil(b[2] / w)) : row.length
         for (var x = x0; x < x1; x++) {
           const placed = row[x]
@@ -173,10 +173,24 @@ class TiledScene extends Scene {
     this.drawScenes(context, z)
   }
 
+  // Where a tile's top-left is if any of it can be seen, between these and not on them: the part in view, grown by how
+  // far the tiles reach. Null when the context cannot tell.
+  _tileBounds (context: CanvasRenderingContext2D): Rectangle | null {
+    const b = this.visibleBounds(context)
+    if (!b) return null
+    const [left, top, right, bottom] = this.sheet.reach
+    return [b[0] - right, b[1] - bottom, b[2] - left, b[3] - top]
+  }
+
   // Depth drawing: the ground, then upright tiles merged with the entities in depth order
   _drawDepth (context: CanvasRenderingContext2D): void {
     var pieces = this._depthPieces()
-    for (var g of pieces.ground) this.sheet.draw(context, g.tile, g.x, g.y)
+    const b = this._tileBounds(context)
+    const draw = (piece: DepthPiece) => {
+      if (b && (piece.x <= b[0] || piece.y <= b[1] || piece.x >= b[2] || piece.y >= b[3])) return
+      this.sheet.draw(context, piece.tile, piece.x, piece.y)
+    }
+    for (var g of pieces.ground) draw(g)
 
     var entities = this.sortedEntities()
     var upright = pieces.upright
@@ -187,7 +201,7 @@ class TiledScene extends Scene {
       var e = entities[j]
       // A tile goes first unless the entity stands nearer the back, or at the same line but lower
       if (p && (!e || p.base < e.y || (p.base === e.y && p.elevation <= (e.elevation || 0)))) {
-        this.sheet.draw(context, p.tile, p.x, p.y)
+        draw(p)
         i++
       } else {
         e.draw(context)

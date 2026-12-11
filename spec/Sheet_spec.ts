@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import Sheet from '../lib/Sheet.ts'
+import type { PackedFrame } from '../lib/Sheet.ts'
 import ContextMock2D from './mocks/ContextMock2D.ts'
 import { stub } from './helpers/spies.ts'
 
@@ -82,5 +83,13 @@ describe('Sheet packed frames', () => {
     sheet.draw(stub<CanvasRenderingContext2D>({ drawImage (...a: unknown[]) { calls.push(a) } }), [1, 0], 0, 0)
     expect(calls).toEqual([[image, 0, 0, 10, 20, 102, 203, 10, 20], [image, 10, 0, 30, 8, 0, 0, 30, 8]])
     expect(sheet.clip('go')!.frames).toEqual([[1, 0], [0, 0]])
+  })
+})
+
+describe('Sheet reach', () => {
+  it('should be the tile, or as far as the packed frames go outside it', () => {
+    expect(new Sheet({ tileWidth: 16, tileHeight: 8 }).reach).toEqual([0, 0, 16, 8])
+    const frames: PackedFrame[] = [[0, 0, 10, 30, 0, -20], [10, 0, 14, 4, -3, 0], [24, 0, 2, 2]]
+    expect(new Sheet({ tileWidth: 10, tileHeight: 10, frames }).reach).toEqual([-3, -20, 11, 10])
   })
 })

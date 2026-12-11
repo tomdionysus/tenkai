@@ -82,6 +82,11 @@ A clip by name. Given a clip object, returns it unchanged.
 
 The tile's source rectangle in the image, `[x, y, width, height]`.
 
+### `reach`
+
+How far the sheet's tiles are drawn from their top-left, `[left, top, right, bottom]`: a tile's size, or more where
+packed `frames` go outside it. A scene uses it to skip what is out of view.
+
 ### `draw(context, tile, x, y)`
 
 Draws a tile with its top-left at `(x, y)`.

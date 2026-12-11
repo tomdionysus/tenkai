@@ -9,6 +9,7 @@
 - `GameEngine`'s `hiDPI` option: the canvas at the screen's own density, with the game's coordinates unchanged, and
   `pixelRatio`. `WebGLScene` follows it.
 - Touch and pen: the first finger or a pen plays as the mouse does, in `GameEngine` and `StartScreen`.
+- `Sheet.reach`: how far a sheet's tiles are drawn from their place.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
 
 ### Changed
@@ -20,6 +21,8 @@
 - `GameEngine` listens to pointer events. `mousedown`, `mouseup` and `mousemove` carry a `PointerEvent`; a press is
   followed off the canvas until its release; a finger on the canvas does not scroll the page. A check that calls a
   `HeadlessCanvas`'s listeners calls `pointerdown`, `pointerup` and `pointermove`.
+- `TiledScene` draws only the tiles in view in depth too, and no longer drops a packed frame that reaches into view from
+  a cell outside it.
 - A failed `start()` rejects its promise and is no longer logged by the engine.
 
 ### Removed

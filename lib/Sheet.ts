@@ -24,7 +24,7 @@ const cat = new Sheet({
 })
  */
 import { pictureOf } from './types.ts'
-import type { Picture, PictureSource } from './types.ts'
+import type { Picture, PictureSource, Rectangle } from './types.ts'
 
 class Sheet {
   declare image: PictureSource | null | undefined
@@ -120,6 +120,22 @@ class Sheet {
   /** The number of columns and rows in the image (the frames and 1, for packed frames). */
   get columns (): number { return this.frames ? this.frames.length : Math.floor(((this.element?.width ?? 0) - this.offsetX + this.spacing) / (this.tileWidth + this.spacing)) }
   get rows (): number { return this.frames ? 1 : Math.floor(((this.element?.height ?? 0) - this.offsetY + this.spacing) / (this.tileHeight + this.spacing)) }
+
+  /**
+   * How far the sheet's tiles are drawn from their top-left, as [left, top, right, bottom]: a tile's own size, or
+   * more where packed frames go outside it (a tall tree on a small cell). What is farther than this out of view need
+   * not be drawn.
+   */
+  get reach (): Rectangle {
+    const out: Rectangle = [0, 0, this.tileWidth, this.tileHeight]
+    for (const [, , w, h, x = 0, y = 0] of this.frames || []) {
+      out[0] = Math.min(out[0], x)
+      out[1] = Math.min(out[1], y)
+      out[2] = Math.max(out[2], x + w)
+      out[3] = Math.max(out[3], y + h)
+    }
+    return out
+  }
 
   /**
    * Draw a tile with its top-left at (x, y) (a packed frame at its offset from there).

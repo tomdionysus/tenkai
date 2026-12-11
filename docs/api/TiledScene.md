@@ -124,6 +124,10 @@ Call after changing the map in place by other means.
 
 ## Performance
 
-Drawn flat (`PERSPECTIVE_OVERHEAD`), only the cells that can be seen are drawn, worked out from the canvas
-and the transform in effect ([`Scene.visibleBounds`](Scene.md)), so large maps cost little. In depth mode
-every piece is drawn every frame; keep those maps modest, or split large worlds into several scenes.
+Only the tiles that can be seen are drawn, worked out from the canvas, the transform in effect
+([`Scene.visibleBounds`](Scene.md)) and how far the sheet's tiles reach ([`Sheet.reach`](Sheet.md)), so large maps
+cost little. In depth mode every piece of the map is still looked at each frame, and all are sorted again when the map
+changes.
+
+The tiles in view are drawn anew each frame, not kept as a picture: the map may change at any time, and they stay sharp
+at any scale.

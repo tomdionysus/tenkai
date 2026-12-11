@@ -239,7 +239,7 @@ describe('TiledScene', () => {
 
 describe('TiledScene culling', () => {
   it('should draw only the cells that can be seen', () => {
-    var sheet = { tileWidth: 10, tileHeight: 10, draw: vi.fn(), info: () => ({}) }
+    var sheet = { tileWidth: 10, tileHeight: 10, reach: [0, 0, 10, 10], draw: vi.fn(), info: () => ({}) }
     var row: TilePlacement[] = []
     for (var i = 0; i < 100; i++) row.push([0, 0])
     var layers = [[row, row, row, row, row]]
@@ -251,5 +251,35 @@ describe('TiledScene culling', () => {
     // Columns 50 to 52, rows 0 and 1
     expect(sheet.draw.mock.calls.length).toEqual(6)
     expect(sheet.draw).toHaveBeenCalledWith(context, [0, 0], 500, 0)
+  })
+
+  // A 30 x 20 view of a map of 10 x 10 cells, scrolled to (x, y); where the tiles were drawn
+  const seen = (sheet: Sheet, perspectiveMode: number, x: number, y: number, tile: TilePlacement = [0, 0]) => {
+    const row = new Array<TilePlacement>(100).fill(tile)
+    const scene = new TiledScene({ sheet, perspectiveMode, layers: [new Array<TilePlacement[]>(100).fill(row)] })
+    const context: Record<string, unknown> = spyObject('context', ['save', 'restore', 'translate', 'scale', 'rotate'])
+    context.canvas = { width: 30, height: 20 }
+    context.getTransform = () => ({ a: 1, b: 0, c: 0, d: 1, e: -x, f: -y })
+    const draw = vi.spyOn(sheet, 'draw').mockImplementation(() => {})
+    scene.draw(stub<CanvasRenderingContext2D>(context))
+    return draw.mock.calls.map((c) => c[2] + ',' + c[3])
+  }
+
+  it('should draw only the pieces that can be seen in depth, flat and upright', () => {
+    const sheet = () => new Sheet({ tileWidth: 10, tileHeight: 10, tiles: { '1,0': { elevation: 5 } } })
+    const cells = ['500,200', '510,200', '520,200', '500,210', '510,210', '520,210']
+    expect(seen(sheet(), TiledScene.PERSPECTIVE_DEPTH, 500, 200)).toEqual(cells)
+    expect(seen(sheet(), TiledScene.PERSPECTIVE_DEPTH, 500, 200, [1, 0])).toEqual(cells)
+    // Part of a cell at each side
+    expect(seen(sheet(), TiledScene.PERSPECTIVE_DEPTH, 505, 200)).toHaveLength(8)
+  })
+
+  it('should draw a tile that reaches into view from a cell that is out of it', () => {
+    // 10 x 30, standing on its cell: it begins two rows above
+    const tree = () => new Sheet({ tileWidth: 10, tileHeight: 10, frames: [[0, 0, 10, 30, 0, -20]] })
+    for (const mode of [TiledScene.PERSPECTIVE_OVERHEAD, TiledScene.PERSPECTIVE_DEPTH]) {
+      const rows = new Set(seen(tree(), mode, 500, 200).map((at) => at.split(',')[1]))
+      expect(Array.from(rows)).toEqual(['200', '210', '220', '230'])
+    }
   })
 })
