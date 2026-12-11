@@ -13,10 +13,6 @@ Tooling:
 - [ ] Specs of the canvas and the DOM in a real browser (Vitest's browser mode), beside the mocked ones.
 - [ ] npm: the version there is 0.1.2, from before all of this.
 
-The public API:
-
-- [ ] Images decoded off the main thread (`createImageBitmap` or `img.decode()`).
-
 The engine:
 
 - [ ] `TiledScene` layers that do not change kept as a picture, once a game needs it: two full layers of 32-pixel tiles at

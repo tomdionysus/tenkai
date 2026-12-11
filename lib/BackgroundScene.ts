@@ -1,6 +1,7 @@
 import Scene from './Scene.ts'
 import type { SceneOptions } from './Scene.ts'
-import type { Picture } from './types.ts'
+import { pictureOf } from './types.ts'
+import type { Picture, PictureSource } from './types.ts'
 
 /**
  * BackgroundScene is the base class for static backgrounds.
@@ -52,8 +53,13 @@ class BackgroundScene extends Scene {
 
     this.width = options.width
     this.height = options.height
-    if (typeof (this.width) === 'undefined' && this.asset) this.width = (this.asset as AssetLike).element.width
-    if (typeof (this.height) === 'undefined' && this.asset) this.height = (this.asset as AssetLike).element.height
+    if (typeof (this.width) === 'undefined' && this.asset) this.width = this.picture.width
+    if (typeof (this.height) === 'undefined' && this.asset) this.height = this.picture.height
+  }
+
+  /** The picture of its asset. */
+  get picture (): Picture {
+    return pictureOf(this.asset as PictureSource)!
   }
 
   /**
@@ -62,7 +68,7 @@ class BackgroundScene extends Scene {
 	*/
   drawContent (context: CanvasRenderingContext2D): void {
     if (this.repeatX) this.drawStrip(context)
-    else context.drawImage((this.asset as AssetLike).element, this.offsetX, this.offsetY, this.width!, this.height!, 0, 0, this.width!, this.height!)
+    else context.drawImage(this.picture, this.offsetX, this.offsetY, this.width!, this.height!, 0, 0, this.width!, this.height!)
     super.drawContent(context)
   }
 
@@ -84,13 +90,10 @@ class BackgroundScene extends Scene {
     var w = this.width!
     var start = -(((Math.round(this.offsetX) % w) + w) % w)
     for (var x = start; x < span; x += w) {
-      context.drawImage((this.asset as AssetLike).element, this.sourceX, this.sourceY, w, h, x, 0, w, h)
+      context.drawImage(this.picture, this.sourceX, this.sourceY, w, h, x, 0, w, h)
     }
   }
 }
-
-/** What a background's `asset` is: something holding a loaded picture in its `element` (an {@link Asset}). */
-type AssetLike = { element: Picture }
 
 /** The options of a {@link BackgroundScene}. */
 export interface BackgroundSceneOptions extends SceneOptions {

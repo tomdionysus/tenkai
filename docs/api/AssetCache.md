@@ -51,4 +51,6 @@ already there, and to fall back to `ready` when it is not.
 ## Notes
 
 - Loading uses the image's `onload` event, not `decode()`, which a background tab may put off.
+- The elements are not decoded ahead, as an [Asset](Asset.md) is, so a large one can hold up the frame that first
+  draws it: the cache may hold hundreds, and decoded they would take too much memory.
 - Nothing is ever removed from the cache.

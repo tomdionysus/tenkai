@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import Asset from '../lib/Asset.ts'
+import { pictureOf } from '../lib/types.ts'
 import { stub } from './helpers/spies.ts'
 
 // The image element the spec hands the asset: a plain object the asset sets the handlers and source of
@@ -18,6 +19,58 @@ describe('Asset', () => {
   })
 
   describe('load', () => {
+    var bitmap = { close: vi.fn() }
+    var decode = vi.fn()
+    beforeEach(() => {
+      bitmap.close.mockReset()
+      decode.mockReset().mockResolvedValue(bitmap)
+      vi.stubGlobal('createImageBitmap', decode)
+    })
+
+    // An asset whose image has come, being decoded
+    var fetched = (options?: { signal: AbortSignal }) => {
+      var ele = stub<FakeImage>({ })
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
+      var asset = new Asset({ src: 'SOURCE' })
+      var loading = asset.load(options)
+      ele.onload({})
+      return { ele, asset, loading }
+    }
+
+    it('should have the image decoded, and give that to be drawn', async () => {
+      var { ele, asset, loading } = fetched()
+      await loading
+      expect(decode).toHaveBeenCalledWith(ele)
+      expect(asset.element).toBe(ele)
+      expect(asset.bitmap).toBe(bitmap)
+      expect(pictureOf(asset)).toBe(bitmap)
+    })
+
+    it('should leave the element to be drawn when it cannot be decoded ahead', async () => {
+      decode.mockRejectedValue(new Error('no size'))
+      var { ele, asset, loading } = fetched()
+      expect(await loading).toBe(asset)
+      expect(asset.bitmap).toBeUndefined()
+      expect(pictureOf(asset)).toBe(ele)
+    })
+
+    it('should reject when the signal aborts during the decoding, and keep nothing', async () => {
+      var control = new AbortController()
+      decode.mockImplementation(async () => { control.abort(new Error('changed my mind')); return bitmap })
+      var { asset, loading } = fetched({ signal: control.signal })
+      await expect(loading).rejects.toThrow('changed my mind')
+      expect(bitmap.close).toHaveBeenCalled()
+      expect(asset.bitmap).toBeUndefined()
+    })
+
+    it('should free the last bitmap when loaded again', async () => {
+      var { asset, loading } = fetched()
+      await loading
+      asset.load()
+      expect(bitmap.close).toHaveBeenCalled()
+      expect(asset.bitmap).toBeUndefined()
+    })
+
     it('should call createElement', () => {
       var ele = stub<FakeImage>({ })
 

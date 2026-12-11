@@ -69,7 +69,7 @@ class Sheet {
     for (const [name, def] of Object.entries(options.clips || {})) this.addClip(name, def)
   }
 
-  /** The image element (resolving an Asset). */
+  /** The picture drawn from (resolving an Asset). */
   get element (): Picture | null {
     return pictureOf(this.image)
   }

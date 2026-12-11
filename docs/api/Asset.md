@@ -2,7 +2,8 @@
 
 `lib/Asset.ts`
 
-An image: a sprite sheet, tile sheet or background. It wraps an HTML `<img>` element.
+An image: a sprite sheet, tile sheet or background. It wraps an HTML `<img>` element, and
+the same image decoded.
 
 Normally you do not create assets yourself. Declare them on the engine, and look them up by name once the
 game has started:
@@ -24,7 +25,7 @@ error naming the file.
 import { Asset } from 'tenkai'
 
 const tiles = await new Asset({ name: 'tiles', src: 'assets/tiles.png' }).load()
-// tiles.element is the loaded <img>
+context.drawImage(tiles.bitmap || tiles.element, 0, 0)
 ```
 
 ## Constructor options
@@ -40,14 +41,26 @@ const tiles = await new Asset({ name: 'tiles', src: 'assets/tiles.png' }).load()
 |----------|---------|
 | `name`, `src` | As given. |
 | `element` | The `<img>` element, created by `load()`. |
+| `bitmap` | The image decoded, an `ImageBitmap`, made by `load()`. Undefined if none could be made, as of an SVG with no size. |
+
+## Decoding
+
+A browser decodes an `<img>` only when it is first drawn, and a large one can hold up that frame by several frames' time.
+So `load()` also makes an `ImageBitmap`, which puts the decoding in the loading, and `Sheet`, `BitmapFont`,
+`PictureAtlas` and `BackgroundScene` draw that. Code of your own that draws an asset should do the same, as above.
+
+- It takes memory for as long as the asset is kept: 4 bytes a pixel, so 16 MB for 2048 x 2048.
+- Loading takes somewhat longer, as the decoding is now part of it.
+- For WebGL use `element`: the settings that flip a texture or multiply its alpha do not apply to an `ImageBitmap`.
 
 ## Methods
 
 ### `load({ signal })`
 
-Creates the image element and loads it. Returns a promise of the asset, rejected with
+Creates the image element, loads it and decodes it. Returns a promise of the asset, rejected with
 `'Asset failed to load: <src>'` if it fails. `signal`, an `AbortSignal` (optional), cancels the loading when it
 aborts: the promise is then rejected with the signal's reason.
+Loading again frees the last `bitmap`.
 
 ## See also
 

@@ -37,16 +37,16 @@ export interface LoadOptions {
 /** A picture that can be drawn with `drawImage` and has a size in pixels. */
 export type Picture = HTMLImageElement | HTMLCanvasElement | OffscreenCanvas | ImageBitmap
 
-/** A picture, or something holding one in its `element` (an {@link Asset}). */
-export type PictureSource = Picture | { element?: Picture | null }
+/** A picture, or something holding one in its `element`, and perhaps the same one decoded in `bitmap` (an {@link Asset}). */
+export type PictureSource = Picture | { element?: Picture | null, bitmap?: ImageBitmap | null }
 
 /** Whether a picture source is a picture itself, not a holder of one. */
 export function isPicture (source: PictureSource): source is Picture {
   return typeof (source as Partial<Size>).width === 'number'
 }
 
-/** The picture a source is, or holds; null if it holds none yet. */
+/** The picture to draw of a source: itself, or the one it holds, decoded if it has that; null if it holds none yet. */
 export function pictureOf (source: PictureSource | null | undefined): Picture | null {
   if (!source) return null
-  return isPicture(source) ? source : source.element || null
+  return isPicture(source) ? source : source.bitmap || source.element || null
 }

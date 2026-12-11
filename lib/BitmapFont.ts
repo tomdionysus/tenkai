@@ -1,3 +1,4 @@
+import { pictureOf } from './types.ts'
 import type { Picture, PictureSource, Rect } from './types.ts'
 
 /** The options of a {@link BitmapFont}. */
@@ -138,9 +139,9 @@ class BitmapFont {
     this._tinted = {}
   }
 
-  /** The image element (resolving an Asset). */
-  get element (): Picture | null | undefined {
-    return this.image && 'element' in this.image && this.image.element ? this.image.element : (this.image as Picture | null | undefined)
+  /** The picture drawn from (resolving an Asset). */
+  get element (): Picture | null {
+    return pictureOf(this.image)
   }
 
   get columns (): number {

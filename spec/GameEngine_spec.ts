@@ -22,6 +22,9 @@ const noTimer = undefined as unknown as ReturnType<typeof setTimeout>
 type FakeWheel = Record<'preventDefault' | 'stopPropagation', Stub> & { deltaX?: number, deltaY?: number, shiftKey?: boolean }
 
 describe('GameEngine', () => {
+  // The assets' decoding, which jsdom does not have
+  beforeEach(() => { vi.stubGlobal('createImageBitmap', async () => ({ close () {} })) })
+
   it('should allow New', () => {
     var x1 = new GameEngine()
     var x2 = new GameEngine()

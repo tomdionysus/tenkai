@@ -23,6 +23,9 @@
 
 ### Changed
 
+- `Asset.load` also decodes the image, into `Asset.bitmap`, and `Sheet`, `BitmapFont`, `PictureAtlas` and
+  `BackgroundScene` draw that, so a large image no longer holds up the frame that first draws it. Their `element` may
+  therefore be an `ImageBitmap`; the asset's own is still the `<img>`.
 - Loading is by promises: `GameEngine.start`, `loadAssets`, `loadAudio` and `showStartScreen`, `Asset.load` and
   `Audio.load` return one and take no callback. `init` takes none either: it returns, or is `async`.
 - The game is paused, and the shared `audioContext` suspended, while the page is hidden; `pauseWhenHidden: false`

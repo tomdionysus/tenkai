@@ -54,7 +54,7 @@ Tile `[c, r]` is the rectangle at
 
 | Property | Meaning |
 |----------|---------|
-| `element` | The image element. |
+| `element` | The picture drawn from: an Asset's decoded image, if it has one. |
 | `tileWidth`, `tileHeight`, `anchor` | As given. |
 | `columns`, `rows` | How many tiles fit across and down the image (with `frames`, how many frames, and 1). |
 | `clips`, `tiles`, `objects` | As given; clips are normalised by `addClip`. |
