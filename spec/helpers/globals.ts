@@ -14,6 +14,8 @@ Object.assign(globalThis, { document: {
   getElementById: () => {
     return {
       ownerDocument: {
+        addEventListener: () => {},
+        hidden: false,
         parentWindow: global.window
       },
       getAttribute: () => {},

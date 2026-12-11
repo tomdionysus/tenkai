@@ -19,7 +19,6 @@ The public API:
 
 The engine:
 
-- [ ] `pause()` and `resume()`, and a pause when the page is hidden.
 - [ ] HiDPI: the canvas's backing store sized by `devicePixelRatio`.
 - [ ] `TiledScene`: only the tiles in view drawn; layers that do not change drawn once.
 - [ ] Wheel panning and zooming off unless asked for; the scale's scroll limits put right.

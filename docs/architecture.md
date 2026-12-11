@@ -85,7 +85,8 @@ reports it once for each different message (`reportError`, the `onError` option,
 frame runs as usual.
 
 Logic, timers and animation therefore advance together. They stay in step at any frame rate, pause
-together when the game is not running, and can be driven step by step in tests with `game.step()`.
+together with `game.pause()` or while the page is hidden, and can be driven step by step in tests with
+`game.step()`. A paused game is still drawn, and its top screen still takes clicks and keys.
 
 Some things follow other clocks:
 

@@ -18,7 +18,7 @@ import type { LoadOptions, Rect, Size } from './types.ts'
  * You should extend GameEngine to implement your own game.
  *
  * Its events, each a `CustomEvent` (see {@link Container}): `loading` as the assets and audio load, with
- * `{ loaded, total }` in `detail`; `running` when started; `resize` when the canvas
+ * `{ loaded, total }` in `detail`; `running` when started; `paused` and `resumed`; `resize` when the canvas
  * changes size; `mousedown`, `mouseup` and `mousemove` with the DOM `MouseEvent` in `detail` (after the top screen
  * has seen it); `wheel` with the DOM `WheelEvent` when the engine neither pans nor zooms; `audiounlocked` when
  * the player has started the game.
@@ -41,6 +41,7 @@ import type { LoadOptions, Rect, Size } from './types.ts'
  * @property height The height of the viewport in pixels (readonly)
  * @property stepRate Game steps per second (optional, default 60). See [update()]{@link GameEngine#update}.
  * @property pixelated Draw images without smoothing, for pixel art (optional, default false)
+ * @property pauseWhenHidden Pause the game, and suspend the shared audio context, while the page is hidden (optional, default true)
  * @property keys Key bindings for [input]{@link Input#bind} (optional)
  * @property startScreen Before init, show a screen asking the player to click or press a key,
  * which browsers require before a page may play sound: `true`, or `{ title, subtitle, prompt, background, color,
@@ -104,6 +105,10 @@ class GameEngine extends Container {
   declare _lastFrame: number | undefined
   declare _reported: Set<string> | undefined
   declare _loading: LoadProgress
+  declare pauseWhenHidden: boolean
+  declare _paused: boolean
+  declare _hidden: boolean
+  declare _soundHeld: boolean
 
   /**
 	* Create a new GameEngine with the specified options.
@@ -158,6 +163,8 @@ class GameEngine extends Container {
 
     this.pixelated = !!options.pixelated
 
+    this.pauseWhenHidden = options.pauseWhenHidden ?? true
+
     // The keyboard, sampled once per step
     this.input = new Input({ bindings: options.keys })
 
@@ -178,6 +185,9 @@ class GameEngine extends Container {
     this._audioDefs = {}
     this._assetDefs = {}
     this._loading = { loaded: 0, total: 0 }
+    this._paused = false
+    this._hidden = false
+    this._soundHeld = false
   }
 
   /**
@@ -351,6 +361,54 @@ class GameEngine extends Container {
     this.running = false
   }
 
+  /** Whether the game is paused: by [pause()]{@link GameEngine#pause}, or while the page is hidden. */
+  get paused (): boolean { return this._paused || this._hidden }
+
+  /**
+	* Pause the game: no steps run, so game time, timers and animation stand still. Frames are still drawn, and the top
+	* {@link Screen} still takes clicks and keys, so a pause menu works; its `update` waits with the steps. Sound goes
+	* on, for the game to silence as it likes. `paused` is triggered.
+	*/
+  pause (): void {
+    this._setPaused(true, this._hidden)
+  }
+
+  /**
+	* Go on after [pause()]{@link GameEngine#pause}, from where the game was: the time that passed and the keys pressed
+	* meanwhile are not counted. `resumed` is triggered, when the page comes back if it is hidden.
+	*/
+  resume (): void {
+    this._setPaused(false, this._hidden)
+  }
+
+  // The game's own pause and the page's are kept apart, so that coming back to the page leaves a paused game paused
+  _setPaused (paused: boolean, hidden: boolean): void {
+    const before = this.paused
+    this._paused = paused
+    this._hidden = hidden
+    if (this.paused === before) return
+    if (before) {
+      this._accumulator = 0
+      this.input.forgetPresses()
+    }
+    this.emit(before ? 'resumed' : 'paused')
+  }
+
+  // The page hidden or shown again: pause, and hold the shared sound if it was playing
+  _visibilityChanged (): void {
+    const hidden = this.document.hidden
+    this._setPaused(this._paused, hidden)
+    const context = this.audioContext
+    if (!context) return
+    if (hidden && context.state === 'running') {
+      this._soundHeld = true
+      context.suspend()
+    } else if (!hidden && this._soundHeld) {
+      this._soundHeld = false
+      context.resume()
+    }
+  }
+
   /**
 	* Add an asset definition. Note that the {@link Asset} resource will not be created until [start()]{@link GameEngine#start} is called.
 	* @param name Asset Name
@@ -464,6 +522,11 @@ class GameEngine extends Container {
     if (target.parentNode) target.parentNode.replaceChild(this.element, target)
     // A key goes to the top screen first (before the keyboard's sampling): a name typed into a screen
     this.window.addEventListener('keydown', (e) => this.keyToScreen(e), true)
+    if (this.pauseWhenHidden) {
+      this.document.addEventListener('visibilitychange', () => this._visibilityChanged())
+      // The page may have been opened behind another
+      this._visibilityChanged()
+    }
 
     this.width = this.element.width / this.scale
     this.height = this.element.height / this.scale
@@ -607,10 +670,11 @@ class GameEngine extends Container {
       // Run as many fixed steps as the time since the last frame holds. At most a quarter of a second is
       // caught up, so a stalled or background tab does not fast-forward the game when it returns.
       var now = Date.now()
-      if (this._lastTick) this._accumulator += Math.min((now - this._lastTick) / 1000, 0.25)
+      if (this._lastTick && !this.paused) this._accumulator += Math.min((now - this._lastTick) / 1000, 0.25)
       this._lastTick = now
       var step = this.stepTime
-      while (this._accumulator >= step - 1e-6) {
+      // A step may pause the game: the ones after it do not run
+      while (!this.paused && this._accumulator >= step - 1e-6) {
         this._accumulator -= step
         this.step(step)
       }
@@ -841,6 +905,8 @@ export interface LoadProgress {
 export interface GameEngineEventMap {
   loading: CustomEvent<LoadProgress>
   running: CustomEvent<undefined>
+  paused: CustomEvent<undefined>
+  resumed: CustomEvent<undefined>
   resize: CustomEvent<undefined>
   audiounlocked: CustomEvent<undefined>
   mousedown: CustomEvent<MouseEvent>
@@ -877,6 +943,7 @@ export interface GameEngineOptions {
   enableZoom?: boolean
   stepRate?: number
   pixelated?: boolean
+  pauseWhenHidden?: boolean
   keys?: InputOptions['bindings']
   startScreen?: boolean | StartScreenOptions | null
   assembly?: Assembly | null

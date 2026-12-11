@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { spyObject, addSpies, stub } from './helpers/spies.ts'
 import type { Stub } from './helpers/spies.ts'
 import path from 'path'
@@ -1160,6 +1160,151 @@ describe('GameEngine', () => {
     } finally {
       global.window = saved
     }
+  })
+})
+
+describe('GameEngine pause and resume', () => {
+  const saved = global.window
+  let clock = 0
+  let events: string[]
+
+  // A game whose frames the specs run by hand, each a tenth of a second (six steps) after the last
+  const running = (options: GameEngineOptions = {}) => {
+    const game = new GameEngine({ enableScroll: false, enableZoom: false, ...options })
+    const context = spyObject('context', ['save', 'restore', 'scale', 'translate', 'fillRect', 'setTransform'])
+    game.element = stub<HTMLCanvasElement>({ width: 10, height: 10, getContext: () => context })
+    game.running = true
+    vi.spyOn(game, 'update')
+    vi.spyOn(game, 'draw')
+    events = []
+    vi.spyOn(game, 'emit').mockImplementation((type) => { events.push(type) })
+    return game
+  }
+  const frame = (game: GameEngine) => { clock += 100; game._tick() }
+
+  beforeEach(() => {
+    clock = 1000
+    vi.spyOn(Date, 'now').mockImplementation(() => clock)
+    global.window = stub<PageWindow>({ requestAnimationFrame: () => 0, addEventListener () {} })
+  })
+  afterEach(() => { global.window = saved })
+
+  it('should run no steps while paused, go on drawing, and not catch up afterwards', () => {
+    const game = running()
+    const due = vi.fn()
+    game.after(0.15, due)
+    frame(game)
+    frame(game)
+    expect(game.update).toHaveBeenCalledTimes(6)
+
+    game.pause()
+    expect(game.paused).toBe(true)
+    for (let i = 0; i < 20; i++) frame(game)
+    expect(game.update).toHaveBeenCalledTimes(6)
+    expect(game.draw).toHaveBeenCalledTimes(22)
+    expect(due).not.toHaveBeenCalled()
+
+    game.resume()
+    expect(game.paused).toBe(false)
+    frame(game)
+    expect(game.update).toHaveBeenCalledTimes(12)
+    expect(due).toHaveBeenCalledTimes(1)
+    expect(events).toEqual(['paused', 'resumed'])
+  })
+
+  it('should run no more steps of a frame once one of them has paused the game', () => {
+    const game = running()
+    game.update = vi.fn(() => game.pause())
+    frame(game)
+    frame(game)
+    frame(game)
+    expect(game.update).toHaveBeenCalledTimes(1)
+  })
+
+  it('should say so once, however often it is asked', () => {
+    const game = running()
+    game.resume()
+    game.pause()
+    game.pause()
+    game.resume()
+    game.resume()
+    expect(events).toEqual(['paused', 'resumed'])
+  })
+
+  it('should forget the keys pressed while paused, but not that one was let go', () => {
+    const game = running({ keys: { fire: ['Space'], jump: ['KeyX'] } })
+    game.input.keyDown({ code: 'Space' })
+    game.step()
+    game.pause()
+    game.input.keyUp({ code: 'Space' })
+    game.input.keyDown({ code: 'KeyX' })
+    game.resume()
+    game.step()
+    expect(game.input.pressed('jump')).toBe(false)
+    expect(game.input.down('jump')).toBe(true)
+    expect(game.input.released('fire')).toBe(true)
+  })
+
+  // The page the game is in, hidden and shown by the specs
+  const page = (game: GameEngine, hidden = false) => {
+    let changed: (() => void) | null = null
+    const doc = { hidden, defaultView: global.window, addEventListener: (type: string, fn: () => void) => { if (type === 'visibilitychange') changed = fn } }
+    vi.spyOn(document, 'getElementById').mockReturnValue(stub<HTMLElement>({ ownerDocument: doc, getAttribute: () => '10' }))
+    vi.spyOn(game, '_bindMouseWheel').mockImplementation(() => {})
+    game.bootElement()
+    return { show: (shown: boolean) => { doc.hidden = !shown; changed?.() } }
+  }
+
+  it('should pause while the page is hidden, and hold the shared sound', () => {
+    const audio = { state: 'running', suspend: vi.fn(() => { audio.state = 'suspended' }), resume: vi.fn(() => { audio.state = 'running' }) }
+    const game = running({ audioContext: stub<AudioContext>(audio) })
+    const { show } = page(game)
+    expect(game.paused).toBe(false)
+
+    show(false)
+    expect(game.paused).toBe(true)
+    expect(audio.state).toBe('suspended')
+    show(true)
+    expect(game.paused).toBe(false)
+    expect(audio.state).toBe('running')
+    expect(events).toEqual(['paused', 'resumed'])
+  })
+
+  it('should leave the sound suspended if it was before the page was hidden', () => {
+    const audio = { state: 'suspended', suspend: vi.fn(), resume: vi.fn() }
+    const { show } = page(running({ audioContext: stub<AudioContext>(audio) }))
+    show(false)
+    show(true)
+    expect(audio.suspend).not.toHaveBeenCalled()
+    expect(audio.resume).not.toHaveBeenCalled()
+  })
+
+  it('should keep the pause the game asked for when the page comes back', () => {
+    const game = running()
+    const { show } = page(game)
+    game.pause()
+    show(false)
+    show(true)
+    expect(game.paused).toBe(true)
+    expect(events).toEqual(['paused'])
+
+    // Resumed while hidden: it goes on when the page comes back
+    show(false)
+    game.resume()
+    expect(game.paused).toBe(true)
+    show(true)
+    expect(game.paused).toBe(false)
+  })
+
+  it('should begin paused in a page opened hidden, and not mind the page if asked not to', () => {
+    const behind = running()
+    page(behind, true)
+    expect(behind.paused).toBe(true)
+
+    const game = running({ pauseWhenHidden: false })
+    const { show } = page(game)
+    show(false)
+    expect(game.paused).toBe(false)
   })
 })
 

@@ -110,6 +110,14 @@ class Input {
     this._held.clear()
   }
 
+  /**
+   * Forget the presses no step has taken yet, as those made while the game was paused. A key still held stays held,
+   * and one let go counts as released in the next step.
+   */
+  forgetPresses (): void {
+    this._queuedDown.clear()
+  }
+
   /** Take the key changes since the last step. The {@link GameEngine} calls this at the start of each step. */
   beginStep (): void {
     this.step++

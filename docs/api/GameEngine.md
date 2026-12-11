@@ -52,6 +52,7 @@ new MyGame({ targetId: 'game' }).start()
 | `enableScroll` | `true` | The mouse wheel pans the viewport. |
 | `enableZoom` | `true` | Shift with the mouse wheel zooms. |
 | `startScreen` | none | Before `init`, show a [StartScreen](StartScreen.md) asking the player to click or press a key, so sound can play: `true`, or its options (`{ title, year, publisher, prompt, logo, ... }`). See [Sound and the start screen](#sound-and-the-start-screen). |
+| `pauseWhenHidden` | `true` | Pause the game, and suspend the shared `audioContext`, while the page is hidden (see [Pausing](#pausing)). |
 | `assembly` | none | The game's [Assembly](Assembly.md): the default `init` builds its parts and connects to its server. |
 | `audioContext` | none | An `AudioContext` to share, instead of the one `unlockAudio` creates. |
 
@@ -70,6 +71,7 @@ new MyGame({ targetId: 'game' }).start()
 | `x`, `y`, `scale`, `globalAlpha` | The viewport. Change them at any time. |
 | `assets`, `audio` | The loaded `Asset` and `Audio` objects, by name. |
 | `running` | Whether the game is running. |
+| `paused` | Whether it is paused: by `pause()`, or because the page is hidden (readonly). |
 | `audioContext` | The shared `AudioContext`, once `unlockAudio` has run (the start screen runs it). |
 | `audioUnlocked` | Whether the player has clicked or pressed a key to let sound play. |
 
@@ -135,6 +137,27 @@ Because logic, timers and animation all advance together in steps, they stay in 
 pause together, and behave the same at any frame rate.
 
 Each drawn frame then calls [`beforeDraw(dt)`](#beforedrawdt) with the seconds since the last frame, and draws.
+
+### Pausing
+
+`pause()` stops the steps, and with them game time, timers and animation. Frames are still drawn, and the top
+[Screen](Screen.md) still takes clicks and keys, so a pause menu can be shown and can call `resume()`; its
+`update` waits with the steps. `resume()` goes on from where the game was: the time that passed and the keys
+pressed meanwhile are not counted. The engine triggers `paused` and `resumed`.
+
+```js
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyP') game.paused ? game.resume() : game.pause()
+})
+```
+
+`update` does not run while the game is paused, so what resumes it must be a screen or a listener of the page.
+Sound goes on, for the game to silence as it likes: a pause menu may have sounds of its own.
+
+While the page is hidden (another tab, a minimised window) the game is paused too, and the shared `audioContext`
+suspended. Both go on when the page comes back, unless the game was paused with `pause()` as well: it then stays
+paused. `pauseWhenHidden: false` turns this off; browsers draw no frames in a hidden page, so the steps wait
+there in any case, but the sound plays on.
 
 ## Methods to override
 
@@ -270,6 +293,10 @@ whose `addEventListener` keeps the listeners, calls them to click, and drives th
 
 Stops the game after the current frame.
 
+### `pause()` / `resume()`
+
+Stop the steps, and go on with them: see [Pausing](#pausing).
+
 ### `step(dt)`
 
 Runs one step (see [Time](#time)). The frame loop calls this; call it yourself to drive the game in tests,
@@ -333,6 +360,7 @@ Each is a `CustomEvent` with the engine as `event.target`.
 |-------|-----------|------|
 | `loading` | `{ loaded, total }` | Another of the declared assets and sounds has loaded. |
 | `running` | | The game has started. |
+| `paused`, `resumed` | | The game was paused, or goes on: by `pause()` and `resume()`, or with the page hidden and shown. |
 | `mousedown` | the DOM `MouseEvent` | A mouse button was pressed on the canvas. |
 | `mouseup` | the DOM `MouseEvent` | A mouse button was released on the canvas. |
 | `mousemove` | the DOM `MouseEvent` | The mouse moved over the canvas. |

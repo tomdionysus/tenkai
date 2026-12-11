@@ -5,12 +5,15 @@
 ### Added
 
 - The engine's `loading` event, with `{ loaded, total }`, as the assets and audio load.
+- `GameEngine.pause()` and `resume()`, `paused`, and the events `paused` and `resumed`. `Input.forgetPresses()`.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
 
 ### Changed
 
 - Loading is by promises: `GameEngine.start`, `loadAssets`, `loadAudio` and `showStartScreen`, `Asset.load` and
   `Audio.load` return one and take no callback. `init` takes none either: it returns, or is `async`.
+- The game is paused, and the shared `audioContext` suspended, while the page is hidden; `pauseWhenHidden: false`
+  turns this off.
 - A failed `start()` rejects its promise and is no longer logged by the engine.
 
 ### Removed

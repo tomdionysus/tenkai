@@ -58,6 +58,11 @@ Feed input by hand, with any object that has a `code`. On-screen buttons can cal
 
 Releases everything.
 
+### `forgetPresses()`
+
+Forgets the presses no step has taken yet. The engine calls this when a paused game goes on. A key still held stays
+held, and one let go counts as released in the next step.
+
 ### `beginStep()`
 
 Takes the key changes since the last step. The engine calls this; call it yourself only when using an
