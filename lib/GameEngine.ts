@@ -5,6 +5,7 @@ import Audio from './Audio.ts'
 
 import Input from './Input.ts'
 import type { InputOptions } from './Input.ts'
+import Gamepads from './Gamepads.ts'
 
 import Container from './Container.ts'
 import StartScreen from './StartScreen.ts'
@@ -74,8 +75,10 @@ class GameEngine extends Container {
   declare _accumulator: number
   declare _timers: Timer[]
   declare pixelated: boolean
-  /** The keyboard, sampled once per step. */
+  /** The keyboard and the gamepads, sampled once per step. */
   declare input: Input
+  /** The gamepads, read once per step. */
+  declare gamepads: Gamepads
   declare mode: Mode | null
   /** The screens shown over the game, bottom first. */
   declare screenStack: Screen[]
@@ -175,8 +178,9 @@ class GameEngine extends Container {
 
     this.pauseWhenHidden = options.pauseWhenHidden ?? true
 
-    // The keyboard, sampled once per step
-    this.input = new Input({ bindings: options.keys })
+    // The keyboard and the gamepads, sampled once per step
+    this.gamepads = new Gamepads()
+    this.input = new Input({ bindings: options.keys, gamepads: this.gamepads })
 
     this.mode = null
 

@@ -2,7 +2,7 @@
 
 `lib/Input.ts`
 
-The keyboard, sampled once per game step. Keys are bound to named actions, so game code asks about
+The keyboard, and the [gamepads](Gamepads.md), sampled once per game step. Keys are bound to named actions, so game code asks about
 `'jump'` rather than `'KeyX'`; one action can have several keys, and one key can be in several actions. Every [GameEngine](GameEngine.md)
 has one, as `game.input`, and samples it at the start of each step.
 
@@ -23,7 +23,8 @@ class MyGame extends GameEngine {
 
 Keys are named by
 [`KeyboardEvent.code`](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_code_values),
-which names the physical key: `'KeyZ'`, `'ArrowLeft'`, `'Space'`, `'Enter'`.
+which names the physical key: `'KeyZ'`, `'ArrowLeft'`, `'Space'`, `'Enter'`. A gamepad's buttons and sticks have codes too, such as `'PadA'` and
+`'PadLStickLeft'`: see [Gamepads](Gamepads.md).
 
 ## Within a step
 
@@ -38,7 +39,8 @@ which names the physical key: `'KeyZ'`, `'ArrowLeft'`, `'Space'`, `'Enter'`.
 | `axis(negative, positive)` | -1, 0 or 1, as in `axis('left', 'right')`. |
 
 A tap that starts and ends between two steps still counts as pressed, and released, in the next step.
-Key repeat does not count as a press. Losing the window's focus releases everything.
+Key repeat does not count as a press. An action with several keys is held until the last of them is let go. Losing the
+window's focus releases everything, and a key or button still held must then be pressed again.
 
 A key that is not bound can be asked about by its code: `input.pressed('KeyQ')`.
 
@@ -74,3 +76,4 @@ Input outside an engine.
 |--------|---------|---------|
 | `target` | `window` | Where to listen for keys. |
 | `bindings` | none | Initial bindings. |
+| `gamepads` | none | The [Gamepads](Gamepads.md) to read with each step. The engine gives its own. |

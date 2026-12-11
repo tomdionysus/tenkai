@@ -3,7 +3,7 @@
 `lib/GameEngine.ts`. Extends [Container](Container.md).
 
 The top-level container. It replaces a page element with a canvas, loads assets and audio, runs the game
-in fixed steps and draws it every frame. It owns the keyboard (`input`), game-time timers and the current
+in fixed steps and draws it every frame. It owns the keyboard and the gamepads (`input`), game-time timers and the current
 mode. Write your game as a subclass.
 
 ```js
@@ -37,7 +37,7 @@ new MyGame({ targetId: 'game' }).start()
 |--------|---------|---------|
 | `targetId` | required | Id of the element to replace with the canvas. Its `width` and `height` attributes size the canvas. |
 | `stepRate` | `60` | Game steps per second. |
-| `keys` | none | Key bindings for [`input`](Input.md): `{ action: ['KeyCode', ...] }`. |
+| `keys` | none | Key bindings for [`input`](Input.md): `{ action: ['KeyCode', ...] }`, and [gamepad](Gamepads.md) codes. |
 | `pixelated` | `false` | Draw images without smoothing, and ask the page to scale the canvas without smoothing, for pixel art. |
 | `hiDPI` | `false` | Draw at the screen's own density, for sharp text, shapes and large pictures (see [High-density screens](#high-density-screens)). |
 | `fullscreen` | `false` | Size the canvas to the window, and follow window resizes. |
@@ -64,7 +64,8 @@ new MyGame({ targetId: 'game' }).start()
 | `pixelRatio` | The canvas's pixels to one of the page's: the screen's density with `hiDPI`, else 1 (readonly). |
 | `mouseX`, `mouseY` | The last mouse position in game coordinates. |
 | `mouseButton` | The button of the last press (the `MouseEvent`'s: 0 left, 1 middle, 2 right), set before a screen's `click` is called, so a screen can answer the right button as its own. |
-| `input` | The keyboard, an [Input](Input.md). |
+| `input` | The keyboard and the gamepads, an [Input](Input.md). |
+| `gamepads` | The gamepads themselves, for how far a stick is pushed: [Gamepads](Gamepads.md). |
 | `time` | Game time in seconds: the steps run so far. |
 | `stepTime` | The length of a step in seconds. |
 | `mode` | The current mode (see `setMode`). |
@@ -128,7 +129,7 @@ quarter of a second, so a stalled or background tab does not fast-forward the ga
 
 Each step:
 
-1. `input` takes the key changes since the last step.
+1. `input` takes the key changes since the last step, and reads the gamepads.
 2. `time` advances by one step.
 3. [`update(dt)`](#updatedt) runs your game logic, and the mode's.
 4. Timers that have come due run, in the order they were due.

@@ -1,10 +1,13 @@
+import type Gamepads from './Gamepads.ts'
+
 /**
- * Input is the keyboard, sampled once per game step. Keys are bound to named actions, so game code asks
+ * Input is the keyboard, and the gamepads, sampled once per game step. Keys are bound to named actions, so game code asks
  * about `'jump'` rather than `'KeyX'`; one action can have several keys, and one key can be in several actions.
  *
  * Within a step, `down` says whether an action is held, `pressed` and `released` whether it went down or
  * up since the previous step, and `latest` which of several held actions was pressed most recently, which
- * is how a direction pad should feel. A key that is not bound can be asked about by its code.
+ * is how a direction pad should feel. A key that is not bound can be asked about by its code. A gamepad's
+ * buttons and sticks have codes beside the keys' (see {@link Gamepads}).
  *
  * Every {@link GameEngine} has one, as `game.input`.
  *
@@ -17,7 +20,13 @@ player.x += game.input.axis('left', 'right') * speed * dt
 class Input {
   /** The keys of each action. */
   declare bindings: Bindings
+  /** The gamepads read with each step, or null. */
+  declare gamepads: Gamepads | null
   declare _codes: Record<string, string[]>
+  /** The codes held, of keys and gamepads. */
+  declare _heldCodes: Set<string>
+  /** What the gamepads had pressed when last read. */
+  declare _padCodes: Set<string>
   declare _held: Map<string, number>
   declare _pressed: Set<string>
   declare _released: Set<string>
@@ -36,10 +45,14 @@ class Input {
    * @param options
    * @param options.target Where to listen for keys (optional, default window)
    * @param options.bindings Initial bindings (optional, see [bind()]{@link Input#bind})
+   * @param options.gamepads The gamepads to read with each step (optional, default none)
    */
   constructor (options: InputOptions = {}) {
     this.bindings = {}
+    this.gamepads = options.gamepads || null
     this._codes = {}
+    this._heldCodes = new Set()
+    this._padCodes = new Set()
     this._held = new Map()
     this._pressed = new Set()
     this._released = new Set()
@@ -88,6 +101,7 @@ class Input {
   keyDown (e: KeyPress): void {
     if (this._codes[e.code] && e.preventDefault) e.preventDefault()
     if (e.repeat) return
+    this._heldCodes.add(e.code)
     for (var action of this._actions(e.code)) {
       if (this._held.has(action)) continue
       this._held.set(action, ++this._order)
@@ -95,19 +109,37 @@ class Input {
     }
   }
 
-  /** Handle a key coming up. */
+  /** Handle a key coming up. An action stays held while another of its keys is. */
   keyUp (e: KeyPress): void {
+    this._heldCodes.delete(e.code)
     for (var action of this._actions(e.code)) {
-      if (!this._held.has(action)) continue
+      if (!this._held.has(action) || this._isHeld(action)) continue
       this._held.delete(action)
       this._queuedUp.add(action)
     }
   }
 
-  /** Release everything, as when the window loses focus. */
+  // Whether any key of an action is held
+  _isHeld (action: string): boolean {
+    for (var code of this._heldCodes) if (this._actions(code).includes(action)) return true
+    return false
+  }
+
+  // The gamepads' buttons that went down or came up since they were last read, as keys do
+  _readGamepads (): void {
+    if (!this.gamepads) return
+    this.gamepads.read()
+    var before = this._padCodes
+    this._padCodes = this.gamepads.codes
+    for (var code of this._padCodes) if (!before.has(code)) this.keyDown({ code })
+    for (code of before) if (!this._padCodes.has(code)) this.keyUp({ code })
+  }
+
+  /** Release everything, as when the window loses focus. A key or button still held must be pressed again. */
   releaseAll (): void {
     for (var action of this._held.keys()) this._queuedUp.add(action)
     this._held.clear()
+    this._heldCodes.clear()
   }
 
   /**
@@ -115,11 +147,13 @@ class Input {
    * and one let go counts as released in the next step.
    */
   forgetPresses (): void {
+    this._readGamepads()
     this._queuedDown.clear()
   }
 
   /** Take the key changes since the last step. The {@link GameEngine} calls this at the start of each step. */
   beginStep (): void {
+    this._readGamepads()
     this.step++
     this._pressed = this._queuedDown
     this._released = this._queuedUp
@@ -185,6 +219,8 @@ export interface InputOptions {
   /** Where to listen for keys (optional, default the window) */
   target?: EventTarget | null
   bindings?: Bindings
+  /** The gamepads to read with each step (optional, default none) */
+  gamepads?: Gamepads | null
 }
 
 export default Input

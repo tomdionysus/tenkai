@@ -30,6 +30,8 @@ Everything below is exported from the package (`import { ... } from 'tenkai'`) u
 - [GameEngine](api/GameEngine.md): the top-level container. It owns the canvas, fixed-step time, modes,
   timers, mouse events, and loading of assets and audio.
 - [Input](api/Input.md): the keyboard, with keys bound to actions, sampled once per step.
+- [Gamepads](api/Gamepads.md): the gamepads, their buttons and sticks bound to actions as keys are, and how far a stick
+  is pushed.
 - [Page](api/Page.md): the page's globals as one object a game is given: window and document, clock, random,
   reload, address, JSON and images by path, a file saved or picked by the player.
 - [FrameClock](api/FrameClock.md): elapsed seconds as whole frames of a fixed rate, for what runs at its own

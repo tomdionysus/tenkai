@@ -9,6 +9,8 @@
 - `GameEngine`'s `hiDPI` option: the canvas at the screen's own density, with the game's coordinates unchanged, and
   `pixelRatio`. `WebGLScene` follows it.
 - Touch and pen: the first finger or a pen plays as the mouse does, in `GameEngine` and `StartScreen`.
+- Gamepads, read once a step: their buttons and sticks have codes (`PadA`, `PadLStickLeft`, `Pad2Start`) that the `keys`
+  option binds beside the keyboard's. `Gamepads`, `game.gamepads`, and `stick(side)` for how far a stick is pushed.
 - `Sheet.reach`: how far a sheet's tiles are drawn from their place.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
 
@@ -26,6 +28,7 @@
 - `enableScroll` and `enableZoom` are off unless asked for, so the wheel is the game's, as the `wheel` event.
 - `minX`, `minY`, `maxX` and `maxY` limit the viewport offset in game pixels: the scale no longer moves them, nor in the
   debug HUD. Zooming with the wheel and no `minScale` can no longer take the scale to 0 or below.
+- An action with several keys stays held until the last of them is let go; it was released with the first.
 - A failed `start()` rejects its promise and is no longer logged by the engine.
 
 ### Removed
