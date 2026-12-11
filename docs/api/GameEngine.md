@@ -341,11 +341,12 @@ a menu screen covers. Does nothing; override it.
 The game's own drawing over everything, its screens too, in the viewport's coordinates: a pointer of the game's
 own (a [Cursor](Cursor.md)), as old games drew theirs over their menus. Does nothing; override it.
 
-### `addAsset(name, src)` / `getAsset(name)`
+### `addAsset(name, src, { decode })` / `getAsset(name)`
 
 `addAsset` declares an image to load at start-up. `getAsset` returns the loaded [Asset](Asset.md), and
 throws `'Asset not found: <name>'` if there is none. Declare assets in the constructor so they are
-available in `init`.
+available in `init`. `decode: false` is for an image the game does not draw on a canvas, such as a WebGL texture: see
+[Decoding](Asset.md#decoding).
 
 ### `addAudio(name, src, type)` / `getAudio(name)`
 

@@ -8,6 +8,10 @@ updates:
       # In one, as Vitest's packages must all be of one version
       npm:
         patterns: ["*"]
+    ignore:
+      # The types of the Node that is used, 24: raised by hand with it
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

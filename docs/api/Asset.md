@@ -34,14 +34,15 @@ context.drawImage(tiles.bitmap || tiles.element, 0, 0)
 |--------|---------|
 | `name` | The asset's name. |
 | `src` | The image URL. |
+| `decode` | False leaves the image undecoded, with no `bitmap`: see [Decoding](#decoding). Default true. |
 
 ## Properties
 
 | Property | Meaning |
 |----------|---------|
-| `name`, `src` | As given. |
+| `name`, `src`, `decode` | As given. |
 | `element` | The `<img>` element, created by `load()`. |
-| `bitmap` | The image decoded, an `ImageBitmap`, made by `load()`. Undefined if none could be made, as of an SVG with no size. |
+| `bitmap` | The image decoded, an `ImageBitmap`, made by `load()`. Undefined if none could be made, as of an SVG with no size, or with `decode: false`. |
 
 ## Decoding
 
@@ -52,12 +53,14 @@ So `load()` also makes an `ImageBitmap`, which puts the decoding in the loading,
 - It takes memory for as long as the asset is kept: 4 bytes a pixel, so 16 MB for 2048 x 2048.
 - Loading takes somewhat longer, as the decoding is now part of it.
 - For WebGL use `element`: the settings that flip a texture or multiply its alpha do not apply to an `ImageBitmap`.
+- An image you only use the `element` of, for WebGL or to read its pixels, needs no bitmap: declare it with
+  `this.addAsset('tiles', 'assets/tiles.png', { decode: false })`, and that memory is not taken.
 
 ## Methods
 
 ### `load({ signal })`
 
-Creates the image element, loads it and decodes it. Returns a promise of the asset, rejected with
+Creates the image element, loads it and, unless `decode` is false, decodes it. Returns a promise of the asset, rejected with
 `'Asset failed to load: <src>'` if it fails. `signal`, an `AbortSignal` (optional), cancels the loading when it
 aborts: the promise is then rejected with the signal's reason.
 Loading again frees the last `bitmap`.

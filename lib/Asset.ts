@@ -12,13 +12,18 @@ class Asset {
   declare element?: HTMLImageElement
   /**
    * The image decoded, which is what a {@link Sheet} and the others draw: an element is decoded only as it is first
-   * drawn, and a large one holds up that frame. Undefined where none could be made, as of an SVG with no size.
+   * drawn, and a large one holds up that frame. Undefined where none could be made, as of an SVG with no size, or none
+   * was asked for.
    */
   declare bitmap?: ImageBitmap
+  /** Whether [load()]{@link Asset#load} decodes the image into a bitmap. */
+  declare decode: boolean
 
   /**
    * Create a new Asset with the specified options
    * @param options The options object for the Asset - see below
+   * @param options.decode False for an image the game only uses the element of, as a WebGL texture's source say: the
+   *   bitmap would take 4 bytes a pixel for nothing (default true)
    * @example
 import { Asset } from 'tenkai'
 
@@ -27,13 +32,14 @@ var asset = new Asset({
   declare src: 'assets/tileset.png'
 })
    */
-  constructor (options: { name?: string, src?: string } = {}) {
+  constructor (options: { name?: string, src?: string, decode?: boolean } = {}) {
     this.name = options.name
     this.src = options.src
+    this.decode = options.decode ?? true
   }
 
   /**
-   * Load the image from its src, and decode it.
+   * Load the image from its src, and decode it unless `decode` is false.
    * @param options
    * @param options.signal Cancels the loading when it aborts (optional)
    * @returns The asset, once its image is ready to draw; rejected with 'Asset failed to load: <src>', or with the
@@ -48,7 +54,7 @@ context.drawImage(tiles.bitmap || tiles.element, 0, 0)
     this.bitmap = undefined
     const element = await this._fetch(signal)
     // Not element.decode(): what that decodes is not kept for a canvas
-    const bitmap = await createImageBitmap(element).catch(() => undefined)
+    const bitmap = this.decode ? await createImageBitmap(element).catch(() => undefined) : undefined
     if (signal?.aborted) {
       bitmap?.close()
       throw signal.reason

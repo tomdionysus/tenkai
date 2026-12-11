@@ -54,6 +54,18 @@ describe('Asset', () => {
       expect(pictureOf(asset)).toBe(ele)
     })
 
+    it('should leave the image undecoded when decode is false', async () => {
+      var ele = stub<FakeImage>({ })
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
+      var asset = new Asset({ src: 'SOURCE', decode: false })
+      var loading = asset.load()
+      ele.onload({})
+      await loading
+      expect(decode).not.toHaveBeenCalled()
+      expect(asset.bitmap).toBeUndefined()
+      expect(pictureOf(asset)).toBe(ele)
+    })
+
     it('should reject when the signal aborts during the decoding, and keep nothing', async () => {
       var control = new AbortController()
       decode.mockImplementation(async () => { control.abort(new Error('changed my mind')); return bitmap })

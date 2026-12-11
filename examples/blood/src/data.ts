@@ -16,10 +16,13 @@ export interface DataFiles {
   'voxels.json': VoxelsIndex
 }
 
-/** Declares the images on a GameEngine (in its constructor), given the tiles' page count. */
+/**
+ * Declares the images on a GameEngine (in its constructor), given the tiles' page count. None is decoded ahead: the
+ * game only reads their elements, as textures and for their pixels, and the tiles' bitmaps would hold 64 MB.
+ */
 export function addImages (game: GameEngine, pages: number): void {
-  for (let k = 0; k < pages; k++) game.addAsset('tiles-' + k + '-index', 'data/tiles-' + k + '-index.png')
-  for (const n of IMAGES) game.addAsset(n, 'data/' + n + '.png')
+  for (let k = 0; k < pages; k++) game.addAsset('tiles-' + k + '-index', 'data/tiles-' + k + '-index.png', { decode: false })
+  for (const n of IMAGES) game.addAsset(n, 'data/' + n + '.png', { decode: false })
 }
 
 /** A loaded image of data/ by its asset's name (the engine has loaded every asset before the game starts) */

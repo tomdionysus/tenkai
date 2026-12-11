@@ -31,7 +31,8 @@
 - `Input.bindings` lists every key of an action bound in several calls of `bind`, not only the last call's.
 - `Asset.load` also decodes the image, into `Asset.bitmap`, and `Sheet`, `BitmapFont`, `PictureAtlas` and
   `BackgroundScene` draw that, so a large image no longer holds up the frame that first draws it. Their `element` may
-  therefore be an `ImageBitmap`; the asset's own is still the `<img>`.
+  therefore be an `ImageBitmap`; the asset's own is still the `<img>`. `addAsset(name, src, { decode: false })` leaves an
+  image undecoded, for a game that only uses the element, as a WebGL texture's source say.
 - Loading is by promises: `GameEngine.start`, `loadAssets`, `loadAudio` and `showStartScreen`, `Asset.load` and
   `Audio.load` return one and take no callback. `init` takes none either: it returns, or is `async`.
 - The game is paused, and the shared `audioContext` suspended, while the page is hidden; `pauseWhenHidden: false`

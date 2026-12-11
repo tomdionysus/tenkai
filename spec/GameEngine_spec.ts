@@ -229,7 +229,19 @@ describe('GameEngine', () => {
 
       x1.addAsset('asset', 'source')
 
-      expect(x1._assetDefs.asset).toEqual('source')
+      expect(x1._assetDefs.asset).toEqual({ src: 'source' })
+    })
+
+    it('should have the asset decoded unless told not to', async () => {
+      var x1 = new GameEngine()
+      vi.spyOn(Asset.prototype, 'load').mockImplementation(async function (this: Asset) { return this })
+
+      x1.addAsset('drawn', 'a.png')
+      x1.addAsset('texture', 'b.png', { decode: false })
+      await x1.loadAssets()
+
+      expect(x1.getAsset('drawn').decode).toBe(true)
+      expect(x1.getAsset('texture').decode).toBe(false)
     })
   })
 

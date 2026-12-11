@@ -88,7 +88,7 @@ class GameEngine extends Container {
   declare audioContext: AudioContext | null
   declare audioUnlocked: boolean
   declare _audioDefs: Record<string, { src: string, type?: string }>
-  declare _assetDefs: Record<string, string>
+  declare _assetDefs: Record<string, { src: string, decode?: boolean }>
   /** Whether the frame loop runs: set by start, cleared by stop. */
   declare running: boolean
   /** The size of the viewport in game pixels. */
@@ -435,9 +435,11 @@ class GameEngine extends Container {
    * Add an asset definition. Note that the {@link Asset} resource will not be created until [start()]{@link GameEngine#start} is called.
    * @param name Asset Name
    * @param src Source filename
+   * @param options
+   * @param options.decode False for an image the game only uses the element of: see {@link Asset} (default true)
    */
-  addAsset (name: string, src: string): void {
-    this._assetDefs[name] = src
+  addAsset (name: string, src: string, { decode }: { decode?: boolean } = {}): void {
+    this._assetDefs[name] = { src, decode }
   }
 
   /**
@@ -481,8 +483,8 @@ class GameEngine extends Container {
   async loadAssets (options: LoadOptions = {}): Promise<void> {
     console.debug('loading assets')
     this.assets = {}
-    for (const [name, src] of Object.entries(this._assetDefs)) {
-      this.assets[name] = new Asset({ name, src })
+    for (const [name, def] of Object.entries(this._assetDefs)) {
+      this.assets[name] = new Asset({ name, src: def.src, decode: def.decode })
     }
 
     await this._load(Object.values(this.assets), options)
