@@ -189,6 +189,41 @@ class Entity extends Container {
     }
   }
 
+  // Where it is
+
+  /** A point of the parent's coordinates in the entity's own, where (0, 0) is the anchor. */
+  toLocal (x: number, y: number): [number, number] {
+    const [lx, ly] = super.toLocal(x, y + this.elevation)
+    return [this.flipX ? 0 - lx : lx, ly]
+  }
+
+  /**
+   * Whether a point is on the entity itself, its children apart: within the rectangle its tile is drawn in, the see-through
+   * parts of the picture included. Replace it for another shape.
+   * @param x The point in the entity's own coordinates, from its anchor
+   * @param y
+   */
+  contains (x: number, y: number): boolean {
+    if (!this.sheet || !this.tile) return false
+    const [ax, ay] = this.origin
+    const [left, top, right, bottom] = this.sheet.bounds(this.tile)
+    return x + ax >= left && x + ax < right && y + ay >= top && y + ay < bottom
+  }
+
+  /**
+   * The entity on top at a point, of this one and its children, which are drawn over it
+   * (see [Container's entityAt()]{@link Container#entityAt}).
+   * @param x The point in the entity's own coordinates, from its anchor
+   * @param y
+   * @param accept Says whether an entity counts (optional)
+   */
+  entityAt (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    if (!this.visible || this.alpha <= 0) return null
+    const child = super.entityAt(x, y, accept)
+    if (child) return child
+    return this.contains(x, y) && (!accept || accept(this)) ? this : null
+  }
+
   // Drawing
 
   /**

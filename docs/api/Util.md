@@ -17,6 +17,10 @@ Whether two rectangles overlap. Edges are inclusive, so rectangles that only tou
 
 The smallest rectangle containing both.
 
+### `Util.pointInPolygon(x, y, polygon)`
+
+Whether a point is inside a polygon, given as its corners, `[[x, y], ...]`, in order round it.
+
 ## Arrays
 
 ### `Util.sortBy(array, property)`

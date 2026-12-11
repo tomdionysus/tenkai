@@ -110,6 +110,30 @@ then draws its children.
 Translates to the position (raised by `elevation`), then scales, rotates and flips. After it, `(0, 0)`
 is the anchor. Subclasses that draw something other than a tile use it; [Video](Video.md) does.
 
+## What is under a point
+
+### `contains(x, y)`
+
+Whether a point, given from the anchor in the entity's own coordinates, is on the entity itself: within the rectangle
+its tile is drawn in, the see-through parts of the picture included. [`entityAt`](Container.md#entityatx-y-accept) asks
+it. Replace it for another shape:
+
+```js
+class Ball extends Entity {
+  contains (x, y) { return Math.hypot(x, y) < this.radius }
+}
+```
+
+### `entityAt(x, y, accept)`
+
+The entity on top at a point in this entity's own coordinates: one of its children, which are drawn over it, or
+itself.
+
+### `toLocal(x, y)`
+
+A point of the parent's coordinates in the entity's own, where `(0, 0)` is the anchor: the position, `elevation`, scale,
+rotation and flip undone.
+
 ## From Container
 
 `addEntity`, `removeEntity`, `getEntity`, `drawEntities`, `animateEntities`: child entities, positioned

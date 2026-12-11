@@ -231,6 +231,20 @@ describe('TiledScene', () => {
     expect(room.isSolid(1, 0)).toBe(true)
   })
 
+    it('should list the solid cells a rectangle is on, not those it only touches', () => {
+      expect(room.solidsIn([10, 10, 64, 64])).toEqual([])
+      expect(room.solidsIn([10, 10, 64.5, 64])).toEqual([[1, 0]])
+      // The second row and what is off the map have no tiles
+      expect(room.solidsIn([-1, 60, 70, 65])).toEqual([[-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]])
+      room.setSolid(1, 0, false)
+      expect(room.solidsIn([64, 0, 128, 64])).toEqual([])
+    })
+
+    it('should take a rectangle of no size as the point it is', () => {
+      expect(room.solidsIn([64, 0, 64, 0])).toEqual([[1, 0]])
+      expect(room.solidsIn([63, 0, 63, 0])).toEqual([])
+    })
+
   it('should find the cell at a point', () => {
       expect(room.cellAt(70, 10)).toEqual([1, 0])
     })

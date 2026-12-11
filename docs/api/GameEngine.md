@@ -398,6 +398,9 @@ use `engine.mouseX` rather than the event's own coordinates. A handler that need
 press that starts a box round units, when the pointer may have moved on before the handler runs) passes the event
 to `pointAt(event)`, which gives `{ x, y }` in game coordinates without touching `mouseX` and `mouseY`.
 
+Which entity is under the mouse: `game.entityAt(game.mouseX, game.mouseY)`
+(see [Container](Container.md#entityatx-y-accept)).
+
 ## Mouse details
 
 - Mouse positions allow for where the canvas is on the page, CSS scaling of the canvas, `scale`, and the

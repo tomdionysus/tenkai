@@ -94,6 +94,12 @@ officer.seeThrough = 0.4
 
 The occluders that hide an entity: those overlapping its box whose `hides` says it is behind.
 
+### entityAt(x, y, accept)
+
+The entity on top at a point of the scene's area, where the entities were last drawn
+(see [Container](Container.md#entityatx-y-accept)). One behind an occluder is found too; to leave those out, give an
+`accept` that asks `occludersOf(entity)`.
+
 ### IsometricScene.entityBox(entity)
 
 The screen box an entity's tile covers, `[left, top, right, bottom]`, or null if it has no size.

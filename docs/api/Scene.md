@@ -78,6 +78,7 @@ Advances the animations of every child scene and entity by `ms` milliseconds of 
 
 - `addScene`, `removeScene`, `getScene`, `drawScenes`, `getScenesAtLayer`, `sortScenesZ`, `animateScenes`.
 - `addEntity`, `removeEntity`, `getEntity`, `sortedEntities`, `drawEntities`, `animateEntities`.
+- `entityAt`, which entity is under a point (nothing outside the scene's `clip`), and `toLocal`.
 - `addEventListener`, `removeEventListener`, `emit`, `hasListeners`.
 
 ## Perspective

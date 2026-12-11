@@ -250,6 +250,17 @@ class IsometricScene extends Scene {
   }
 
   /**
+   * The entity on top at a point of the scene's area, where they were last drawn. One behind an occluder is found too;
+   * refuse it with `accept` and [occludersOf()]{@link IsometricScene#occludersOf} if it should not be.
+   */
+  entityAt (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    if (!this._inView(x, y)) return null
+    const left = x + this.camera.x
+    const top = y + this.camera.y
+    return this._amongEntities(left, top, accept) || this._amongScenes(left, top, accept)
+  }
+
+  /**
    * The screen box an entity's tile covers, [left, top, right, bottom], or null if it has no size.
    * @param entity
    */

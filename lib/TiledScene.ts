@@ -2,6 +2,7 @@ import Scene from './Scene.ts'
 import type { SceneOptions } from './Scene.ts'
 import Sheet from './Sheet.ts'
 import type { TileInfo } from './Sheet.ts'
+import type Entity from './Entity.ts'
 import type { Rectangle, Tile } from './types.ts'
 
 /**
@@ -128,9 +129,33 @@ class TiledScene extends Scene {
     this._solid = {}
   }
 
+  /**
+   * The solid cells a rectangle is on (see [isSolid()]{@link TiledScene#isSolid}), row by row: what a body of any size
+   * runs into. A cell it only touches the edge of is not one of them.
+   * @param bounds [left, top, right, bottom] in the scene's coordinates
+   * @returns Each cell, [x, y]
+   */
+  solidsIn (bounds: Rectangle): Array<[number, number]> {
+    const [x0, y0] = this.cellAt(bounds[0], bounds[1])
+    const x1 = Math.max(x0 + 1, Math.ceil(bounds[2] / this.tileWidth))
+    const y1 = Math.max(y0 + 1, Math.ceil(bounds[3] / this.tileHeight))
+    const out: Array<[number, number]> = []
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) if (this.isSolid(x, y)) out.push([x, y])
+    }
+    return out
+  }
+
   /** The cell containing a point in the scene's coordinates, as [x, y]. */
   cellAt (px: number, py: number): [number, number] {
     return [Math.floor(px / this.tileWidth), Math.floor(py / this.tileHeight)]
+  }
+
+  // In depth the child scenes are drawn over the entities
+  entityAt (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    if (this.perspectiveMode !== TiledScene.PERSPECTIVE_DEPTH) return super.entityAt(x, y, accept)
+    if (!this._inView(x, y)) return null
+    return this._amongScenes(x, y, accept) || this._amongEntities(x, y, accept)
   }
 
   // Drawing

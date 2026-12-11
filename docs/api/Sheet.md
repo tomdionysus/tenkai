@@ -87,6 +87,10 @@ The tile's source rectangle in the image, `[x, y, width, height]`.
 How far the sheet's tiles are drawn from their top-left, `[left, top, right, bottom]`: a tile's size, or more where
 packed `frames` go outside it. A scene uses it to skip what is out of view.
 
+### `bounds(tile)`
+
+Where a tile is drawn from its top-left, `[left, top, right, bottom]`: its size, or where its packed frame goes.
+
 ### `draw(context, tile, x, y)`
 
 Draws a tile with its top-left at `(x, y)`.

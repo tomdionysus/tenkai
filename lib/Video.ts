@@ -132,6 +132,12 @@ class Video extends Entity {
     }
   }
 
+  /** Whether a point, from the anchor, is on the movie: within its frame, once there is one to draw. */
+  contains (x: number, y: number): boolean {
+    const [ax, ay] = this.origin
+    return this.ready && x + ax >= 0 && x + ax < this.videoWidth && y + ay >= 0 && y + ay < this.videoHeight
+  }
+
   /**
    * Draw the current frame into the given context.
    * @param context The context in which to draw

@@ -252,6 +252,51 @@ class Container extends EventTarget {
   }
 
   /**
+   * A point of the parent's coordinates in this container's own: its position, scale and rotation undone.
+   * @param x
+   * @param y
+   * @returns [x, y]
+   */
+  toLocal (x: number, y: number): [number, number] {
+    const dx = (x - this.x) / this.scale
+    const dy = (y - this.y) / this.scale
+    if (!this.rotate) return [dx, dy]
+    const cos = Math.cos(this.rotate)
+    const sin = Math.sin(this.rotate)
+    return [cos * dx + sin * dy, cos * dy - sin * dx]
+  }
+
+  /**
+   * The entity on top at a point, as it was drawn: among the entities, their children and those of the scenes, what is
+   * drawn last is found first. What is not drawn (not `visible`, or at an `alpha` of 0) is not found. Whether the point
+   * is on an entity is for its [contains()]{@link Entity#contains} to say.
+   * @param x The point in this container's coordinates; for the engine, `mouseX`
+   * @param y
+   * @param accept Says whether an entity counts; where one does not, what is under it is looked at (optional)
+   * @returns The entity, or null
+   */
+  entityAt (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    return this._amongEntities(x, y, accept) || this._amongScenes(x, y, accept)
+  }
+
+  _amongEntities (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    for (const entity of this.sortedEntities().reverse()) {
+      const found = entity.entityAt(...entity.toLocal(x, y), accept)
+      if (found) return found
+    }
+    return null
+  }
+
+  _amongScenes (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    if (!this._sceneOrder) this.sortScenesZ()
+    for (const scene of [...this._sceneOrder ?? []].reverse()) {
+      const found = scene.entityAt(...scene.toLocal(x, y), accept)
+      if (found) return found
+    }
+    return null
+  }
+
+  /**
    * Advance the animations of every entity by the given game time, by calling its `animate`.
    * @param ms Milliseconds of game time
    */

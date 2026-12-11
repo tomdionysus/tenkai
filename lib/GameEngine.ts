@@ -932,7 +932,13 @@ class GameEngine extends Container {
       px = (e.clientX - rect.left) * this.element.width / this.pixelRatio / rect.width
       py = (e.clientY - rect.top) * this.element.height / this.pixelRatio / rect.height
     }
-    return { x: (px / this.scale) - this.x, y: (py / this.scale) - this.y }
+    const [x, y] = this.toLocal(px, py)
+    return { x, y }
+  }
+
+  /** A point of the canvas, in the page's pixels, in the game's coordinates: the viewport offset is in game pixels. */
+  toLocal (x: number, y: number): [number, number] {
+    return [(x / this.scale) - this.x, (y / this.scale) - this.y]
   }
 
   _setMouseCoords (e: Place): void {

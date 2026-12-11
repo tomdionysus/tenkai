@@ -213,6 +213,7 @@ Six classes support games built from pre-rendered views, such as Myst. Each can 
   or part of it to the screen, and animate between a snapshot of the old screen and the new one.
 - `Video` entities play movies over the screen.
 - `Hotspots` maps the mouse to regions with cursors and click or drag handlers.
+- `game.entityAt(x, y)` is the entity on top under a point, through every scene.
 - `Cursor` draws image cursors on the canvas.
 - `SoundManager` handles background loops, effects and music.
 - `AssetCache` loads view images as they are needed.

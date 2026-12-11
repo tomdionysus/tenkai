@@ -111,3 +111,16 @@ describe('debounce', () => {
     expect(cb.callback).not.toHaveBeenCalled()
   })
 })
+
+describe('pointInPolygon', () => {
+  // An L: the top right quarter is missing
+  const l = [[0, 0], [10, 0], [10, 10], [20, 10], [20, 20], [0, 20]]
+
+  it('should tell the inside from the outside, in a hollow too', () => {
+    expect(Util.pointInPolygon(5, 5, l)).toBe(true)
+    expect(Util.pointInPolygon(15, 15, l)).toBe(true)
+    expect(Util.pointInPolygon(15, 5, l)).toBe(false)
+    expect(Util.pointInPolygon(-1, 5, l)).toBe(false)
+    expect(Util.pointInPolygon(5, 21, l)).toBe(false)
+  })
+})

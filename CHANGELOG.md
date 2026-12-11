@@ -11,6 +11,10 @@
 - Touch and pen: the first finger or a pen plays as the mouse does, in `GameEngine` and `StartScreen`.
 - Gamepads, read once a step: their buttons and sticks have codes (`PadA`, `PadLStickLeft`, `Pad2Start`) that the `keys`
   option binds beside the keyboard's. `Gamepads`, `game.gamepads`, and `stick(side)` for how far a stick is pushed.
+- `entityAt(x, y)` of `GameEngine`, `Scene` and every `Container`: the entity on top under a point, such as the mouse's, as
+  it was drawn. `Entity.contains(x, y)` is the test, for a game to replace; `toLocal` turns a parent's point into one's
+  own. `Sheet.bounds(tile)` and `Util.pointInPolygon`.
+- `TiledScene.solidsIn(bounds)`: the solid cells a rectangle is on.
 - `Sheet.reach`: how far a sheet's tiles are drawn from their place.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
 

@@ -104,6 +104,19 @@ things in.
 
 Override a cell's solidity, or remove the override with `null`. `clearSolid` removes every override.
 
+### `solidsIn(bounds)`
+
+The solid cells that a rectangle of the scene's coordinates, `[left, top, right, bottom]`, is on, each `[x, y]`, row by
+row. For a body of any size that moves freely rather than from cell to cell:
+
+```js
+const left = player.x - 10
+if (!level.solidsIn([left + dx, player.y - 40, left + dx + 20, player.y]).length) player.x += dx
+```
+
+A cell the rectangle only touches the edge of is not one of them, so a body stands on the floor and against a wall
+without being in them. As with `isSolid`, cells off the map are solid.
+
 ### `cellAt(px, py)`
 
 The cell containing a point in the scene's coordinates, as `[x, y]`.
@@ -111,6 +124,11 @@ The cell containing a point in the scene's coordinates, as `[x, y]`.
 ### `layerKeys`
 
 The keys of the layers, as numbers in ascending order.
+
+### `entityAt(x, y, accept)`
+
+As [Container's](Container.md#entityatx-y-accept). In depth the child scenes are found first, as they are drawn over the
+entities. Tiles do not hide an entity from it: a character behind a chair is found through the chair.
 
 ## Editing
 

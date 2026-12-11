@@ -104,6 +104,38 @@ Entities that tie keep the order they were added in. The list is sorted on every
 
 Draws the entities in that order.
 
+## What is under a point
+
+### `entityAt(x, y, accept)`
+
+The entity on top at a point of this container's coordinates, or `null`. It goes through the tree as it was drawn and
+finds what was drawn last first: an entity's children before the entity, the entities before the child scenes beneath
+them. What is not drawn (`visible: false`, or an `alpha` of 0) is not found.
+
+Asked of the [GameEngine](GameEngine.md), it takes the mouse's place as it is, whatever the scale and the scroll:
+
+```js
+game.addEventListener('mousedown', () => {
+  const entity = game.entityAt(game.mouseX, game.mouseY)
+  if (entity) select(entity)
+})
+```
+
+`accept(entity)` says whether an entity counts. Where one does not, what is under it is looked at, its parent included:
+
+```js
+const unit = game.entityAt(game.mouseX, game.mouseY, (entity) => entity instanceof Unit)
+```
+
+Each entity says itself whether a point is on it: see [`Entity.contains`](Entity.md#containsx-y).
+
+### `toLocal(x, y)`
+
+A point of the parent's coordinates in this container's own, `[x, y]`: its position, scale and rotation undone. To ask
+one scene only: `board.entityAt(...board.toLocal(game.mouseX, game.mouseY))`, for a scene directly in the engine.
+
+## Animating
+
 ### `animateEntities(ms)`
 
 Advances every entity's animation by `ms` milliseconds of game time.

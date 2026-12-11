@@ -1,5 +1,7 @@
 import Container from './Container.ts'
+import Util from './Util.ts'
 import type { ContainerOptions } from './Container.ts'
+import type Entity from './Entity.ts'
 import type GameEngine from './GameEngine.ts'
 import type { PictureSource, Rectangle } from './types.ts'
 
@@ -101,6 +103,22 @@ class Scene extends Container {
     this.drawContent(context)
     this.foreground(context)
     context.restore()
+  }
+
+  /**
+   * The entity on top at a point of the scene, as it was drawn (see [Container's entityAt()]{@link Container#entityAt});
+   * nothing outside the scene's `clip`.
+   * @param x The point in the scene's coordinates
+   * @param y
+   * @param accept Says whether an entity counts (optional)
+   */
+  entityAt (x: number, y: number, accept?: (entity: Entity) => boolean): Entity | null {
+    return this._inView(x, y) ? super.entityAt(x, y, accept) : null
+  }
+
+  // Whether anything of the scene is drawn at a point
+  _inView (x: number, y: number): boolean {
+    return this.visible && !(this.clip && this.clip.length > 2 && !Util.pointInPolygon(x, y, this.clip))
   }
 
   /** Apply the scene's position, scale and rotation to the context. */

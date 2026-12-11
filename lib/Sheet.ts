@@ -138,6 +138,15 @@ class Sheet {
   }
 
   /**
+   * Where a tile is drawn from its top-left, as [left, top, right, bottom]: its own size, or where a packed frame goes.
+   * @param tile [column, row]
+   */
+  bounds (tile: TileRef): Rectangle {
+    const [, , w, h, x = 0, y = 0] = this.frames ? this.frames[tile[0]] : [0, 0, this.tileWidth, this.tileHeight]
+    return [x, y, x + w, y + h]
+  }
+
+  /**
    * Draw a tile with its top-left at (x, y) (a packed frame at its offset from there).
    */
   draw (context: CanvasRenderingContext2D, tile: TileRef, x: number, y: number): void {

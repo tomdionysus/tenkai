@@ -30,6 +30,24 @@ class Util {
   }
 
   /**
+   * Whether a point is inside a polygon. Where its sides cross, a part enclosed twice is outside.
+   * @param x
+   * @param y
+   * @param polygon Its corners, `[x, y]` each, in order round it
+   */
+  static pointInPolygon (x: number, y: number, polygon: number[][]): boolean {
+    let inside = false
+    let [px, py] = polygon[polygon.length - 1]
+    for (const [cx, cy] of polygon) {
+      // Each side that a line from the point to the right crosses takes it from inside to outside, or back
+      if ((cy > y) !== (py > y) && x < cx + (px - cx) * (y - cy) / (py - cy)) inside = !inside
+      px = cx
+      py = cy
+    }
+    return inside
+  }
+
+  /**
 	* Sort an array of objects in order by a property, in place. Objects with equal values keep their order.
 	* @param arr The array of objects
 	* @param p The property name
