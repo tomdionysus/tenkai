@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The engine's `loading` event, with `{ loaded, total }`, as the assets and audio load.
+- An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
+
+### Changed
+
+- Loading is by promises: `GameEngine.start`, `loadAssets`, `loadAudio` and `showStartScreen`, `Asset.load` and
+  `Audio.load` return one and take no callback. `init` takes none either: it returns, or is `async`.
+- A failed `start()` rejects its promise and is no longer logged by the engine.
+
+### Removed
+
+- `GameEngine.each` and `GameEngine.series`, and the `Callback` type.
+
 ## 0.5.0 (2026-12-10)
 
 Breaking changes are expected before 1.0.

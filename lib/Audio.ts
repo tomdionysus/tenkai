@@ -1,3 +1,5 @@
+import type { LoadOptions } from './types.ts'
+
 /**
  *  Audio is the base class for game audio, loaded into a HTML5 'audio' tag.
  */
@@ -13,7 +15,6 @@ class Audio {
   declare element: HTMLAudioElement
   /** The length in ms, once the metadata has loaded. */
   declare duration?: number
-  declare _callonloaded?: AudioCallback | null
   declare _fadeTimeout?: ReturnType<typeof setTimeout>
 
   /**
@@ -37,38 +38,54 @@ var asset = new Asset({
     this.startTime = options.startTime
     this.endTime = options.endTime
     this.loop = !!options.loop
-
-    this._callonloaded = null
   }
 
   /**
-	* Load the Audio asynchronously from its src and optionally trigger the supplied callback when available.
-	* @param callback The callback function to invoke when the asset has been loaded
+	* Load the sound from its src.
+	* @param options
+	* @param options.signal Cancels the loading when it aborts (optional)
+	* @returns The audio, once the browser can play it through; rejected with 'Audio failed to load: <src>', or
+	*   with the signal's reason
 	* @example
-audio.load((err, au) => {
-  console.log("Audio "+au.name+" Loaded")
-})
+const theme = await new Audio({ src: 'music/maintitle.mp3', type: 'audio/mpeg' }).load()
+theme.play()
 	*/
-  load (callback?: AudioCallback | null): void {
-    this.element = document.createElement('audio')
-    this._callonloaded = callback
-    this.element.oncanplaythrough = this._oncanplaythrough.bind(this)
-    this.element.onloadedmetadata = this._onloadedmetadata.bind(this)
-    this.element.ontimeupdate = this._ontimeupdate.bind(this)
-    var source = document.createElement('source')
-    // Load errors are reported on the source element, not the audio element
-    source.onerror = () => {
-      if (!this._callonloaded) return
-      var x = this._callonloaded
-      this._callonloaded = null
-      x(new Error('Audio failed to load: ' + this.src), this)
-    }
-    source.src = this.src || ''
-    source.type = this.type || ''
-    this.element.appendChild(source)
-    // Ask for the whole file: with the browser's default (often 'metadata') canplaythrough may never fire
-    this.element.preload = 'auto'
-    if (this.element.load) this.element.load()
+  load ({ signal }: LoadOptions = {}): Promise<this> {
+    return new Promise((resolve, reject) => {
+      signal?.throwIfAborted()
+      const element = this.element = document.createElement('audio')
+      const source = document.createElement('source')
+      const finish = () => {
+        element.oncanplaythrough = null
+        source.onerror = null
+        signal?.removeEventListener('abort', abort)
+      }
+      const abort = () => {
+        finish()
+        // An element told to load again with no source stops fetching the one it had
+        source.remove()
+        element.load()
+        reject(signal?.reason)
+      }
+      element.oncanplaythrough = () => {
+        finish()
+        resolve(this)
+      }
+      element.onloadedmetadata = this._onloadedmetadata.bind(this)
+      element.ontimeupdate = this._ontimeupdate.bind(this)
+      // Load errors are reported on the source element, not the audio element
+      source.onerror = () => {
+        finish()
+        reject(new Error('Audio failed to load: ' + this.src))
+      }
+      signal?.addEventListener('abort', abort)
+      source.src = this.src || ''
+      source.type = this.type || ''
+      element.appendChild(source)
+      // Ask for the whole file: with the browser's default (often 'metadata') canplaythrough may never fire
+      element.preload = 'auto'
+      if (element.load) element.load()
+    })
   }
 
   /**
@@ -105,7 +122,6 @@ audio.load((err, au) => {
 	* Stop the audio and reset it to the beginning
 	*/
   stop (): void {
-    this.element.oncanplaythrough = null
     this.element.pause()
     // The element reads the string as 0
     this.element.currentTime = 0
@@ -154,14 +170,6 @@ audio.load((err, au) => {
     x()
   }
 
-  _oncanplaythrough (): void {
-    if (this._callonloaded) {
-      var x = this._callonloaded
-      this._callonloaded = null
-      x()
-    }
-  }
-
   _onloadedmetadata (): void {
     this.duration = this.element.duration * 1000
     if (!this.endTime) this.endTime = this.duration
@@ -194,7 +202,7 @@ export interface AudioOptions {
   loop?: boolean
 }
 
-/** Called when an {@link Audio} has loaded or failed to, or has finished a fade. */
+/** Called when an {@link Audio} has finished a fade. */
 export type AudioCallback = (err?: Error | null, audio?: Audio) => void
 
 export default Audio

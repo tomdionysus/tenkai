@@ -39,6 +39,44 @@ describe('Audio', () => {
       expect(x1.endTime).toEqual('ENDTIME')
       expect(x1.loop).toBeTruthy()
     })
+
+    // The audio element and its source, as plain objects whose handlers the specs call
+    var elements = () => {
+      var audio = { appendChild: () => {}, load: vi.fn(), oncanplaythrough: null as (() => void) | null }
+      var source = { remove: vi.fn(), onerror: null as (() => void) | null }
+      vi.spyOn(document, 'createElement').mockImplementation((tag: string) => stub<HTMLElement>(tag === 'audio' ? audio : source))
+      return { audio, source }
+    }
+
+    it('should promise the audio, once it can play through', async () => {
+      var { audio } = elements()
+      var x1 = new Audio({ src: 'SOURCE' })
+      var loading = x1.load()
+      audio.oncanplaythrough!()
+
+      expect(await loading).toBe(x1)
+      expect(audio.oncanplaythrough).toBeNull()
+    })
+
+    it('should reject when its source fails to load', async () => {
+      var { source } = elements()
+      var loading = new Audio({ src: 'SOURCE' }).load()
+      source.onerror!()
+
+      await expect(loading).rejects.toThrow('Audio failed to load: SOURCE')
+    })
+
+    it('should stop loading when the signal aborts, and reject with its reason', async () => {
+      var { audio, source } = elements()
+      var control = new AbortController()
+      var loading = new Audio({ src: 'SOURCE' }).load({ signal: control.signal })
+      control.abort(new Error('changed my mind'))
+
+      await expect(loading).rejects.toThrow('changed my mind')
+      expect(source.remove).toHaveBeenCalled()
+      expect(audio.load).toHaveBeenCalledTimes(2)
+      expect(audio.oncanplaythrough).toBeNull()
+    })
   })
 
   describe('play', () => {
@@ -127,8 +165,8 @@ describe('Audio', () => {
   })
 
   describe('stop', () => {
-    it('should reset oncanplaythrough and currentTime and call pause on element', () => {
-      var ele: { pause: () => void, oncanplaythrough?: unknown, currentTime?: number } = { pause: () => {} }
+    it('should reset currentTime and call pause on element', () => {
+      var ele: { pause: () => void, currentTime?: number } = { pause: () => {} }
       vi.spyOn(ele, 'pause').mockImplementation(() => {})
 
       var x1 = new Audio()
@@ -136,7 +174,6 @@ describe('Audio', () => {
       x1.stop()
 
       expect(ele.pause).toHaveBeenCalledWith()
-      expect(ele.oncanplaythrough).toBeNull()
       expect(ele.currentTime).toEqual(0)
     })
   })
@@ -288,29 +325,6 @@ describe('Audio', () => {
       fn()
 
       expect(x1._fadeTimeout).toBeUndefined()
-    })
-  })
-
-  describe('_oncanplaythrough', () => {
-    it('should call function in _callonloaded', () => {
-      var callback = { cb: () => {} }
-      vi.spyOn(callback, 'cb').mockImplementation(() => {})
-
-      var x1 = new Audio()
-
-      x1._callonloaded = callback.cb
-
-      x1._oncanplaythrough()
-
-      expect(callback.cb).toHaveBeenCalledWith()
-    })
-
-    it('should not fail if _callonloaded not set', () => {
-      var callback = { cb: () => {} }
-
-      var x1 = new Audio()
-
-      expect(() => { x1._oncanplaythrough() }).not.toThrow()
     })
   })
 

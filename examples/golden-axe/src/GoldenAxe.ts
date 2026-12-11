@@ -4,7 +4,6 @@
 import { GameEngine } from '../../../index.ts'
 import type { GameEngineOptions } from '../../../lib/GameEngine.ts'
 import type Page from '../../../lib/Page.ts'
-import type { Callback } from '../../../lib/types.ts'
 import atlasesJson from '../data/atlases.json' with { type: 'json' }
 import stagesJson from '../data/stages.json' with { type: 'json' }
 import enemiesJson from '../data/enemies.json' with { type: 'json' }
@@ -72,17 +71,15 @@ export class GoldenAxe extends GameEngine {
     this.addAsset('logo', 'data/logo.png')
   }
 
-  init (callback: Callback): void {
+  async init (): Promise<void> {
     const parts = new GameAssembly({ engine: this, page: this.page, random: this.random, atlases, data: { stages, enemies, heroes } }).build()
     this.sound = parts.sound
     this.flow = parts.flow
-    parts.loaded.then(() => {
-      // ?round=2 jumps straight to a round, for testing
-      const round = parseInt(new URLSearchParams(this.page.search).get('round') ?? '', 10)
-      if (round > 0 && round <= stages.stages.length) this.flow.play(round - 1, {})
-      else this.flow.title()
-      callback()
-    })
+    await parts.loaded
+    // ?round=2 jumps straight to a round, for testing
+    const round = parseInt(new URLSearchParams(this.page.search).get('round') ?? '', 10)
+    if (round > 0 && round <= stages.stages.length) this.flow.play(round - 1, {})
+    else this.flow.title()
   }
 
   // Each game step runs the current screen's update

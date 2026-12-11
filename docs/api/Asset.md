@@ -23,11 +23,8 @@ error naming the file.
 ```js
 import { Asset } from 'tenkai'
 
-var asset = new Asset({ name: 'tiles', src: 'assets/tiles.png' })
-asset.load((err, asset) => {
-  if (err) return console.error(err.message)
-  // asset.element is the loaded <img>
-})
+const tiles = await new Asset({ name: 'tiles', src: 'assets/tiles.png' }).load()
+// tiles.element is the loaded <img>
 ```
 
 ## Constructor options
@@ -46,10 +43,11 @@ asset.load((err, asset) => {
 
 ## Methods
 
-### `load(callback)`
+### `load({ signal })`
 
-Creates the image element and starts loading it. The callback is called as `callback(null, asset)` once it
-has loaded, or `callback(error, asset)` if it fails.
+Creates the image element and loads it. Returns a promise of the asset, rejected with
+`'Asset failed to load: <src>'` if it fails. `signal`, an `AbortSignal` (optional), cancels the loading when it
+aborts: the promise is then rejected with the signal's reason.
 
 ## See also
 

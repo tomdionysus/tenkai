@@ -5,7 +5,6 @@ import { AssetCache, BufferedScene, Cursor, GameEngine, Page } from '../../../in
 import Engine from './engine.ts'
 import Audio from './audio.ts'
 import type { GameEngineOptions } from '../../../lib/GameEngine.ts'
-import type { Callback } from '../../../lib/types.ts'
 import type { Cards, CursorSpot, GameData, ImageList, StackName } from './types.ts'
 
 const W = Engine.W
@@ -32,7 +31,7 @@ class Myst extends GameEngine {
     this.page = options.page || new Page({ window })
   }
 
-  init (callback: Callback): void {
+  async init (): Promise<void> {
     this.element.style.cursor = 'none'
     // The card engine's screen, movies and transitions, with any message and Myst's own cursor over them
     this.view = this.addScene('view', new BufferedScene({ z: 0, width: W, height: H, foreground: (ctx) => this.drawOverlay(ctx) }))
@@ -41,10 +40,7 @@ class Myst extends GameEngine {
     this.addEventListener('mouseup', () => this.click())
     this.addEventListener('mousemove', () => this.engine && this.started && this.engine.mouseMove(this.mouseX, this.mouseY))
 
-    this.load().then(callback, (err) => {
-      console.error(err)
-      callback(err)
-    })
+    await this.load()
   }
 
   async load (): Promise<void> {

@@ -40,10 +40,11 @@ Web Audio.
 
 ## Methods
 
-### `load(callback)`
+### `load({ signal })`
 
-Creates the element and starts loading the whole file. The callback is called with no arguments once the
-browser can play it through, or with `(error, audio)` if the file fails to load.
+Creates the element and loads the whole file. Returns a promise of the audio, fulfilled once the browser can play
+it through, or rejected with `'Audio failed to load: <src>'`. `signal`, an `AbortSignal` (optional), cancels the
+loading when it aborts: the promise is then rejected with the signal's reason.
 
 ### `play()`
 

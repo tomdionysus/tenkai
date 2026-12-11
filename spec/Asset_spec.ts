@@ -31,32 +31,58 @@ describe('Asset', () => {
       expect(ele.src).toEqual('SOURCE')
     })
 
-    it('should call callback', () => {
+    it('should promise the asset, once its image has loaded', async () => {
       var ele = stub<FakeImage>({ })
-      var cb = { cb: (_err: Error | null, _asset: Asset) => {} }
       vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
-      vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
       var x1 = new Asset({ src: 'SOURCE' })
-
-      x1.load(cb.cb)
+      var loading = x1.load()
       ele.onload({ returnValue: true })
 
-      expect(cb.cb).toHaveBeenCalledWith(null, x1)
+      expect(await loading).toBe(x1)
     })
 
-    it('should call callback with error', () => {
+    it('should reject when the image fails to load', async () => {
       var ele = stub<FakeImage>({ })
-      var cb = { cb: (_err: Error | null, _asset: Asset) => {} }
       vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
-      vi.spyOn(cb, 'cb').mockImplementation(() => {})
 
-      var x1 = new Asset({ src: 'SOURCE' })
-
-      x1.load(cb.cb)
+      var loading = new Asset({ src: 'SOURCE' }).load()
       ele.onerror()
 
-      expect(cb.cb).toHaveBeenCalledWith(new Error('Asset failed to load: SOURCE'), x1)
+      await expect(loading).rejects.toThrow('Asset failed to load: SOURCE')
+    })
+
+    it('should stop loading when the signal aborts, and reject with its reason', async () => {
+      var ele = stub<FakeImage>({ })
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
+      var control = new AbortController()
+
+      var loading = new Asset({ src: 'SOURCE' }).load({ signal: control.signal })
+      control.abort(new Error('changed my mind'))
+
+      await expect(loading).rejects.toThrow('changed my mind')
+      expect(ele.src).toEqual('')
+      expect(ele.onload).toBeNull()
+    })
+
+    it('should not begin with a signal already aborted', async () => {
+      vi.spyOn(document, 'createElement')
+
+      await expect(new Asset({ src: 'SOURCE' }).load({ signal: AbortSignal.abort(new Error('too late')) })).rejects.toThrow('too late')
+      expect(document.createElement).not.toHaveBeenCalled()
+    })
+
+    it('should leave a loaded image alone when the signal aborts later', async () => {
+      var ele = stub<FakeImage>({ })
+      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
+      var control = new AbortController()
+
+      var loading = new Asset({ src: 'SOURCE' }).load({ signal: control.signal })
+      ele.onload({})
+      await loading
+      control.abort()
+
+      expect(ele.src).toEqual('SOURCE')
     })
   })
 })

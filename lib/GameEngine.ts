@@ -11,13 +11,14 @@ import StartScreen from './StartScreen.ts'
 import type { StartScreenOptions } from './StartScreen.ts'
 import type Screen from './Screen.ts'
 import type Assembly from './Assembly.ts'
-import type { Callback, Rect, Size } from './types.ts'
+import type { LoadOptions, Rect, Size } from './types.ts'
 
 /**
  * GameEngine is the base class for the top level container, mapping the game into a browser.
  * You should extend GameEngine to implement your own game.
  *
- * Its events, each a `CustomEvent` (see {@link Container}): `running` when started; `resize` when the canvas
+ * Its events, each a `CustomEvent` (see {@link Container}): `loading` as the assets and audio load, with
+ * `{ loaded, total }` in `detail`; `running` when started; `resize` when the canvas
  * changes size; `mousedown`, `mouseup` and `mousemove` with the DOM `MouseEvent` in `detail` (after the top screen
  * has seen it); `wheel` with the DOM `WheelEvent` when the engine neither pans nor zooms; `audiounlocked` when
  * the player has started the game.
@@ -102,6 +103,7 @@ class GameEngine extends Container {
   declare _lastTick: number | undefined
   declare _lastFrame: number | undefined
   declare _reported: Set<string> | undefined
+  declare _loading: LoadProgress
 
   /**
 	* Create a new GameEngine with the specified options.
@@ -175,107 +177,59 @@ class GameEngine extends Container {
     // Private properties
     this._audioDefs = {}
     this._assetDefs = {}
+    this._loading = { loaded: 0, total: 0 }
   }
 
   /**
 	* Start the game, loading all {@link Asset}s and {@link Audio}s defined by [addAsset()]{@link GameEngine#addAsset} and [addAudio()]{@link GameEngine#addAudio}, bind to the HTML element, call [init()]{@link GameEngine#init} and start the renderer.
 	*
-	* @param callback The callback function to invoke when the game has been started (optional)
+	* @param options
+	* @param options.signal Gives up the start when it aborts, up to the first frame (optional)
+	* @returns When the game runs; rejected with the first error of loading or of `init`, or with the signal's reason
 	*/
-  start (callback?: Callback): void {
+  async start ({ signal }: LoadOptions = {}): Promise<void> {
     console.debug('starting')
+    // The assets and the audio side by side
+    await Promise.all([this.loadAssets({ signal }), this.loadAudio({ signal })])
+    signal?.throwIfAborted()
+    this.bootElement()
+    // Wait for the player on the start screen, if there is one, so sound can play from the start
+    if (this.startScreen) await this.showStartScreen({ signal })
+    await this.init()
+    signal?.throwIfAborted()
 
-    GameEngine.series([
-      // Load the assets and the audio side by side
-      (cb) => {
-        GameEngine.each<(done: Callback) => void>([(cb2) => this.loadAssets(cb2), (cb2) => this.loadAudio(cb2)], (load, cb2) => load(cb2), cb)
-      },
-      // Boot Element
-      (cb) => { this.bootElement(cb) },
-      // Wait for the player on the start screen, if there is one, so sound can play from the start
-      (cb) => { this.startScreen ? this.showStartScreen(cb) : cb() },
-      // Init: it may call its callback, return a promise, or, if it takes no callback, simply return
-      (cb) => {
-        var finished = false
-        var done = (err?: unknown) => { if (!finished) { finished = true; cb(err) } }
-        var result: unknown = this.init(done)
-        if (isThenable(result)) result.then(() => done(), done)
-        else if (this.init.length === 0) done()
-      }
-    ],
-    (err?: unknown) => {
-      if (err) {
-        console.error('error while starting', err)
-        if (callback) callback(err)
-        return
-      }
-      this.running = true
-
-      setTimeout(() => this._tick(), 0)
-      console.debug('started')
-      this.emit('running')
-      if (callback) callback()
-    })
-  }
-
-  /**
-   * Run `work(item, done)` for every item (an array, or an object's values) side by side, and call `callback` once:
-   * with the first error, or with null when every item is done (at once when there are none).
-   * @param items
-   * @param work `work(item, done)`, `done(err)` when the item is finished
-   * @param callback (optional)
-   */
-  static each<T> (items: T[] | Record<string, T> | null | undefined, work: (item: T, done: Callback) => void, callback?: Callback): void {
-    var list = Array.isArray(items) ? items : Object.values(items || {})
-    var left = list.length
-    var finished = false
-    var finish = (err?: unknown) => {
-      if (finished) return
-      finished = true
-      if (callback) callback(err || null)
-    }
-    if (!left) return finish()
-    for (var item of list) {
-      work(item, (err?: unknown) => {
-        if (err) return finish(err)
-        if (--left === 0) finish()
-      })
-    }
-  }
-
-  /**
-   * Run steps one after another, each `step(done)`, and call `callback` once: with the first error (the steps after
-   * it not run), or with null when the last is done.
-   * @param steps
-   * @param callback (optional)
-   */
-  static series (steps: Array<(done: Callback) => void>, callback?: Callback): void {
-    var i = 0
-    var next = (err?: unknown) => {
-      if (err || i >= steps.length) {
-        if (callback) callback(err || null)
-        return
-      }
-      steps[i++](next)
-    }
-    next()
+    this.running = true
+    setTimeout(() => this._tick(), 0)
+    console.debug('started')
+    this.emit('running')
   }
 
   /**
    * Show the start screen (a {@link StartScreen} from the `startScreen` option) and wait for a click, tap or
    * key press on it, then unlock audio and continue. Called by [start()]{@link GameEngine#start} when the
    * `startScreen` option is set.
-   * @param callback Called once the player has started the game
+   * @param options
+   * @param options.signal Takes the screen away when it aborts (optional)
+   * @returns When the player has started the game; rejected with the signal's reason
    */
-  showStartScreen (callback: () => void): void {
-    this.startScreenView = new StartScreen(this.startScreen || {}).show({
-      element: this.element,
-      window: this.window,
-      document: this.document,
-      onStart: () => {
-        this.unlockAudio()
-        callback()
+  showStartScreen ({ signal }: LoadOptions = {}): Promise<void> {
+    return new Promise((resolve, reject) => {
+      signal?.throwIfAborted()
+      const abort = () => {
+        this.startScreenView?.hide()
+        reject(signal?.reason)
       }
+      signal?.addEventListener('abort', abort)
+      this.startScreenView = new StartScreen(this.startScreen || {}).show({
+        element: this.element,
+        window: this.window,
+        document: this.document,
+        onStart: () => {
+          signal?.removeEventListener('abort', abort)
+          this.unlockAudio()
+          resolve()
+        }
+      })
     })
   }
 
@@ -305,16 +259,11 @@ class GameEngine extends Container {
 
   /**
 	* Init is called after asset and audio loading. Override it to create your Scenes, Entities and other game
-	* objects. It can be written three ways: taking a `callback` and calling it when done, as an `async`
-	* method, or taking no arguments and simply returning.
-	* @param callback Call when done, with an error to abort the start (optional)
+	* objects. It can simply return, or be an `async` method: the game starts when its promise is fulfilled, and
+	* an error in it fails the start. The default starts the game's {@link Assembly}, if it has one.
 	*/
-  init (callback: Callback): void | Promise<unknown> {
-    if (this.assembly) {
-      this.assembly.start(this).then(() => callback(), (error) => callback(error || new Error('the assembly failed')))
-      return
-    }
-    callback()
+  init (): void | Promise<unknown> {
+    if (this.assembly) return this.assembly.start(this)
   }
 
   /**
@@ -445,37 +394,53 @@ class GameEngine extends Container {
 
   /**
 	* Create and Load all defined {@link Asset}s.
-	* @param callback The callback function to invoke when all assets have been loaded (optional)
+	* @param options
+	* @param options.signal Cancels the loading when it aborts (optional)
+	* @returns When all have loaded; rejected with the first error, or with the signal's reason
 	*/
-  loadAssets (callback?: Callback): void {
+  async loadAssets (options: LoadOptions = {}): Promise<void> {
     console.debug('loading assets')
     this.assets = {}
     for (const [name, src] of Object.entries(this._assetDefs)) {
       this.assets[name] = new Asset({ name, src })
     }
 
-    GameEngine.each(this.assets, (asset, cb) => { asset.load(cb) }, callback)
+    await this._load(Object.values(this.assets), options)
   }
 
   /**
 	* Create and Load all defined {@link Audio}s.
-	* @param callback The callback function to invoke when all assets have been loaded (optional)
+	* @param options
+	* @param options.signal Cancels the loading when it aborts (optional)
+	* @returns When all have loaded; rejected with the first error, or with the signal's reason
 	*/
-  loadAudio (callback?: Callback): void {
+  async loadAudio (options: LoadOptions = {}): Promise<void> {
     console.debug('loading audio')
     this.audio = {}
     for (const [name, def] of Object.entries(this._audioDefs)) {
       this.audio[name] = new Audio({ src: def.src, type: def.type })
     }
 
-    GameEngine.each(this.audio, (audio, cb) => { audio.load(cb) }, callback)
+    await this._load(Object.values(this.audio), options)
+  }
+
+  // Load files side by side, with a `loading` event as each is done. What loads at the same time is counted together.
+  async _load (files: Array<Asset | Audio>, options: LoadOptions): Promise<void> {
+    if (!files.length) return
+    if (this._loading.loaded === this._loading.total) this._loading = { loaded: 0, total: 0 }
+    const progress = this._loading
+    progress.total += files.length
+    await Promise.all(files.map(async (file) => {
+      await file.load(options)
+      progress.loaded++
+      this.emit('loading', { loaded: progress.loaded, total: progress.total })
+    }))
   }
 
   /**
 	* Boot the GameEngine into an HTML 'canvas' element, and replace the DOM element specified by {@link GameEngine.targetId} with it
-	* @param callback The callback function to invoke when the element has been replaced (optional)
 	*/
-  bootElement (callback?: () => void): void {
+  bootElement (): void {
     const target = document.getElementById(this.targetId || '')
     if (!target) throw new Error('No element with the id ' + this.targetId)
     this.target = target
@@ -504,8 +469,6 @@ class GameEngine extends Container {
     this.height = this.element.height / this.scale
 
     this._bindMouseWheel()
-
-    if (callback) callback()
   }
 
   /**
@@ -839,11 +802,6 @@ class GameEngine extends Container {
   }
 }
 
-/** Whether a value is a promise or another thenable. */
-function isThenable (value: unknown): value is PromiseLike<unknown> {
-  return !!value && typeof (value as { then?: unknown }).then === 'function'
-}
-
 /** Where a mouse event happened: a MouseEvent, or anything with its coordinates. */
 export interface Place {
   x: number
@@ -873,8 +831,15 @@ export interface Timer {
   cancel (): void
 }
 
+/** How far the loading of the assets and audio is: the files loaded, of how many. */
+export interface LoadProgress {
+  loaded: number
+  total: number
+}
+
 /** The engine's events, each a `CustomEvent` with the engine as its target. */
 export interface GameEngineEventMap {
+  loading: CustomEvent<LoadProgress>
   running: CustomEvent<undefined>
   resize: CustomEvent<undefined>
   audiounlocked: CustomEvent<undefined>

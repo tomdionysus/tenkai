@@ -11,7 +11,6 @@ import Audio from '../lib/Audio.ts'
 import Util from '../lib/Util.ts'
 import Screen from '../lib/Screen.ts'
 import type { GameEngineOptions, Place } from '../lib/GameEngine.ts'
-import type { Callback } from '../lib/types.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -164,13 +163,14 @@ describe('GameEngine', () => {
   })
 
   describe('init', () => {
-    it('should call callback', () => {
-      var x1 = new GameEngine()
-      var cb = spyObject(['callback'])
+    it('should do nothing without an assembly, and start the one it has', async () => {
+      expect(new GameEngine().init()).toBeUndefined()
 
-      x1.init(cb.callback)
+      var assembly = { start: vi.fn(async () => ({})) }
+      var x1 = new GameEngine(stub<GameEngineOptions>({ assembly }))
+      await x1.init()
 
-      expect(cb.callback).toHaveBeenCalledWith()
+      expect(assembly.start).toHaveBeenCalledWith(x1)
     })
   })
 
@@ -311,42 +311,74 @@ describe('GameEngine', () => {
   })
 
   describe('loadAssets', () => {
-    it('should console.debug and create assets', () => {
+    it('should console.debug and create assets', async () => {
       var x1 = new GameEngine()
 
       x1.addAsset('test', path.join(__dirname, 'fixtures/sprite.png'))
 
-      var cb = spyObject(['callback'])
-
       vi.spyOn(console, 'debug').mockImplementation(() => {})
-      x1.loadAssets(cb.callback)
-
-      var ele = { onload: () => {} }
-      vi.spyOn(document, 'createElement').mockReturnValue(stub<HTMLElement>(ele))
+      var loading = x1.loadAssets()
 
       expect(x1.assets.test).toEqual(expect.any(Asset))
 
       ;(x1.assets.test.element as unknown as { onload: (e: object) => void }).onload({ returnValue: true })
+      await loading
 
       expect(console.debug).toHaveBeenCalledWith('loading assets')
-      expect(cb.callback).toHaveBeenCalledWith(null)
+    })
+
+    it('should reject with the first error', async () => {
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+      var x1 = new GameEngine()
+      x1.addAsset('one', 'one.png')
+      x1.addAsset('two', 'two.png')
+      var loading = x1.loadAssets()
+      ;(x1.assets.two.element as unknown as { onerror: () => void }).onerror()
+
+      await expect(loading).rejects.toThrow('Asset failed to load: two.png')
     })
   })
 
   describe('loadAudio', () => {
-    it('should console.debug and create audio', () => {
+    it('should console.debug and create audio', async () => {
       var x1 = new GameEngine()
 
       x1.addAudio('test', path.join(__dirname, 'fixtures/sprite.png'))
 
-      var cb = spyObject(['callback'])
-
       vi.spyOn(console, 'debug').mockImplementation(() => {})
-      x1.loadAudio(cb.callback)
+      var loading = x1.loadAudio()
 
       expect(x1.audio.test).toEqual(expect.any(Audio))
+      ;(x1.audio.test.element as unknown as { oncanplaythrough: () => void }).oncanplaythrough()
+      await loading
 
       expect(console.debug).toHaveBeenCalledWith('loading audio')
+    })
+  })
+
+  describe('the loading event', () => {
+    it('should count the assets and the audio together, and begin again for what loads later', async () => {
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+      var x1 = new GameEngine()
+      var emit = vi.spyOn(x1, 'emit').mockImplementation(() => {})
+      x1.addAsset('one', 'one.png')
+      x1.addAsset('two', 'two.png')
+      x1.addAudio('three', 'three.mp3')
+      var loaded = (name: string) => (x1.assets[name].element as unknown as { onload: () => void }).onload()
+
+      var loading = Promise.all([x1.loadAssets(), x1.loadAudio()])
+      loaded('two')
+      ;(x1.audio.three.element as unknown as { oncanplaythrough: () => void }).oncanplaythrough()
+      loaded('one')
+      await loading
+      expect(emit.mock.calls).toEqual([1, 2, 3].map((n) => ['loading', { loaded: n, total: 3 }]))
+
+      emit.mockClear()
+      loading = Promise.all([x1.loadAssets(), Promise.resolve()])
+      loaded('one')
+      loaded('two')
+      await loading
+      expect(emit.mock.calls).toEqual([1, 2].map((n) => ['loading', { loaded: n, total: 2 }]))
     })
   })
 
@@ -465,20 +497,11 @@ describe('GameEngine', () => {
       var x1 = new GameEngine()
       vi.spyOn(x1, '_bindMouseWheel').mockImplementation(() => {})
 
-      var cb = spyObject(['callback'])
-
-      vi.spyOn(console, 'debug').mockImplementation(() => {})
-      x1.bootElement(cb.callback)
-    })
-
-    it('should not throw when no callback', () => {
-      var x1 = new GameEngine()
-      vi.spyOn(x1, '_bindMouseWheel').mockImplementation(() => {})
-
-      var cb = spyObject(['callback'])
-
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.bootElement()
+
+      expect(x1.element).toBeDefined()
+      expect(x1._bindMouseWheel).toHaveBeenCalled()
     })
 
     it('should not throw when fullscreen', () => {
@@ -488,8 +511,6 @@ describe('GameEngine', () => {
 
       var fn!: () => void
       vi.spyOn(Util, 'debounce').mockImplementation((f) => { fn = f; return undefined as never })
-
-      var cb = spyObject(['callback'])
 
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.bootElement()
@@ -943,150 +964,115 @@ describe('GameEngine', () => {
   })
 
   describe('start', () => {
-    it('should correctly call methods', () => {
+    // Let the promises already settled run what waits on them (the specs take setTimeout away)
+    var settle = async () => { for (var i = 0; i < 20; i++) await null }
+
+    it('should load, boot, init and then run', async () => {
       var x1 = new GameEngine()
-
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-
-      vi.mocked(x1.loadAssets).mockImplementation((f) => { f!() })
-      vi.mocked(x1.loadAudio).mockImplementation((f) => { f!() })
-      vi.mocked(x1.bootElement).mockImplementation((f) => { f!() })
-      vi.mocked(x1.init).mockImplementation((f) => { f() })
-
-      var cb = spyObject(['callback'])
-
+      var order: string[] = []
+      vi.mocked(x1.loadAssets).mockImplementation(async () => { await null; order.push('assets') })
+      vi.mocked(x1.loadAudio).mockImplementation(async () => { order.push('audio') })
+      vi.mocked(x1.bootElement).mockImplementation(() => { order.push('boot') })
+      vi.mocked(x1.init).mockImplementation(async () => { await null; order.push('init') })
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       var fn!: () => void
       vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f; return noTimer })
 
-      x1.start(cb.callback)
+      var starting = x1.start()
+      expect(x1.running).toBeFalsy()
+      await starting
 
-      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
-
+      expect(order).toEqual(['audio', 'assets', 'boot', 'init'])
+      expect(x1.running).toBe(true)
       expect(console.debug).toHaveBeenCalledWith('starting')
       expect(console.debug).toHaveBeenCalledWith('started')
-
-      expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0)
-
-      fn()
-      expect(x1._tick).toHaveBeenCalledWith()
-
-      expect(cb.callback).toHaveBeenCalledWith()
-    })
-
-    it('should correctly call methods with no callback', () => {
-      var x1 = new GameEngine()
-
-      addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-
-      vi.mocked(x1.loadAssets).mockImplementation((f) => { f!() })
-      vi.mocked(x1.loadAudio).mockImplementation((f) => { f!() })
-      vi.mocked(x1.bootElement).mockImplementation((f) => { f!() })
-      vi.mocked(x1.init).mockImplementation((f) => { f() })
-
-      vi.spyOn(console, 'debug').mockImplementation(() => {})
-      var fn!: () => void
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f; return noTimer })
-
-      x1.start()
-
-      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
-
-      expect(console.debug).toHaveBeenCalledWith('starting')
-      expect(console.debug).toHaveBeenCalledWith('started')
-
       expect(global.setTimeout).toHaveBeenCalledWith(expect.any(Function), 0)
 
       fn()
       expect(x1._tick).toHaveBeenCalledWith()
     })
 
-    it('should call error if subinit calls back error', () => {
-      var x1 = new GameEngine()
+    it('should reject, and not run, when init fails', async () => {
+      for (var init of [() => { throw new Error('ERROR') }, async () => { throw new Error('ERROR') }]) {
+        var x1 = new GameEngine()
+        addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', '_tick'])
+        x1.init = init
+        vi.spyOn(console, 'debug').mockImplementation(() => {})
+        vi.spyOn(global, 'setTimeout').mockImplementation(() => noTimer)
 
-      addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
+        await expect(x1.start()).rejects.toThrow('ERROR')
 
-      vi.mocked(x1.loadAssets).mockImplementation((f) => { f!() })
-      vi.mocked(x1.loadAudio).mockImplementation((f) => { f!() })
-      vi.mocked(x1.bootElement).mockImplementation((f) => { f!() })
-      vi.mocked(x1.init).mockImplementation((f) => { f('ERROR') })
-
-      vi.spyOn(console, 'debug').mockImplementation(() => {})
-      vi.spyOn(console, 'error').mockImplementation(() => {})
-      var fn!: () => void
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f; return noTimer })
-
-      x1.start()
-
-      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
-
-      expect(console.debug).toHaveBeenCalledWith('starting')
-      expect(console.debug).not.toHaveBeenCalledWith('started')
-      expect(console.error).toHaveBeenCalledWith('error while starting', 'ERROR')
-
-      expect(global.setTimeout).not.toHaveBeenCalled()
-
-      expect((x1 as GameEngine & { fn?: unknown }).fn).toBeUndefined()
+        expect(x1.running).toBeFalsy()
+        expect(console.debug).not.toHaveBeenCalledWith('started')
+        expect(global.setTimeout).not.toHaveBeenCalled()
+      }
     })
 
-    it('should call error if subinit calls back error and call callback', () => {
+    it('should reject before booting when a file fails to load', async () => {
       var x1 = new GameEngine()
-
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-
-      vi.mocked(x1.loadAssets).mockImplementation((f) => { f!() })
-      vi.mocked(x1.loadAudio).mockImplementation((f) => { f!() })
-      vi.mocked(x1.bootElement).mockImplementation((f) => { f!() })
-      vi.mocked(x1.init).mockImplementation((f) => { f('ERROR') })
-
+      vi.mocked(x1.loadAudio).mockRejectedValue(new Error('Audio failed to load: a.mp3'))
       vi.spyOn(console, 'debug').mockImplementation(() => {})
-      vi.spyOn(console, 'error').mockImplementation(() => {})
-      var fn!: () => void
-      vi.spyOn(global, 'setTimeout').mockImplementation((f) => { fn = fn || f; return noTimer })
 
-      var cb = spyObject(['callback'])
-      x1.start(cb.callback)
-
-      expect(x1.loadAssets).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.loadAudio).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.bootElement).toHaveBeenCalledWith(expect.any(Function))
-      expect(x1.init).toHaveBeenCalledWith(expect.any(Function))
-
-      expect(console.debug).toHaveBeenCalledWith('starting')
-      expect(console.debug).not.toHaveBeenCalledWith('started')
-      expect(console.error).toHaveBeenCalledWith('error while starting', 'ERROR')
-
-      expect(global.setTimeout).not.toHaveBeenCalled()
-
-      expect((x1 as GameEngine & { fn?: unknown }).fn).toBeUndefined()
-
-      expect(cb.callback).toHaveBeenCalledWith('ERROR')
+      await expect(x1.start()).rejects.toThrow('Audio failed to load: a.mp3')
+      expect(x1.bootElement).not.toHaveBeenCalled()
     })
 
-    it('should wait on the start screen for the player before init, and unlock audio', () => {
+    it('should give up when the signal aborts: while loading, and during init', async () => {
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+      var control = new AbortController()
+      var x1 = new GameEngine()
+      addSpies(x1, ['bootElement', 'init', '_tick'])
+      x1.addAsset('one', 'one.png')
+      var starting = x1.start({ signal: control.signal })
+      control.abort(new Error('left the page'))
+      await expect(starting).rejects.toThrow('left the page')
+      expect(x1.bootElement).not.toHaveBeenCalled()
+
+      var control2 = new AbortController()
+      var x2 = new GameEngine()
+      addSpies(x2, ['bootElement', 'init', '_tick'])
+      vi.mocked(x2.init).mockImplementation(async () => { control2.abort(new Error('left again')) })
+      await expect(x2.start({ signal: control2.signal })).rejects.toThrow('left again')
+      expect(x2.running).toBeFalsy()
+    })
+
+    it('should take the start screen away when the signal aborts', async () => {
+      var control = new AbortController()
+      var x1 = new GameEngine({ startScreen: { title: 'Test' } })
+      addSpies(x1, ['bootElement', 'init', '_tick'])
+      var context = spyObject(['save', 'fillRect', 'fillText', 'restore'])
+      var removed: string[] = []
+      var target = () => ({ addEventListener: () => {}, removeEventListener: (type: string) => { removed.push(type) } })
+      vi.mocked(x1.bootElement).mockImplementation(() => {
+        x1.element = stub<HTMLCanvasElement>(Object.assign(target(), { width: 320, height: 200, getContext: () => context }))
+        x1.window = stub<PageWindow>(target())
+      })
+      vi.spyOn(console, 'debug').mockImplementation(() => {})
+
+      var starting = x1.start({ signal: control.signal })
+      await settle()
+      expect(context.fillText).toHaveBeenCalled()
+      control.abort(new Error('left the page'))
+
+      await expect(starting).rejects.toThrow('left the page')
+      expect(removed).toContain('keydown')
+      expect(x1.init).not.toHaveBeenCalled()
+      expect(x1.audioUnlocked).toBeFalsy()
+    })
+
+    it('should wait on the start screen for the player before init, and unlock audio', async () => {
       var x1 = new GameEngine({ startScreen: { title: 'Test' } })
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-      vi.mocked(x1.loadAssets).mockImplementation((f) => f!())
-      vi.mocked(x1.loadAudio).mockImplementation((f) => f!())
       var listeners: Record<string, Listener> = {}
       var target = () => ({ addEventListener: (type: string, fn: Listener) => { listeners[type] = fn }, removeEventListener: (type: string) => { delete listeners[type] } })
       var context = spyObject(['save', 'fillRect', 'fillText', 'restore'])
       var audio = { state: 'suspended', resume: vi.fn() }
-      vi.mocked(x1.bootElement).mockImplementation((f) => {
+      vi.mocked(x1.bootElement).mockImplementation(() => {
         x1.element = stub<HTMLCanvasElement>(Object.assign(target(), { width: 320, height: 200, getContext: () => context }))
         x1.window = stub<PageWindow>(Object.assign(target(), { AudioContext: function () { return audio } }))
-        f!()
       })
-      vi.mocked(x1.init).mockImplementation((f) => f())
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       // Events are delivered on a timeout; collect them to run by hand
       var queued: Array<(_: void) => void> = []
@@ -1094,51 +1080,52 @@ describe('GameEngine', () => {
       var unlocked = vi.fn()
       x1.addEventListener('audiounlocked', unlocked)
 
-      x1.start()
+      var starting = x1.start()
+      await settle()
       expect(context.fillText).toHaveBeenCalledWith('Test', 160, expect.any(Number))
       expect(context.fillText).toHaveBeenCalledWith('Click or press any key to start', 160, expect.any(Number))
       expect(x1.init).not.toHaveBeenCalled()
 
       // Tab alone does not start the game; another key does
       listeners.keydown({ type: 'keydown', key: 'Tab' })
+      await settle()
       expect(x1.init).not.toHaveBeenCalled()
       listeners.keydown({ type: 'keydown', key: 'Enter' })
-      expect(x1.init).toHaveBeenCalled()
+      // Inside the key's own handler: browsers allow it only there
       expect(x1.audioContext).toBe(audio)
       expect(audio.resume).toHaveBeenCalled()
       expect(x1.audioUnlocked).toBe(true)
+      await starting
+      expect(x1.init).toHaveBeenCalled()
       queued.filter((f) => f.length === 0 && f !== x1._tick).forEach((f) => { try { f() } catch (e) {} })
       expect(unlocked.mock.calls.map(([e]) => [e.type, e.target])).toEqual([['audiounlocked', x1]])
       expect(listeners.keydown).toBeUndefined()
       expect(listeners.pointerdown).toBeUndefined()
     })
 
-    it('should draw a subtitle and a logo in the corner on the start screen', () => {
+    it('should draw a subtitle and a logo in the corner on the start screen', async () => {
       var x1 = new GameEngine({ startScreen: { title: 'Test', subtitle: '1991 Somebody', logo: stub<HTMLImageElement>({ complete: true, naturalWidth: 300, naturalHeight: 200 }), logoHeight: 20 } })
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick'])
-      vi.mocked(x1.loadAssets).mockImplementation((f) => f!())
-      vi.mocked(x1.loadAudio).mockImplementation((f) => f!())
       var context = spyObject(['save', 'fillRect', 'fillText', 'restore', 'drawImage'])
-      vi.mocked(x1.bootElement).mockImplementation((f) => {
+      vi.mocked(x1.bootElement).mockImplementation(() => {
         x1.element = stub<HTMLCanvasElement>({ width: 320, height: 200, getContext: () => context, addEventListener: () => {} })
         x1.window = stub<PageWindow>({ addEventListener: () => {} })
-        f!()
       })
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       x1.start()
+      await settle()
       expect(context.fillText).toHaveBeenCalledWith('1991 Somebody', 160, expect.any(Number))
       // 30 wide (300 x 200 at 20 high), at the bottom right with a 5-pixel margin
       expect(context.drawImage).toHaveBeenCalledWith(x1.startScreen?.logo, 285, 175, 30, 20)
     })
 
-    it('should not show a start screen unless asked', () => {
+    it('should not show a start screen unless asked', async () => {
       var x1 = new GameEngine()
       expect(x1.startScreen).toBe(null)
       addSpies(x1, ['loadAssets', 'loadAudio', 'bootElement', 'init', '_tick', 'showStartScreen'])
-      for (var m of ['loadAssets', 'loadAudio', 'bootElement', 'init'] as const) vi.mocked(x1[m] as (f: () => void) => void).mockImplementation((f) => f())
       vi.spyOn(console, 'debug').mockImplementation(() => {})
       vi.spyOn(global, 'setTimeout').mockImplementation(() => noTimer)
-      x1.start()
+      await x1.start()
       expect(x1.showStartScreen).not.toHaveBeenCalled()
       expect(x1.init).toHaveBeenCalled()
     })
@@ -1150,30 +1137,6 @@ describe('GameEngine', () => {
       expect(audio.resume).toHaveBeenCalled()
     })
 
-    it('should start when init takes no callback, or returns a promise', () => new Promise<void>((done) => {
-      var plain = new GameEngine()
-      var later = new GameEngine()
-      for (var x of [plain, later]) addSpies(x, ['loadAssets', 'loadAudio', 'bootElement', '_tick'])
-      for (var y of [plain, later]) {
-        // The first frame runs after this spec, with the spies gone, so give it something to draw on
-        y.element = stub<HTMLCanvasElement>({ width: 1, height: 1, getContext: () => spyObject(['save', 'fillRect', 'scale', 'translate', 'restore']) })
-        vi.mocked(y.loadAssets).mockImplementation((f) => f!())
-        vi.mocked(y.loadAudio).mockImplementation((f) => f!())
-        vi.mocked(y.bootElement).mockImplementation((f) => f!())
-      }
-      plain.init = function () {}
-      later.init = async function () { await Promise.resolve() }
-      vi.spyOn(console, 'debug').mockImplementation(() => {})
-      plain.start(() => {
-        expect(plain.running).toBe(true)
-        later.start(() => {
-          expect(later.running).toBe(true)
-          plain.stop()
-          later.stop()
-          done()
-        })
-      })
-    }))
   })
 
   it('should go on after an error in a frame, reporting each different one once', () => {
@@ -1198,31 +1161,6 @@ describe('GameEngine', () => {
       global.window = saved
     }
   })
-})
-
-describe('GameEngine each and series', () => {
-  it('should run every item and call back once when all are done, at once for none', () => {
-    const done: unknown[] = []
-    let pending: Callback[] = []
-    GameEngine.each({ a: 1, b: 2 }, (item, cb) => pending.push(cb), (err) => done.push(err === null ? 'done' : err))
-    expect(done).toEqual([])
-    pending.forEach((cb) => cb())
-    expect(done).toEqual(['done'])
-    GameEngine.each([], () => {}, (err) => done.push(err === null ? 'none' : err))
-    expect(done).toEqual(['done', 'none'])
-    pending = []
-    GameEngine.each([1, 2], (item, cb) => pending.push(cb), (err) => done.push(err))
-    pending[0]('broken')
-    pending[1]()
-    expect(done).toEqual(['done', 'none', 'broken'])
-  })
-
-  it('should run steps in order and stop at the first error', () => {
-    const order: unknown[] = []
-    GameEngine.series([(cb) => { order.push(1); cb() }, (cb) => { order.push(2); cb('stop') }, (cb) => { order.push(3); cb() }], (err) => order.push(err))
-    expect(order).toEqual([1, 2, 'stop'])
-  })
-
 })
 
 describe('GameEngine keys to the top screen', () => {

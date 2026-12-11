@@ -45,10 +45,10 @@ with `emit`.
 
 ## Starting up
 
-`game.start(callback)` runs these steps in order:
+`game.start()` runs these steps in order, and returns a promise that is fulfilled when the game runs:
 
 1. It loads every asset declared with `addAsset(name, src)` and every sound declared with
-   `addAudio(name, src, type)`, in parallel.
+   `addAudio(name, src, type)`, in parallel, and triggers `loading` as each is done.
 2. `bootElement()` replaces the element with id `targetId` with a `<canvas class="gamescreen">`. The canvas
    takes the element's `width` and `height` attributes, or fills the window when `fullscreen` is set. It
    then attaches the mouse and wheel listeners.
@@ -56,9 +56,10 @@ with `emit`.
    only let a page play sound after the player has done something, so a game with sound needs this
    gesture before it starts. When the player clicks or presses a key, the engine unlocks a shared
    `audioContext` and triggers `audiounlocked`.
-4. It calls `init()`. Override this to build your scenes and entities. It can simply return, be `async`,
-   or take a callback to call when done.
-5. It sets `running`, triggers the `running` event, calls the `start()` callback, and begins running.
+4. It calls `init()`. Override this to build your scenes and entities. It can simply return, or be `async`.
+5. It sets `running`, triggers the `running` event, and begins running.
+
+An error on the way rejects the promise. An `AbortSignal`, `game.start({ signal })`, gives the start up.
 
 Declare assets in your constructor, so they are ready by the time `init` runs and `getAsset(name)` works
 there.

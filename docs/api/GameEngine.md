@@ -111,11 +111,11 @@ Creates the shared `audioContext` if there is none, resumes it, sets `audioUnloc
 `audiounlocked`. Call it from inside a click, tap or key handler: browsers only allow it there. Returns the
 context, or `null` in a browser without Web Audio.
 
-### `showStartScreen(callback)`
+### `showStartScreen({ signal })`
 
-Shows a [StartScreen](StartScreen.md) with the `startScreen` options (as `startScreenView`) and calls
-`callback` once the player has clicked or pressed a key and audio is unlocked. `start()` calls it when the
-`startScreen` option is set.
+Shows a [StartScreen](StartScreen.md) with the `startScreen` options (as `startScreenView`). Returns a promise,
+fulfilled once the player has clicked or pressed a key and audio is unlocked. `start()` calls it when the
+`startScreen` option is set. If `signal` aborts, the screen goes away and the promise is rejected.
 
 ## Time
 
@@ -138,14 +138,11 @@ Each drawn frame then calls [`beforeDraw(dt)`](#beforedrawdt) with the seconds s
 
 ## Methods to override
 
-### `init(callback)`
+### `init()`
 
 Called once after assets and audio have loaded and the canvas exists. Build your scenes and entities
-here. It can be written three ways:
-
-- taking no arguments, and simply returning;
-- as an `async` method, for loading more data first;
-- taking `callback`, and calling it when done, or with an error to abort the start.
+here. It can simply return, or be `async`, for loading more data first: the game starts when it is done, and an
+error in it fails the start.
 
 ### `update(dt)`
 
@@ -245,11 +242,23 @@ Cancels every timer.
 
 ## Other methods
 
-### `start(callback)`
+### `start({ signal })`
 
 Loads assets and audio, boots the canvas, shows the start screen if there is one and waits for the player,
-calls `init`, then starts the game and triggers `running`. The
-optional `callback(err)` is called when this has finished or failed.
+calls `init`, then starts the game and triggers `running`. Returns a promise, fulfilled when the game runs and
+rejected with the first error on the way; an error nobody handles is reported by the browser. `signal`, an
+`AbortSignal` (optional), gives up the start when it aborts, and the promise is rejected with its reason.
+
+While the files load, the engine sends `loading` as each is done, and the element with the id `targetId` is still in
+the page (the canvas takes its place afterwards), so it can show how far the loading is:
+
+```js
+const game = new MyGame({ targetId: 'game' })
+game.addEventListener('loading', ({ detail }) => {
+  document.getElementById('progress').textContent = detail.loaded + ' of ' + detail.total
+})
+await game.start()
+```
 
 ### `attach(element)`
 
@@ -305,9 +314,9 @@ Sets `globalAlpha`.
 
 `start()` calls these, and you rarely need them yourself:
 
-- `loadAssets(callback)` loads all declared assets.
-- `loadAudio(callback)` loads all declared audio.
-- `bootElement(callback)` creates the canvas and attaches the mouse listeners.
+- `loadAssets({ signal })` loads all declared assets, and returns a promise.
+- `loadAudio({ signal })` loads all declared audio, and returns a promise.
+- `bootElement()` creates the canvas and attaches the mouse listeners.
 - `recomputeFullScreen()` resizes the canvas to the window and sends `resize`.
 
 ### From Container
@@ -322,6 +331,7 @@ Each is a `CustomEvent` with the engine as `event.target`.
 
 | Event | `event.detail` | When |
 |-------|-----------|------|
+| `loading` | `{ loaded, total }` | Another of the declared assets and sounds has loaded. |
 | `running` | | The game has started. |
 | `mousedown` | the DOM `MouseEvent` | A mouse button was pressed on the canvas. |
 | `mouseup` | the DOM `MouseEvent` | A mouse button was released on the canvas. |

@@ -15,8 +15,6 @@ Tooling:
 
 The public API:
 
-- [ ] Loading by promises (`init`, `Asset.load`, `Audio.load`), cancelled by an `AbortSignal`; progress for a
-      loading screen.
 - [ ] Images decoded off the main thread (`createImageBitmap` or `img.decode()`).
 
 The engine:

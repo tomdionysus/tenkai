@@ -28,8 +28,11 @@ export interface Size {
   height: number
 }
 
-/** A callback in Node's style: an error first, or nothing. */
-export type Callback = (err?: unknown) => void
+/** The options of anything that loads. */
+export interface LoadOptions {
+  /** Cancels the loading when it aborts: the promise is then rejected with the signal's reason */
+  signal?: AbortSignal
+}
 
 /** A picture that can be drawn with `drawImage` and has a size in pixels. */
 export type Picture = HTMLImageElement | HTMLCanvasElement | OffscreenCanvas | ImageBitmap

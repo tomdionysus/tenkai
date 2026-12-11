@@ -1,3 +1,5 @@
+import type { LoadOptions } from './types.ts'
+
 /**
  * Asset is the base class for graphical assets.
  * Assets are used with {@link Scene}, {@link Entity} etc.
@@ -26,20 +28,40 @@ var asset = new Asset({
   }
 
   /**
-	* Load the Asset asynchronously from its src and optionally trigger the supplied callback when available.
-	* @param callback The callback function to invoke when the asset has been loaded
+	* Load the image from its src.
+	* @param options
+	* @param options.signal Cancels the loading when it aborts (optional)
+	* @returns The asset, once its image has loaded; rejected with 'Asset failed to load: <src>', or with the
+	*   signal's reason
 	* @example
-asset.load((err, as) => {
-  console.log("Asset "+as.name+" Loaded")
-})
+const tiles = await new Asset({ src: 'assets/tileset.png' }).load()
+context.drawImage(tiles.element, 0, 0)
 	*/
-  load (callback: ((err: Error | null, asset: Asset) => void) | null = null): void {
-    const element = this.element = document.createElement('img')
-    if (callback) {
-      element.onload = () => callback(null, this)
-      element.onerror = () => callback(new Error('Asset failed to load: ' + this.src), this)
-    }
-    element.src = this.src || ''
+  load ({ signal }: LoadOptions = {}): Promise<this> {
+    return new Promise((resolve, reject) => {
+      signal?.throwIfAborted()
+      const element = this.element = document.createElement('img')
+      const finish = () => {
+        element.onload = element.onerror = null
+        signal?.removeEventListener('abort', abort)
+      }
+      const abort = () => {
+        finish()
+        // An image with no source stops being fetched
+        element.src = ''
+        reject(signal?.reason)
+      }
+      element.onload = () => {
+        finish()
+        resolve(this)
+      }
+      element.onerror = () => {
+        finish()
+        reject(new Error('Asset failed to load: ' + this.src))
+      }
+      signal?.addEventListener('abort', abort)
+      element.src = this.src || ''
+    })
   }
 }
 
