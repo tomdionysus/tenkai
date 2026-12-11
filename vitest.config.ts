@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     restoreMocks: true,
     projects: [
-      { test: { name: 'tenkai', include: ['spec/**/*[sS]pec.ts'], setupFiles: ['spec/helpers/globals.ts'], restoreMocks: true } },
+      { test: { name: 'tenkai', include: ['spec/**/*[sS]pec.ts'], exclude: ['spec/browser/**'], setupFiles: ['spec/helpers/globals.ts'], restoreMocks: true } },
       'tools/amiga/vitest.config.ts',
       'examples/*/vitest.config.ts'
     ],

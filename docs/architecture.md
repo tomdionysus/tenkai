@@ -230,7 +230,7 @@ lib/                the engine, one class per file (a game engine only: tooling 
 lib/server/         the server kit
 lib/types.ts        the shared types (Rectangle, Point, Tile, Picture)
 spec/               Vitest specs, one per class, with a fake DOM in spec/helpers and mocks in spec/mocks;
-                    spec/server for the kit
+                    spec/server for the kit, spec/browser for what only a real browser shows
 examples/           the example games and the remakes, each in the standard layout (docs/examples.md)
 tools/              frames (frame baselines), smoke.ts (every game loaded headless and checked), shadows.ts
                     (fields of a game's classes that shadow a Tenkai method), amiga (the
@@ -246,3 +246,8 @@ declarations), which is what `tenkai` and `tenkai/server` resolve to. Bundle a g
 module bundler that reads TypeScript; the examples use esbuild, and Node code runs through tsx. Run the specs with `npm test` (Vitest: the library's,
 the Amiga tools' and every game's), or `npm run coverage` for the library's with coverage. `npx tsx spec/browser/server.ts`
 shows the library's specs running in a browser tab.
+
+`npm run test:browser` runs the specs of `spec/browser`: pixels drawn on a real canvas and by WebGL, pictures decoded, the
+mouse, keys and touch, the start screen and sound. They need Google Chrome installed, which Vitest's browser mode drives
+out of sight through Playwright, and run twice, on an ordinary screen and on one of twice the density. `npm test` leaves
+them out, and needs no browser.

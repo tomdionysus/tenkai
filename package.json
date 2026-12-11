@@ -24,6 +24,7 @@
     "prepare": "npm run build",
     "typecheck": "tsx tools/typecheck.ts",
     "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
     "coverage": "vitest run --coverage --project tenkai",
     "example:1945": "esbuild examples/1945/src/main.ts --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
     "example:arkanoid": "esbuild examples/arkanoid/src/main.ts --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
@@ -38,8 +39,10 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"

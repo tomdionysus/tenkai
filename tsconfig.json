@@ -4,6 +4,6 @@
     "incremental": true,
     "tsBuildInfoFile": "build/tsc/tenkai.tsbuildinfo"
   },
-  "include": ["index.ts", "server.ts", "lib", "spec", "tools", "vitest.config.ts"],
+  "include": ["index.ts", "server.ts", "lib", "spec", "tools", "vitest.config.ts", "vitest.browser.config.ts"],
   "exclude": ["tools/frames/page.js", "tools/frames/runner.js", "tools/amiga/vitest.config.ts"]
 }
