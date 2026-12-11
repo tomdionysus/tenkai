@@ -58,8 +58,6 @@ export class DuneClient extends GameEngine {
       maxScale: 3,
       stepRate: DuneClient.GUI_TICKS,
       pixelated: true,
-      enableScroll: false,
-      enableZoom: false,
       startScreen: { title: 'DUNE II', year: 1993, publisher: 'Westwood Studios', cover: 'assets/cover.webp' },
       keys
     }, rest))

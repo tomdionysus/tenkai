@@ -71,7 +71,7 @@ export default class BloodClient extends GameEngine implements BloodParts {
 
   constructor (indexes: BloodIndexes, options: BloodClientOptions) {
     super(Object.assign({
-      targetId: 'game', fullscreen: true, enableScroll: false, enableZoom: false, pixelated: true, keys: KEYS,
+      targetId: 'game', fullscreen: true, pixelated: true, keys: KEYS,
       startScreen: { title: 'BLOOD', year: 1997, publisher: 'Monolith Productions', cover: 'assets/cover.png' }
     }, options))
     this.indexes = indexes

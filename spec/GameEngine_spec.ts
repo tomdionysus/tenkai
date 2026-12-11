@@ -75,6 +75,13 @@ describe('GameEngine', () => {
     expect(x1.enableZoom).toBeTruthy()
   })
 
+  it('should leave the wheel to the game unless asked to pan or zoom with it', () => {
+    var x1 = new GameEngine()
+
+    expect(x1.enableScroll).toBe(false)
+    expect(x1.enableZoom).toBe(false)
+  })
+
   describe('setGlobalAlpha', () => {
     it('should set globalAlpha', () => {
       var x1 = new GameEngine()
@@ -394,7 +401,7 @@ describe('GameEngine', () => {
       expect(x1.y).toEqual(0)
     })
 
-    it('should reset x and y coordinates to minimums respecting scale', () => {
+    it('should keep x and y at or above the minimums, whatever the scale', () => {
       var x1 = new GameEngine()
 
       x1.x = 50
@@ -407,11 +414,11 @@ describe('GameEngine', () => {
 
       x1._enforceScrollLimits()
 
-      expect(x1.x).toEqual(150)
-      expect(x1.y).toEqual(150)
+      expect(x1.x).toEqual(100)
+      expect(x1.y).toEqual(100)
     })
 
-    it('should reset x and y coordinates to maximums respecting scale', () => {
+    it('should keep x and y at or below the maximums, whatever the scale', () => {
       var x1 = new GameEngine()
 
       x1.x = 200
@@ -424,8 +431,8 @@ describe('GameEngine', () => {
 
       x1._enforceScrollLimits()
 
-      expect(x1.x).toEqual(100)
-      expect(x1.y).toEqual(100)
+      expect(x1.x).toEqual(150)
+      expect(x1.y).toEqual(150)
     })
   })
 
@@ -543,7 +550,7 @@ describe('GameEngine', () => {
       expect(context.save).toHaveBeenCalledWith()
       expect(ctx.font).toEqual('14px Arial')
       expect(ctx.fillStyle).toEqual('white')
-      expect(context.fillText).toHaveBeenCalledWith('Screen (X: 3 Y: 4 W: 5 H: 6) Zoom: 700% Mouse (X: NaN Y: NaN) Limits Min: (X: 14, Y: 14) Limit Max: (X: 1050, Y: 1050)', 10, 20)
+      expect(context.fillText).toHaveBeenCalledWith('Screen (X: 3 Y: 4 W: 5 H: 6) Zoom: 700% Mouse (X: NaN Y: NaN) Limits Min: (X: 100, Y: 100) Limit Max: (X: 150, Y: 150)', 10, 20)
       expect(context.restore).toHaveBeenCalledWith()
     })
   })
@@ -911,6 +918,20 @@ describe('GameEngine', () => {
       expect(x1.x).toEqual(-6.523809523809518)
       expect(x1.y).toEqual(-7.904761904761926)
       expect(x1.scale).toEqual(1.05)
+    })
+
+    it('should not follow a turn that would take the scale to nothing, without a minScale', () => {
+      var x1 = new GameEngine({ enableZoom: true, x: 3, y: 4 })
+      x1.element = stub<HTMLCanvasElement>({ width: 400, height: 500 })
+      x1.width = 400
+      x1.height = 500
+      var e: FakeWheel = spyObject(['preventDefault', 'stopPropagation'])
+      e.shiftKey = true
+      e.deltaY = -100
+
+      x1._panZoom(stub<WheelEvent>(e))
+
+      expect([x1.scale, x1.x, x1.y]).toEqual([1, 3, 4])
     })
 
     it('should respond enableScroll', () => {

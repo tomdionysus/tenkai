@@ -44,8 +44,6 @@ export class TimTheEnchanter extends GameEngine {
 
   constructor (options: TimTheEnchanterOptions) {
     super(Object.assign({
-      enableScroll: false,
-      enableZoom: false,
       startScreen: { title: 'Tim the Enchanter', subtitle: 'A Tenkai example' },
       pixelated: true,
       keys: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], jump: ['Space'], mode: ['Tab'] }

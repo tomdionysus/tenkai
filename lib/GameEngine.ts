@@ -35,8 +35,8 @@ import type { LoadOptions, Rect, Size } from './types.ts'
  * @property maxX The maximum viewport x-coordinate in pixels (optional)
  * @property maxY The maximum viewport y-coordinate in pixels (optional)
  * @property globalAlpha The global alpha value (0 to 1) for drawing scenes (optional, default 1)
- * @property enableScroll Enable mouse scrolling (optional, default true)
- * @property enableZoom Enable mouse zooming (optional, default true)
+ * @property enableScroll The mouse wheel pans the viewport (optional, default false)
+ * @property enableZoom Shift with the mouse wheel zooms (optional, default false)
  * @property width The width of the viewport in pixels (readonly)
  * @property height The height of the viewport in pixels (readonly)
  * @property stepRate Game steps per second (optional, default 60). See [update()]{@link GameEngine#update}.
@@ -158,9 +158,9 @@ class GameEngine extends Container {
     // Global Alpha
     this.globalAlpha = typeof (options.globalAlpha) === 'undefined' ? 1 : options.globalAlpha
 
-    // Enable mouse scrolling/zooming
-    this.enableScroll = typeof (options.enableScroll) === 'undefined' ? true : !!options.enableScroll
-    this.enableZoom = typeof (options.enableZoom) === 'undefined' ? true : !!options.enableZoom
+    // Panning and zooming with the mouse wheel, for a game that asks for it
+    this.enableScroll = !!options.enableScroll
+    this.enableZoom = !!options.enableZoom
 
     // Fixed-step time: game logic and animation advance in steps of 1 / stepRate seconds
     this.stepRate = options.stepRate || 60
@@ -851,11 +851,11 @@ class GameEngine extends Container {
   // Event Handlers
   _panZoom (e: WheelEvent): void {
     if (e.shiftKey && this.enableZoom) {
-      var f = e.deltaY / 100
-      this.scale = this.scale + f
-
-      if (this.minScale) this.scale = Math.max(this.scale, this.minScale)
-      if (this.maxScale) this.scale = Math.min(this.scale, this.maxScale)
+      var scale = this.scale + e.deltaY / 100
+      if (this.minScale) scale = Math.max(scale, this.minScale)
+      if (this.maxScale) scale = Math.min(scale, this.maxScale)
+      // Without a minScale, a turn that would take the scale to nothing or below is not followed
+      if (scale > 0) this.scale = scale
 
       // Update Width/Height
       var ow = this.width; var oh = this.height
@@ -892,11 +892,12 @@ class GameEngine extends Container {
     this.emit('wheel', e)
   }
 
+  /** Keep the viewport offset within its limits: both are in game pixels, so the scale has no part in it. */
   _enforceScrollLimits (): void {
-    if (this.minX !== undefined) this.x = Math.max(this.minX * this.scale, this.x)
-    if (this.minY !== undefined) this.y = Math.max(this.minY * this.scale, this.y)
-    if (this.maxX !== undefined) this.x = Math.min(this.maxX / this.scale, this.x)
-    if (this.maxY !== undefined) this.y = Math.min(this.maxY / this.scale, this.y)
+    if (this.minX !== undefined) this.x = Math.max(this.minX, this.x)
+    if (this.minY !== undefined) this.y = Math.max(this.minY, this.y)
+    if (this.maxX !== undefined) this.x = Math.min(this.maxX, this.x)
+    if (this.maxY !== undefined) this.y = Math.min(this.maxY, this.y)
   }
 
   _move (e: MouseEvent): void {
@@ -948,8 +949,8 @@ class GameEngine extends Container {
 			' H: ' + Math.round(this.height) + ')' +
 			' Zoom: ' + Math.round(this.scale * 100) + '%' +
 			' Mouse (X: ' + Math.round(this.mouseX) + ' Y: ' + Math.round(this.mouseY) + ')' +
-			' Limits Min: (X: ' + Math.round((this.minX ?? NaN) / this.scale) + ', Y: ' + Math.round((this.minY ?? NaN) / this.scale) + ')' +
-			' Limit Max: (X: ' + Math.round((this.maxX ?? NaN) * this.scale) + ', Y: ' + Math.round((this.maxY ?? NaN) * this.scale) + ')'
+			' Limits Min: (X: ' + Math.round(this.minX ?? NaN) + ', Y: ' + Math.round(this.minY ?? NaN) + ')' +
+			' Limit Max: (X: ' + Math.round(this.maxX ?? NaN) + ', Y: ' + Math.round(this.maxY ?? NaN) + ')'
       , 10, 20)
     context.restore()
   }

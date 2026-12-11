@@ -16,8 +16,6 @@ export class Beast extends GameEngine {
 
   constructor (options: BeastOptions) {
     super(Object.assign({
-      enableScroll: false,
-      enableZoom: false,
       startScreen: { title: 'SHADOW OF THE BEAST II', year: 1990, publisher: 'Psygnosis', cover: 'assets/cover.png' },
       pixelated: true,
       // The Amiga's PAL frame rate: the game moves once a frame

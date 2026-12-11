@@ -29,8 +29,6 @@ export class ParadroidClient extends GameEngine {
       block: { width: 320, height: 200 },
       stepRate: 50,
       pixelated: true,
-      enableScroll: false,
-      enableZoom: false,
       keys: PlayInput.KEYS,
       startScreen: { title: 'PARADROID 90', year: 1990, publisher: 'Hewson Consultants', cover: 'assets/cover.jpg' }
     }, rest))

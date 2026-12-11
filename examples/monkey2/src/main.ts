@@ -42,8 +42,6 @@ class MonkeyIsland2 extends GameEngine {
 
   constructor (options: MonkeyIsland2Options) {
     super(Object.assign({
-      enableScroll: false,
-      enableZoom: false,
       pixelated: true,
       scale: SCALE,
       // Tenkai's start screen: the click browsers need before sound can play

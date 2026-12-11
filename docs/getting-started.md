@@ -41,9 +41,6 @@ import { GameEngine, Scene, Entity, Sheet } from 'tenkai'
 class MyGame extends GameEngine {
   constructor (options) {
     super(Object.assign({
-      // Turn off the wheel scrolling and zooming the engine does by default
-      enableScroll: false,
-      enableZoom: false,
       // Name the keys the game uses
       keys: { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'] }
     }, options))

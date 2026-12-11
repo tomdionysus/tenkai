@@ -12,8 +12,6 @@ import { GameEngine, Scene } from 'tenkai'
 class MyGame extends GameEngine {
   constructor (options) {
     super(Object.assign({
-      enableScroll: false,
-      enableZoom: false,
       pixelated: true,
       keys: { left: ['ArrowLeft'], right: ['ArrowRight'], fire: ['Space'] }
     }, options))
@@ -48,10 +46,10 @@ new MyGame({ targetId: 'game' }).start()
 | `x`, `y` | `0` | Viewport offset in game pixels, added to everything drawn. |
 | `minScale`, `maxScale` | none | Limits for zooming with the wheel; `maxScale` also caps the `block` layout's scale. |
 | `block` | none | With `fullscreen`: `{ width, height }`, a block of game pixels kept whole and centred in the window at the largest whole scale that fits (see [The window and the block](#the-window-and-the-block)). |
-| `minX`, `minY`, `maxX`, `maxY` | none | Limits for the viewport offset. |
+| `minX`, `minY`, `maxX`, `maxY` | none | Limits for the viewport offset as the wheel moves it, in game pixels as `x` and `y` are, whatever the `scale`. |
 | `globalAlpha` | `1` | Opacity for everything drawn. |
-| `enableScroll` | `true` | The mouse wheel pans the viewport. |
-| `enableZoom` | `true` | Shift with the mouse wheel zooms. |
+| `enableScroll` | `false` | The mouse wheel pans the viewport. |
+| `enableZoom` | `false` | Shift with the mouse wheel zooms. |
 | `startScreen` | none | Before `init`, show a [StartScreen](StartScreen.md) asking the player to click or press a key, so sound can play: `true`, or its options (`{ title, year, publisher, prompt, logo, ... }`). See [Sound and the start screen](#sound-and-the-start-screen). |
 | `pauseWhenHidden` | `true` | Pause the game, and suspend the shared `audioContext`, while the page is hidden (see [Pausing](#pausing)). |
 | `assembly` | none | The game's [Assembly](Assembly.md): the default `init` builds its parts and connects to its server. |
@@ -404,7 +402,8 @@ to `pointAt(event)`, which gives `{ x, y }` in game coordinates without touching
 - Mouse positions allow for where the canvas is on the page, CSS scaling of the canvas, `scale`, and the
   viewport offset.
 - The wheel pans by the wheel delta when `enableScroll` is on. With shift held, it zooms about the centre
-  of the view when `enableZoom` is on. Both keep within the configured limits. While either is on, wheel
+  of the view when `enableZoom` is on. Both keep within the configured limits; without a `minScale`, a
+  turn that would take the scale to 0 or below is not followed. While either is on, wheel
   events over the canvas do not scroll the page; with both off, they reach the game as the `wheel` event.
 - A press on the canvas is followed until its release, wherever that is, so `mouseup` always comes and `mouseX` and
   `mouseY` may be outside the view meanwhile.

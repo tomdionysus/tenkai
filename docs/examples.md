@@ -50,7 +50,7 @@ Monkey Island 2 and Myst, which run on the extracted data itself, how to extract
 `examples/arkanoid/src/main.ts`, about 210 lines. This is the place to start: a whole game in one file using
 `GameEngine`, `Scene`, `Sheet` and `Entity`.
 
-**Set-up.** `Arkanoid` extends `GameEngine`. Its options turn off wheel scrolling and zooming and bind the
+**Set-up.** `Arkanoid` extends `GameEngine`. Its options bind the
 keys it uses: `left`, `right` and `launch`. Its constructor declares one asset per sprite image.
 
 **Sprites.** Every sprite is a whole image, so `init` makes a one-tile `Sheet` for each. The paddle, the

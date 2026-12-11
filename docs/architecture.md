@@ -183,8 +183,8 @@ back, and walk in front of it, with no special code. See [TiledScene](api/TiledS
 - `game.width` and `game.height` are the visible area in game pixels: the canvas size divided by
   `scale`.
 - The viewport offset `game.x` and `game.y` is added to everything, so a positive `x` moves the world to
-  the right. With `enableScroll` and `enableZoom` (both on by default), the mouse wheel changes `x` and `y`,
-  and shift with the wheel changes `scale`. Most games turn both off.
+  the right. A game may ask for the mouse wheel to change `x` and `y` (`enableScroll`), and shift with the
+  wheel to change `scale` (`enableZoom`). Without them the wheel is the game's, as the `wheel` event.
 - `game.mouseX` and `game.mouseY` are the last mouse position in game coordinates.
 
 ## Events

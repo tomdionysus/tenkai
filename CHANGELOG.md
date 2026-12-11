@@ -23,6 +23,9 @@
   `HeadlessCanvas`'s listeners calls `pointerdown`, `pointerup` and `pointermove`.
 - `TiledScene` draws only the tiles in view in depth too, and no longer drops a packed frame that reaches into view from
   a cell outside it.
+- `enableScroll` and `enableZoom` are off unless asked for, so the wheel is the game's, as the `wheel` event.
+- `minX`, `minY`, `maxX` and `maxY` limit the viewport offset in game pixels: the scale no longer moves them, nor in the
+  debug HUD. Zooming with the wheel and no `minScale` can no longer take the scale to 0 or below.
 - A failed `start()` rejects its promise and is no longer logged by the engine.
 
 ### Removed

@@ -43,7 +43,7 @@ screen; checks drive the page through `window.game`.
 
 - **The options**, in the constructor: `startScreen` with the game's title, year, publisher and the cover from
   `assets/`; `keys`, the keyboard bound to named actions; `pixelated`; the screen's size as `block` with the
-  window fitted to it, or `fullscreen`; `enableScroll` and `enableZoom` off. Assets a game lists up front are
+  window fitted to it, or `fullscreen`. Assets a game lists up front are
   declared here with `addAsset`, so they are loaded before `init`.
 - **`init`** builds the parts: through the assembly (`await this.assembly.build(this)`, the parts kept, then
   `await this.assembly.connect()` for a game behind a server), or the engine's default `init` does both when it is

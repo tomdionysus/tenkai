@@ -22,7 +22,7 @@ class Fly extends GameEngine {
   declare view: BuildView
 
   constructor (tiles: TilesIndex, palettes: PalettesIndex) {
-    super({ targetId: 'game', fullscreen: true, enableScroll: false, enableZoom: false, pixelated: true,
+    super({ targetId: 'game', fullscreen: true, pixelated: true,
       keys: { left: ['ArrowLeft'], right: ['ArrowRight'], forward: ['ArrowUp'], back: ['ArrowDown'], up: ['KeyA'], down: ['KeyZ'], lookUp: ['PageUp'], lookDown: ['PageDown'], strafe: ['AltLeft'] } })
     this.tilesIndex = tiles
     this.palettesIndex = palettes

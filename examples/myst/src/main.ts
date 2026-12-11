@@ -22,8 +22,6 @@ class Myst extends GameEngine {
   /** @param options.page The page's globals (default the window's) */
   constructor (options: MystOptions = {}) {
     super(Object.assign({
-      enableScroll: false,
-      enableZoom: false,
       pixelated: true,
       startScreen: { title: 'MYST', year: 1993, publisher: 'Br\u00f8derbund', cover: 'assets/cover.jpg' },
       keys: { skip: ['Escape', 'Space'] }

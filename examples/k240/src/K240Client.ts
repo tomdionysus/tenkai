@@ -33,8 +33,6 @@ export class K240Client extends GameEngine {
       block: { width: 320, height: 200 },
       stepRate: 50,
       pixelated: true,
-      enableScroll: false,
-      enableZoom: false,
       startScreen: { title: 'K240', year: 1994, publisher: 'Gremlin Graphics', cover: 'assets/cover.jpg' }
     }, rest))
     this.assembly = assembly

@@ -93,8 +93,6 @@ export class Wreckers extends GameEngine {
   constructor ({ page = new Page({ window }) }: WreckersOptions = {}) {
     super({
       targetId: 'game',
-      enableScroll: false,
-      enableZoom: false,
       pixelated: true,
       // The canvas fills the window, the original's 320 x 200 screen a block centred in it at up to 3 screen pixels a
       // game pixel (Tenkai's block layout; the rest is src/Layout.ts)

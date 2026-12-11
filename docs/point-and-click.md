@@ -71,7 +71,7 @@ const H = 400
 ```js
 class Adventure extends GameEngine {
   constructor (options) {
-    super(Object.assign({ enableScroll: false, enableZoom: false }, options))
+    super(options)
     this.images = new AssetCache({ base: 'views/' })
     this.sounds = new SoundManager({ base: 'sounds/' })
     this.hotspots = new Hotspots()
