@@ -2,6 +2,8 @@
 
 `lib/SoundManager.ts`
 
+The guide: [Audio](../audio.md).
+
 Plays sounds through the Web Audio API. There is one looping background sound, which cross-fades when it
 changes, any number of effects over it, streamed music, and a voice for spoken lines. Sounds are fetched by
 URL when first used, then cached.

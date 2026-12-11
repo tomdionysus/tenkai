@@ -2,6 +2,8 @@
 
 `lib/Input.ts`
 
+The guide: [Input](../input.md).
+
 The keyboard, and the [gamepads](Gamepads.md), sampled once per game step. Keys are bound to named actions, so game code asks about
 `'jump'` rather than `'KeyX'`; one action can have several keys, and one key can be in several actions. Every [GameEngine](GameEngine.md)
 has one, as `game.input`, and samples it at the start of each step.

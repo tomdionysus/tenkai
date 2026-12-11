@@ -103,8 +103,9 @@ Images must be served over HTTP, not opened from `file://`, or the browser will 
 - Split the game into modes (title, play, game over) with `setMode`. See [GameEngine](api/GameEngine.md).
 - Add sound. Browsers will not play any until the player clicks or presses a key, so give the engine the
   `startScreen` option: it asks the player to start, unlocks audio, then calls `init`. See
-  [Sound and the start screen](api/GameEngine.md#sound-and-the-start-screen) and
-  [SoundManager](api/SoundManager.md).
+  [Audio](audio.md).
+- Add gamepads, the mouse and touch. See [Input](input.md).
+- Build a world of tiles, drawn in the Tiled editor. See [Tile maps](tile-maps.md).
 - Read the [examples](examples.md): Arkanoid is a whole game in one short file.
 - Read the [architecture](architecture.md) for time, drawing order and depth.
 - Read [the shape of a game](shape.md) before a bigger game: the standard path from the page to the play, and

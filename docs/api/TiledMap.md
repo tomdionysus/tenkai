@@ -2,6 +2,8 @@
 
 `lib/TiledMap.ts`
 
+The guide: [Tile maps](../tile-maps.md).
+
 Reads a map made in the [Tiled editor](https://www.mapeditor.org), saved as JSON (`.tmj` or `.json`), into what a
 [TiledScene](TiledScene.md) shows and the objects a game places itself.
 

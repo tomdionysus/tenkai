@@ -18,6 +18,9 @@ When these docs and the code disagree, the code in `lib/` wins.
   engine, the assembly and the parts to the server, and where to look for anything.
 - [Examples](examples.md): the layout of a remake, and a walkthrough of the Arkanoid, 1945 and Tim the
   Enchanter example games.
+- [Input](input.md): keys, gamepads, the mouse and fingers, and which to use for what.
+- [Tile maps](tile-maps.md): a world of tiles, from the Tiled editor or from code, walked about in, scrolled and changed.
+- [Audio](audio.md): effects, music and speech, and keeping them right when the game is paused, hidden or muted.
 - [Point-and-click adventures](point-and-click.md): building a Myst-style game with `BufferedScene`,
   `Video`, `Hotspots`, `Cursor`, `SoundManager` and `AssetCache`.
 
