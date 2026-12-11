@@ -226,10 +226,10 @@ describe('TiledScene', () => {
     })
 
     it('should clear all solidity overrides', () => {
-    room.setSolid(1, 0, false)
-    room.clearSolid()
-    expect(room.isSolid(1, 0)).toBe(true)
-  })
+      room.setSolid(1, 0, false)
+      room.clearSolid()
+      expect(room.isSolid(1, 0)).toBe(true)
+    })
 
     it('should list the solid cells a rectangle is on, not those it only touches', () => {
       expect(room.solidsIn([10, 10, 64, 64])).toEqual([])
@@ -245,7 +245,7 @@ describe('TiledScene', () => {
       expect(room.solidsIn([63, 0, 63, 0])).toEqual([])
     })
 
-  it('should find the cell at a point', () => {
+    it('should find the cell at a point', () => {
       expect(room.cellAt(70, 10)).toEqual([1, 0])
     })
   })

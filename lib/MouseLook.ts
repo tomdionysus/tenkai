@@ -85,7 +85,7 @@ class MouseLook {
     try {
       var r = el.requestPointerLock()
       if (r && r.catch) r.catch(() => {})
-    } catch (e) {}
+    } catch  {}
   }
 
   /**

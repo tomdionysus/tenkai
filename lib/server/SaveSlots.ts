@@ -60,7 +60,7 @@ export class SaveSlots {
     for (let slot = 0; slot < this.slots; slot++) {
       try {
         out.push({ slot, name: JSON.parse(fs.readFileSync(this.file(slot), 'utf8')).name })
-      } catch (e) {}
+      } catch  {}
     }
     this.listed = out
     return out
@@ -88,7 +88,7 @@ export class SaveSlots {
     if (!Number.isInteger(slot) || slot < 0 || slot >= this.slots) return null
     try {
       return JSON.parse(fs.readFileSync(this.file(slot), 'utf8')).saved
-    } catch (e) {
+    } catch  {
       return null
     }
   }

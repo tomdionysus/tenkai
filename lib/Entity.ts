@@ -39,22 +39,22 @@ class Entity extends Container {
   declare _onComplete: ((entity: this) => void) | null
 
   /**
-	* Create a new Entity.
-	* @param options
-	* @property sheet The sheet whose tiles the entity shows (optional)
-	* @property image A single image to show whole, instead of a sheet (optional)
-	* @property tile The tile to show, [column, row] (optional, default [0, 0] with a sheet or image)
-	* @property anchor [x, y] within the tile that the position refers to (optional, default the sheet's anchor)
-	* @property x The anchor's x-coordinate relative to the parent (optional, default 0)
-	* @property y The anchor's y-coordinate relative to the parent (optional, default 0)
-	* @property z Drawing order among the parent's entities (optional, default 0)
-	* @property elevation Pixels above the ground: drawn this much higher, and sorted above things at
-	* the same depth that are lower (optional, default 0)
-	* @property scale Scale about the anchor (optional, default 1)
-	* @property rotate Rotation in radians about the anchor (optional, default 0)
-	* @property flipX Mirror horizontally about the anchor (optional, default false)
-	* @property visible Whether it and its children are drawn (optional, default true)
-	*/
+   * Create a new Entity.
+   * @param options
+   * @property sheet The sheet whose tiles the entity shows (optional)
+   * @property image A single image to show whole, instead of a sheet (optional)
+   * @property tile The tile to show, [column, row] (optional, default [0, 0] with a sheet or image)
+   * @property anchor [x, y] within the tile that the position refers to (optional, default the sheet's anchor)
+   * @property x The anchor's x-coordinate relative to the parent (optional, default 0)
+   * @property y The anchor's y-coordinate relative to the parent (optional, default 0)
+   * @property z Drawing order among the parent's entities (optional, default 0)
+   * @property elevation Pixels above the ground: drawn this much higher, and sorted above things at
+   * the same depth that are lower (optional, default 0)
+   * @property scale Scale about the anchor (optional, default 1)
+   * @property rotate Rotation in radians about the anchor (optional, default 0)
+   * @property flipX Mirror horizontally about the anchor (optional, default false)
+   * @property visible Whether it and its children are drawn (optional, default true)
+   */
   constructor (options: EntityOptions = {}) {
     // Entities can have child entities
     super(options)
@@ -238,9 +238,9 @@ class Entity extends Container {
   }
 
   /**
-	* Draw the entity and its children.
-	* @param context The context in which to draw
-	*/
+   * Draw the entity and its children.
+   * @param context The context in which to draw
+   */
   draw (context: CanvasRenderingContext2D): void {
     if (!this.visible || this.alpha <= 0) return
     context.save()

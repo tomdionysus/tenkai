@@ -63,7 +63,6 @@ export class SatelliteWindow extends GameWindow {
     }
   }
 
-
   targetName (): string {
     // Asked while the colony shows
     const t = this.colony!.satelliteTarget

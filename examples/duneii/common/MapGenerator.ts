@@ -70,7 +70,7 @@ export class MapGenerator {
       grid[i] = Math.min(rnd.next() & 0xf, 0xa)
     }
     const clamp = (v: number) =>
- (v < 0 ? 0 : v > 272 ? 272 : v)
+      (v < 0 ? 0 : v > 272 ? 272 : v)
     for (let n = rnd.next() & 0xf; n >= 0; n--) {
       const base = rnd.next()
       for (const off of MapGenerator.AROUND) {

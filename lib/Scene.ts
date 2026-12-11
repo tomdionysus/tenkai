@@ -28,22 +28,22 @@ class Scene extends Container {
   declare clip: number[][] | null
 
   /**
-	* Create a new Scene.
-	* @param options
-	* @property x The x-coordinate relative to the parent (optional, default 0)
-	* @property y The y-coordinate relative to the parent (optional, default 0)
-	* @property z Drawing order among the parent's scenes (optional, default 0)
-	* @property scale Scale for the scene and everything in it (optional, default 1)
-	* @property rotate Rotation in radians for the scene and everything in it (optional, default 0)
-	* @property visible Whether it and its children are drawn (optional, default true)
-	* @property perspectiveMode How entities are ordered: `Scene.PERSPECTIVE_OVERHEAD` by `z`, or
-	* `Scene.PERSPECTIVE_DEPTH` by where they stand (optional, default overhead)
-	* @property timeScale Speed of animation for everything in the scene; 0 pauses it (optional, default 1)
-	* @property background Draws under the children, as `background(context)` (optional)
-	* @property foreground Draws over the children, as `foreground(context)` (optional)
-	* @property clip A polygon, as [[x, y], ...] in the scene's coordinates, outside which nothing
-	* of the scene is drawn: for a view inside a shaped frame (optional, default none)
-	*/
+   * Create a new Scene.
+   * @param options
+   * @property x The x-coordinate relative to the parent (optional, default 0)
+   * @property y The y-coordinate relative to the parent (optional, default 0)
+   * @property z Drawing order among the parent's scenes (optional, default 0)
+   * @property scale Scale for the scene and everything in it (optional, default 1)
+   * @property rotate Rotation in radians for the scene and everything in it (optional, default 0)
+   * @property visible Whether it and its children are drawn (optional, default true)
+   * @property perspectiveMode How entities are ordered: `Scene.PERSPECTIVE_OVERHEAD` by `z`, or
+   * `Scene.PERSPECTIVE_DEPTH` by where they stand (optional, default overhead)
+   * @property timeScale Speed of animation for everything in the scene; 0 pauses it (optional, default 1)
+   * @property background Draws under the children, as `background(context)` (optional)
+   * @property foreground Draws over the children, as `foreground(context)` (optional)
+   * @property clip A polygon, as [[x, y], ...] in the scene's coordinates, outside which nothing
+   * of the scene is drawn: for a view inside a shaped frame (optional, default none)
+   */
   constructor (options: SceneOptions = {}) {
     super(options)
 
@@ -63,9 +63,9 @@ class Scene extends Container {
   }
 
   /**
-	* Advance the animations of everything in this Scene by the given game time, scaled by `timeScale`.
-	* @param ms Milliseconds of game time
-	*/
+   * Advance the animations of everything in this Scene by the given game time, scaled by `timeScale`.
+   * @param ms Milliseconds of game time
+   */
   animate (ms: number): void {
     ms *= this.timeScale
     this.animateScenes(ms)
@@ -73,21 +73,21 @@ class Scene extends Container {
   }
 
   /**
-	* Draw under the children, in the scene's own coordinates. Override it, or pass it as an option.
-	* @param context
-	*/
+   * Draw under the children, in the scene's own coordinates. Override it, or pass it as an option.
+   * @param context
+   */
   background (context: CanvasRenderingContext2D): void {}
 
   /**
-	* Draw over the children, in the scene's own coordinates. Override it, or pass it as an option.
-	* @param context
-	*/
+   * Draw over the children, in the scene's own coordinates. Override it, or pass it as an option.
+   * @param context
+   */
   foreground (context: CanvasRenderingContext2D): void {}
 
   /**
-	* Draw the scene: its background, child scenes, entities, then its foreground.
-	* @param context The context in which to draw
-	*/
+   * Draw the scene: its background, child scenes, entities, then its foreground.
+   * @param context The context in which to draw
+   */
   draw (context: CanvasRenderingContext2D): void {
     if (!this.visible) return
     context.save()

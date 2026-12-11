@@ -57,11 +57,6 @@ const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) =>
   image.src = 'data/' + src
 })
 
-const log = (text: string) => {
-  const el = document.getElementById('log') as HTMLElement
-  el.textContent = (text + '\n' + el.textContent).slice(0, 4000)
-}
-
 // The start of a game, as control.state has it: entity 0 the officer, 1-3 the droids (FIGHTER 1-3), the rest none
 function startState (): ScreensTick {
   const none = { state: 0xff, zone: 0, destination: 0, mapX: 0, mapY: 0, cls: 0xff, stats: [0, 0, 0] }

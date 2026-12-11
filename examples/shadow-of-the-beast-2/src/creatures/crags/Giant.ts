@@ -1,7 +1,6 @@
 import type { Turns } from '../Kind.ts'
 import { signed } from '../Kind.ts'
 import { CragsKind } from './CragsKind.ts'
-import type { Steps } from './CragsKind.ts'
 
 /** The way the giant walks. */
 export type Way = 'right' | 'left'

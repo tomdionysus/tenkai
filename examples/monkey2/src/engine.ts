@@ -9,16 +9,14 @@
  */
 import Palette from '../../../lib/Palette.ts'
 import IndexedSurface from '../../../lib/IndexedSurface.ts'
-import { OriginalData } from './data.ts'
 import { Boxes, INVALID_BOX } from './boxes.ts'
-import { Costume, costumeModel } from './costume.ts'
-import { Charset, charsetModel } from './charset.ts'
+import { Costume } from './costume.ts'
+import { Charset } from './charset.ts'
 import { Actor } from './actor.ts'
 import * as opcodes from './opcodes.ts'
 import { STOP, SKIP } from './signals.ts'
 import type { OpcodeHelpers, Opcode } from './opcodes.ts'
 import type { Runtime } from './runtime.ts'
-import type { DrawnRect } from './costume.ts'
 import type { PaletteCycle } from '../../../lib/Palette.ts'
 import type { Cycle, GameData, Image, ObjectModel, Point, RoomModel, Scripts } from './types.ts'
 

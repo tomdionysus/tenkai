@@ -46,7 +46,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const PORT = 9341
 const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + PORT, '--user-data-dir=' + fs.mkdtempSync(path.join(os.tmpdir(), 'screens-')), '--window-size=1400,700', 'about:blank'], { stdio: 'ignore' })
 // Chrome never outlives this script: stopped on every way out (an error, Ctrl-C, a kill)
-const stopChrome = () => { try { chrome.kill('SIGKILL') } catch (e) {} }
+const stopChrome = () => { try { chrome.kill('SIGKILL') } catch  {} }
 process.on('exit', stopChrome)
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => { stopChrome(); process.exit(130) })
 process.on('uncaughtException', (e) => { console.error(e.message); stopChrome(); process.exit(1) })
@@ -54,7 +54,7 @@ for (let i = 0; i < 100; i++) {
   try {
     await fetch(`http://127.0.0.1:${PORT}/json/version`)
     break
-  } catch (e) {
+  } catch  {
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
 }

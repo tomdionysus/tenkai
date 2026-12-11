@@ -311,7 +311,7 @@ describe('Audio', () => {
     })
 
     it('should call clearTimeout if _fadeTimeout is already set', () => {
-      var callback = { cb: () => {} }; var fn!: () => void
+      var callback = { cb: () => {} }
       var ele = { pause: () => {}, duration: 3 }
       vi.spyOn(callback, 'cb').mockImplementation(() => {})
       vi.spyOn(global, 'clearTimeout').mockImplementation(() => {})

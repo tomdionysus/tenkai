@@ -3,7 +3,6 @@ import { IndexedSurface } from '../../../index.ts'
 import { PanelPainter } from '../src/PanelPainter.ts'
 import type { PanelLayout, PanelStep } from '../src/PanelLayout.ts'
 import type { PictureSheets } from '../src/PictureSheets.ts'
-import type { PanelValues } from '../common/types.ts'
 
 // Glyphs of nine rows of eight: glyph n all pixel value (n % 3) + 1, glyph 3 only its first pixel set on its second
 // plane (value 2), the rest clear; then the picture, one row of sixteen. The panel's sheet gives them in that order

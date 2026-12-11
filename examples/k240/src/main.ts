@@ -6,7 +6,9 @@ import { K240Client } from './K240Client.ts'
 
 declare global {
   /** The page's engine, for the console and the checks. */
-  interface Window { game?: K240Client }
+  interface Window {
+    game?: K240Client
+  }
 }
 
 const browser = new Page({ window })

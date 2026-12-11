@@ -539,8 +539,7 @@ export class Dude {
     if (type === 10 || type === 14) {
       x.medium = 0
       if (s.type === 201 || s.type === 202) state(CULTIST.goto)
-      else if (s.type === 217) { state(0x19edc); s.flags |= 6 }
-      else if (s.type === 218) this.die(s, DAMAGE.fall, 1000 << 4)
+      else if (s.type === 217) { state(0x19edc); s.flags |= 6 } else if (s.type === 218) this.die(s, DAMAGE.fall, 1000 << 4)
       return
     }
     if (type !== 9 && type !== 13) return
@@ -610,8 +609,7 @@ export class Dude {
     s.flags |= 7
     if (x.key) game.drop(s, 99 + x.key)
     if (x.dropMsg) game.drop(s, x.dropMsg)
-    if (s.type === 201) { const r = R.Random(100); if (r < 10) game.drop(s, 42); else if (r < 50) game.drop(s, 69) }
-    else if (s.type === 202) { const r = R.Random(100); if (r <= 10) game.drop(s, 41); else if (r <= 50) game.drop(s, 67) }
+    if (s.type === 201) { const r = R.Random(100); if (r < 10) game.drop(s, 42); else if (r < 50) game.drop(s, 69) } else if (s.type === 202) { const r = R.Random(100); if (r <= 10) game.drop(s, 41); else if (r <= 50) game.drop(s, 67) }
     let nSeq = 1
     if (kind === DAMAGE.explode) {
       nSeq = 2
@@ -633,8 +631,7 @@ export class Dude {
         const { top } = level.extents(s)
         game.fx.gibSprite(s, 27, { x: s.x, y: s.y, z: top }, { x: s.xvel >> 1, y: s.yvel >> 1, z: vz })
       }
-      if (nSeq === 2) { play(2); head(-0xccccc) }
-      else if (nSeq === 1 && R.Chance(0x4000)) {
+      if (nSeq === 2) { play(2); head(-0xccccc) } else if (nSeq === 1 && R.Chance(0x4000)) {
         play(7)
         game.triggers.post(s.index, SPRITE, 0, CMD.callback, () => game.fx.zombieSpurt(s))
         game.sound(s, 362)

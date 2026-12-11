@@ -919,4 +919,3 @@ export class BarloomRoutines {
     ram.setB(GATE_RAISED, up ? 1 : 0)
   }
 }
-

@@ -81,7 +81,7 @@ describe('delay', () => {
 
 describe('debounce', () => {
   it('should set up functions correctly', () => {
-    var cb = spyObject(['callback']); var f; var ff!: () => unknown
+    var cb = spyObject(['callback']); var ff!: () => unknown
 
     vi.spyOn(Util, 'delay').mockImplementation(((fn: () => unknown, w: number, t: unknown, a: unknown) => { ff = fn }) as never)
 
@@ -96,9 +96,9 @@ describe('debounce', () => {
   })
 
   it('should not call if cancelled', () => {
-    var cb = spyObject(['callback']); var f; var ff!: () => unknown
+    var cb = spyObject(['callback'])
 
-    vi.spyOn(Util, 'delay').mockImplementation(((fn: () => unknown) => { ff = fn }) as never)
+    vi.spyOn(Util, 'delay').mockImplementation((() => {}) as never)
 
     var fn2 = Util.debounce(cb.callback, 10)
 

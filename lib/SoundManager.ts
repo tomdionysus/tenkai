@@ -112,7 +112,7 @@ class SoundHandle {
     var old = this._nodes
     this._nodes = []
     for (var node of old) {
-      try { node.stop() } catch (e) {}
+      try { node.stop() } catch  {}
     }
     if (this._buffers) this._start(seconds)
     else this._seekTo = seconds
@@ -123,7 +123,7 @@ class SoundHandle {
     var nodes = this._nodes
     this._nodes = []
     for (var node of nodes) {
-      try { node.stop() } catch (e) {}
+      try { node.stop() } catch  {}
     }
     this._finish()
   }
@@ -472,7 +472,7 @@ class SoundManager {
   /** Stop every playing effect. */
   stopEffects (): void {
     for (var source of this._effects) {
-      try { source.stop() } catch (e) {}
+      try { source.stop() } catch  {}
     }
     this._effects.clear()
     this._effectToken = null
@@ -546,7 +546,6 @@ class SoundManager {
     setTimeout(() => { if (bg.source) bg.source.stop() }, 500)
   }
 }
-
 
 /** A window that may have only Safari's prefixed audio context. */
 type WebkitWindow = Window & { webkitAudioContext?: typeof AudioContext }

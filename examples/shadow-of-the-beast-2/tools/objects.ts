@@ -144,10 +144,7 @@ function command (m: Memory, at: number): { name: string, args: number[], length
   const args: number[] = []
   let q = at + 2
   for (const kind of c[1]) {
-    if (kind === 'w') { args.push(m.sw(q)); q += 2 }
-    else if (kind === 'l') { args.push(m.l(q)); q += 4 }
-    else if (kind === 'r') { args.push(at + m.sw(q)); q += 2 }
-    else { args.push(m.b(q)); q += 1 }
+    if (kind === 'w') { args.push(m.sw(q)); q += 2 } else if (kind === 'l') { args.push(m.l(q)); q += 4 } else if (kind === 'r') { args.push(at + m.sw(q)); q += 2 } else { args.push(m.b(q)); q += 1 }
   }
   return { name: c[0], args, length: q - at }
 }

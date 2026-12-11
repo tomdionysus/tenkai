@@ -1,0 +1,67 @@
+{
+  // The style the code is written in, and oxlint's checks for mistakes. Run by `npm run lint`.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "jsPlugins": ["@stylistic/eslint-plugin"],
+  "categories": { "correctness": "error" },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "ignorePatterns": [
+    "dist", "build", "coverage", "local",
+    "examples/*/dist", "examples/*/build", "examples/*/original", "examples/*/reference"
+  ],
+  "rules": {
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    // A parameter not used documents what a method to be overridden is given, and a constant what the original has there
+    "no-unused-vars": ["error", {
+      "args": "none", "varsIgnorePattern": "^(_|[A-Z][A-Z0-9_]+$)", "ignoreRestSiblings": true
+    }],
+    "no-unused-expressions": ["error", { "allowShortCircuit": true, "allowTernary": true }],
+
+    // Ways of the code that these take for mistakes: a condition that reads the next bit each time it is asked, an array
+    // of a known length, a copy made because the loop changes the original, a class with an interface of its events
+    "no-dupe-else-if": "off",
+    "no-setter-return": "off",
+    "require-yield": "off",
+    "typescript/no-this-alias": "off",
+    "typescript/no-unsafe-declaration-merging": "off",
+    "unicorn/no-new-array": "off",
+    "unicorn/no-thenable": "off",
+    "unicorn/no-useless-spread": "off",
+
+    "@stylistic/semi": ["error", "never"],
+    "@stylistic/quotes": ["error", "single", { "avoidEscape": true, "allowTemplateLiterals": "always" }],
+    "@stylistic/indent": ["error", 2],
+    "@stylistic/no-tabs": "error",
+    "@stylistic/no-trailing-spaces": "error",
+    "@stylistic/eol-last": "error",
+    "@stylistic/no-multiple-empty-lines": ["error", { "max": 1, "maxBOF": 0, "maxEOF": 0 }],
+    "@stylistic/space-before-function-paren": ["error", "always"],
+    "@stylistic/keyword-spacing": "error",
+    "@stylistic/space-infix-ops": "error",
+    "@stylistic/space-before-blocks": "error",
+    "@stylistic/comma-dangle": ["error", "never"],
+    "@stylistic/comma-spacing": "error",
+    "@stylistic/object-curly-spacing": ["error", "always"],
+    "@stylistic/array-bracket-spacing": ["error", "never"],
+    "@stylistic/arrow-spacing": "error",
+    "@stylistic/arrow-parens": ["error", "always"],
+    "@stylistic/brace-style": ["error", "1tbs", { "allowSingleLine": true }],
+    "@stylistic/member-delimiter-style": ["error", {
+      "multiline": { "delimiter": "none" },
+      "singleline": { "delimiter": "comma" },
+      "multilineDetection": "last-member"
+    }],
+    "@stylistic/spaced-comment": ["error", "always", { "markers": ["/"] }]
+  },
+  "overrides": [
+    {
+      "files": ["**/spec/**"],
+      "rules": { "no-unsafe-optional-chaining": "off", "unicorn/no-unnecessary-await": "off" }
+    },
+    {
+      // Its interfaces are set out in rows, as the tables they describe
+      "files": ["examples/shadow-of-the-beast-2/tools/listings.ts"],
+      "rules": { "@stylistic/member-delimiter-style": "off" }
+    }
+  ]
+}

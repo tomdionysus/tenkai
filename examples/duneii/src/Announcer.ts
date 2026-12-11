@@ -4,7 +4,7 @@
 
 import type { Battle } from './Battle.ts'
 import type { TopBar } from './TopBar.ts'
-import type { UnitDestroyed, UnitInfo, UnitSnapshot } from '../common/types.ts'
+import type { UnitInfo, UnitSnapshot } from '../common/types.ts'
 
 /** The options of an {@link Announcer}. */
 export interface AnnouncerOptions {

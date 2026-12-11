@@ -82,9 +82,9 @@ for (const [index, [name, dir, serve]] of games.entries()) {
   try {
     // The game's server answering first (esbuild takes a moment to build)
     let up = false
-    for (let i = 0; i < 100 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${port}/`)).ok } catch (e) { await sleep(100) } }
+    for (let i = 0; i < 100 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${port}/`)).ok } catch  { await sleep(100) } }
     if (!up) throw new Error('the game server did not answer')
-    for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${cport}/json/version`); break } catch (e) { await sleep(100) } }
+    for (let i = 0; i < 50; i++) { try { await fetch(`http://127.0.0.1:${cport}/json/version`); break } catch  { await sleep(100) } }
     const target = await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: 'PUT' })).json() as { webSocketDebuggerUrl: string }
     const ws = new WebSocket(target.webSocketDebuggerUrl)
     await new Promise((resolve) => { ws.onopen = resolve })

@@ -239,7 +239,7 @@ ${o.command || 'BLOOD.EXE ' + (o.args || '')}
   down (code: number): void { this.ci.sendKeyEvent(code, true) }
   up (code: number): void { this.ci.sendKeyEvent(code, false) }
 
-  async exit (): Promise<void> { try { await this.ci.exit() } catch (e) {} }
+  async exit (): Promise<void> { try { await this.ci.exit() } catch  {} }
 }
 
 // js-dos key codes (GLFW's)

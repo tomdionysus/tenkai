@@ -42,7 +42,7 @@ export class CommentOnlyCheck {
       try {
         esbuild = createRequire(from)('esbuild')
         break
-      } catch (e) {}
+      } catch  {}
     }
     if (!esbuild) throw new Error('esbuild not found (from the current folder or this script\'s)')
     const found = esbuild
@@ -61,7 +61,7 @@ export class CommentOnlyCheck {
       let before
       try {
         before = this.git('show', this.commit + ':' + file)
-      } catch (e) {
+      } catch  {
         return { file, verdict: 'new file' }
       }
       const after = fs.readFileSync(path.join(root, file), 'utf8')

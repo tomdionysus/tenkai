@@ -8,7 +8,7 @@
 import type { GameEvent } from '../../../../server.ts'
 import type { Catalogue } from '../../common/Catalogue.ts'
 import type { MissileOrder, SatelliteOrder, ShipOrder, ShipThen, WorldOrder } from '../../common/types.ts'
-import type { Asteroid, ColonyAsteroid } from './Asteroid.ts'
+import type { ColonyAsteroid } from './Asteroid.ts'
 import type { Corporation } from './Corporation.ts'
 import type { K240Game, K240Player } from './K240Game.ts'
 import type { Ship } from './Ship.ts'

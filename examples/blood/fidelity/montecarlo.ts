@@ -83,7 +83,7 @@ for (let r = 0; r < Number(runsArg); r++) {
   const seconds = Math.ceil(Number(ticksArg) / 30) + 4
   try {
     execFileSync(path.join(ROOT, '../../node_modules/.bin/tsx'), [path.join(ROOT, 'fidelity/trace.ts'), traceFile, String(seconds), demoFile], { stdio: 'ignore', timeout: 400000 })
-  } catch (e) { results.push({ run: r, error: 'trace failed' }); continue }
+  } catch  { results.push({ run: r, error: 'trace failed' }); continue }
   // (the run's trace, fidelity/trace.ts's output)
   const trace = JSON.parse(fs.readFileSync(traceFile, 'utf8')) as Trace
   results.push(Object.assign({ run: r }, score(trace, new Demo(fs.readFileSync(demoFile)))))

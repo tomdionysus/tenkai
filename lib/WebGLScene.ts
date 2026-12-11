@@ -63,7 +63,7 @@ class WebGLScene extends Scene {
     this.gl = null
     try {
       this.gl = this.canvas.getContext('webgl2', this.contextAttributes) || null
-    } catch (e) {
+    } catch  {
       this.gl = null
     }
     this._sized = false

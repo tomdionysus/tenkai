@@ -208,7 +208,7 @@ export class Wreckers extends GameEngine {
       const again = this.page.window.sessionStorage.getItem(NEXT_GAME) === '1'
       this.page.window.sessionStorage.removeItem(NEXT_GAME)
       return again
-    } catch (e) {
+    } catch  {
       return false
     }
   }
@@ -357,7 +357,7 @@ export class Wreckers extends GameEngine {
   // A new game: the page again, straight to the commander screen (joining a game that has ended starts a new one
   // on the server)
   restart (): void {
-    try { this.page.window.sessionStorage.setItem(NEXT_GAME, '1') } catch (e) {}
+    try { this.page.window.sessionStorage.setItem(NEXT_GAME, '1') } catch  {}
     this.page.reload()
   }
 

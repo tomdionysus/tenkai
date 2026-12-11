@@ -6,7 +6,7 @@
 // rival's ('rival', with the seat and its player's name), never their windows. Plain data, sent as differences each
 // tick.
 
-import type { AsteroidSummary, AsteroidView, BuildingView, ColonyView, K240View, NeedView, Owner, ShipOrdersView, Side } from '../../common/types.ts'
+import type { AsteroidView, BuildingView, ColonyView, K240View, NeedView, Owner, ShipOrdersView } from '../../common/types.ts'
 import type { Asteroid, ColonyAsteroid } from './Asteroid.ts'
 import type { Corporation } from './Corporation.ts'
 import type { K240Game, K240Player } from './K240Game.ts'

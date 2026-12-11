@@ -14,7 +14,6 @@ import type { RandSample } from './types.ts'
 
 const [out = 'randlog.json', seconds = '20', demoFile] = process.argv.slice(2)
 const files = demoFile ? [{ path: 'BLOOD000.DEM', contents: new Uint8Array(fs.readFileSync(demoFile)) }] : []
-const exe = fs.readFileSync(new URL('../original/BLOOD.EXE', import.meta.url).pathname)
 // rand() in the exe: its linear address (code object at 0x10000) and its first bytes
 const RAND_LIN = 0xa4d3e, CODE_LIN = 0x10000, CODE_VSIZE = 0xe4ca0
 const RAND_BYTES = Buffer.from('52e8f4ffffff85c074186910', 'hex')

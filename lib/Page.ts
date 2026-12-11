@@ -68,7 +68,7 @@ class Page {
     try {
       var text = this.window.localStorage.getItem(key)
       return text === null ? fallback : JSON.parse(text)
-    } catch (e) {
+    } catch  {
       return fallback
     }
   }
@@ -84,7 +84,7 @@ class Page {
       if (value === undefined) this.window.localStorage.removeItem(key)
       else this.window.localStorage.setItem(key, JSON.stringify(value))
       return true
-    } catch (e) {
+    } catch  {
       return false
     }
   }
@@ -145,7 +145,7 @@ class Page {
           let data: unknown
           try {
             data = JSON.parse(text)
-          } catch (e) {
+          } catch  {
             return reject(new Error(file.name + ': not JSON'))
           }
           resolve(data)

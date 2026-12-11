@@ -35,50 +35,50 @@ class Logger {
   }
 
   /**
-	 * Log a Debug message. printf style parameters are supported.
-	 * @param args The log message and params
-	 */
+   * Log a Debug message. printf style parameters are supported.
+   * @param args The log message and params
+   */
   debug (...args: unknown[]): void {
     if (this.logLevel > 0) return
     this.log('DEBUG', args)
   }
 
   /**
-	 * Log an Info message. printf style parameters are supported.
-	 * @param args The log message and params
-	 */
+   * Log an Info message. printf style parameters are supported.
+   * @param args The log message and params
+   */
   info (...args: unknown[]): void {
     if (this.logLevel > 1) return
     this.log('INFO', args)
   }
 
   /**
-	 * Log a Warning message. printf style parameters are supported.
-	 * @param args The log message and params
-	 */
+   * Log a Warning message. printf style parameters are supported.
+   * @param args The log message and params
+   */
   warn (...args: unknown[]): void {
     if (this.logLevel > 2) return
     this.log('WARN', args)
   }
 
   /**
-	 * Log an Error message. printf style parameters are supported.
-	 * @param args The log message and params
-	 */
+   * Log an Error message. printf style parameters are supported.
+   * @param args The log message and params
+   */
   error (...args: unknown[]): void {
     this.log('ERROR', args)
   }
 
   /**
-	 * Log a message with the given type and arguments. printf style parameters are supported.
-	 * @param type The log type (DEBUG, INFO, WARN, ERROR)
-	 * @param args The printf args
-	 */
+   * Log a message with the given type and arguments. printf style parameters are supported.
+   * @param type The log type (DEBUG, INFO, WARN, ERROR)
+   * @param args The printf args
+   */
   log (type: string, args: unknown[]): void {
     var d = new Date().toISOString()
     var fmt = args.shift()
     var s = Logger.format(fmt, args)
-    if (type == 'ERROR') return console.error(d + ' [ERROR] ' + s)
+    if (type === 'ERROR') return console.error(d + ' [ERROR] ' + s)
     console.log(d + ' [' + type + '] ' + s)
   }
 
@@ -101,7 +101,7 @@ class Logger {
       else if (code === 'f') out = precision === undefined ? String(Number(v)) : Number(v).toFixed(Number(precision))
       else if (code === 'x') out = Math.trunc(Number(v)).toString(16)
       else {
-        try { out = JSON.stringify(v) as string } catch (e) { out = String(v) }
+        try { out = JSON.stringify(v) as string } catch  { out = String(v) }
       }
       var w = Number(width || 0)
       if (out.length < w) out = flag === '-' ? out.padEnd(w) : out.padStart(w, flag === '0' ? '0' : ' ')
@@ -111,10 +111,10 @@ class Logger {
   }
 
   /**
-	 * Parse a string and return a Log Level value
-	 * @param str The log level string - debug, info, warn, or error
-	 * @returns The log level value 0-3, or -1 if not found
-	 */
+   * Parse a string and return a Log Level value
+   * @param str The log level string - debug, info, warn, or error
+   * @returns The log level value 0-3, or -1 if not found
+   */
   static stringToLogLevel (str: string): number {
     const x: Record<string, number> = {
       debug: Logger.Debug,
@@ -127,10 +127,10 @@ class Logger {
   }
 
   /**
-	 * Return a log level string from the given value
-	 * @param logLevel log level value 0-3
-	 * @returns The log level string - debug, info, warn, error or unknown if not found
-	 */
+   * Return a log level string from the given value
+   * @param logLevel log level value 0-3
+   * @returns The log level string - debug, info, warn, error or unknown if not found
+   */
   static logLevelToString (logLevel: number): string {
     const names: Record<number, string> = {
       0: 'debug',
@@ -142,9 +142,9 @@ class Logger {
   }
 
   /**
-	 * Return the default logger
-	 * @returns The default Logger instance
-	 */
+   * Return the default logger
+   * @returns The default Logger instance
+   */
   static getDefaultLogger (): Logger {
     return _defaultLogger = _defaultLogger || new Logger()
   }

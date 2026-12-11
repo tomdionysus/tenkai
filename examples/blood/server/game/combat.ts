@@ -218,11 +218,8 @@ export default class Combat {
    */
   fireVector (shooter: LevelSprite, offset: number, zOffset: number, dx: number, dy: number, dz: number, type: number): FireResult {
     const v = this.tables.vectorData[type]
-    const level = this.level, engine = level.engine, trig = level.trig, game = this.game, R = game.random
+    const level = this.level, engine = level.engine, game = this.game, R = game.random
     const surfType = this.game.res.surfType
-    const sx = shooter.x + mulscale(offset, trig.Cos((shooter.ang + 512) & 2047), 30)
-    const sy = shooter.y + mulscale(offset, trig.Sin((shooter.ang + 512) & 2047), 30)
-    const sz = shooter.z + zOffset
     const { kind, hit } = this.vectorScan(shooter, offset, zOffset, dx, dy, dz, v.maxDist, 1)
     // A player with the reflective shots: the shot comes back at the shooter
     if (kind === 3) {

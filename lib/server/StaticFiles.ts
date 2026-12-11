@@ -55,7 +55,7 @@ export class StaticFiles {
     let name
     try {
       name = decodeURIComponent(new URL(String(req.url), 'http://x').pathname)
-    } catch (e) {
+    } catch  {
       return this.missing(res)
     }
     if (!this.allowed(name)) return this.missing(res)
@@ -83,7 +83,7 @@ export class StaticFiles {
       stream.on('error', () => res.destroy())
       res.on('close', () => stream.destroy())
       stream.pipe(res)
-    } catch (e) {
+    } catch  {
       this.missing(res)
     }
   }

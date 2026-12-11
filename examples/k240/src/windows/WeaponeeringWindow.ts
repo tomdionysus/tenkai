@@ -69,7 +69,6 @@ export class WeaponeeringWindow extends GameWindow {
     }
   }
 
-
   content (s: IndexedSurface): void {
     const c = this.colony
     if (!c) return

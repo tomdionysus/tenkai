@@ -1,7 +1,7 @@
 // Things (Blood's kStatThing: barrels, thrown TNT, drips, heads, the dead) moving by Blood's MoveThing with the
 // original's thingInfo (BLOOD.EXE: mass, clipdist, how they bounce, what hurts them), and explosions by its
 // explodeInfo (damage falling off with distance, the concussion's push by size and mass).
-import { mulscale, divscale, ksqrt, scale, CLIPMASK0 } from '../../common/engine.ts'
+import { mulscale, divscale, scale, CLIPMASK0 } from '../../common/engine.ts'
 import { approxDist, wallBounce, getZRange, checkLink, airDrag, floorBounce } from './physics.ts'
 import { STAT, CMD, SPRITE } from './triggers.ts'
 import { DAMAGE } from './combat.ts'
@@ -483,7 +483,7 @@ export default class Things {
    */
   blast (ex: Explosion): void {
     const { x, y, z, sectnum, e, owner } = ex
-    const game = this.game, level = this.level, engine = level.engine
+    const game = this.game, level = this.level
     const sectors = this.affectedSectors(sectnum, x, y, e.radius)
     const near = (statnum: number): LevelSprite[] => level.sprites.filter((d) => d.statnum === statnum && sectors.has(d.sectnum) && this.proximity(d, x, y, z, sectnum, e.radius))
     for (const d of near(STAT.dude)) {

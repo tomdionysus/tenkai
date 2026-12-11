@@ -29,7 +29,8 @@
     "example:1945": "esbuild examples/1945/src/main.ts --bundle --outfile=examples/1945/dist/main.js --servedir=examples/1945 --serve=8045",
     "example:arkanoid": "esbuild examples/arkanoid/src/main.ts --bundle --outfile=examples/arkanoid/dist/main.js --servedir=examples/arkanoid --serve=8046",
     "example:tim": "esbuild examples/tim-the-enchanter/src/main.ts --bundle --outfile=examples/tim-the-enchanter/dist/main.js --servedir=examples/tim-the-enchanter --serve=8048",
-    "build:examples": "npm --prefix examples/1945 run build && npm --prefix examples/arkanoid run build && npm --prefix examples/tim-the-enchanter run build"
+    "build:examples": "npm --prefix examples/1945 run build && npm --prefix examples/arkanoid run build && npm --prefix examples/tim-the-enchanter run build",
+    "lint": "oxlint"
   },
   "author": "Tom Cully <tomhughcully@gmail.com>",
   "license": "GPL-3.0-or-later",
@@ -38,14 +39,16 @@
     "url": "git+https://github.com/tomdionysus/tenkai.git"
   },
   "devDependencies": {
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^24.19.2",
-    "@vitest/browser-playwright": "^5.0.5",
-    "@vitest/coverage-v8": "^5.0.5",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
+    "oxlint": "^1.97.0",
     "playwright": "^1.66.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "homepage": "https://github.com/tomdionysus/tenkai#readme",
   "bugs": "https://github.com/tomdionysus/tenkai/issues",

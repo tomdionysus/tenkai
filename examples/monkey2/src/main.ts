@@ -221,7 +221,6 @@ function browserRead (page: Page, base: string): (path: string) => Promise<unkno
   }
 }
 
-
 /** SCUMM's key codes: ASCII, with F1 to F10 as 315 to 324. */
 function scummKey (e: KeyboardEvent): number {
   if (e.ctrlKey || e.metaKey || e.altKey) return 0

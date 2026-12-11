@@ -69,7 +69,6 @@ const measure = (run: Run): Measures => {
   const hp0 = new Map(run.samples[0].units.map((u) => [u.index, u.hp]))
   for (const s of run.samples) {
     const t = s.timer - t0
-    const alive = new Set(s.units.filter((u) => u.onMap).map((u) => u.index))
     if (out.firstDamage === null && s.units.some((u) => hp0.has(u.index) && u.hp < (hp0.get(u.index) as number))) out.firstDamage = t
     for (const h of houses) {
       const lost = [...start.values()].some((u) => u.house === h && !s.units.some((v) => v.index === u.index))

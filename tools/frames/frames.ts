@@ -152,7 +152,7 @@ function clearOrphans () {
   let list = ''
   try {
     list = execFileSync('ps', ['-Ao', 'pid=,command='], { encoding: 'utf8' })
-  } catch (e) {
+  } catch  {
     return
   }
   for (const line of list.split('\n')) {
@@ -161,13 +161,13 @@ function clearOrphans () {
     let alive = true
     try {
       process.kill(Number(m[2]), 0)
-    } catch (e) {
+    } catch  {
       alive = false
     }
     if (!alive) {
       try {
         process.kill(Number(m[1]), 'SIGKILL')
-      } catch (e) {}
+      } catch  {}
     }
   }
 }
@@ -182,7 +182,7 @@ async function openChrome () {
     try {
       await fetch(`http://127.0.0.1:${port}/json/version`)
       break
-    } catch (e) {
+    } catch  {
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
   }
@@ -344,7 +344,7 @@ const { chrome, port, profile } = await openChrome()
 const stopChrome = () => {
   try {
     chrome.kill('SIGKILL')
-  } catch (e) {}
+  } catch  {}
 }
 process.on('exit', stopChrome)
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
@@ -403,6 +403,6 @@ try {
   await exited
   try {
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
-  } catch (e) {}
+  } catch  {}
 }
 process.exit(failed ? 1 : 0)

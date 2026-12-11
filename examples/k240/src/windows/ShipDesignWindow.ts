@@ -12,7 +12,7 @@ import { ShipPlan } from '../ShipPlan.ts'
 import type { IndexedSurface } from '../../../../index.ts'
 import type { WindowActs } from '../GameWindow.ts'
 import type { ShipValues } from '../ShipPlan.ts'
-import type { WindowOptions, WithGui } from '../types.ts'
+import type { WithGui } from '../types.ts'
 
 export class ShipDesignWindow extends GameWindow {
   declare ships: ShipCatalogue

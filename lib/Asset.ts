@@ -17,31 +17,31 @@ class Asset {
   declare bitmap?: ImageBitmap
 
   /**
-	* Create a new Asset with the specified options
-	* @param options The options object for the Asset - see below
-	* @example
+   * Create a new Asset with the specified options
+   * @param options The options object for the Asset - see below
+   * @example
 import { Asset } from 'tenkai'
 
 var asset = new Asset({
   declare name: 'tilesAsset',
   declare src: 'assets/tileset.png'
 })
-	*/
+   */
   constructor (options: { name?: string, src?: string } = {}) {
     this.name = options.name
     this.src = options.src
   }
 
   /**
-	* Load the image from its src, and decode it.
-	* @param options
-	* @param options.signal Cancels the loading when it aborts (optional)
-	* @returns The asset, once its image is ready to draw; rejected with 'Asset failed to load: <src>', or with the
-	*   signal's reason
-	* @example
+   * Load the image from its src, and decode it.
+   * @param options
+   * @param options.signal Cancels the loading when it aborts (optional)
+   * @returns The asset, once its image is ready to draw; rejected with 'Asset failed to load: <src>', or with the
+   *   signal's reason
+   * @example
 const tiles = await new Asset({ src: 'assets/tileset.png' }).load()
 context.drawImage(tiles.bitmap || tiles.element, 0, 0)
-	*/
+   */
   async load ({ signal }: LoadOptions = {}): Promise<this> {
     signal?.throwIfAborted()
     this.bitmap?.close()

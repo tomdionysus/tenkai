@@ -40,18 +40,18 @@ class TiledScene extends Scene {
   declare _pieces: DepthPieces | null
 
   /**
-	* @param options The options for the TiledScene, as well as those of {@link Scene}:
-	* @property sheet The tiles (or `asset` with `tileWidth` and `tileHeight`, for a plain grid)
-	* @property layers The map: layers keyed by number, each a grid of tile placements
-	* @property size The map's `[columns, rows]`, for one with open cells that have no tiles (optional)
-	* @property perspectiveMode `TiledScene.PERSPECTIVE_OVERHEAD` or `TiledScene.PERSPECTIVE_DEPTH`
-	*/
+   * @param options The options for the TiledScene, as well as those of {@link Scene}:
+   * @property sheet The tiles (or `asset` with `tileWidth` and `tileHeight`, for a plain grid)
+   * @property layers The map: layers keyed by number, each a grid of tile placements
+   * @property size The map's `[columns, rows]`, for one with open cells that have no tiles (optional)
+   * @property perspectiveMode `TiledScene.PERSPECTIVE_OVERHEAD` or `TiledScene.PERSPECTIVE_DEPTH`
+   */
   constructor (options: TiledSceneOptions = {}) {
     super(options)
     this.sheet = options.sheet || new Sheet({ image: options.asset, tileWidth: options.tileWidth || 32, tileHeight: options.tileHeight || 32 })
     this.size = options.size || null
     this._solid = {}
-    this.layers =options.layers || {}
+    this.layers = options.layers || {}
   }
 
   get tileWidth (): number { return this.sheet.tileWidth }

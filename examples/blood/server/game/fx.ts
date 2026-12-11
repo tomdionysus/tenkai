@@ -250,8 +250,7 @@ export default class Effects {
       f.yvel = s.yvel + R.Random2(0x11111)
       f.zvel = s.zvel - 0x6aaaa
     }
-    if (x.data1 > 0) { this.game.triggers.post(s.index, SPRITE, 4, CMD.callback, () => this.zombieSpurt(s)); x.data1 -= 4 }
-    else if (x.data2 > 0) { this.game.triggers.post(s.index, SPRITE, 60, CMD.callback, () => this.zombieSpurt(s)); x.data1 = 40; x.data2-- }
+    if (x.data1 > 0) { this.game.triggers.post(s.index, SPRITE, 4, CMD.callback, () => this.zombieSpurt(s)); x.data1 -= 4 } else if (x.data2 > 0) { this.game.triggers.post(s.index, SPRITE, 60, CMD.callback, () => this.zombieSpurt(s)); x.data1 = 40; x.data2-- }
   }
 
   bloodSpurt (s: LevelSprite): void {

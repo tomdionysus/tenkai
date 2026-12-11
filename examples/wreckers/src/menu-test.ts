@@ -93,7 +93,7 @@ function game (menu: GameMenu): Record<string, () => void> {
       f.text().then((t) => {
         try {
           then(JSON.parse(t))
-        } catch (e) {
+        } catch  {
           menu.report(ERRORS.DISK_READ)
           log('not a save file: DISK READ ERROR')
         }

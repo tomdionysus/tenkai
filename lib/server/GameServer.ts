@@ -128,7 +128,7 @@ export class GameServer<State extends ServedGame = ServedGame, Message extends C
     let message: Message
     try {
       message = JSON.parse(text)
-    } catch (e) {
+    } catch  {
       return this.refuse('a message that is not JSON')
     }
     if (!message || typeof message !== 'object' || typeof message.type !== 'string') return this.refuse('a message without a type')

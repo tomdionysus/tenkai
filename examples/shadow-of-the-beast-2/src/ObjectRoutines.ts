@@ -305,6 +305,6 @@ export class ObjectRoutines {
 
   /** The routines a place's objects may call: the game's and the place's own. */
   static of (place: string): Map<number, ObjectRoutine> {
-    return new Map(Object.entries({ ...ObjectRoutines.GAME, ...(ObjectRoutines.BY_PLACE[place] ?? {}) }).map(([a, r]) => [Number(a), r]))
+    return new Map(Object.entries({ ...ObjectRoutines.GAME, ...ObjectRoutines.BY_PLACE[place] }).map(([a, r]) => [Number(a), r]))
   }
 }

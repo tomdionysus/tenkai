@@ -938,6 +938,4 @@ export default class BuildView extends WebGLScene {
     return Math.hypot(p.cx - e.x, p.cy - e.y) < 65536
   }
 
-
-
 }

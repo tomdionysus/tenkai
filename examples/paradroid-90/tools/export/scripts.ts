@@ -47,7 +47,7 @@ const list = (at: number, fieldsOnly: boolean): void => { if (at && !lists.has(a
 // An init list (see InitList): the scripts it sets, and the script after it unless it sets the mob's own
 const initList = (at: number, fieldsOnly: boolean): void => {
   let l
-  try { l = book.list(at) } catch (e) { return }
+  try { l = book.list(at) } catch  { return }
   let setsPc = false
   for (const [offset, value, long] of l.sets) {
     if (!long) continue
@@ -101,7 +101,7 @@ const walk = (at: number): void => {
 }
 
 // The roots
-for (const name of Object.keys(names.places)) if (/Script$/.test(name) && name !== 'deckObjectScripts') list(names.at(name), false)
+for (const name of Object.keys(names.places)) if (name.endsWith('Script') && name !== 'deckObjectScripts') list(names.at(name), false)
 // The template every new mob starts from
 list(names.at('template'), true)
 const typeScripts = names.at('deckObjectScripts')

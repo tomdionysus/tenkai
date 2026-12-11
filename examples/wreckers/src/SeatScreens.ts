@@ -13,7 +13,6 @@ import type { GameSound } from './GameSound.ts'
 import type { Orders } from './Orders.ts'
 import type { ScreenResult } from '../common/types.ts'
 
-
 /** The player's screens that the server opens and closes, as last seen. */
 interface SeenScreens {
   menu?: boolean

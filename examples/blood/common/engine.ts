@@ -916,7 +916,6 @@ export class Engine {
     const walls = this.world.walls, sectors = this.world.sectors, sprites = this.world.sprites
     const vx = mulscale(this.trig.sintable[(ang + 2560) & 2047], range, 14)
     const vy = mulscale(this.trig.sintable[(ang + 2048) & 2047], range, 14)
-    let xe = x + vx, ye = y + vy
     const list = [sectnum]
     const tagged: TagTest = test || ((o) => o.lotag || o.hitag)
     for (let c = 0; c < list.length; c++) {
@@ -931,10 +930,7 @@ export class Engine {
         let good = 0
         if (nextsector >= 0 && (tagsearch & 1) && tagged(sectors[nextsector], 'sector', nextsector)) { out.sector = nextsector; good = 1 }
         if ((tagsearch & 1) && tagged(wal, 'wall', z1)) { out.wall = z1; good = 1 }
-        if (good) {
-          out.dist = dmulscale(r.x - x, this.trig.sintable[(ang + 2560) & 2047], r.y - y, this.trig.sintable[(ang + 2048) & 2047], 14)
-          xe = r.x; ye = r.y
-        }
+        if (good) out.dist = dmulscale(r.x - x, this.trig.sintable[(ang + 2560) & 2047], r.y - y, this.trig.sintable[(ang + 2048) & 2047], 14)
         if (nextsector >= 0) {
           const cz = this.getceilzofslope(nextsector, r.x, r.y), fz = this.getflorzofslope(nextsector, r.x, r.y)
           if (z >= cz && z <= fz && !list.includes(nextsector)) list.push(nextsector)
@@ -960,7 +956,6 @@ export class Engine {
           if (z > zb || z < zb - h) continue
           out.sprite = z1
           out.dist = dmulscale(intx - x, this.trig.sintable[(ang + 2560) & 2047], inty - y, this.trig.sintable[(ang + 2048) & 2047], 14)
-          xe = intx; ye = inty
         }
       }
     }

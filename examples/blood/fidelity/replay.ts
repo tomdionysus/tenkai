@@ -78,7 +78,7 @@ if (process.argv[1] && process.argv[1].endsWith('replay.ts')) {
   const cost = (c: Matched): number => c.d + c.dz / 16 + c.da * 8
   for (const t of samples) {
     const now = sim[t.c[0] - 1], before = t.c[0] >= 2 ? sim[t.c[0] - 2] : start
-      // (each of x, y, z and the angle from either tick: the original moves them at different points of its frame)
+    // (each of x, y, z and the angle from either tick: the original moves them at different points of its frame)
     const candidates: Matched[] = []
     for (let k = 0; k < 16; k++) {
       const pick = <F extends keyof ReplayStep>(bit: number, f: F): ReplayStep[F] => (k & bit ? before : now)[f]

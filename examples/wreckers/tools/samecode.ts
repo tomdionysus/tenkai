@@ -15,7 +15,7 @@ for (const f of changed) {
   let before = ''
   try {
     before = git('show', commit + ':' + f)
-  } catch (e) {
+  } catch  {
     console.log('new file: ' + f)
     continue
   }

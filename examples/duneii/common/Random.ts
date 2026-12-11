@@ -10,7 +10,6 @@ export interface RandomSnapshot {
   b3: number
 }
 
-
 export class Random {
   declare b0: number
   declare b1: number

@@ -121,17 +121,17 @@ class GameEngine extends Container {
   declare _unlocking: boolean
 
   /**
-	* Create a new GameEngine with the specified options.
-	* @param options The options for the GameEngine, composed of the properties.
+   * Create a new GameEngine with the specified options.
+   * @param options The options for the GameEngine, composed of the properties.
 
-	* @example <caption>To create a GameEngine attached to a specified element in HTML5</caption>
+   * @example <caption>To create a GameEngine attached to a specified element in HTML5</caption>
 <div id='game' width="1200" height="960"></div>
 <script type="module">
-	import { GameEngine } from 'tenkai'
-	var game = new GameEngine({ targetId: 'game', fullscreen: true, showHUD: true });
-	game.start();
+  import { GameEngine } from 'tenkai'
+  const game = new GameEngine({ targetId: 'game', fullscreen: true, showHUD: true })
+  game.start()
 </script>
-	*/
+   */
   constructor (options: GameEngineOptions = {}) {
     super({ x: options.x, y: options.y, scale: options.scale })
 
@@ -206,12 +206,12 @@ class GameEngine extends Container {
   }
 
   /**
-	* Start the game, loading all {@link Asset}s and {@link Audio}s defined by [addAsset()]{@link GameEngine#addAsset} and [addAudio()]{@link GameEngine#addAudio}, bind to the HTML element, call [init()]{@link GameEngine#init} and start the renderer.
-	*
-	* @param options
-	* @param options.signal Gives up the start when it aborts, up to the first frame (optional)
-	* @returns When the game runs; rejected with the first error of loading or of `init`, or with the signal's reason
-	*/
+   * Start the game, loading all {@link Asset}s and {@link Audio}s defined by [addAsset()]{@link GameEngine#addAsset} and [addAudio()]{@link GameEngine#addAudio}, bind to the HTML element, call [init()]{@link GameEngine#init} and start the renderer.
+   *
+   * @param options
+   * @param options.signal Gives up the start when it aborts, up to the first frame (optional)
+   * @returns When the game runs; rejected with the first error of loading or of `init`, or with the signal's reason
+   */
   async start ({ signal }: LoadOptions = {}): Promise<void> {
     console.debug('starting')
     // The assets and the audio side by side
@@ -278,52 +278,52 @@ class GameEngine extends Container {
   }
 
   /**
-	* Set the global alpha for drawing.
-	* @param ga The Global alpha value 0 - 1
-	*/
+   * Set the global alpha for drawing.
+   * @param ga The Global alpha value 0 - 1
+   */
   setGlobalAlpha (ga: number): void {
     this.globalAlpha = ga
   }
 
   /**
-	* Init is called after asset and audio loading. Override it to create your Scenes, Entities and other game
-	* objects. It can simply return, or be an `async` method: the game starts when its promise is fulfilled, and
-	* an error in it fails the start. The default starts the game's {@link Assembly}, if it has one.
-	*/
+   * Init is called after asset and audio loading. Override it to create your Scenes, Entities and other game
+   * objects. It can simply return, or be an `async` method: the game starts when its promise is fulfilled, and
+   * an error in it fails the start. The default starts the game's {@link Assembly}, if it has one.
+   */
   init (): void | Promise<unknown> {
     if (this.assembly) return this.assembly.start(this)
   }
 
   /**
-	* Called once per game step, before animation and drawing, with the step's length in seconds. Override it
-	* for game logic. Steps happen at a fixed rate (`stepRate`, default 60 per second), whatever the
-	* display's frame rate, so logic and animation stay in step with each other. The default runs the
-	* current mode's `update(dt)`.
-	* @param dt The length of a step in seconds
-	*/
+   * Called once per game step, before animation and drawing, with the step's length in seconds. Override it
+   * for game logic. Steps happen at a fixed rate (`stepRate`, default 60 per second), whatever the
+   * display's frame rate, so logic and animation stay in step with each other. The default runs the
+   * current mode's `update(dt)`.
+   * @param dt The length of a step in seconds
+   */
   update (dt: number): void {
     if (this.mode && this.mode.update) this.mode.update(dt)
   }
 
   /**
-	* Called once per drawn frame, after the frame's steps (none, one or several) and before drawing, with the
-	* seconds since the last frame (at most a quarter of a second). Override it for what should follow the
-	* display rather than the steps: a view turned by the mouse, a camera eased toward its target. Game logic
-	* stays in [update()]{@link GameEngine#update}, where it runs at the fixed rate. The default runs the current
-	* mode's `beforeDraw(dt)`.
-	* @param dt Seconds since the last frame
-	*/
+   * Called once per drawn frame, after the frame's steps (none, one or several) and before drawing, with the
+   * seconds since the last frame (at most a quarter of a second). Override it for what should follow the
+   * display rather than the steps: a view turned by the mouse, a camera eased toward its target. Game logic
+   * stays in [update()]{@link GameEngine#update}, where it runs at the fixed rate. The default runs the current
+   * mode's `beforeDraw(dt)`.
+   * @param dt Seconds since the last frame
+   */
   beforeDraw (dt: number): void {
     if (this.mode && this.mode.beforeDraw) this.mode.beforeDraw(dt)
   }
 
   /**
-	* Switch to a mode: an object for one state of the game, such as a title screen or play. Its optional
-	* methods are `enter()` and `exit()`, called on switching, `update(dt)`, called each step by the default
-	* [update()]{@link GameEngine#update}, `beforeDraw(dt)`, called each drawn frame by the default
-	* [beforeDraw()]{@link GameEngine#beforeDraw}, and `draw(context)`, called each frame over everything else.
-	* @param mode
-	*/
+   * Switch to a mode: an object for one state of the game, such as a title screen or play. Its optional
+   * methods are `enter()` and `exit()`, called on switching, `update(dt)`, called each step by the default
+   * [update()]{@link GameEngine#update}, `beforeDraw(dt)`, called each drawn frame by the default
+   * [beforeDraw()]{@link GameEngine#beforeDraw}, and `draw(context)`, called each frame over everything else.
+   * @param mode
+   */
   setMode (mode: Mode | null): void {
     var previous = this.mode
     if (previous && previous.exit) previous.exit()
@@ -332,12 +332,12 @@ class GameEngine extends Container {
   }
 
   /**
-	* Call a function after some game time. Timers pause with the game and run in step with update and
-	* animation.
-	* @param seconds Game time to wait
-	* @param fn
-	* @returns The timer, with `cancel()`
-	*/
+   * Call a function after some game time. Timers pause with the game and run in step with update and
+   * animation.
+   * @param seconds Game time to wait
+   * @param fn
+   * @returns The timer, with `cancel()`
+   */
   after (seconds: number, fn: () => void): Timer {
     var timer: Timer = { at: this.time + seconds, fn, cancelled: false, cancel: () => { timer.cancelled = true } }
     this._timers.push(timer)
@@ -345,11 +345,11 @@ class GameEngine extends Container {
   }
 
   /**
-	* Call a function repeatedly, every so much game time.
-	* @param seconds Game time between calls
-	* @param fn
-	* @returns The timer, with `cancel()`
-	*/
+   * Call a function repeatedly, every so much game time.
+   * @param seconds Game time between calls
+   * @param fn
+   * @returns The timer, with `cancel()`
+   */
   every (seconds: number, fn: () => void): Timer {
     var timer = this.after(seconds, () => {
       fn()
@@ -373,8 +373,8 @@ class GameEngine extends Container {
   }
 
   /**
-	* Stop the game engine.
-	*/
+   * Stop the game engine.
+   */
   stop (): void {
     this.running = false
   }
@@ -383,18 +383,18 @@ class GameEngine extends Container {
   get paused (): boolean { return this._paused || this._hidden }
 
   /**
-	* Pause the game: no steps run, so game time, timers and animation stand still. Frames are still drawn, and the top
-	* {@link Screen} still takes clicks and keys, so a pause menu works; its `update` waits with the steps. Sound goes
-	* on, for the game to silence as it likes. `paused` is triggered.
-	*/
+   * Pause the game: no steps run, so game time, timers and animation stand still. Frames are still drawn, and the top
+   * {@link Screen} still takes clicks and keys, so a pause menu works; its `update` waits with the steps. Sound goes
+   * on, for the game to silence as it likes. `paused` is triggered.
+   */
   pause (): void {
     this._setPaused(true, this._hidden)
   }
 
   /**
-	* Go on after [pause()]{@link GameEngine#pause}, from where the game was: the time that passed and the keys pressed
-	* meanwhile are not counted. `resumed` is triggered, when the page comes back if it is hidden.
-	*/
+   * Go on after [pause()]{@link GameEngine#pause}, from where the game was: the time that passed and the keys pressed
+   * meanwhile are not counted. `resumed` is triggered, when the page comes back if it is hidden.
+   */
   resume (): void {
     this._setPaused(false, this._hidden)
   }
@@ -432,52 +432,52 @@ class GameEngine extends Container {
   }
 
   /**
-	* Add an asset definition. Note that the {@link Asset} resource will not be created until [start()]{@link GameEngine#start} is called.
-	* @param name Asset Name
-	* @param src Source filename
-	*/
+   * Add an asset definition. Note that the {@link Asset} resource will not be created until [start()]{@link GameEngine#start} is called.
+   * @param name Asset Name
+   * @param src Source filename
+   */
   addAsset (name: string, src: string): void {
     this._assetDefs[name] = src
   }
 
   /**
-	* Get the {@link Asset} with the specified name.
-	* @param name Asset Name
-	* @returns The Asset with the specified name, or null
-	* @throws 'Asset not found: <name>' if the Asset has not been loaded
-	*/
+   * Get the {@link Asset} with the specified name.
+   * @param name Asset Name
+   * @returns The Asset with the specified name, or null
+   * @throws 'Asset not found: <name>' if the Asset has not been loaded
+   */
   getAsset (name: string): Asset {
     if (!this.assets[name]) throw new Error('Asset not found: ' + name)
     return this.assets[name]
   }
 
   /**
-	* Add an audio definition. Note that the {@link Audio} resource will not be created until [start()]{@link GameEngine#start} is called.
-	* @param name Audio Name
-	* @param src Source filename
-	* @param type MIME type
-	*/
+   * Add an audio definition. Note that the {@link Audio} resource will not be created until [start()]{@link GameEngine#start} is called.
+   * @param name Audio Name
+   * @param src Source filename
+   * @param type MIME type
+   */
   addAudio (name: string, src: string, type?: string): void {
     this._audioDefs[name] = { src: src, type: type }
   }
 
   /**
-	* Get the {@link Audio} with the specified name.
-	* @param name Audio Name
-	* @returns The Audio with the specified name, or null
-	* @throws 'Audio not found: <name>' if the Audio has not been loaded
-	*/
+   * Get the {@link Audio} with the specified name.
+   * @param name Audio Name
+   * @returns The Audio with the specified name, or null
+   * @throws 'Audio not found: <name>' if the Audio has not been loaded
+   */
   getAudio (name: string): Audio {
     if (!this.audio[name]) throw new Error('Audio not found: ' + name)
     return this.audio[name]
   }
 
   /**
-	* Create and Load all defined {@link Asset}s.
-	* @param options
-	* @param options.signal Cancels the loading when it aborts (optional)
-	* @returns When all have loaded; rejected with the first error, or with the signal's reason
-	*/
+   * Create and Load all defined {@link Asset}s.
+   * @param options
+   * @param options.signal Cancels the loading when it aborts (optional)
+   * @returns When all have loaded; rejected with the first error, or with the signal's reason
+   */
   async loadAssets (options: LoadOptions = {}): Promise<void> {
     console.debug('loading assets')
     this.assets = {}
@@ -489,11 +489,11 @@ class GameEngine extends Container {
   }
 
   /**
-	* Create and Load all defined {@link Audio}s.
-	* @param options
-	* @param options.signal Cancels the loading when it aborts (optional)
-	* @returns When all have loaded; rejected with the first error, or with the signal's reason
-	*/
+   * Create and Load all defined {@link Audio}s.
+   * @param options
+   * @param options.signal Cancels the loading when it aborts (optional)
+   * @returns When all have loaded; rejected with the first error, or with the signal's reason
+   */
   async loadAudio (options: LoadOptions = {}): Promise<void> {
     console.debug('loading audio')
     this.audio = {}
@@ -519,8 +519,8 @@ class GameEngine extends Container {
   }
 
   /**
-	* Boot the GameEngine into an HTML 'canvas' element, and replace the DOM element specified by {@link GameEngine.targetId} with it
-	*/
+   * Boot the GameEngine into an HTML 'canvas' element, and replace the DOM element specified by {@link GameEngine.targetId} with it
+   */
   bootElement (): void {
     const target = document.getElementById(this.targetId || '')
     if (!target) throw new Error('No element with the id ' + this.targetId)
@@ -623,8 +623,8 @@ class GameEngine extends Container {
   }
 
   /**
-	* Recompute the [width]{@link GameEngine.width} and [height]{@link GameEngine.height} from the window's size
-	*/
+   * Recompute the [width]{@link GameEngine.width} and [height]{@link GameEngine.height} from the window's size
+   */
   recomputeFullScreen (): void {
     this._sizeCanvas(this.window.innerWidth, this.window.innerHeight)
     if (this.block) return this.fitBlock()
@@ -959,13 +959,13 @@ class GameEngine extends Container {
     context.fillStyle = 'white'
     context.fillText(
       'Screen (X: ' + Math.round(this.x) +
-			' Y: ' + Math.round(this.y) +
-			' W: ' + Math.round(this.width) +
-			' H: ' + Math.round(this.height) + ')' +
-			' Zoom: ' + Math.round(this.scale * 100) + '%' +
-			' Mouse (X: ' + Math.round(this.mouseX) + ' Y: ' + Math.round(this.mouseY) + ')' +
-			' Limits Min: (X: ' + Math.round(this.minX ?? NaN) + ', Y: ' + Math.round(this.minY ?? NaN) + ')' +
-			' Limit Max: (X: ' + Math.round(this.maxX ?? NaN) + ', Y: ' + Math.round(this.maxY ?? NaN) + ')'
+      ' Y: ' + Math.round(this.y) +
+      ' W: ' + Math.round(this.width) +
+      ' H: ' + Math.round(this.height) + ')' +
+      ' Zoom: ' + Math.round(this.scale * 100) + '%' +
+      ' Mouse (X: ' + Math.round(this.mouseX) + ' Y: ' + Math.round(this.mouseY) + ')' +
+      ' Limits Min: (X: ' + Math.round(this.minX ?? NaN) + ', Y: ' + Math.round(this.minY ?? NaN) + ')' +
+      ' Limit Max: (X: ' + Math.round(this.maxX ?? NaN) + ', Y: ' + Math.round(this.maxY ?? NaN) + ')'
       , 10, 20)
     context.restore()
   }

@@ -57,7 +57,6 @@ export class MissileControlWindow extends GameWindow {
     this.show()
   }
 
-
   /** All of a warhead there is: in store and already loaded. */
   total (i: number): number {
     const c = this.colony

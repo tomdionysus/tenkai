@@ -111,7 +111,7 @@ const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + por
   'about:blank'], { stdio: 'ignore' })
 const stop = (code: number): void => {
   chrome.kill('SIGKILL')
-  try { fs.rmSync(profile, { recursive: true, force: true }) } catch (e) {}
+  try { fs.rmSync(profile, { recursive: true, force: true }) } catch  {}
   process.exit(code)
 }
 process.on('SIGINT', () => stop(130))
@@ -119,7 +119,7 @@ for (let i = 0; i < 100; i++) {
   try {
     await fetch(`http://127.0.0.1:${port}/json/version`)
     break
-  } catch (e) {
+  } catch  {
     await sleep(100)
   }
 }

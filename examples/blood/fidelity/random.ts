@@ -50,8 +50,8 @@ for (const s of samples.slice(1)) {
 // one of them, drawn in its tick (or the next: the original counts the tick before its frame is done)
 const where = new Map<number, number>()
 {
-  let v = seed, n = 0
-  for (let k = 0; k < counts.length; k++) for (let j = 0; j < counts[k]; j++) { v = step(v); n++; where.set(v, k + 1) }
+  let v = seed
+  for (let k = 0; k < counts.length; k++) for (let j = 0; j < counts[k]; j++) { v = step(v); where.set(v, k + 1) }
 }
 let inSync = 0, lastSync = 0, broke: typeof samples[number] | null = null
 for (const s of samples) {

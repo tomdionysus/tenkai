@@ -241,7 +241,8 @@ TODO/               the open work, and each remake's TODO/ its own
 ```
 
 The code is TypeScript, ES modules in JavaScript Standard style, strict, with imports naming the `.ts` file;
-`npm run typecheck` checks it and every game. `npm run build` compiles the package into `dist/` (JavaScript and
+`npm run typecheck` checks it and every game, and `npm run lint` the style, by the rules in `.oxlintrc.json`
+(`npm run lint -- --fix` mends what it can). `npm run build` compiles the package into `dist/` (JavaScript and
 declarations), which is what `tenkai` and `tenkai/server` resolve to. Bundle a game for the browser with any ES
 module bundler that reads TypeScript; the examples use esbuild, and Node code runs through tsx. Run the specs with `npm test` (Vitest: the library's,
 the Amiga tools' and every game's), or `npm run coverage` for the library's with coverage. `npx tsx spec/browser/server.ts`

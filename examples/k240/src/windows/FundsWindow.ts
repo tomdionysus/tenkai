@@ -6,7 +6,6 @@
 import type { IndexedSurface } from '../../../../index.ts'
 import type { FundName } from '../../common/types.ts'
 import { GameWindow } from '../GameWindow.ts'
-import type { WindowActs } from '../GameWindow.ts'
 import type { WithGui } from '../types.ts'
 
 const FUNDS: FundName[] = ['CONSTRUCTION', 'VEHICLES', 'INTELLIGENCE', 'MISSILES']

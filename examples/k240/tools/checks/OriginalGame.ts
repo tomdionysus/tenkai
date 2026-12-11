@@ -13,7 +13,7 @@ const disk = (n: number): string => path.join(root, `original/K240 (1994)(Gremli
 const linked = (n: number): string => {
   const link = path.join(root, `build/a500/k240-${n}.adf`)
   fs.mkdirSync(path.dirname(link), { recursive: true })
-  try { fs.unlinkSync(link) } catch (e) {}
+  try { fs.unlinkSync(link) } catch  {}
   // Another emulator starting at the same moment may have made it already
   try { fs.symlinkSync(disk(n), link) } catch (e) { if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e }
   return link

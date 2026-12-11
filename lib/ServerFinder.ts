@@ -105,7 +105,7 @@ class ServerFinder {
   saved (): string | null {
     try {
       return this.storage!.getItem(this.key) || null
-    } catch (e) {
+    } catch  {
       return null
     }
   }
@@ -114,7 +114,7 @@ class ServerFinder {
   save (address: string): void {
     try {
       this.storage!.setItem(this.key, address)
-    } catch (e) {}
+    } catch  {}
   }
 
   /** The address offered when none was chosen: the `suggestion`, or the page's host on port 8053 and the path. */
@@ -139,7 +139,7 @@ class ServerFinder {
       let socket: FinderSocket
       try {
         socket = this.socket(address)
-      } catch (e) {
+      } catch  {
         return resolve(null)
       }
       let done = false
@@ -150,7 +150,7 @@ class ServerFinder {
         resolve(s)
       }
       const timer = setTimeout(() => {
-        try { socket.close() } catch (e) {}
+        try { socket.close() } catch  {}
         finish(null)
       }, this.wait)
       socket.addEventListener('open', () => finish(socket))

@@ -67,7 +67,7 @@ export default class Page {
     page.profile = fs.mkdtempSync(path.join(os.tmpdir(), 'blood-page-'))
     page.chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--remote-debugging-port=' + port, '--user-data-dir=' + page.profile, '--mute-audio',
       '--autoplay-policy=no-user-gesture-required', '--window-size=' + (options.width || 960) + ',' + (options.height || 600), 'about:blank'], { stdio: 'ignore' })
-    for (let i = 0; i < 100; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break } catch (e) { await sleep(100) } }
+    for (let i = 0; i < 100; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break } catch  { await sleep(100) } }
     const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json() as { webSocketDebuggerUrl: string }
     page.ws = new WebSocket(target.webSocketDebuggerUrl)
     await new Promise((resolve) => { page.ws.onopen = resolve })
@@ -108,7 +108,7 @@ export default class Page {
   async until (expression: string, timeout = 20000): Promise<boolean> {
     const end = Date.now() + timeout
     while (Date.now() < end) {
-      try { if (await this.eval(expression)) return true } catch (e) {}
+      try { if (await this.eval(expression)) return true } catch  {}
       await sleep(100)
     }
     throw new Error('timed out waiting for ' + expression + (this.errors.length ? '; page errors: ' + this.errors.join(' | ') : ''))
@@ -129,9 +129,9 @@ export default class Page {
   }
 
   async close (): Promise<void> {
-    try { this.ws.close() } catch (e) {}
+    try { this.ws.close() } catch  {}
     this.chrome.kill()
-    try { fs.rmSync(this.profile, { recursive: true, force: true }) } catch (e) {}
+    try { fs.rmSync(this.profile, { recursive: true, force: true }) } catch  {}
   }
 }
 

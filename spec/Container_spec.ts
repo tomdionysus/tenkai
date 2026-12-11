@@ -72,8 +72,6 @@ describe('Container', () => {
     })
   })
 
-
-
   describe('addScene', () => {
     it('should add scene with name to _scenes and set parent on scene', () => {
       var ent = stub<Scene>({ scene: 'SCENE' })
@@ -267,8 +265,6 @@ describe('Container', () => {
       })
     })
   })
-
-
 
   describe('addEntity', () => {
     it('should add entity with name to _entities and set parent on entity', () => {

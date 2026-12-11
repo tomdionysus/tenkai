@@ -25,7 +25,8 @@ for (const k of ['units', 'structures', 'landscape', 'houses', 'actions', 'iconm
 const tables = loaded as unknown as BattleTables
 const battle = new BattleBuilder({ tables }).build(read('scenarios/SCENA001.json') as Scenario, 1)
 const makeComputer = ({ number, house }: { number: number, house: number }) => new ComputerPlayer({ number, house, catalogue: battle.orders.catalogue, seed: house + 1 })
-const game = new DuneGame({ makeBattle: () => battle, makeComputer, scenario: () => null, start: { house: battle.houses.all().find((h) => h.brain === 'human')!.number, mission: 1, scenario: 'test' } })
+// Made for what it does to the battle: it gives the computer's houses their players
+new DuneGame({ makeBattle: () => battle, makeComputer, scenario: () => null, start: { house: battle.houses.all().find((h) => h.brain === 'human')!.number, mission: 1, scenario: 'test' } })
 const rate = Number(process.argv[3] || 20)
 // original-trace.ts's lines
 const trace = fs.readFileSync(process.argv[2], 'utf8').trim().split('\n').map((line) => JSON.parse(line) as TraceSample)

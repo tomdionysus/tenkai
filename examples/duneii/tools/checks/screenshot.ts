@@ -72,7 +72,7 @@ for (let i = 0; i < 200 && !target; i++) {
   await sleep(100)
   try {
     target = ((await (await fetch(`http://127.0.0.1:${port}/json`)).json()) as DevToolsTarget[]).find((t) => t.type === 'page')
-  } catch (e) {}
+  } catch  {}
 }
 if (!target) {
   console.error('headless Chrome did not start')

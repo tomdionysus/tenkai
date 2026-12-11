@@ -41,7 +41,7 @@ async function main (): Promise<void> {
     const block = 4096
     const L = new Float32Array(block), R = new Float32Array(block)
     const toPCM = (f: Float32Array): Int16Array => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.max(-32768, Math.min(32767, Math.round(f[i] * 32767))); return o }
-    let seconds = 0, quiet = 0
+    let seconds = 0
     while (synth.isPlayerPlaying() && seconds < 600) {
       synth.render([L, R])
       parts.push(Buffer.from(enc.encodeBuffer(toPCM(L), toPCM(R))))

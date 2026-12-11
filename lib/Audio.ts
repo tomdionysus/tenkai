@@ -21,9 +21,9 @@ class Audio {
   declare _playOnRelease: boolean
 
   /**
-	* Create a new Audio with the specified options.
-	* @param options The options object for the Asset - see below
-	* @example
+   * Create a new Audio with the specified options.
+   * @param options The options object for the Asset - see below
+   * @example
 import { Asset } from 'tenkai'
 
 var asset = new Asset({
@@ -33,7 +33,7 @@ var asset = new Asset({
   endTime: 1040,                // End offset in ms (optional)
   loop: true                    // Loop the audio continuously (optional, default false)
 })
-	*/
+   */
   constructor (options: AudioOptions = {}) {
     this.src = options.src
     this.type = options.type
@@ -46,15 +46,15 @@ var asset = new Asset({
   }
 
   /**
-	* Load the sound from its src.
-	* @param options
-	* @param options.signal Cancels the loading when it aborts (optional)
-	* @returns The audio, once the browser can play it through; rejected with 'Audio failed to load: <src>', or
-	*   with the signal's reason
-	* @example
+   * Load the sound from its src.
+   * @param options
+   * @param options.signal Cancels the loading when it aborts (optional)
+   * @returns The audio, once the browser can play it through; rejected with 'Audio failed to load: <src>', or
+   *   with the signal's reason
+   * @example
 const theme = await new Audio({ src: 'music/maintitle.mp3', type: 'audio/mpeg' }).load()
 theme.play()
-	*/
+   */
   load ({ signal }: LoadOptions = {}): Promise<this> {
     return new Promise((resolve, reject) => {
       signal?.throwIfAborted()
@@ -94,8 +94,8 @@ theme.play()
   }
 
   /**
-	* Play the audio from the current position. While it is [held]{@link Audio#hold}, it plays once released.
-	*/
+   * Play the audio from the current position. While it is [held]{@link Audio#hold}, it plays once released.
+   */
   play (): void {
     if (this._holding) {
       this._playOnRelease = true
@@ -108,11 +108,11 @@ theme.play()
   }
 
   /**
-	* Play the audio from the start time index to the end time index and optionally loop.
-	* @param start The start offset in ms (optional)
-	* @param end The end offset in ms (optional)
-	* @param loop Loop the audio (optional)
-	*/
+   * Play the audio from the start time index to the end time index and optionally loop.
+   * @param start The start offset in ms (optional)
+   * @param end The end offset in ms (optional)
+   * @param loop Loop the audio (optional)
+   */
   playRange (start: number | null = null, end: number | null = null, loop: boolean | null = null): void {
     if (start) this.startTime = start
     if (end) this.endTime = end
@@ -121,17 +121,17 @@ theme.play()
   }
 
   /**
-	* Pause the audio at the current position.
-	*/
+   * Pause the audio at the current position.
+   */
   pause (): void {
     this._playOnRelease = false
     this.element.pause()
   }
 
   /**
-	* Keep the audio silent, whatever it is told, until [release()]{@link Audio#release}. The {@link GameEngine} holds its
-	* own while the page is hidden.
-	*/
+   * Keep the audio silent, whatever it is told, until [release()]{@link Audio#release}. The {@link GameEngine} holds its
+   * own while the page is hidden.
+   */
   hold (): void {
     if (this._holding) return
     this._holding = true
@@ -140,9 +140,9 @@ theme.play()
   }
 
   /**
-	* End a [hold()]{@link Audio#hold}: the audio goes on from where it was, if it was playing or was told to since, and
-	* has not been paused or stopped.
-	*/
+   * End a [hold()]{@link Audio#hold}: the audio goes on from where it was, if it was playing or was told to since, and
+   * has not been paused or stopped.
+   */
   release (): void {
     const play = this._playOnRelease
     this._holding = this._playOnRelease = false
@@ -150,8 +150,8 @@ theme.play()
   }
 
   /**
-	* Stop the audio and reset it to the beginning
-	*/
+   * Stop the audio and reset it to the beginning
+   */
   stop (): void {
     this._playOnRelease = false
     this.element.pause()
@@ -160,10 +160,10 @@ theme.play()
   }
 
   /**
-	* Fade out the audio over the given duration then call the optional callback
-	* @param duration Fade duration in ms
-	* @param callback The callback function to invoke when the fade has completed
-	*/
+   * Fade out the audio over the given duration then call the optional callback
+   * @param duration Fade duration in ms
+   * @param callback The callback function to invoke when the fade has completed
+   */
   fadeOut (duration = 1000, callback?: AudioCallback): void {
     this._fade(0, duration, () => {
       this.pause()
@@ -172,10 +172,10 @@ theme.play()
   }
 
   /**
-	* Fade in the audio over the given duration then call the optional callback
-	* @param duration Fade duration in ms
-	* @param callback The callback function to invoke when the fade has completed
-	*/
+   * Fade in the audio over the given duration then call the optional callback
+   * @param duration Fade duration in ms
+   * @param callback The callback function to invoke when the fade has completed
+   */
   fadeIn (duration = 1000, callback?: AudioCallback): void {
     this.element.volume = 0
     this.play()

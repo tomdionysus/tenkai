@@ -316,7 +316,6 @@ export class FactoryWindow extends ModalScreen {
       this.button(frame, FactoryWindow.MINUS, '-', held('minus'))
     }
     for (const name of ['buildthis', 'resume', 'left', 'right'] as const) {
-      const spot = this.spots[name]
       if (this.starport && name === 'buildthis') continue
       if (!held(name)) continue
       const o = art.buttons[name]

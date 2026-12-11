@@ -26,20 +26,20 @@ class BackgroundScene extends Scene {
   declare height: number | undefined
 
   /**
-	* Create a new BackgroundScene with the specified options.
-	* @param options The options for the BackgroundScene, composed of the properties.
-	* @property offsetX The offset x-coordinate in the asset in pixels (optional, default 0)
-	* @property offsetY The offset y-coordinate in the asset in pixels (optional, default 0)
-	* @property width The width in pixels (optional, default asset width)
-	* @property height The height in pixels (optional, default asset height)
-	* @property repeatX Repeat the region across the scene's span, a parallax strip (optional, default
-	*   false): `offsetX` then scrolls within the strip, which starts at `sourceX`, `sourceY` of the image
-	* @property sourceX With `repeatX`, where the strip is on the image (optional, default 0)
-	* @property sourceY
-	* @property span With `repeatX`, how far across to cover in pixels (optional, default the game's
-	*   width, else the region's)
-	* @property fill A colour painted over the span before the image (optional): the sky behind a strip
-	*/
+   * Create a new BackgroundScene with the specified options.
+   * @param options The options for the BackgroundScene, composed of the properties.
+   * @property offsetX The offset x-coordinate in the asset in pixels (optional, default 0)
+   * @property offsetY The offset y-coordinate in the asset in pixels (optional, default 0)
+   * @property width The width in pixels (optional, default asset width)
+   * @property height The height in pixels (optional, default asset height)
+   * @property repeatX Repeat the region across the scene's span, a parallax strip (optional, default
+   *   false): `offsetX` then scrolls within the strip, which starts at `sourceX`, `sourceY` of the image
+   * @property sourceX With `repeatX`, where the strip is on the image (optional, default 0)
+   * @property sourceY
+   * @property span With `repeatX`, how far across to cover in pixels (optional, default the game's
+   *   width, else the region's)
+   * @property fill A colour painted over the span before the image (optional): the sky behind a strip
+   */
   constructor (options: BackgroundSceneOptions = {}) {
     super(options)
 
@@ -63,9 +63,9 @@ class BackgroundScene extends Scene {
   }
 
   /**
-	* Draw the image, then child scenes and entities.
-	* @param context The context in which to draw
-	*/
+   * Draw the image, then child scenes and entities.
+   * @param context The context in which to draw
+   */
   drawContent (context: CanvasRenderingContext2D): void {
     if (this.repeatX) this.drawStrip(context)
     else context.drawImage(this.picture, this.offsetX, this.offsetY, this.width!, this.height!, 0, 0, this.width!, this.height!)

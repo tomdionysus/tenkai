@@ -50,7 +50,7 @@ async function main () {
   try {
     sound = new GameSound(new SoundManager({ base: 'data/' }), table)
     sound.manager.resume()
-  } catch (e) {
+  } catch  {
     sound = null
   }
   const effect = (id: number, channel: number) => { if (sound) sound.effect(id, channel) }

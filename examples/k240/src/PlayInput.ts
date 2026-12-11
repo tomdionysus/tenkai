@@ -6,7 +6,6 @@
 // view's rotation draws there.
 
 import { Hotspots } from '../../../index.ts'
-import { AsteroidPainter } from './AsteroidPainter.ts'
 import { MainView } from './MainView.ts'
 import type { BuildingView, K240View, ScreensData, ShipOverView } from '../common/types.ts'
 import type { Commands } from './Commands.ts'

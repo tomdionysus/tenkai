@@ -580,8 +580,7 @@ describe('GameEngine', () => {
 
       addSpies(x1, ['update', 'sortScenesZ', 'drawScenes', 'drawEntities'])
 
-      var f: FrameRequestCallback
-      vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => { f = fn; return undefined as unknown as number })
+      vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0)
 
       x1._tick()
 
@@ -1121,7 +1120,7 @@ describe('GameEngine', () => {
       expect(x1.audioUnlocked).toBe(true)
       await starting
       expect(x1.init).toHaveBeenCalled()
-      queued.filter((f) => f.length === 0 && f !== x1._tick).forEach((f) => { try { f() } catch (e) {} })
+      queued.filter((f) => f.length === 0 && f !== x1._tick).forEach((f) => { try { f() } catch  {} })
       expect(unlocked.mock.calls.map(([e]) => [e.type, e.target])).toEqual([['audiounlocked', x1]])
       expect(listeners.keydown).toBeUndefined()
       expect(listeners.pointerdown).toBeUndefined()
