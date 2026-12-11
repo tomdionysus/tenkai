@@ -64,6 +64,12 @@ Pauses at the current position.
 
 Pauses and rewinds to the beginning of the file.
 
+### `hold()` / `release()`
+
+Keeps the audio silent, whatever it is told, until it is released. It then goes on from where it was, if it was playing
+or was told to play meanwhile, and has not been paused or stopped. The engine does this to the audio declared on it while
+the page is hidden (see [Pausing](GameEngine.md#pausing)).
+
 ### `fadeIn(duration, callback)` / `fadeOut(duration, callback)`
 
 Fades the volume from 0 to full and starts playing, or from the current volume to 0 and then pauses.

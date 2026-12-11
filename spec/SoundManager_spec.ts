@@ -31,6 +31,9 @@ interface FakeAudioContext {
   destination: object
   sources: FakeSource[]
   resume: Mock
+  addEventListener (type: string, fn: () => void): void
+  /** Put it in a state, as the browser does, and say so. */
+  turn (state: string): void
   decodeAudioData (data: unknown): Promise<{ decoded: unknown, duration: number }>
   createGain (): FakeGain
   createBufferSource (): FakeSource
@@ -48,7 +51,10 @@ interface FakeElement {
 
 // A minimal stand-in for the Web Audio API
 function fakeContext (): FakeAudioContext {
+  var changed: Array<() => void> = []
   var ctx: FakeAudioContext = {
+    addEventListener: (type, fn) => { if (type === 'statechange') changed.push(fn) },
+    turn: (state) => { ctx.state = state; changed.forEach((fn) => fn()) },
     state: 'running',
     currentTime: 0,
     destination: {},
@@ -199,6 +205,51 @@ describe('SoundManager', () => {
     expect(elements[1].volume).toEqual(0)
     music.stopMusic()
     expect(music.music).toBeNull()
+  })
+
+  describe('streamed music and the context', () => {
+    // A media element that keeps whether it plays
+    var element: { paused: boolean, play (): Promise<void>, pause (): void }
+    beforeEach(() => {
+      sounds = new SoundManager({
+        context: stub<AudioContext>(ctx),
+        createMusic: () => {
+          var made: typeof element = element = { paused: true, play: () => { made.paused = false; return Promise.resolve() }, pause: () => { made.paused = true } }
+          return stub<HTMLAudioElement>(made)
+        }
+      })
+    })
+
+    it('should stop the music with the context, and start it again', () => {
+      sounds.playMusic('theme.mp3')
+      ctx.turn('suspended')
+      expect(element.paused).toBe(true)
+      expect(sounds.music).toEqual('theme.mp3')
+      ctx.turn('running')
+      expect(element.paused).toBe(false)
+    })
+
+    it('should leave music the game has paused, and music stopped meanwhile', () => {
+      sounds.playMusic('theme.mp3')
+      element.pause()
+      ctx.turn('suspended')
+      ctx.turn('running')
+      expect(element.paused).toBe(true)
+
+      sounds.playMusic('battle.mp3')
+      ctx.turn('suspended')
+      sounds.stopMusic()
+      ctx.turn('running')
+      expect(element.paused).toBe(true)
+    })
+
+    it('should keep music asked for meanwhile until the context runs', () => {
+      ctx.turn('suspended')
+      sounds.playMusic('theme.mp3')
+      expect(element.paused).toBe(true)
+      ctx.turn('running')
+      expect(element.paused).toBe(false)
+    })
   })
 
   it('should preload several sounds', async () => {

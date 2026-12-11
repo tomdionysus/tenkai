@@ -14,7 +14,7 @@ interface FakeHandle {
 
 // A Web Audio context just enough for the SoundManager the player makes for itself
 function fakeContext (): AudioContext {
-  return { destination: {}, createGain: () => ({ gain: { value: 1 }, connect () {} }) } as unknown as AudioContext
+  return { destination: {}, addEventListener () {}, createGain: () => ({ gain: { value: 1 }, connect () {} }) } as unknown as AudioContext
 }
 
 // A manager that records what it is asked to play: each sound a handle that plays until stopped

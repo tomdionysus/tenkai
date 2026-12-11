@@ -83,8 +83,14 @@ Keys are named by where they are on the keyboard, not by what is printed on them
 layout. So W, A, S and D stay a cross in France, but a page that tells the player "press W" may be wrong there. For
 text the player types, use a [NameEntry](api/NameEntry.md).
 
-To let players choose their own keys, keep their choice (in `localStorage`, say) and give it as `keys` when the game
-starts. `input.bind()` adds keys to a running game, but cannot take one away.
+To let players choose their own keys, take the old ones from the action and give it the new one:
+
+```js
+input.unbind('fire').bind({ fire: [event.code] })     // from the keydown that answers "press a key"
+```
+
+`input.bindings` then holds every action's keys. Keep it (in `localStorage`, say) and give it as `keys` when the game next
+starts.
 
 ## Gamepads
 

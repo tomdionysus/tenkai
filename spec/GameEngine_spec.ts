@@ -1448,6 +1448,33 @@ describe('GameEngine pause and resume', () => {
     expect(audio.resume).not.toHaveBeenCalled()
   })
 
+  it('should hold the game\'s audio while the page is hidden, with no sound context or with one', () => {
+    const game = running()
+    const theme = { hold: vi.fn(), release: vi.fn() }
+    game.audio = { theme: stub<(typeof game.audio)[string]>(theme) }
+    const { show } = page(game)
+    show(false)
+    expect(theme.hold).toHaveBeenCalledTimes(1)
+    theme.release.mockClear()
+    show(true)
+    expect(theme.release).toHaveBeenCalledTimes(1)
+  })
+
+  it('should hold audio loaded while the page is hidden', async () => {
+    const game = running()
+    const { show } = page(game)
+    show(false)
+    vi.spyOn(game, '_load').mockResolvedValue()
+    game.addAudio('theme', 'theme.mp3')
+    await game.loadAudio()
+    const play = vi.fn()
+    game.getAudio('theme').element = stub<HTMLAudioElement>({ play })
+    game.getAudio('theme').play()
+    expect(play).not.toHaveBeenCalled()
+    show(true)
+    expect(play).toHaveBeenCalledTimes(1)
+  })
+
   it('should keep the pause the game asked for when the page comes back', () => {
     const game = running()
     const { show } = page(game)

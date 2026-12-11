@@ -3,7 +3,8 @@ import { cdp, page, userEvent } from 'vitest/browser'
 import GameEngine from '../../lib/GameEngine.ts'
 import Entity from '../../lib/Entity.ts'
 import Scene from '../../lib/Scene.ts'
-import { blank, blocks, frames, pixel, place, RED, BLUE, BLACK } from './page.ts'
+import SoundManager from '../../lib/SoundManager.ts'
+import { blank, blocks, frames, pixel, place, tone, RED, BLUE, BLACK } from './page.ts'
 
 type Options = ConstructorParameters<typeof GameEngine>[0]
 
@@ -127,6 +128,35 @@ describe('GameEngine in a browser', () => {
       await vi.waitFor(() => expect([canvas.width, canvas.height, game.width, game.height]).toEqual([500, 300, 500, 300]))
     } finally {
       await page.viewport(800, 600)
+    }
+  })
+
+  it('is silent while the page is hidden, streamed music and declared audio too', async () => {
+    // Nothing hides a page under test, so it is made to say that it is hidden
+    const turn = (hidden: boolean) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: hidden })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }
+    await userEvent.click(document.body)
+    game = new GameEngine({ targetId: place(320, 200) })
+    game.addAudio('wind', tone(5), 'audio/wav')
+    await game.start()
+    const context = game.unlockAudio()!
+    const music = new SoundManager({ context }).playMusic(tone(5))
+    const wind = game.getAudio('wind')
+    wind.play()
+    const silent = () => [context.state !== 'running', music.paused, wind.element.paused]
+    try {
+      await vi.waitFor(() => expect(silent()).toEqual([false, false, false]))
+      turn(true)
+      await vi.waitFor(() => expect(silent()).toEqual([true, true, true]))
+      turn(false)
+      await vi.waitFor(() => expect(silent()).toEqual([false, false, false]))
+    } finally {
+      delete (document as { hidden?: boolean }).hidden
+      music.pause()
+      wind.stop()
+      await context.close()
     }
   })
 

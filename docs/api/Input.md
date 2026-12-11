@@ -52,7 +52,13 @@ A key that is not bound can be asked about by its code: `input.pressed('KeyQ')`.
 
 Binds keys to actions, adding to existing bindings: `{ action: ['Code', ...] }`. The engine's `keys`
 option does this. The browser's default action is prevented for bound keys only, so arrow keys stop
-scrolling the page while other keys behave normally.
+scrolling the page while other keys behave normally. `input.bindings` holds the keys of each action.
+
+### `unbind(action, codes)`
+
+Takes keys from an action: those given, or all it has. An action is let go when no key of it is held any more. With
+`bind`, this is how a player chooses a key: `input.unbind('fire').bind({ fire: ['KeyF'] })`. A key held as it is bound
+counts from its next press.
 
 ### `keyDown(event)` / `keyUp(event)`
 

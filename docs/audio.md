@@ -20,7 +20,7 @@ key. Until then, make no sound manager.
 
 ## A whole game
 
-Music, an effect on each press, the volume and the mute, kept right when the game pauses:
+Music, an effect on each press, the volume and the mute, all silent while the page is hidden:
 
 ```js
 import { GameEngine, Scene, SoundManager } from 'tenkai'
@@ -39,10 +39,7 @@ class Bells extends GameEngine {
     this.sounds.setChannelVolume('music', 0.5)
     await this.sounds.preload(['bell.wav'])          // so that the first one is not late
 
-    // Streamed music is outside that context, so the game stops it itself
-    const music = this.sounds.playMusic('theme.mp3')
-    this.addEventListener('paused', () => music.pause())
-    this.addEventListener('resumed', () => music.play())
+    this.sounds.playMusic('theme.mp3')
 
     this.addScene('view', new Scene({ background: (context) => this.paint(context) }))
   }
@@ -103,13 +100,18 @@ handle and set its `volume` in each step.
 ## Pausing, and the hidden page
 
 While the page is hidden, the engine pauses the game and suspends its `audioContext`, and with it every sound of a
-manager made with that context. A manager that made its own context plays on.
-
-`playMusic` and [Audio](api/Audio.md) play through the page's own player, outside any context, so nothing stops them but
-the game. The `paused` and `resumed` events come for a hidden page and for `pause()` alike, as above.
+manager made with that context, `playMusic` too. The [Audio](api/Audio.md) declared with `addAudio` is held as well. All
+of it goes on from where it was when the page is shown. A manager that made its own context plays on, and so does an
+`Audio` the game made itself, unless the game calls its `hold()` and `release()`.
 
 `pause()` with the page in view leaves the sound alone, as a pause menu may have sounds of its own. To silence the game
-under it, use `pauseBackground()` and `resumeBackground()`, and the events above for the music.
+under it, use `pauseBackground()` and `resumeBackground()`, and for the music the element that `playMusic` returns:
+
+```js
+const music = this.sounds.playMusic('theme.mp3')
+this.addEventListener('paused', () => music.pause())
+this.addEventListener('resumed', () => music.play())
+```
 
 ## Files
 

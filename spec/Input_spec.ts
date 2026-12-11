@@ -136,6 +136,54 @@ describe('Input', () => {
     expect(input.released('right')).toBe(true)
   })
 
+  it('should add keys to an action, and list them all', () => {
+    input.bind({ fire: ['Space', 'KeyF'] })
+    expect(input.bindings.fire).toEqual(['Space', 'KeyF'])
+    key('keydown', 'KeyF')
+    expect(input.down('fire')).toBe(true)
+  })
+
+  it('should take a key from an action, and leave its others and the key\'s other actions', () => {
+    input.bind({ jump: ['KeyA'] }).unbind('left', ['KeyA'])
+    expect(input.bindings.left).toEqual(['ArrowLeft'])
+    key('keydown', 'KeyA')
+    expect([input.down('left'), input.down('jump')]).toEqual([false, true])
+    key('keydown', 'ArrowLeft')
+    expect(input.down('left')).toBe(true)
+  })
+
+  it('should take every key from an action, which is then the browser\'s and asked about by its code', () => {
+    input.unbind('fire')
+    expect(input.bindings).not.toHaveProperty('fire')
+    expect(key('keydown', 'Space').preventDefault).not.toHaveBeenCalled()
+    expect([input.down('fire'), input.down('Space')]).toEqual([false, true])
+    input.unbind('nothing').unbind('right', ['KeyQ'])
+    expect(input.bindings.right).toEqual(['ArrowRight'])
+  })
+
+  it('should let go of an action whose held key is taken, unless another is held', () => {
+    key('keydown', 'ArrowLeft')
+    key('keydown', 'KeyA')
+    input.beginStep()
+    input.unbind('left', ['KeyA'])
+    input.beginStep()
+    expect(input.down('left')).toBe(true)
+    input.unbind('left')
+    input.beginStep()
+    expect([input.down('left'), input.released('left')]).toEqual([false, true])
+  })
+
+  it('should give a key to an action while it is held, as the player chooses it, from its next press', () => {
+    key('keydown', 'KeyQ')
+    input.unbind('fire').bind({ fire: ['KeyQ'] })
+    expect([input.down('fire'), input.down('KeyQ')]).toEqual([false, false])
+    key('keyup', 'KeyQ')
+    input.beginStep()
+    key('keydown', 'KeyQ')
+    input.beginStep()
+    expect(input.pressed('fire')).toBe(true)
+  })
+
   it('should take input fed by hand', () => {
     input.keyDown({ code: 'Space' })
     input.beginStep()

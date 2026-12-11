@@ -16,6 +16,9 @@ class Audio {
   /** The length in ms, once the metadata has loaded. */
   declare duration?: number
   declare _fadeTimeout?: ReturnType<typeof setTimeout>
+  declare _holding: boolean
+  /** While held: whether it plays once released. */
+  declare _playOnRelease: boolean
 
   /**
 	* Create a new Audio with the specified options.
@@ -38,6 +41,8 @@ var asset = new Asset({
     this.startTime = options.startTime
     this.endTime = options.endTime
     this.loop = !!options.loop
+    this._holding = false
+    this._playOnRelease = false
   }
 
   /**
@@ -89,9 +94,13 @@ theme.play()
   }
 
   /**
-	* Play the audio from the current position.
+	* Play the audio from the current position. While it is [held]{@link Audio#hold}, it plays once released.
 	*/
   play (): void {
+    if (this._holding) {
+      this._playOnRelease = true
+      return
+    }
     var playing = this.element.play()
     // Browsers reject the play() promise if pause() or a new source interrupts it. That is expected when
     // switching tracks, so only other failures are reported.
@@ -115,13 +124,36 @@ theme.play()
 	* Pause the audio at the current position.
 	*/
   pause (): void {
+    this._playOnRelease = false
     this.element.pause()
+  }
+
+  /**
+	* Keep the audio silent, whatever it is told, until [release()]{@link Audio#release}. The {@link GameEngine} holds its
+	* own while the page is hidden.
+	*/
+  hold (): void {
+    if (this._holding) return
+    this._holding = true
+    this._playOnRelease = !!this.element && !this.element.paused
+    if (this._playOnRelease) this.element.pause()
+  }
+
+  /**
+	* End a [hold()]{@link Audio#hold}: the audio goes on from where it was, if it was playing or was told to since, and
+	* has not been paused or stopped.
+	*/
+  release (): void {
+    const play = this._playOnRelease
+    this._holding = this._playOnRelease = false
+    if (play) this.play()
   }
 
   /**
 	* Stop the audio and reset it to the beginning
 	*/
   stop (): void {
+    this._playOnRelease = false
     this.element.pause()
     // The element reads the string as 0
     this.element.currentTime = 0

@@ -172,8 +172,8 @@ window.addEventListener('keydown', (e) => {
 `update` does not run while the game is paused, so what resumes it must be a screen or a listener of the page.
 Sound goes on, for the game to silence as it likes: a pause menu may have sounds of its own.
 
-While the page is hidden (another tab, a minimised window) the game is paused too, and the shared `audioContext`
-suspended. Both go on when the page comes back, unless the game was paused with `pause()` as well: it then stays
+While the page is hidden (another tab, a minimised window) the game is paused too, the shared `audioContext`
+suspended, with the music a [SoundManager](SoundManager.md) streams beside it, and the audio from `addAudio` held. All go on when the page comes back, unless the game was paused with `pause()` as well: it then stays
 paused. `pauseWhenHidden: false` turns this off; browsers draw no frames in a hidden page, so the steps wait
 there in any case, but the sound plays on.
 

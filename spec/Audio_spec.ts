@@ -178,6 +178,53 @@ describe('Audio', () => {
     })
   })
 
+  describe('hold and release', () => {
+    var held = (paused: boolean) => {
+      var element = { paused, currentTime: 5, play: () => { element.paused = false }, pause: () => { element.paused = true } }
+      var audio = new Audio()
+      audio.element = stub<HTMLAudioElement>(element)
+      audio.hold()
+      expect(element.paused).toBe(true)
+      return { audio, element }
+    }
+
+    it('should go on after it if it was playing, however often it was held', () => {
+      var { audio, element } = held(false)
+      audio.hold()
+      audio.release()
+      expect(element.paused).toBe(false)
+      expect(element.currentTime).toBe(5)
+    })
+
+    it('should stay silent after it if it was not playing', () => {
+      var { audio, element } = held(true)
+      audio.release()
+      expect(element.paused).toBe(true)
+    })
+
+    it('should keep what it is told meanwhile for the release', () => {
+      var started = held(true)
+      started.audio.play()
+      expect(started.element.paused).toBe(true)
+      started.audio.release()
+      expect(started.element.paused).toBe(false)
+
+      for (var order of ['pause', 'stop'] as const) {
+        var ended = held(false)
+        ended.audio[order]()
+        ended.audio.release()
+        expect(ended.element.paused).toBe(true)
+      }
+    })
+
+    it('should hold one that is not loaded yet', () => {
+      var audio = new Audio()
+      audio.hold()
+      audio.release()
+      expect(audio.element).toBeUndefined()
+    })
+  })
+
   describe('fadeIn', () => {
     it('should set volume and call play on element, then call _fade', () => {
       var ele: { play: () => void, volume?: number } = { play: () => {} }

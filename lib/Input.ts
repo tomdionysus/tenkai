@@ -75,18 +75,48 @@ class Input {
   }
 
   /**
-   * Bind keys to actions. Adds to any existing bindings.
+   * Bind keys to actions. Adds to any existing bindings; [unbind()]{@link Input#unbind} takes away.
    * @param bindings `{ action: ['KeyCode', ...] }`, using `KeyboardEvent.code` values
    */
   bind (bindings: Bindings): this {
     for (const [action, codes] of Object.entries(bindings)) {
-      this.bindings[action] = codes.slice()
-      for (var code of codes) {
-        var actions = this._codes[code] || (this._codes[code] = [])
-        if (actions.indexOf(action) < 0) actions.push(action)
+      const keys = this.bindings[action] || (this.bindings[action] = [])
+      for (const code of codes) {
+        if (!keys.includes(code)) keys.push(code)
+        const actions = this._codes[code] || (this._codes[code] = [])
+        if (!actions.includes(action)) actions.push(action)
       }
     }
+    this._releaseLost()
     return this
+  }
+
+  /**
+   * Take keys from an action, as when the player chooses others. The action is let go if no other key of it is held.
+   * @param action
+   * @param codes The keys to take (optional, default all the action has)
+   */
+  unbind (action: string, codes: string[] = this.bindings[action] || []): this {
+    const keys = this.bindings[action] || []
+    for (const code of codes.filter((c) => keys.includes(c))) {
+      const actions = this._codes[code].filter((a) => a !== action)
+      if (actions.length) this._codes[code] = actions
+      else delete this._codes[code]
+    }
+    const left = keys.filter((code) => !codes.includes(code))
+    if (left.length) this.bindings[action] = left
+    else delete this.bindings[action]
+    this._releaseLost()
+    return this
+  }
+
+  // Let go of what no held key stands for any more, after a change of the bindings
+  _releaseLost (): void {
+    for (const action of [...this._held.keys()]) {
+      if (this._isHeld(action)) continue
+      this._held.delete(action)
+      this._queuedUp.add(action)
+    }
   }
 
   // The actions a key code belongs to (a key can be in several), or the code itself if it is not bound

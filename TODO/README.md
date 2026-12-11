@@ -16,9 +16,6 @@ The engine:
 
 - [ ] `TiledScene` layers that do not change kept as a picture, once a game needs it: two full layers of 32-pixel tiles at
       1920 x 1080 (4,200 tiles) take 5 to 10 ms a frame. The picture must follow changes to the map, scale and density.
-- [ ] `SoundManager.playMusic` and `Audio` stopped while the page is hidden, as all sound in the engine's context is. They
-      play outside it, so until then a game pauses them on `paused` (see `docs/audio.md`).
-- [ ] `Input`: a way to take a key from an action, for a game whose player chooses the keys. `bind` only adds.
 
 The documentation:
 

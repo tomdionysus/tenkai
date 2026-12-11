@@ -1,27 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import SoundManager from '../../lib/SoundManager.ts'
-
-// A tone as a WAV file of 16 bits at 8 kHz
-const tone = (seconds: number): string => {
-  const count = Math.round(8000 * seconds)
-  const view = new DataView(new ArrayBuffer(44 + count * 2))
-  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)))
-  text(0, 'RIFF')
-  view.setUint32(4, 36 + count * 2, true)
-  text(8, 'WAVEfmt ')
-  view.setUint32(16, 16, true)
-  view.setUint16(20, 1, true)
-  view.setUint16(22, 1, true)
-  view.setUint32(24, 8000, true)
-  view.setUint32(28, 16000, true)
-  view.setUint16(32, 2, true)
-  view.setUint16(34, 16, true)
-  text(36, 'data')
-  view.setUint32(40, count * 2, true)
-  for (let i = 0; i < count; i++) view.setInt16(44 + i * 2, Math.sin(i / 3) * 8000, true)
-  return URL.createObjectURL(new Blob([view.buffer], { type: 'audio/wav' }))
-}
+import { tone } from './page.ts'
 
 describe('SoundManager in a browser', () => {
   let context: AudioContext
@@ -51,6 +31,18 @@ describe('SoundManager in a browser', () => {
     handle.stop()
     await handle.ended
     expect(handle.playing).toBe(false)
+  })
+
+  it('stops streamed music with the context, and goes on from there', async () => {
+    const music = sounds.playMusic(tone(5))
+    await vi.waitFor(() => expect(music.currentTime).toBeGreaterThan(0.05))
+    await context.suspend()
+    await vi.waitFor(() => expect(music.paused).toBe(true))
+    const at = music.currentTime
+    await context.resume()
+    await vi.waitFor(() => expect(music.currentTime).toBeGreaterThan(at))
+    expect(music.currentTime).toBeLessThan(at + 2)
+    sounds.stopMusic()
   })
 
   it('is silent, and no error, for a sound that is not there', async () => {

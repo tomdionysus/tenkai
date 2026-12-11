@@ -168,7 +168,10 @@ failed.
 ### `playMusic(src, { loop, volume })`
 
 Plays music, streamed from a media element rather than decoded into memory, so long tracks start at once
-and cost little. `loop` defaults to true and `volume` to 1. Any music already playing stops.
+and cost little. `loop` defaults to true and `volume` to 1. Any music already playing stops. Returns the media element.
+
+The music stops with the audio context, as when the engine suspends it for a hidden page, and goes on with it. Music
+asked for meanwhile waits too.
 
 ### `stopMusic()`
 

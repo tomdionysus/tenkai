@@ -177,6 +177,8 @@ class SoundManager {
   declare _effects: Set<AudioBufferSourceNode>
   declare _background: Background | null
   declare _music: Music | null
+  /** The context has stopped since it ran, and streamed music waits with it. */
+  declare _holding: boolean
   /** Marks the latest effect, so an exclusive effect that loads after a newer one does not play. */
   declare _effectToken?: object | null
   declare _lastEffect?: Promise<void>
@@ -210,7 +212,24 @@ class SoundManager {
     this._effects = new Set()
     this._background = null
     this._music = null
+    this._holding = false
     this.fade = 0.15
+    this.context.addEventListener('statechange', () => this._contextChanged())
+  }
+
+  // Streamed music plays outside the context, so it is stopped and started with it
+  _contextChanged (): void {
+    this._holding = this.context.state !== 'running'
+    const music = this._music
+    if (!music) return
+    if (this._holding) {
+      if (music.element.paused) return
+      music.held = true
+      music.element.pause()
+    } else if (music.held) {
+      music.held = false
+      this._startMusic(music)
+    }
   }
 
   /** Overall volume, 0 to 1, for effects, the background and music. */
@@ -391,7 +410,8 @@ class SoundManager {
 
   /**
    * Play music, streamed from a media element rather than decoded into memory, so long tracks start at
-   * once and cost little. Any music already playing stops.
+   * once and cost little. Any music already playing stops. When the audio context is suspended, as the
+   * {@link GameEngine} does while the page is hidden, the music waits, and goes on with it.
    * @param src URL relative to the base
    * @param options
    * @param options.loop Loop the track (optional, default true)
@@ -402,12 +422,16 @@ class SoundManager {
     this.stopMusic()
     var element = this._createMusic(this.base + src)
     element.loop = options.loop === undefined ? true : !!options.loop
-    this._music = { src, element, volume: options.volume === undefined ? 1 : options.volume }
+    this._music = { src, element, volume: options.volume === undefined ? 1 : options.volume, held: this._holding }
     this._applyVolume()
-    var playing = element.play()
+    if (!this._holding) this._startMusic(this._music)
+    return element
+  }
+
+  _startMusic (music: Music): void {
+    var playing = music.element.play()
     // Browsers refuse to play until the user has interacted with the page; the track simply does not start
     if (playing && playing.catch) playing.catch(() => {})
-    return element
   }
 
   /** Stop the music. */
@@ -608,6 +632,8 @@ interface Music {
   src: string
   element: HTMLAudioElement
   volume: number
+  /** It waits for the context to run again. */
+  held: boolean
 }
 
 export { SoundHandle }

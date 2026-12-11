@@ -412,10 +412,14 @@ class GameEngine extends Container {
     this.emit(before ? 'resumed' : 'paused')
   }
 
-  // The page hidden or shown again: pause, and hold the shared sound if it was playing
+  // The page hidden or shown again: pause, and hold the game's audio, and the shared sound if it was playing
   _visibilityChanged (): void {
     const hidden = this.document.hidden
     this._setPaused(this._paused, hidden)
+    for (const audio of Object.values(this.audio || {})) {
+      if (hidden) audio.hold()
+      else audio.release()
+    }
     const context = this.audioContext
     if (!context) return
     if (hidden && context.state === 'running') {
@@ -495,6 +499,7 @@ class GameEngine extends Container {
     this.audio = {}
     for (const [name, def] of Object.entries(this._audioDefs)) {
       this.audio[name] = new Audio({ src: def.src, type: def.type })
+      if (this._hidden) this.audio[name].hold()
     }
 
     await this._load(Object.values(this.audio), options)

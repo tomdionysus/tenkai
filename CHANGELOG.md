@@ -20,9 +20,15 @@
 - `TiledScene.solidsIn(bounds)`: the solid cells a rectangle is on.
 - `Sheet.reach`: how far a sheet's tiles are drawn from their place.
 - An `AbortSignal` cancels a loading: `start({ signal })`, `Asset.load({ signal })`, `Audio.load({ signal })`.
+- `Input.unbind(action, codes)`: take keys from an action, for a player who chooses the keys.
+- `Audio.hold()` and `release()`: kept silent until released, and then going on.
 
 ### Changed
 
+- Streamed music (`SoundManager.playMusic`) stops and goes on with its audio context, and the engine holds the audio from
+  `addAudio`, so both are silent while the page is hidden. A stand-in for an `AudioContext` given to a `SoundManager`
+  needs an `addEventListener`.
+- `Input.bindings` lists every key of an action bound in several calls of `bind`, not only the last call's.
 - `Asset.load` also decodes the image, into `Asset.bitmap`, and `Sheet`, `BitmapFont`, `PictureAtlas` and
   `BackgroundScene` draw that, so a large image no longer holds up the frame that first draws it. Their `element` may
   therefore be an `ImageBitmap`; the asset's own is still the `<img>`.
