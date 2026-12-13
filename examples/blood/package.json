@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",
-    "emulators": "^8.5.2",
+    "emulators": "^8.5.3",
     "js-synthesizer": "^1.13.0"
   }
 }
