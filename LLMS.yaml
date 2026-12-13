@@ -90,7 +90,7 @@ interfaces:
       - path: index.ts
         description: Every export.
         authority: normative
-    standards: [WebGL 2.0, Web Audio API, PNG]
+    standards: [WebGL 2.0, Web Audio API, PNG, Tiled JSON map format, Gamepad]
   - name: Tenkai server API
     kind: api
     description: The package's second entry, tenkai/server, for Node.
@@ -153,6 +153,19 @@ standards:
     publisher: W3C
     relationship: implements
     conformance: 8-bit pictures that are not interlaced, read and written. Other depths and interlacing are not supported.
+  - name: Tiled JSON map format
+    title: The Tiled editor's JSON map format
+    url: https://doc.mapeditor.org/en/stable/reference/json-map-format/
+    publisher: Tiled
+    relationship: implements
+    conformance: >-
+      Read, for orthogonal maps that are not infinite, with layers in CSV or
+      uncompressed Base64. Compressed layers, templates and tilesets in XML are
+      refused; docs/api/TiledMap.md lists what is read.
+  - name: Gamepad
+    url: https://www.w3.org/TR/gamepad/
+    publisher: W3C
+    relationship: uses
 
 distribution:
   packages:
@@ -213,8 +226,20 @@ documentation:
     description: The index of the documentation, with the page for each class.
     kind: reference
     authority: reference
+  - path: docs/input.md
+    description: Keys, gamepads, the mouse and fingers, and which class to use for each.
+    kind: guide
+  - path: docs/audio.md
+    description: Sound, music and speech, and keeping them right when the game is paused, hidden or muted.
+    kind: guide
+  - path: docs/tile-maps.md
+    description: Worlds of tiles, drawn in the Tiled editor or written in code.
+    kind: guide
   - path: docs/point-and-click.md
     description: Building a slideshow-style adventure.
+    kind: guide
+  - path: docs/examples.md
+    description: The example games and remakes, and the layout each follows.
     kind: guide
   - path: CHANGELOG.md
     kind: changelog
@@ -225,4 +250,10 @@ documentation:
 verification:
   - path: spec/
     description: The specs of the engine and the server kit; the canvas and the DOM are mocked.
+    kind: tests
+  - path: spec/browser/
+    description: Specs in a real Chrome, at densities 1 and 2, of what a mock cannot show, such as pixels drawn on a canvas and by WebGL.
+    kind: tests
+  - path: .github/workflows/ci.yml
+    description: Every push to main and pull request is linted, type checked and specified, in the browser too, on GitHub.
     kind: tests

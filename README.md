@@ -18,6 +18,7 @@ The documentation is in [docs](docs/README.md):
 * [Architecture](docs/architecture.md) - the scene tree, the frame loop, coordinates and drawing order.
 * [The shape of a game](docs/shape.md) - the standard path every game follows, from the page to the server.
 * [Examples](docs/examples.md) - the layout of a remake and a walkthrough of the example games.
+* [Input](docs/input.md), [Audio](docs/audio.md) and [Tile maps](docs/tile-maps.md) - guides to keys, pads and the mouse, to sound, and to worlds of tiles.
 * [Point-and-click adventures](docs/point-and-click.md) - building a Myst-style game.
 * [API reference](docs/README.md#api-reference) - every class.
 
@@ -48,6 +49,13 @@ See [Point-and-click adventures](docs/point-and-click.md) for how they fit toget
 * [Tim the Enchanter](examples/tim-the-enchanter) - a cat in a tile-based dungeon room, with a built-in map editor. Run it with `npm run example:tim` and open http://localhost:8048.
 
 The remakes of old games from their own code and data, each with its README (the originals are not in the repository): [Blood](examples/blood), [Dune II](examples/duneii), [Golden Axe](examples/golden-axe), [K240](examples/k240), [Monkey Island 2](examples/monkey2), [Myst](examples/myst), [Paradroid 90](examples/paradroid-90), [Shadow of the Beast II](examples/shadow-of-the-beast-2) and [Wreckers](examples/wreckers). Each is run from its folder with `npm run build` and `npm start`. Dune II, Golden Axe, K240, Paradroid 90 and Wreckers run from a clone; Blood, Monkey Island 2, Myst and Shadow of the Beast II also need files from your own copy of the original, as their READMEs say.
+
+## Development
+
+With Node 24, `npm ci` installs and builds the package. `npm run lint` checks the style, `npm run typecheck` the types
+of the engine and every game, `npm test` runs the specs, and `npm run test:browser` those that need a real Chrome.
+GitHub runs all four for every push to `main` and every pull request. More is in
+[Architecture](docs/architecture.md).
 
 ## License
 
