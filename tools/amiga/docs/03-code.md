@@ -62,9 +62,8 @@ routine's start), add entries.
 ## 4. Make the listing searchable
 
 A 7 MB listing is too big for code indexers and for reading whole. `rd.py --split=<dir>` writes it as parts of
-about 150 KB named by address range, cut at routine boundaries (`listings/game/0007dc-005808.asm`, ...). Give
-the game's folder its own local git repository (no remote) so basemind indexes it, then search by label or
-address (`basemind -q code grep 'F_1D72'`) and read only the lines needed.
+about 150 KB named by address range, cut at routine boundaries (`listings/game/0007dc-005808.asm`, ...). Search
+them by label or address (`rg 'F_1D72' listings/game`) and read only the lines needed.
 
 ## 5. Read the code, confirm in the emulator
 

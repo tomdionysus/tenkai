@@ -13,21 +13,12 @@ layout, renderer, world model, rectangle types, occluders, sprites, movement scr
   data at run time. Be specific: addresses, record layouts, formulas, units, timings in logic ticks.
 - No emoji. Plain text. Write findings as you go, so partial work survives.
 
-## Use basemind (required)
+## Searching
 
-You must use basemind for searching and navigating, not grep, rg, sed or cat over the listing. Run it from
-examples/wreckers (and tools/amiga for the kit):
-
-    basemind -q code grep '<pattern>'          # full-text search across the listings, notes, tools, remake
-    basemind -q code find '<name fragment>'    # find a file by name
-    basemind -q code outline <file>            # symbols of a Python/JS file (tools/, src/)
-    basemind -q code symbols '<name>'          # where a Python/JS symbol is defined
-    basemind -q rescan                         # after you write or change files, so others see them
-
-The listing is in listings/game/<from>-<to>.asm, one file per address range (start a search with a label such
-as F_23FE or an address like 0023fe), and listings/title.asm for the title program. Read only the line range
-you need (Read with offset/limit) once basemind has told you where. examples/wreckers and tools/amiga are local
-git repositories only so basemind can index them: never add a remote, never push, and do not commit.
+The listing is in listings/game/<from>-<to>.asm, one file per address range (start a search with grep or rg for a
+label such as F_23FE or an address like 0023fe), and listings/title.asm for the title program. Read only the line
+range you need. examples/wreckers and tools/amiga are local git repositories: never add a remote, never push, and do
+not commit.
 
 ## Files
 
