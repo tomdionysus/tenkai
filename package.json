@@ -39,15 +39,15 @@
     "url": "git+https://github.com/tomdionysus/tenkai.git"
   },
   "devDependencies": {
-    "@stylistic/eslint-plugin": "^6.1.0",
-    "@types/node": "^24.19.2",
+    "@stylistic/eslint-plugin": "^6.1.1",
+    "@types/node": "^24.19.5",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "esbuild": "^0.28.2",
-    "oxlint": "^1.97.0",
-    "playwright": "^1.66.0",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "oxlint": "^1.100.0",
+    "playwright": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "homepage": "https://github.com/tomdionysus/tenkai#readme",

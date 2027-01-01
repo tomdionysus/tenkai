@@ -11,11 +11,11 @@
     "test": "../../node_modules/.bin/tsx fidelity/soak.ts 600 e1m1 && ../../node_modules/.bin/tsx fidelity/replay.ts fidelity/trace-blood000.json --show 0"
   },
   "dependencies": {
-    "earcut": "^3.2.4"
+    "earcut": "^3.3.0"
   },
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",
-    "emulators": "^8.5.2",
+    "emulators": "^8.5.3",
     "js-synthesizer": "^1.13.0"
   }
 }
